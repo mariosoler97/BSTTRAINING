@@ -30,4 +30,7 @@ Partial Public Class Day
     Protected WithEvents rptBlocks As Global.System.Web.UI.WebControls.Repeater
     Protected WithEvents litWorkoutJson As Global.System.Web.UI.WebControls.Literal
 
+
+    Protected WithEvents pnlClubEvent As Global.System.Web.UI.WebControls.Panel
+    Protected WithEvents litClubEvent As Global.System.Web.UI.WebControls.Literal
 End Class

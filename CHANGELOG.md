@@ -11,6 +11,47 @@ Mientras la aplicación esté en beta, las versiones son `0.MENOR.PARCHE-beta`:
 
 > Nota: las versiones 0.1.0 a 0.7.0 se numeraron después, al reconstruir el historial; las fechas salen de los archivos. Los commits `a302303` y `68d6af6` se registraron como "0.1.0-beta" y "0.2.0-beta" antes de renumerar: corresponden a **0.8.0-beta** y **0.9.0-beta**.
 
+## [0.31.0-beta] - 2026-11-27
+
+### Añadido
+- **Tema «GTA VI»** en el selector de tema del pie, junto a Automático, Claro y Oscuro: tema oscuro con la paleta del logo de GTA VI (atardecer de rosa a naranja sobre violeta, con toques turquesa).
+  - Botones principales, títulos grandes, barras de progreso y la línea de la cabecera con el degradado del atardecer; anillos del temporizador en rosa (trabajo) y turquesa (descanso).
+  - Solo usa los colores: ni el logo ni la tipografía del juego.
+
+### Base de datos
+- Sin cambios.
+
+## [0.30.0-beta] - 2026-11-27
+
+### Añadido
+- **Eventos del club** (Administración → Eventos): el admin añade días especiales al calendario de todos, por ejemplo cuando el local está reservado. Nombre, descripción, fechas, si el local está reservado y, opcionalmente, el día en que se avisa a todos.
+  - **Al crear la semana** se avisa de los eventos de esa semana (y de que el local está reservado esos días).
+  - Se ven en el **calendario**, en cada día de **Mi semana** (con aviso si un día con entrenamiento coincide con el local reservado) y en el **detalle del día**.
+  - **Aviso a los usuarios** el día elegido: sale una vez al entrar en la app (como los avisos del club) y en Novedades hasta que termina el evento. Editar o desactivar el evento actualiza o retira su aviso.
+- Pestaña «Eventos» en el panel de administración.
+
+### Base de datos
+- Aplicar `010_eventos_del_club.sql` (o `FORJA_completo.sql`): tabla `ClubEvents`. La aplicación también la crea sola al arrancar.
+
+## [0.29.0-beta] - 2026-11-27
+
+### Añadido
+- **Guardar sesiones sin conexión**: si terminas un entrenamiento sin cobertura, la sesión (y su valoración) se guarda en el dispositivo y se envía sola en cuanto vuelve la conexión o abres la app con internet. Aviso en el reproductor y al enviarse.
+  - Cada sesión pendiente va asociada a la cuenta que la hizo: en un móvil compartido solo la envía esa cuenta.
+  - El servidor evita duplicados (mismo día y misma hora de inicio). **Corregido**: esta comprobación fallaba por la distinta precisión de `datetime` y `datetime2` y un reenvío podía duplicar la sesión. Si el servidor la rechaza tres veces (p. ej. el día se borró), se descarta con un aviso.
+
+### Base de datos
+- Sin cambios.
+
+## [0.28.0-beta] - 2026-11-27
+
+### Añadido
+- **Cambio obligatorio de la contraseña temporal**: cuando un administrador genera una contraseña temporal («Nueva contraseña»), al entrar con ella la app lleva al usuario a elegir una suya y no deja usar el resto hasta hacerlo. Después vuelve al inicio con un aviso.
+- «¿Has olvidado tu contraseña?» y el mensaje del administrador lo explican.
+
+### Base de datos
+- Aplicar `009_contrasena_temporal.sql` (o `FORJA_completo.sql`): columna `Users.MustChangePassword`. La aplicación también la añade sola al arrancar.
+
 ## [0.27.0-beta] - 2026-11-27
 
 ### Cambiado

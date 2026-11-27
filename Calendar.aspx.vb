@@ -21,6 +21,7 @@ Public Class Calendar
             byDate(day.TrainingDate.Date) = day
         Next
 
+        Dim events = ClubEventService.GetBetween(gridStart, gridEnd.AddDays(-1))
         Dim cells As New List(Of CalendarCell)
         For offset = 0 To 41
             Dim dateValue = gridStart.AddDays(offset)
@@ -39,6 +40,12 @@ Public Class Calendar
                 cell.Title = day.Title
                 cell.Url = "Day.aspx?id=" & day.TrainingDayId.ToString(CultureInfo.InvariantCulture)
                 cell.StatusText = If(day.IsRestDay, "Descanso", If(day.IsCompleted, "Completado", "Planificado"))
+            End If
+
+            Dim dayEvents = events.Where(Function(ev) ev.Covers(dateValue)).ToList()
+            If dayEvents.Count > 0 Then
+                cell.EventText = String.Join(" · ", dayEvents.Select(Function(ev) ev.ShortText))
+                cell.EventCss = If(dayEvents.Any(Function(ev) ev.VenueReserved), "is-reserved", "is-club")
             End If
 
             cells.Add(cell)

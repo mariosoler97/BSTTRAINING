@@ -44,6 +44,8 @@ sqlcmd -S SERVIDOR -d NOMBRE_BD -E -I -b -i "Database\FORJA_completo.sql"
 | 006 | `006_video_de_ejercicios.sql` | `Exercises.MediaUrl`: vídeo o imagen de demostración de cada ejercicio (lo pone un administrador). |
 | 007 | `007_retos_del_club.sql` | Tabla `Challenges`: retos del club (sesiones, minutos o días activos entre dos fechas) que crea un administrador. |
 | 008 | `008_avisos_del_club.sql` | Tablas `Announcements` (avisos del club que publica un administrador) y `AnnouncementReads` (quién ha visto cada aviso). |
+| 009 | `009_contrasena_temporal.sql` | `Users.MustChangePassword`: quien entra con la contraseña temporal que da un administrador tiene que cambiarla antes de seguir. |
+| 010 | `010_eventos_del_club.sql` | Tabla `ClubEvents`: eventos del club en el calendario de todos (p. ej. local reservado), con su aviso opcional (enlazado a `Announcements`). |
 
 ## Datos que no van en los scripts
 

@@ -78,6 +78,16 @@ Public Class Day
             pnlCompleted.Visible = False
         End If
 
+        Dim events = ClubEventService.GetForDay(day.TrainingDate)
+        pnlClubEvent.Visible = events.Count > 0
+        If events.Count > 0 Then
+            litClubEvent.Text = String.Join("<br />", events.Select(Function(ev)
+                                                                     Return "<strong>" & HttpUtility.HtmlEncode(ev.ShortText) & "</strong>" &
+                                                                         If(ev.VenueReserved, HttpUtility.HtmlEncode(" — este día no se puede entrenar en el local."), "") &
+                                                                         If(String.IsNullOrWhiteSpace(ev.Description), "", " " & HttpUtility.HtmlEncode(ev.Description))
+                                                                 End Function))
+        End If
+
         rptBlocks.DataSource = day.Blocks
         rptBlocks.DataBind()
 

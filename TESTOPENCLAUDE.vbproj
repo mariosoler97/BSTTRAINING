@@ -135,6 +135,7 @@
     <Content Include="News.aspx" />
     <Content Include="AdminChallenges.aspx" />
     <Content Include="AdminAnnouncements.aspx" />
+    <Content Include="AdminEvents.aspx" />
     <Content Include="ForgotPassword.aspx" />
 
     <Content Include="sw.js" />
@@ -226,6 +227,8 @@
     <None Include="Database\Scripts\006_video_de_ejercicios.sql" />
     <None Include="Database\Scripts\007_retos_del_club.sql" />
     <None Include="Database\Scripts\008_avisos_del_club.sql" />
+    <None Include="Database\Scripts\009_contrasena_temporal.sql" />
+    <None Include="Database\Scripts\010_eventos_del_club.sql" />
     <None Include="My Project\PublishProfiles\site106870-WebDeploy.pubxml" />
     <None Include="Scripts\jquery-3.7.0.intellisense.js" />
     <Content Include="Scripts\jquery-3.7.0.js" />
@@ -283,6 +286,14 @@
     <Compile Include="Services\BadgeService.vb" />
     <Compile Include="Data\ChallengeService.vb" />
     <Compile Include="Data\AnnouncementService.vb" />
+    <Compile Include="Data\ClubEventService.vb" />
+    <Compile Include="AdminEvents.aspx.vb">
+      <DependentUpon>AdminEvents.aspx</DependentUpon>
+      <SubType>ASPXCodebehind</SubType>
+    </Compile>
+    <Compile Include="AdminEvents.aspx.designer.vb">
+      <DependentUpon>AdminEvents.aspx</DependentUpon>
+    </Compile>
     <Compile Include="AdminAnnouncements.aspx.vb">
       <DependentUpon>AdminAnnouncements.aspx</DependentUpon>
       <SubType>ASPXCodebehind</SubType>

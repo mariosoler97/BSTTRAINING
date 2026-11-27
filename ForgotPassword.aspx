@@ -10,7 +10,7 @@
             <ol class="auth-steps forgot-steps">
                 <li class="is-current"><span>1</span><div>Un administrador te da una contraseña temporal.</div></li>
                 <li class="is-current"><span>2</span><div>Entras con tu email y esa contraseña.</div></li>
-                <li class="is-current"><span>3</span><div>En <strong>Mi perfil → Cambiar contraseña</strong> pones la tuya.</div></li>
+                <li class="is-current"><span>3</span><div>La app te pedirá que la cambies por una tuya.</div></li>
             </ol>
             <a class="btn btn-accent btn-lg btn-block forgot-back" href="<%: ResolveUrl("~/Login.aspx") %>">Volver a iniciar sesión</a>
         </section>

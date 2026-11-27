@@ -37,6 +37,7 @@
     var wpFeedbackSave = document.getElementById("wpFeedbackSave");
     var wpFeedbackState = document.getElementById("wpFeedbackState");
     var savedSessionId = 0;
+    var queuedId = null;   // sesión guardada en el dispositivo (sin conexión), pendiente de enviar
     var selectedEffort = 0;
 
     var steps = buildSteps(workout);
@@ -632,6 +633,11 @@
         wpSaveState.textContent = "Guardando sesión…";
         wpDone.disabled = true;
 
+        if (navigator.onLine === false) {
+            queueOffline(duration);
+            return;
+        }
+
         if (typeof PageMethods === "undefined" || !PageMethods.CompleteWorkout) {
             handleSaveError("No está disponible el servicio de guardado.");
             return;
@@ -645,12 +651,47 @@
             exercisesCompleted,
             handleSaved,
             function (error) {
+                // Sin respuesta del servidor (sin cobertura, tiempo agotado): se guarda en el dispositivo.
+                var status = error && error.get_statusCode ? error.get_statusCode() : 0;
+                var timedOut = error && error.get_timedOut ? error.get_timedOut() : false;
+                if (navigator.onLine === false || timedOut || status <= 0 || status === 502 || status === 503 || status === 504) {
+                    queueOffline(duration);
+                    return;
+                }
                 var message = "Error de conexión.";
                 if (error && error.get_message) { message = error.get_message(); }
                 else if (error && error.message) { message = error.message; }
                 handleSaveError(message);
             }
         );
+    }
+
+    // Guarda la sesión en el dispositivo para enviarla sola al recuperar la conexión (app.js, bstPending).
+    function queueOffline(duration) {
+        var id = window.bstPending ? window.bstPending.add({
+            dayId: workout.dayId,
+            title: workout.dayTitle || "",
+            startedAt: startedAt.toISOString(),
+            durationSeconds: duration,
+            totalSets: totalSetsCompleted,
+            exercisesCompleted: exercisesCompleted
+        }) : null;
+        if (!id) {
+            handleSaveError("No hay conexión y no se pudo guardar en este dispositivo.");
+            return;
+        }
+        queuedId = id;
+        saving = false;
+        saved = true;
+        wpSaveState.classList.remove("is-error");
+        wpSaveState.classList.add("is-offline");
+        wpSaveState.textContent = "Sin conexión: la sesión queda guardada en este dispositivo y se enviará sola cuando vuelvas a tener internet.";
+        wpInstructions.textContent = "No cierres sesión en la app hasta que se envíe.";
+        wpDone.textContent = "Cerrar";
+        wpDone.disabled = false;
+        wpDone.classList.add("is-primary");
+        showFeedback(-1);
+        if (window.forjaToast) { window.forjaToast("Sesión guardada sin conexión. Se enviará sola."); }
     }
 
     // Valoración al terminar: esfuerzo percibido 1-10 y nota (solo con cuenta; se guarda aparte).
@@ -669,7 +710,7 @@
     }
 
     function showFeedback(sessionId) {
-        if (!wpFeedback || isGuest || !(sessionId > 0)) { return; }
+        if (!wpFeedback || isGuest || !(sessionId > 0 || (sessionId === -1 && queuedId))) { return; }
         buildEffortButtons();
         savedSessionId = sessionId;
         selectedEffort = 0;
@@ -706,6 +747,15 @@
 
     if (wpFeedbackSave) {
         wpFeedbackSave.addEventListener("click", function () {
+            if (queuedId && selectedEffort && window.bstPending) {
+                // Sin conexión: la valoración se envía junto con la sesión.
+                window.bstPending.setFeedback(queuedId, selectedEffort, wpNotes.value || "");
+                wpFeedbackState.classList.remove("is-error");
+                wpFeedbackState.textContent = "Valoración guardada en este dispositivo; se enviará con la sesión.";
+                wpFeedbackSave.textContent = "Guardada";
+                wpFeedbackSave.disabled = true;
+                return;
+            }
             if (!savedSessionId || !selectedEffort || typeof PageMethods === "undefined" || !PageMethods.SaveFeedback) { return; }
             wpFeedbackSave.disabled = true;
             wpFeedbackState.classList.remove("is-error");
@@ -773,6 +823,8 @@
 
     function openPlayer() {
         hideFeedback();
+        queuedId = null;
+        wpSaveState.classList.remove("is-offline");
         initAudio();
         if (window.bstVoice) { window.bstVoice.prime(); }
         startedAt = new Date();
@@ -835,7 +887,7 @@
     wpDone.addEventListener("click", function () {
         if (finished) {
             if (saved) {
-                closePlayer(!isGuest);
+                closePlayer(!isGuest && !queuedId);
             } else {
                 var step = steps[currentIndex];
                 var duration = startedAt ? Math.max(1, Math.round((Date.now() - startedAt.getTime()) / 1000)) : 0;
@@ -857,7 +909,7 @@
             closePlayer(false);
             return;
         }
-        closePlayer(!isGuest);
+        closePlayer(!isGuest && !queuedId);
     });
 
 })();

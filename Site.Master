@@ -12,11 +12,13 @@
         (function () {
             var pref = "auto";
             try { pref = window.localStorage.getItem("bst_theme") || "auto"; } catch (e) { }
-            if (pref !== "light" && pref !== "dark") { pref = "auto"; }
-            var dark = pref === "dark" || (pref === "auto" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+            if (pref !== "light" && pref !== "dark" && pref !== "gta") { pref = "auto"; }
+            // «GTA VI» es un tema oscuro con otra paleta: data-theme="dark" + data-skin="gta".
+            var dark = pref === "dark" || pref === "gta" || (pref === "auto" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
             var root = document.documentElement;
             root.setAttribute("data-theme-pref", pref);
             root.setAttribute("data-theme", dark ? "dark" : "light");
+            if (pref === "gta") { root.setAttribute("data-skin", "gta"); }
         })();
     </script>
 
@@ -180,6 +182,7 @@
                         <button type="button" class="theme-choice" data-theme-choice="auto" aria-pressed="false">Automático</button>
                         <button type="button" class="theme-choice" data-theme-choice="light" aria-pressed="false">Claro</button>
                         <button type="button" class="theme-choice" data-theme-choice="dark" aria-pressed="false">Oscuro</button>
+                        <button type="button" class="theme-choice theme-choice-gta" data-theme-choice="gta" aria-pressed="false">GTA VI</button>
                     </div>
                     <div class="pwa-install" id="pwaInstall" hidden>
                         <button type="button" class="btn btn-ghost btn-sm" id="pwaInstallButton">

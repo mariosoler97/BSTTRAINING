@@ -96,6 +96,23 @@ Public Class Week
         litWeekProgressText.Text = plan.CompletedDayCount.ToString() & " de " & plan.TrainingDayCount.ToString() & " entrenamientos completados"
         litWeekProgressPercent.Text = plan.ProgressPercent.ToString() & "%"
 
+        ' Eventos del club de la semana (p. ej. local reservado) en cada día.
+        Dim events = ClubEventService.GetBetween(plan.WeekStart, plan.WeekStart.AddDays(6))
+        For Each day In plan.Days
+            Dim dayEvents = events.Where(Function(ev) ev.Covers(day.TrainingDate)).ToList()
+            If dayEvents.Count > 0 Then
+                day.ClubEventText = String.Join(" · ", dayEvents.Select(Function(ev) ev.ShortText))
+                day.ClubEventCss = If(dayEvents.Any(Function(ev) ev.VenueReserved), "is-reserved", "is-club")
+            End If
+        Next
+        Dim clash = plan.Days.Where(Function(d) Not d.IsRestDay AndAlso events.Any(Function(ev) ev.VenueReserved AndAlso ev.Covers(d.TrainingDate))).ToList()
+        pnlWeekEvents.Visible = clash.Count > 0
+        If clash.Count > 0 Then
+            litWeekEvents.Text = HttpUtility.HtmlEncode("El local está reservado " & If(clash.Count = 1, "un día", clash.Count.ToString() & " días") &
+                " en los que tienes entrenamiento (" & String.Join(", ", clash.Select(Function(d) d.DayShort & " " & d.DateNumber.ToString())) &
+                "). Puedes hacerlo en otro sitio o moverlo a otro día.")
+        End If
+
         rptDays.DataSource = plan.Days
         rptDays.DataBind()
 

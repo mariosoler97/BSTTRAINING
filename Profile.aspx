@@ -91,7 +91,7 @@
             <div class="panel-head">
                 <div>
                     <h2>Cambiar contraseña</h2>
-                    <p>Necesitas tu contraseña actual.</p>
+                    <p><asp:Literal ID="litPasswordHint" runat="server" Text="Necesitas tu contraseña actual." /></p>
                 </div>
             </div>
 

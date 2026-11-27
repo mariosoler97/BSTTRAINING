@@ -40,6 +40,9 @@
                     <div class="<%#: Eval("CssClass") %>">
                         <asp:PlaceHolder runat="server" Visible='<%# Not CBool(Eval("IsBlank")) %>'>
                             <span class="cal-day"><%# Eval("DayNumber") %></span>
+                            <asp:PlaceHolder runat="server" Visible='<%# CBool(Eval("HasEvent")) %>'>
+                                <span class="cal-club-event <%#: Eval("EventCss") %>" title="<%#: Eval("EventText") %>"><%#: Eval("EventText") %></span>
+                            </asp:PlaceHolder>
                             <asp:PlaceHolder runat="server" Visible='<%# CBool(Eval("HasTraining")) %>'>
                                 <a class="cal-event" href="<%# Eval("Url") %>"><%#: Eval("Title") %></a>
                                 <span class="cal-status"><%#: Eval("StatusText") %></span>
@@ -57,6 +60,7 @@
             <span class="legend-item"><span class="legend-dot"></span> Completado</span>
             <span class="legend-item"><span class="legend-dot planned"></span> Planificado</span>
             <span class="legend-item"><span class="legend-dot today"></span> Hoy</span>
+            <span class="legend-item"><span class="legend-dot club"></span> Evento del club</span>
         </div>
     </section>
 

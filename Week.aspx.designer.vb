@@ -28,5 +28,7 @@ Partial Public Class Week
     Protected WithEvents rptDays As Global.System.Web.UI.WebControls.Repeater
     Protected WithEvents hfWeekStart As Global.System.Web.UI.WebControls.HiddenField
     Protected WithEvents btnRepeat As Global.System.Web.UI.WebControls.Button
+    Protected WithEvents pnlWeekEvents As Global.System.Web.UI.WebControls.Panel
+    Protected WithEvents litWeekEvents As Global.System.Web.UI.WebControls.Literal
 
 End Class

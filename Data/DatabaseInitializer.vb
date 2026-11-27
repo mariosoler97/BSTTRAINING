@@ -227,6 +227,11 @@ Public NotInheritable Class DatabaseInitializer
             "IF COL_LENGTH(N'dbo.Users', N'LastSeenVersion') IS NULL " &
             "  ALTER TABLE dbo.Users ADD LastSeenVersion NVARCHAR(40) NULL;")
 
+        ' Contraseña temporal (la da un administrador): hay que cambiarla al entrar.
+        ExecuteBatch(
+            "IF COL_LENGTH(N'dbo.Users', N'MustChangePassword') IS NULL " &
+            "  ALTER TABLE dbo.Users ADD MustChangePassword BIT NOT NULL CONSTRAINT DF_Users_MustChangePassword DEFAULT (0);")
+
         ' Recuperar contraseña por email se retiró (no hay servidor SMTP): la tabla de códigos solo llegó
         ' a crearse en bases de datos de desarrollo (0.17.0 a 0.25.0, nunca publicadas). Se elimina si existe.
         ExecuteBatch(
@@ -294,6 +299,28 @@ Public NotInheritable Class DatabaseInitializer
             "    ReadAt DATETIME2 NOT NULL CONSTRAINT DF_AnnouncementReads_ReadAt DEFAULT (SYSDATETIME()), " &
             "    CONSTRAINT PK_AnnouncementReads PRIMARY KEY (AnnouncementId, UserId) " &
             "  ); " &
+            "END")
+
+        ' Eventos del club en el calendario de todos (p. ej. local reservado). El aviso a los usuarios
+        ' es un aviso del club (Announcements) que el evento crea y mantiene (AnnouncementId).
+        ExecuteBatch(
+            "IF OBJECT_ID(N'dbo.ClubEvents', N'U') IS NULL " &
+            "BEGIN " &
+            "  CREATE TABLE dbo.ClubEvents ( " &
+            "    EventId INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_ClubEvents PRIMARY KEY, " &
+            "    Title NVARCHAR(120) NOT NULL, " &
+            "    Description NVARCHAR(500) NULL, " &
+            "    StartDate DATE NOT NULL, " &
+            "    EndDate DATE NOT NULL, " &
+            "    VenueReserved BIT NOT NULL CONSTRAINT DF_ClubEvents_VenueReserved DEFAULT (1), " &
+            "    NotifyOn DATE NULL, " &
+            "    IsActive BIT NOT NULL CONSTRAINT DF_ClubEvents_IsActive DEFAULT (1), " &
+            "    AnnouncementId INT NULL CONSTRAINT FK_ClubEvents_Announcements REFERENCES dbo.Announcements(AnnouncementId), " &
+            "    CreatedBy INT NULL CONSTRAINT FK_ClubEvents_Users REFERENCES dbo.Users(UserId), " &
+            "    CreatedAt DATETIME2 NOT NULL CONSTRAINT DF_ClubEvents_CreatedAt DEFAULT (SYSDATETIME()), " &
+            "    CONSTRAINT CK_ClubEvents_Dates CHECK (EndDate >= StartDate) " &
+            "  ); " &
+            "  CREATE INDEX IX_ClubEvents_Dates ON dbo.ClubEvents(StartDate, EndDate); " &
             "END")
 
         ' Tipos de material gestionables por el administrador. Mask es el bit que usan

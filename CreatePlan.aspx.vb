@@ -166,6 +166,14 @@ Public Class CreatePlan
         litReviewBoxing.Text = HttpUtility.HtmlEncode(BoxingDaysLabel(boxingDays))
         litReviewDuration.Text = durationMinutes.ToString(CultureInfo.InvariantCulture) & " min"
 
+        ' Eventos del club esa semana (p. ej. local reservado): se avisa antes de crearla.
+        Dim events = ClubEventService.GetBetween(weekStart, weekStart.AddDays(6))
+        pnlEvents.Visible = events.Count > 0
+        litEvents.Text = String.Concat(events.Select(Function(ev)
+                                                         Return "<li><strong>" & HttpUtility.HtmlEncode(ev.ShortText) & "</strong> · " & HttpUtility.HtmlEncode(ev.DatesText) &
+                                                             If(ev.VenueReserved, HttpUtility.HtmlEncode(". Esos días no se puede entrenar en el local."), "") & "</li>"
+                                                     End Function))
+
         ' Ajuste automático según la semana anterior (días completados y esfuerzo percibido).
         Dim adaptation = WeekAdaptation.ForWeek(CurrentUser.Id, weekStart)
         pnlAdapt.Visible = adaptation.HasHistory

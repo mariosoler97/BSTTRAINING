@@ -43,8 +43,8 @@ Public Class ProfilePage
 
         pnlSaved.Visible = Request.QueryString("saved") = "1"
 
-        ' Insignias: no en el alta (todavía no hay sesiones).
-        If Not IsWelcome AndAlso user.ProfileCompleted Then
+        ' Insignias: no en el alta (todavía no hay sesiones) ni mientras haya que cambiar la contraseña.
+        If Not IsWelcome AndAlso user.ProfileCompleted AndAlso Not IsForcedPasswordChange Then
             Dim badges = BadgeService.GetBadges(user.UserId)
             Dim earned = badges.Where(Function(b) b.Earned).Count()
             pnlBadges.Visible = True
@@ -54,8 +54,28 @@ Public Class ProfilePage
         End If
     End Sub
 
+    ''' <summary>Entró con una contraseña temporal del administrador (y ya tiene el perfil completo).</summary>
+    Private ReadOnly Property IsForcedPasswordChange As Boolean
+        Get
+            Dim user = LoadUser()
+            Return user IsNot Nothing AndAlso user.ProfileCompleted AndAlso user.MustChangePassword
+        End Get
+    End Property
+
     Private Sub ApplyMode()
         Dim welcome = IsWelcome
+        If IsForcedPasswordChange Then
+            Title = "Nueva contraseña"
+            litEyebrow.Text = "Contraseña temporal"
+            litTitle.Text = "Elige tu contraseña"
+            litLead.Text = HttpUtility.HtmlEncode("Has entrado con una contraseña temporal que te ha dado un administrador. Cámbiala por una tuya para seguir usando la app.")
+            pnlProfile.Visible = False
+            pnlPassword.Visible = True
+            pnlPassword.CssClass = "panel password-forced"
+            litPasswordHint.Text = "Contraseña actual: la temporal que te han dado."
+            lnkWelcomeLogout.Visible = True
+            Return
+        End If
         Title = If(welcome, "Datos básicos", "Mi perfil")
         litEyebrow.Text = If(welcome, "Paso 2 de 3", "Cuenta")
         litTitle.Text = If(welcome, "Cuéntanos un poco sobre ti", "Mi perfil")
@@ -163,7 +183,13 @@ Public Class ProfilePage
         End If
 
         Try
+            Dim wasForced = IsForcedPasswordChange
             If UserService.ChangePassword(CurrentUser.RequireId(), txtCurrentPassword.Text, newPassword) Then
+                If wasForced Then
+                    Response.Redirect("~/Default.aspx?pwchanged=1", False)
+                    Context.ApplicationInstance.CompleteRequest()
+                    Return
+                End If
                 ShowPasswordMessage("Contraseña actualizada.", True)
             Else
                 ShowPasswordMessage("La contraseña actual no es correcta.", False)
