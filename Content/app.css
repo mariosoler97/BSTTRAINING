@@ -5981,3 +5981,152 @@ body.view-mobile .news-page .news-item {
 .club-workout-admin .check-list {
     grid-template-columns: 1fr;
 }
+/* ------------------------------------------------- Visor de la animación del ejercicio */
+
+.ex-media-eye {
+    display: inline-grid;
+    flex: 0 0 auto;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    color: var(--accent);
+    background: var(--accent-soft);
+    cursor: pointer;
+}
+
+.ex-media-eye:hover,
+.ex-media-eye:focus-visible {
+    border-color: var(--accent);
+}
+
+.ex-media-eye + .ex-swap {
+    margin-left: 0;
+}
+
+.ex-title-row h3 {
+    margin-right: auto;
+}
+
+button.wp-media {
+    border: 0;
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.wp-media-eye[hidden] {
+    display: none;
+}
+
+.media-viewer {
+    position: fixed;
+    inset: 0;
+    z-index: 3000; /* por encima del reproductor (2000) y de los modales de Bootstrap */
+    display: grid;
+    place-items: center;
+    padding: 18px;
+    background: rgba(6, 14, 22, .72);
+    backdrop-filter: blur(4px);
+}
+
+.media-viewer[hidden] {
+    display: none;
+}
+
+.media-viewer-card {
+    display: flex;
+    flex-direction: column;
+    width: min(560px, 100%);
+    max-height: calc(100vh - 36px);
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: 0 30px 80px rgba(0, 0, 0, .4);
+}
+
+.media-viewer-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 14px 12px 18px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+}
+
+.media-viewer-close {
+    display: inline-grid;
+    flex: 0 0 auto;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--muted);
+    background: var(--surface-2);
+    cursor: pointer;
+}
+
+.media-viewer-body {
+    display: grid;
+    place-items: center;
+    min-height: 220px;
+    padding: 12px;
+    overflow: auto;
+    background: #fff; /* las animaciones suelen tener fondo blanco */
+}
+
+.media-viewer-body img {
+    display: block;
+    max-width: 100%;
+    max-height: calc(100vh - 140px);
+    object-fit: contain;
+}
+/* Enlace a Shorts de YouTube del ejercicio */
+.ex-yt {
+    display: inline-grid;
+    flex: 0 0 auto;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    color: #ff0033;
+    background: var(--surface);
+    text-decoration: none;
+}
+
+.ex-yt:hover,
+.ex-yt:focus-visible {
+    border-color: #ff0033;
+}
+
+.wp-yt {
+    color: var(--text);
+}
+
+.wp-yt svg rect {
+    fill: #ff0033;
+}
+
+.wp-yt[hidden] {
+    display: none;
+}
+
+.ex-title-row {
+    gap: 6px;
+}
+
+.wp-media-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 6px;
+}
+
+.wp-media-row .wp-media {
+    margin: 0;
+}

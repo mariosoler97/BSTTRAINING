@@ -85,7 +85,12 @@
                                     <article class="exercise-row">
                                         <div class="ex-index"><%# Container.ItemIndex + 1 %></div>
                                         <div class="ex-main">
-                                            <h3><%#: Eval("Name") %></h3>
+                                            <div class="ex-title-row">
+                                                <h3><%#: Eval("Name") %></h3>
+                                                <a class="ex-yt" href="<%#: Eval("YouTubeShortsUrl") %>" target="_blank" rel="noopener noreferrer" title="Buscar vídeos cortos en YouTube" aria-label="Buscar en YouTube Shorts: <%#: Eval("Name") %>">
+                                                    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4" fill="currentColor"></rect><path d="M10 9v6l5-3z" fill="#fff"></path></svg>
+                                                </a>
+                                            </div>
                                             <p><%#: Eval("Instructions") %></p>
                                             <div class="ex-tags">
                                                 <span class="tag"><%#: Eval("Prescription") %></span>

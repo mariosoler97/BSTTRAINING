@@ -39,10 +39,20 @@
             <div class="wp-round" id="wpRound"></div>
             <div class="wp-dots" id="wpDots"></div>
             <p class="wp-instructions" id="wpInstructions"></p>
-            <a class="wp-media" id="wpMedia" href="#" target="_blank" rel="noopener noreferrer" hidden>
-                <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6c0 .8.9 1.3 1.6.9l10.1-6.8a1.1 1.1 0 0 0 0-1.8L9.6 4.3A1.1 1.1 0 0 0 8 5.2z"></path></svg>
-                Ver cómo se hace
-            </a>
+            <div class="wp-media-row">
+                <button type="button" class="wp-media wp-media-eye" id="wpMediaEye" data-media="" data-media-title="" hidden>
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                    Ver animación
+                </button>
+                <a class="wp-media wp-yt" id="wpYouTube" href="#" target="_blank" rel="noopener noreferrer" hidden>
+                    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4" fill="currentColor"></rect><path d="M10 9v6l5-3z" fill="#fff"></path></svg>
+                    YouTube
+                </a>
+                <a class="wp-media" id="wpMedia" href="#" target="_blank" rel="noopener noreferrer" hidden>
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6c0 .8.9 1.3 1.6.9l10.1-6.8a1.1 1.1 0 0 0 0-1.8L9.6 4.3A1.1 1.1 0 0 0 8 5.2z"></path></svg>
+                    Ver cómo se hace
+                </a>
+            </div>
             <p class="wp-next" id="wpNext"></p>
             <p class="wp-save-state" id="wpSaveState"></p>
             <div class="wp-feedback" id="wpFeedback" hidden>

@@ -530,6 +530,13 @@ Public Class TrainingExercise
         End Get
     End Property
 
+    ''' <summary>Búsqueda de Shorts de YouTube con el nombre del ejercicio (enlace, se abre en otra pestaña).</summary>
+    Public ReadOnly Property YouTubeShortsUrl As String
+        Get
+            Return YouTubeShorts.SearchUrl(Name)
+        End Get
+    End Property
+
     Public ReadOnly Property IsTimed As Boolean
         Get
             Return String.Equals(MetricType, "time", StringComparison.OrdinalIgnoreCase)
@@ -561,6 +568,14 @@ Public Class TrainingExercise
             Return EquipmentText
         End Get
     End Property
+End Class
+
+''' <summary>Enlace a la búsqueda de Shorts de YouTube de un ejercicio (mismo formato que Scripts/workout-player.js).</summary>
+Public NotInheritable Class YouTubeShorts
+    Public Shared Function SearchUrl(exerciseName As String) As String
+        Dim query = (If(exerciseName, "").Trim() & " ejercicio técnica #shorts").Trim()
+        Return "https://www.youtube.com/results?search_query=" & Uri.EscapeDataString(query)
+    End Function
 End Class
 
 Public Class SessionSummary

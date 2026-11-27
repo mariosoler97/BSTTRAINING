@@ -121,7 +121,8 @@ Public Class Day
                     .restSeconds = exercise.RestSeconds,
                     .instructions = exercise.Instructions,
                     .equipment = exercise.EquipmentLabel,
-                    .media = If(exercise.HasMedia, exercise.MediaUrl.Trim(), "")
+                    .media = If(exercise.HasMedia, exercise.MediaUrl.Trim(), ""),
+                    .mediaIsImage = exercise.HasImage
                 })
             Next
             blocksData.Add(New With {
