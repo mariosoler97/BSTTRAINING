@@ -11,6 +11,32 @@ Mientras la aplicación esté en beta, las versiones son `0.MENOR.PARCHE-beta`:
 
 > Nota: las versiones 0.1.0 a 0.7.0 se numeraron después, al reconstruir el historial; las fechas salen de los archivos. Los commits `a302303` y `68d6af6` se registraron como "0.1.0-beta" y "0.2.0-beta" antes de renumerar: corresponden a **0.8.0-beta** y **0.9.0-beta**.
 
+## [0.33.0-beta] - 2026-11-27
+
+### Añadido
+- **Entrenamientos del club** (Administración → Entrenos del club): el entrenador propone el entrenamiento de un día eligiendo ejercicios del catálogo (agrupados por tipo) y las series.
+  - **Ese mismo día** les sale a todos en el **inicio**, con «Hacerlo hoy». Al aceptarlo se añade como un día más de su semana (si no tienen plan esa semana, se crea solo con ese día) y lo hacen con el reproductor guiado; cuenta en historial, estadísticas, insignias y retos.
+  - Si ya lo añadieron, el inicio lleva directamente a él (o indica que ya está hecho).
+  - El admin ve cuántas personas lo han hecho; puede editarlo o retirarlo (los cambios no afectan a quien ya lo añadió).
+- El calendario muestra los dos entrenamientos si un día coinciden el del plan y el del club.
+
+### Cambiado
+- Los días de cada semana se ordenan por fecha. «Repetir la semana siguiente» no copia los entrenamientos del club (son de un día concreto).
+
+### Base de datos
+- Aplicar `012_entrenamientos_del_club.sql` (o `FORJA_completo.sql`): tablas `ClubWorkouts` y `ClubWorkoutExercises` y columna `TrainingDays.ClubWorkoutId`. La aplicación también los crea sola al arrancar.
+
+## [0.32.0-beta] - 2026-11-27
+
+### Añadido
+- **Registro de errores** (Administración → Errores): los errores no controlados de la aplicación y los fallos al guardar una sesión se guardan con fecha, página, usuario y detalle técnico, para poder revisarlos. Se conservan 90 días y el admin puede vaciarlos.
+  - No se guardan contraseñas, datos de formularios, cookies ni direcciones IP.
+  - Las páginas inexistentes (404) no se registran.
+- **Página de error amable** (`Error.aspx`): fuera del servidor, quien encuentre un fallo ve un mensaje claro con enlace al inicio en vez de la página técnica de ASP.NET (y otra para «página no encontrada»).
+
+### Base de datos
+- Aplicar `011_registro_de_errores.sql` (o `FORJA_completo.sql`): tabla `ErrorLog`. La aplicación también la crea sola al arrancar.
+
 ## [0.31.0-beta] - 2026-11-27
 
 ### Añadido

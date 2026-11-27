@@ -281,6 +281,15 @@ Public Class Training
 End Class
 
 Public Class TrainingDay
+    ''' <summary>Entrenamiento del club del que se copió este día (TrainingDays.ClubWorkoutId), o Nothing.</summary>
+    Public Property ClubWorkoutId As Integer?
+
+    Public ReadOnly Property IsClubWorkout As Boolean
+        Get
+            Return ClubWorkoutId.HasValue
+        End Get
+    End Property
+
     ''' <summary>Evento del club ese día (lo rellena la página), p. ej. «Local reservado: …».</summary>
     Public Property ClubEventText As String
     Public Property ClubEventCss As String

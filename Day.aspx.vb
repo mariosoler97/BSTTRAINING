@@ -54,7 +54,7 @@ Public Class Day
         Title = day.Title
 
         lnkBack.HRef = "Week.aspx?week=" & AppDates.WeekStartParam(day.WeekStart)
-        litDayEyebrow.Text = HttpUtility.HtmlEncode(AppDates.FormatLongDate(day.TrainingDate) & " · Semana del " & AppDates.FormatWeekRange(day.WeekStart))
+        litDayEyebrow.Text = HttpUtility.HtmlEncode(If(day.IsClubWorkout, "Entrenamiento del club · ", "") & AppDates.FormatLongDate(day.TrainingDate) & " · Semana del " & AppDates.FormatWeekRange(day.WeekStart))
         litDayTitle.Text = HttpUtility.HtmlEncode(day.Title)
         litDayFocus.Text = HttpUtility.HtmlEncode(day.Focus)
         litDayDuration.Text = day.EstimatedMinutes.ToString()
@@ -201,6 +201,9 @@ Public Class Day
             Dim newBadges = BadgeService.GetBadges(userId).Where(Function(b) b.Earned AndAlso Not before.Contains(b.Key)).Select(Function(b) b.Title.Replace("|", " "))
             Return "ok:" & sessionId.ToString() & String.Concat(newBadges.Select(Function(t) "|" & t))
         Catch ex As Exception
+            If Not TypeOf ex Is ArgumentException AndAlso Not TypeOf ex Is UnauthorizedAccessException Then
+                ErrorLogService.Log(ex, source:="Day.aspx/CompleteWorkout")
+            End If
             Throw New Exception("No se pudo guardar la sesión: " & ex.Message)
         End Try
     End Function

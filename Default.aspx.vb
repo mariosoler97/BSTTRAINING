@@ -17,7 +17,41 @@ Public Class _Default
         End If
     End Sub
 
+    ''' <summary>Entrenamientos que el club propone para hoy (ClubWorkouts), con el estado de este usuario.</summary>
+    Private Sub LoadClubToday()
+        Dim userId = CurrentUser.Id
+        Dim items = ClubWorkoutService.GetForDate(Date.Today).Select(Function(w)
+                                                                         Dim dayId = TrainingService.GetClubWorkoutDayId(userId, w.ClubWorkoutId)
+                                                                         Dim day = If(dayId > 0, TrainingService.GetTrainingDay(userId, dayId), Nothing)
+                                                                         Return New With {
+                                                                             .Workout = w,
+                                                                             .DayId = dayId,
+                                                                             .Done = day IsNot Nothing AndAlso day.IsCompleted,
+                                                                             .Minutes = ClubWorkoutService.EstimateMinutes(ClubWorkoutService.BuildBlocks(w))
+                                                                         }
+                                                                     End Function).ToList()
+        pnlClubToday.Visible = items.Count > 0
+        rptClubToday.DataSource = items
+        rptClubToday.DataBind()
+    End Sub
+
+    Protected Sub rptClubToday_ItemCommand(source As Object, e As System.Web.UI.WebControls.RepeaterCommandEventArgs)
+        If e.CommandName <> "Take" Then Return
+        Dim id As Integer
+        If Not Integer.TryParse(Convert.ToString(e.CommandArgument, System.Globalization.CultureInfo.InvariantCulture), id) Then Return
+        Dim workout = ClubWorkoutService.GetById(id)
+        If workout Is Nothing OrElse Not workout.IsActive OrElse workout.WorkoutDate.Date <> Date.Today Then
+            Response.Redirect("~/Default.aspx", False)
+            Context.ApplicationInstance.CompleteRequest()
+            Return
+        End If
+        Dim dayId = TrainingService.AddClubWorkoutToPlan(CurrentUser.Id, workout)
+        Response.Redirect("~/Day.aspx?id=" & dayId.ToString(System.Globalization.CultureInfo.InvariantCulture), False)
+        Context.ApplicationInstance.CompleteRequest()
+    End Sub
+
     Private Sub LoadDashboard()
+        LoadClubToday()
         Dim nextWeek = AppDates.GetNextWeekStart()
         Dim plan = TrainingService.GetTrainingByWeekStart(CurrentUser.Id, nextWeek)
         Dim isNextWeek = plan IsNot Nothing

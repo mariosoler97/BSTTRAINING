@@ -136,6 +136,9 @@
     <Content Include="AdminChallenges.aspx" />
     <Content Include="AdminAnnouncements.aspx" />
     <Content Include="AdminEvents.aspx" />
+    <Content Include="AdminErrors.aspx" />
+    <Content Include="AdminClubWorkouts.aspx" />
+    <Content Include="Error.aspx" />
     <Content Include="ForgotPassword.aspx" />
 
     <Content Include="sw.js" />
@@ -229,6 +232,8 @@
     <None Include="Database\Scripts\008_avisos_del_club.sql" />
     <None Include="Database\Scripts\009_contrasena_temporal.sql" />
     <None Include="Database\Scripts\010_eventos_del_club.sql" />
+    <None Include="Database\Scripts\011_registro_de_errores.sql" />
+    <None Include="Database\Scripts\012_entrenamientos_del_club.sql" />
     <None Include="My Project\PublishProfiles\site106870-WebDeploy.pubxml" />
     <None Include="Scripts\jquery-3.7.0.intellisense.js" />
     <Content Include="Scripts\jquery-3.7.0.js" />
@@ -287,6 +292,29 @@
     <Compile Include="Data\ChallengeService.vb" />
     <Compile Include="Data\AnnouncementService.vb" />
     <Compile Include="Data\ClubEventService.vb" />
+    <Compile Include="Data\ErrorLogService.vb" />
+    <Compile Include="Data\ClubWorkoutService.vb" />
+    <Compile Include="AdminClubWorkouts.aspx.vb">
+      <DependentUpon>AdminClubWorkouts.aspx</DependentUpon>
+      <SubType>ASPXCodebehind</SubType>
+    </Compile>
+    <Compile Include="AdminClubWorkouts.aspx.designer.vb">
+      <DependentUpon>AdminClubWorkouts.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="AdminErrors.aspx.vb">
+      <DependentUpon>AdminErrors.aspx</DependentUpon>
+      <SubType>ASPXCodebehind</SubType>
+    </Compile>
+    <Compile Include="AdminErrors.aspx.designer.vb">
+      <DependentUpon>AdminErrors.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Error.aspx.vb">
+      <DependentUpon>Error.aspx</DependentUpon>
+      <SubType>ASPXCodebehind</SubType>
+    </Compile>
+    <Compile Include="Error.aspx.designer.vb">
+      <DependentUpon>Error.aspx</DependentUpon>
+    </Compile>
     <Compile Include="AdminEvents.aspx.vb">
       <DependentUpon>AdminEvents.aspx</DependentUpon>
       <SubType>ASPXCodebehind</SubType>

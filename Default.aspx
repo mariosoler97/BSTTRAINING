@@ -2,6 +2,32 @@
 
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
 
+    <asp:Panel ID="pnlClubToday" runat="server" Visible="false" CssClass="club-today">
+        <asp:Repeater ID="rptClubToday" runat="server" OnItemCommand="rptClubToday_ItemCommand">
+            <ItemTemplate>
+                <article class="club-today-card">
+                    <div class="club-today-copy">
+                        <span class="eyebrow">Entrenamiento del club · hoy</span>
+                        <h2><%#: Eval("Workout.Title") %></h2>
+                        <asp:PlaceHolder runat="server" Visible='<%# Not String.IsNullOrWhiteSpace(CStr(Eval("Workout.Description"))) %>'>
+                            <p><%#: Eval("Workout.Description") %></p>
+                        </asp:PlaceHolder>
+                        <span class="club-today-meta"><%#: Eval("Workout.SummaryText") %> · ~<%# Eval("Minutes") %> min</span>
+                    </div>
+                    <div class="club-today-actions">
+                        <asp:PlaceHolder runat="server" Visible='<%# CInt(Eval("DayId")) = 0 %>'>
+                            <asp:Button runat="server" CssClass="btn btn-accent btn-lg" Text="Hacerlo hoy" CommandName="Take" CommandArgument='<%# Eval("Workout.ClubWorkoutId") %>' CausesValidation="false" />
+                        </asp:PlaceHolder>
+                        <asp:PlaceHolder runat="server" Visible='<%# CInt(Eval("DayId")) > 0 %>'>
+                            <a class="btn btn-accent btn-lg" href="<%# "Day.aspx?id=" & CStr(Eval("DayId")) %>"><%#: If(CBool(Eval("Done")), "Ver de nuevo", "Ir al entrenamiento") %></a>
+                        </asp:PlaceHolder>
+                        <span class="small muted"><%#: If(CBool(Eval("Done")), "¡Hecho! Ya cuenta en tu historial.", If(CInt(Eval("DayId")) > 0, "Ya está en tu semana.", "Se añade a tu semana.")) %></span>
+                    </div>
+                </article>
+            </ItemTemplate>
+        </asp:Repeater>
+    </asp:Panel>
+
     <section class="hero">
         <div class="hero-copy">
             <span class="eyebrow">Entrenamiento funcional</span>

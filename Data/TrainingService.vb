@@ -7,7 +7,7 @@ Imports System.Linq
 Public NotInheritable Class TrainingService
 
     Private Const DaySelectSql As String =
-        "SELECT d.TrainingDayId, d.TrainingId, d.DayIndex, d.TrainingDate, d.Title, d.Focus, d.IsRestDay, d.EstimatedMinutes, d.Participants, " &
+        "SELECT d.TrainingDayId, d.TrainingId, d.DayIndex, d.TrainingDate, d.Title, d.Focus, d.IsRestDay, d.EstimatedMinutes, d.Participants, d.ClubWorkoutId, " &
         "t.WeekStart, t.EquipmentText, t.IncludeBoxing, " &
         "(SELECT COUNT(*) FROM dbo.TrainingBlocks b WHERE b.TrainingDayId = d.TrainingDayId) AS BlockCount, " &
         "(SELECT COUNT(*) FROM dbo.TrainingBlocks b INNER JOIN dbo.TrainingExercises e ON e.BlockId = b.BlockId WHERE b.TrainingDayId = d.TrainingDayId) AS ExerciseCount, " &
@@ -111,7 +111,7 @@ Public NotInheritable Class TrainingService
 
     Public Shared Function GetTrainingDaysBetween(userId As Integer, fromDate As Date, toDate As Date) As List(Of TrainingDay)
         Dim table = Db.Query(
-            "SELECT d.TrainingDayId, d.TrainingId, d.DayIndex, d.TrainingDate, d.Title, d.Focus, d.IsRestDay, d.EstimatedMinutes, d.Participants, " &
+            "SELECT d.TrainingDayId, d.TrainingId, d.DayIndex, d.TrainingDate, d.Title, d.Focus, d.IsRestDay, d.EstimatedMinutes, d.Participants, d.ClubWorkoutId, " &
             "t.WeekStart, t.EquipmentText, t.IncludeBoxing, " &
             "(SELECT COUNT(*) FROM dbo.WorkoutSessions s WHERE s.TrainingDayId = d.TrainingDayId AND s.Status = N'Completed') AS CompletedSessionCount " &
             "FROM dbo.TrainingDays d INNER JOIN dbo.Trainings t ON t.TrainingId = d.TrainingId " &
@@ -250,10 +250,12 @@ Public NotInheritable Class TrainingService
             .CreatedAt = Date.Now
         }
         For Each sourceDay In source.Days
+            ' Los entrenamientos del club son de un día concreto: no se copian a otra semana.
+            If sourceDay.IsClubWorkout Then Continue For
             ' El día completo (con bloques y ejercicios); SaveTraining inserta copias nuevas.
             Dim day = GetTrainingDay(userId, sourceDay.TrainingDayId)
             If day Is Nothing Then Continue For
-            day.TrainingDate = target.AddDays(day.DayIndex)
+            day.TrainingDate = target.AddDays((sourceDay.TrainingDate.Date - source.WeekStart.Date).Days)
             day.WeekStart = target
             copy.Days.Add(day)
         Next
@@ -327,6 +329,97 @@ Public NotInheritable Class TrainingService
             Db.Param("@Id", trainingExerciseId))
     End Sub
 
+    ''' <summary>Día del plan del usuario en el que ya copió este entrenamiento del club, o 0.</summary>
+    Public Shared Function GetClubWorkoutDayId(userId As Integer, clubWorkoutId As Integer) As Integer
+        Return Db.Scalar(Of Integer)(
+            "SELECT ISNULL(MIN(d.TrainingDayId), 0) FROM dbo.TrainingDays d JOIN dbo.Trainings t ON t.TrainingId = d.TrainingId " &
+            "WHERE t.UserId = @UserId AND d.ClubWorkoutId = @ClubWorkoutId",
+            Db.Param("@UserId", userId), Db.Param("@ClubWorkoutId", clubWorkoutId))
+    End Function
+
+    ''' <summary>
+    ''' Copia un entrenamiento del club como un día más del plan del usuario en esa semana (si no tiene
+    ''' plan, se crea uno solo con este día) y devuelve el TrainingDayId. Si ya lo había copiado, devuelve ese.
+    ''' </summary>
+    Public Shared Function AddClubWorkoutToPlan(userId As Integer, workout As ClubWorkout) As Integer
+        If workout Is Nothing OrElse Not workout.IsActive Then Throw New ArgumentException("Ese entrenamiento del club no está disponible.")
+        Dim existing = GetClubWorkoutDayId(userId, workout.ClubWorkoutId)
+        If existing > 0 Then Return existing
+
+        Dim blocks = ClubWorkoutService.BuildBlocks(workout)
+        If blocks.Count = 0 Then Throw New InvalidOperationException("El entrenamiento del club no tiene ejercicios.")
+        Dim weekStart = AppDates.GetMondayOfWeek(workout.WorkoutDate)
+
+        Using connection = Db.OpenConnection()
+            Using transaction = connection.BeginTransaction(IsolationLevel.Serializable)
+                Try
+                    ' Otra petición simultánea del mismo usuario pudo copiarlo ya.
+                    Using check As New SqlCommand(
+                        "SELECT ISNULL(MIN(d.TrainingDayId), 0) FROM dbo.TrainingDays d WITH (UPDLOCK, HOLDLOCK) JOIN dbo.Trainings t ON t.TrainingId = d.TrainingId " &
+                        "WHERE t.UserId = @UserId AND d.ClubWorkoutId = @ClubWorkoutId", connection, transaction)
+                        check.Parameters.AddWithValue("@UserId", userId)
+                        check.Parameters.AddWithValue("@ClubWorkoutId", workout.ClubWorkoutId)
+                        Dim found = Convert.ToInt32(check.ExecuteScalar(), CultureInfo.InvariantCulture)
+                        If found > 0 Then
+                            transaction.Commit()
+                            Return found
+                        End If
+                    End Using
+
+                    Dim trainingId As Integer
+                    Using find As New SqlCommand("SELECT ISNULL(MAX(TrainingId), 0) FROM dbo.Trainings WITH (UPDLOCK, HOLDLOCK) WHERE UserId = @UserId AND WeekStart = @WeekStart", connection, transaction)
+                        find.Parameters.AddWithValue("@UserId", userId)
+                        find.Parameters.AddWithValue("@WeekStart", weekStart)
+                        trainingId = Convert.ToInt32(find.ExecuteScalar(), CultureInfo.InvariantCulture)
+                    End Using
+                    If trainingId = 0 Then
+                        Using insert As New SqlCommand(
+                            "INSERT INTO dbo.Trainings (UserId, WeekStart, WeekEnd, Title, IncludeBoxing, TrainingDays, BoxingDays, TargetMinutes, EquipmentMask, EquipmentText, CreatedAt) " &
+                            "VALUES (@UserId, @WeekStart, @WeekEnd, @Title, 0, 0, 0, 0, 0, N'', SYSDATETIME()); SELECT CAST(SCOPE_IDENTITY() AS INT);", connection, transaction)
+                            insert.Parameters.AddWithValue("@UserId", userId)
+                            insert.Parameters.AddWithValue("@WeekStart", weekStart)
+                            insert.Parameters.AddWithValue("@WeekEnd", weekStart.AddDays(6))
+                            insert.Parameters.AddWithValue("@Title", "Entrenamientos del club · " & AppDates.FormatWeekRange(weekStart))
+                            trainingId = Convert.ToInt32(insert.ExecuteScalar(), CultureInfo.InvariantCulture)
+                        End Using
+                    End If
+
+                    Dim dayIndex As Integer
+                    Using maxIndex As New SqlCommand("SELECT ISNULL(MAX(DayIndex), 6) FROM dbo.TrainingDays WHERE TrainingId = @TrainingId", connection, transaction)
+                        maxIndex.Parameters.AddWithValue("@TrainingId", trainingId)
+                        ' Los días del plan usan 0-6; los del club van a continuación (la fecha real está en TrainingDate).
+                        dayIndex = Math.Max(7, Convert.ToInt32(maxIndex.ExecuteScalar(), CultureInfo.InvariantCulture) + 1)
+                    End Using
+
+                    Dim day As New TrainingDay With {
+                        .DayIndex = dayIndex,
+                        .TrainingDate = workout.WorkoutDate.Date,
+                        .Title = "Del club: " & workout.Title,
+                        .Focus = If(String.IsNullOrWhiteSpace(workout.Description), "Entrenamiento propuesto por el club", workout.Description),
+                        .IsRestDay = False,
+                        .EstimatedMinutes = ClubWorkoutService.EstimateMinutes(blocks),
+                        .Participants = 1,
+                        .ClubWorkoutId = workout.ClubWorkoutId
+                    }
+                    If day.Title.Length > 120 Then day.Title = day.Title.Substring(0, 120)
+                    If day.Focus.Length > 120 Then day.Focus = day.Focus.Substring(0, 120)
+                    Dim dayId = InsertDay(connection, transaction, trainingId, day)
+                    For Each block In blocks
+                        Dim blockId = InsertBlock(connection, transaction, dayId, block)
+                        For Each exercise In block.Exercises
+                            InsertExercise(connection, transaction, blockId, exercise)
+                        Next
+                    Next
+                    transaction.Commit()
+                    Return dayId
+                Catch
+                    transaction.Rollback()
+                    Throw
+                End Try
+            End Using
+        End Using
+    End Function
+
     Private Shared Function UserOwnsDay(userId As Integer, dayId As Integer) As Boolean
         Return Db.Scalar(Of Integer)(
             "SELECT COUNT(*) FROM dbo.TrainingDays d INNER JOIN dbo.Trainings t ON t.TrainingId = d.TrainingId " &
@@ -390,8 +483,8 @@ Public NotInheritable Class TrainingService
 
     Private Shared Function InsertDay(connection As SqlConnection, transaction As SqlTransaction, trainingId As Integer, day As TrainingDay) As Integer
         Using command As New SqlCommand(
-            "INSERT INTO dbo.TrainingDays (TrainingId, DayIndex, TrainingDate, Title, Focus, IsRestDay, EstimatedMinutes, Participants) " &
-            "VALUES (@TrainingId, @DayIndex, @TrainingDate, @Title, @Focus, @IsRestDay, @EstimatedMinutes, @Participants); " &
+            "INSERT INTO dbo.TrainingDays (TrainingId, DayIndex, TrainingDate, Title, Focus, IsRestDay, EstimatedMinutes, Participants, ClubWorkoutId) " &
+            "VALUES (@TrainingId, @DayIndex, @TrainingDate, @Title, @Focus, @IsRestDay, @EstimatedMinutes, @Participants, @ClubWorkoutId); " &
             "SELECT CAST(SCOPE_IDENTITY() AS INT);", connection, transaction)
             command.Parameters.AddWithValue("@TrainingId", trainingId)
             command.Parameters.AddWithValue("@DayIndex", day.DayIndex)
@@ -401,6 +494,7 @@ Public NotInheritable Class TrainingService
             command.Parameters.AddWithValue("@IsRestDay", day.IsRestDay)
             command.Parameters.AddWithValue("@EstimatedMinutes", Math.Max(0, day.EstimatedMinutes))
             command.Parameters.AddWithValue("@Participants", Math.Max(1, Math.Min(99, day.Participants)))
+            command.Parameters.AddWithValue("@ClubWorkoutId", If(day.ClubWorkoutId.HasValue, CObj(day.ClubWorkoutId.Value), DBNull.Value))
             Return Convert.ToInt32(command.ExecuteScalar(), CultureInfo.InvariantCulture)
         End Using
     End Function
@@ -443,7 +537,7 @@ Public NotInheritable Class TrainingService
 
     Private Shared Sub LoadDays(training As Training)
         training.Days.Clear()
-        Dim table = Db.Query(DaySelectSql & "WHERE d.TrainingId = @TrainingId ORDER BY d.DayIndex", Db.Param("@TrainingId", training.TrainingId))
+        Dim table = Db.Query(DaySelectSql & "WHERE d.TrainingId = @TrainingId ORDER BY d.TrainingDate, d.DayIndex", Db.Param("@TrainingId", training.TrainingId))
         For Each row As DataRow In table.Rows
             training.Days.Add(MapDay(row))
         Next
@@ -556,7 +650,8 @@ Public NotInheritable Class TrainingService
             .ExerciseCount = Db.IntValue(row, "ExerciseCount"),
             .CompletedSessionCount = Db.IntValue(row, "CompletedSessionCount"),
             .LastCompletedAt = Db.NullableDate(row, "LastCompletedAt"),
-            .LastDurationSeconds = Db.IntValue(row, "LastDurationSeconds")
+            .LastDurationSeconds = Db.IntValue(row, "LastDurationSeconds"),
+            .ClubWorkoutId = Db.NullableInt(row, "ClubWorkoutId")
         }
     End Function
 
