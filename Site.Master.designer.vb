@@ -23,6 +23,11 @@ Partial Public Class SiteMaster
     Protected WithEvents MainContent As Global.System.Web.UI.WebControls.ContentPlaceHolder
     Protected WithEvents phAppNav As Global.System.Web.UI.WebControls.PlaceHolder
     Protected WithEvents lnkLogout As Global.System.Web.UI.WebControls.LinkButton
+    '''<summary>
+    '''Control phGuestNav.
+    '''</summary>
+    Protected WithEvents phGuestNav As Global.System.Web.UI.WebControls.PlaceHolder
+
     Protected WithEvents phFooterLinks As Global.System.Web.UI.WebControls.PlaceHolder
     Protected WithEvents phTabbar As Global.System.Web.UI.WebControls.PlaceHolder
 End Class

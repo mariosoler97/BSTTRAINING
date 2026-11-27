@@ -120,6 +120,14 @@
                             </div>
                         </div>
                         </asp:PlaceHolder>
+
+                        <asp:PlaceHolder ID="phGuestNav" runat="server" Visible="false">
+                        <div class="guest-nav">
+                            <a class="guest-nav-link<%= NavClass("Guest") %>" href="<%: ResolveUrl("~/Guest.aspx") %>"><span class="gl-full">Entrenamientos</span><span class="gl-short">Entrenar</span></a>
+                            <a class="guest-nav-link<%= NavClass("Timer") %>" href="<%: ResolveUrl("~/Timer.aspx") %>"><span class="gl-full">Temporizador</span><span class="gl-short">Timer</span></a>
+                            <a class="btn btn-accent btn-sm" href="<%: ResolveUrl("~/Login.aspx") %>">Entrar</a>
+                        </div>
+                        </asp:PlaceHolder>
                     </div>
                 </nav>
             </header>

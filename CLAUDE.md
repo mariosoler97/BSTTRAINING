@@ -25,6 +25,7 @@ Idioma: interfaz y textos en **español**; código (clases, métodos, variables,
 * `Security/PasswordHasher.vb` (PBKDF2-SHA256) y `Security/CurrentUser.vb` (usuario autenticado, login/logout).
 * `Data/DatabaseInitializer.vb` + `Data/SeedExercises.vb`: creación de la BD, esquema y catálogo inicial de ejercicios.
 * `AppDates.vb`: utilidades de fechas (semanas lunes-domingo).
+* `Controls/WorkoutPlayer.ascx`: marcado del reproductor de sesión (compartido por `Day.aspx` y `Guest.aspx`).
 * `Scripts/app.js`, `Scripts/workout-player.js` (temporizador de sesión), `Scripts/interval-timer.js` (temporizador independiente): JavaScript propio. El resto de `Scripts/` y `packages/` son librerías de terceros.
 
 ## Base de datos y configuración
@@ -61,7 +62,8 @@ Antes de entregar, probar en bases de datos de prueba con autenticación de Wind
 
 ## Usuarios y privacidad
 
-* **Forms Authentication** (configurada en `Web.config`): todo requiere sesión salvo `Login.aspx`, `Register.aspx` y los recursos estáticos. `User.Identity.Name` es el `UserId`; usar `CurrentUser.Id` (páginas) o `CurrentUser.RequireId()` (PageMethods).
+* **Forms Authentication** (configurada en `Web.config`): todo requiere sesión salvo `Login.aspx`, `Register.aspx`, el modo invitado (`Guest.aspx`, `Timer.aspx`) y los recursos estáticos.
+* **Modo invitado** (`Site.Master`: `GuestPages`, `IsGuestMode`): sin sesión solo se puede usar el temporizador y los entrenamientos predefinidos de `Services/GuestWorkouts.vb`, construidos en memoria desde `SeedExercises` (sin BD). En modo invitado **nunca** se lee ni se guarda nada en la base de datos; `workout-player.js` con `guest: true` no llama a `CompleteWorkout`. Una página nueva para invitados se añade a `GuestPages` y a `<location>` en `Web.config`, y no debe usar `CurrentUser` ni la BD. `User.Identity.Name` es el `UserId`; usar `CurrentUser.Id` (páginas) o `CurrentUser.RequireId()` (PageMethods).
 * Contraseñas solo como hash PBKDF2 (`PasswordHasher`); nunca guardarlas ni registrarlas en claro.
 * Cada usuario **solo ve y modifica sus propios** planes, días y sesiones: toda consulta de `TrainingService` filtra por `userId`. Mantener este filtro en cualquier consulta nueva.
 * Tras registrarse, `Site.Master` obliga a completar los datos básicos (`Profile.aspx?welcome=1`) antes de usar la app.
@@ -70,7 +72,7 @@ Antes de entregar, probar en bases de datos de prueba con autenticación de Wind
 
 ## Funcionalidades (flujo de usuario)
 
-0. **Cuenta**: `Register.aspx` (email + contraseña) → `Profile.aspx` (datos básicos) → app. `Login.aspx` para entrar; "Salir" en la cabecera.
+0. **Cuenta**: `Register.aspx` (email + contraseña) → `Profile.aspx` (datos básicos) → app. `Login.aspx` para entrar; "Salir" en la cabecera. Desde `Login.aspx` también se entra **como invitado**: `Guest.aspx` (elegir entre 5 entrenamientos predefinidos y hacerlo con el reproductor) o `Timer.aspx`. Nada se guarda.
 
 1. **Inicio** (`Default.aspx`): botón principal "Crear entrenamientos de la próxima semana".
 2. **Asistente de creación** (`CreatePlan.aspx`):
