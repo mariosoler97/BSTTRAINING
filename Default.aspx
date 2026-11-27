@@ -1,0 +1,164 @@
+﻿<%@ Page Title="Inicio" Language="VB" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Default.aspx.vb" Inherits="TESTOPENCLAUDE._Default" %>
+
+<asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
+
+    <section class="hero">
+        <div class="hero-copy">
+            <span class="eyebrow">Entrenamiento funcional</span>
+            <h1>Tu fuerza se construye <span class="accent">una semana</span> a la vez.</h1>
+            <p class="hero-lead">
+                Planes de cinco días con calentamiento, fuerza, core y boxeo opcional. Elige tu material,
+                revisa los ejercicios y deja que BST Training prepare la próxima semana.
+            </p>
+            <div class="hero-actions">
+                <a class="btn btn-accent btn-lg" href="<%: ResolveUrl("~/CreatePlan.aspx") %>">Crear la próxima semana</a>
+                <a class="btn btn-ghost btn-lg" href="<%: ResolveUrl("~/Week.aspx") %>">Ver mi semana</a>
+            </div>
+        </div>
+
+        <aside class="hero-panel">
+            <asp:Panel ID="pnlNoPlan" runat="server" Visible="false">
+                <div>
+                    <span class="plan-kicker">Próxima semana</span>
+                    <h2 class="hero-plan-title">Todavía no hay plan</h2>
+                    <p class="hero-plan-sub">Crea tu primera semana en menos de un minuto. Nosotros nos encargamos de la estructura.</p>
+                </div>
+                <div class="hero-plan-actions">
+                    <a class="btn btn-accent btn-sm" href="<%: ResolveUrl("~/CreatePlan.aspx") %>">Empezar ahora</a>
+                </div>
+            </asp:Panel>
+
+            <asp:Panel ID="pnlPlan" runat="server" Visible="false">
+                <div>
+                    <span class="plan-kicker"><asp:Literal ID="litPlanKicker" runat="server" /></span>
+                    <h2 class="hero-plan-title"><asp:Literal ID="litPlanTitle" runat="server" /></h2>
+                    <p class="hero-plan-sub"><asp:Literal ID="litPlanRange" runat="server" /> · <asp:Literal ID="litPlanEquipment" runat="server" /></p>
+                </div>
+
+                <div>
+                    <div class="hero-progress-label">
+                        <span><asp:Literal ID="litPlanProgressLabel" runat="server" /></span>
+                        <strong><asp:Literal ID="litPlanProgressPercent" runat="server" /></strong>
+                    </div>
+                    <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<%= PlanProgressPercent %>">
+                        <div class="progress-bar" style="width: <%= PlanProgressPercent %>%"></div>
+                    </div>
+                </div>
+
+                <asp:Repeater ID="rptWeekStrip" runat="server">
+                    <HeaderTemplate><div class="week-strip"></HeaderTemplate>
+                    <ItemTemplate>
+                        <a class="<%#: Eval("StripCss") %>" href="<%# Eval("DayUrl") %>" title="<%#: Eval("Title") %>">
+                            <span><%#: Eval("DayShort") %></span>
+                            <span class="strip-date"><%# Eval("DateNumber") %></span>
+                            <span><%#: Eval("StatusLabel") %></span>
+                        </a>
+                    </ItemTemplate>
+                    <FooterTemplate></div></FooterTemplate>
+                </asp:Repeater>
+
+                <div class="hero-plan-actions">
+                    <asp:HyperLink ID="lnkPlan" runat="server" CssClass="btn btn-accent btn-sm" Text="Ver semana" />
+                    <asp:HyperLink ID="lnkContinue" runat="server" CssClass="btn btn-ghost btn-sm" Text="Continuar" />
+                </div>
+            </asp:Panel>
+        </aside>
+    </section>
+
+    <section class="stats-grid" aria-label="Resumen de actividad">
+        <article class="stat-card">
+            <span class="stat-icon">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="4.5" width="15" height="15" rx="3"></rect><path d="m8.5 12 2.2 2.2 4.8-4.8"></path></svg>
+            </span>
+            <span class="stat-value"><asp:Literal ID="litStatSessions" runat="server" /></span>
+            <span class="stat-label">Sesiones completadas</span>
+        </article>
+        <article class="stat-card">
+            <span class="stat-icon">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 7.5V12l3 2"></path></svg>
+            </span>
+            <span class="stat-value"><asp:Literal ID="litStatMinutes" runat="server" /></span>
+            <span class="stat-label">Minutos acumulados</span>
+        </article>
+        <article class="stat-card">
+            <span class="stat-icon">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"></rect><path d="M3.5 9h17M8 3v4M16 3v4"></path><path d="M8 13h2M14 13h2M8 16.5h2M14 16.5h2"></path></svg>
+            </span>
+            <span class="stat-value"><asp:Literal ID="litStatMonth" runat="server" /></span>
+            <span class="stat-label">Sesiones este mes</span>
+        </article>
+        <article class="stat-card">
+            <span class="stat-icon">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 7-8"></path><path d="M14 7h6v6"></path></svg>
+            </span>
+            <span class="stat-value"><asp:Literal ID="litStatStreak" runat="server" /></span>
+            <span class="stat-label">Días de racha</span>
+        </article>
+    </section>
+
+    <div class="dashboard-grid">
+        <section class="panel">
+            <div class="panel-head">
+                <div>
+                    <h2>Últimos entrenamientos</h2>
+                    <p>Tu historial reciente, siempre a mano.</p>
+                </div>
+                <a class="link-btn" href="<%: ResolveUrl("~/Calendar.aspx#historial") %>">Ver historial</a>
+            </div>
+
+            <asp:Repeater ID="rptRecent" runat="server">
+                <HeaderTemplate><div class="activity-list"></HeaderTemplate>
+                <ItemTemplate>
+                    <a class="activity-row" href="<%# Eval("DayUrl") %>">
+                        <span class="activity-date">
+                            <span class="num"><%# Eval("DateNumber") %></span>
+                            <%#: Eval("MonthShort") %>
+                        </span>
+                        <span class="activity-main">
+                            <h3><%#: Eval("Title") %></h3>
+                            <p><%#: Eval("Focus") %> · <%#: Eval("DurationText") %> · <%#: Eval("SetsText") %></p>
+                        </span>
+                        <span class="activity-meta"><%#: Eval("CompletedTimeText") %></span>
+                    </a>
+                </ItemTemplate>
+                <FooterTemplate></div></FooterTemplate>
+            </asp:Repeater>
+
+            <asp:Panel ID="pnlNoRecent" runat="server" Visible="false">
+                <div class="empty-state">
+                    <div class="empty-icon">
+                        <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 7.5V12l3 2"></path></svg>
+                    </div>
+                    <h2>Aún no hay sesiones</h2>
+                    <p>Cuando completes tu primer entrenamiento aparecerá aquí y en el calendario.</p>
+                </div>
+            </asp:Panel>
+        </section>
+
+        <aside class="panel">
+            <div class="panel-head">
+                <div>
+                    <h2>Cómo funciona</h2>
+                    <p>Tres pasos y listo.</p>
+                </div>
+            </div>
+            <div class="summary-list">
+                <div class="summary-row">
+                    <span><strong>01</strong> · Elige tu material</span>
+                </div>
+                <div class="summary-row">
+                    <span><strong>02</strong> · Revisa los ejercicios</span>
+                </div>
+                <div class="summary-row">
+                    <span><strong>03</strong> · Entrena con temporizador</span>
+                </div>
+            </div>
+            <p class="fine-print">
+                Cada día incluye calentamiento y bloques de fuerza, metabólico, core o boxeo.
+                Puedes repetir una sesión tantas veces como quieras.
+            </p>
+            <a class="btn btn-outline-accent btn-block" href="<%: ResolveUrl("~/CreatePlan.aspx") %>">Preparar nueva semana</a>
+        </aside>
+    </div>
+
+</asp:Content>

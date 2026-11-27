@@ -1,0 +1,515 @@
+﻿(function () {
+    "use strict";
+
+    // Temporizador por intervalos: preparación → (trabajo → descanso) × rondas → fin.
+    // No hay descanso después de la última ronda. Todo ocurre en el cliente.
+
+    var STORAGE_KEY = "forja_interval_timer";
+    var DEFAULTS = { prep: 10, work: 40, rounds: 8, rest: 20 };
+    var MAX_DOTS = 20;
+
+    var page = document.querySelector(".timer-settings");
+    var player = document.getElementById("intervalPlayer");
+    if (!page || !player) { return; }
+
+    var settingEls = {};
+    Array.prototype.forEach.call(document.querySelectorAll(".timer-setting"), function (el) {
+        settingEls[el.getAttribute("data-setting")] = el;
+    });
+
+    var startBtn = document.getElementById("itStart");
+    var totalEl = document.getElementById("itTotal");
+    var summaryEl = document.getElementById("itSummary");
+
+    var mainEl = document.getElementById("itMain");
+    var phaseEl = document.getElementById("itPhase");
+    var timerEl = document.getElementById("itTimer");
+    var phaseBar = document.getElementById("itPhaseBar");
+    var roundEl = document.getElementById("itRound");
+    var dotsEl = document.getElementById("itDots");
+    var nextEl = document.getElementById("itNext");
+    var elapsedEl = document.getElementById("itElapsed");
+    var remainingEl = document.getElementById("itRemaining");
+    var progressBar = document.getElementById("itProgressBar");
+    var pauseBtn = document.getElementById("itPause");
+    var skipBtn = document.getElementById("itSkip");
+    var stopBtn = document.getElementById("itStop");
+    var restartBtn = document.getElementById("itRestart");
+    var closeBtn = document.getElementById("itClose");
+
+    var config = loadConfig();
+
+    // ------------------------------------------------------------ Configuración
+
+    function loadConfig() {
+        var result = { prep: DEFAULTS.prep, work: DEFAULTS.work, rounds: DEFAULTS.rounds, rest: DEFAULTS.rest };
+        try {
+            var raw = window.localStorage.getItem(STORAGE_KEY);
+            if (raw) {
+                var saved = JSON.parse(raw);
+                Object.keys(result).forEach(function (key) {
+                    if (typeof saved[key] === "number" && isFinite(saved[key])) { result[key] = saved[key]; }
+                });
+            }
+        } catch (ignore) { /* almacenamiento opcional */ }
+        Object.keys(result).forEach(function (key) { result[key] = clamp(key, result[key]); });
+        return result;
+    }
+
+    function saveConfig() {
+        try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(config)); } catch (ignore) { /* opcional */ }
+    }
+
+    function limits(key) {
+        var el = settingEls[key];
+        return { min: parseInt(el.getAttribute("data-min"), 10), max: parseInt(el.getAttribute("data-max"), 10) };
+    }
+
+    function clamp(key, value) {
+        var l = limits(key);
+        return Math.max(l.min, Math.min(l.max, Math.round(value)));
+    }
+
+    // Paso variable: fino con valores pequeños y grueso con valores grandes.
+    function stepFor(key, value, dir) {
+        if (key === "rounds") { return 1; }
+        var probe = dir > 0 ? value : value - 1;
+        if (probe < 60) { return 5; }
+        if (probe < 300) { return 15; }
+        return 30;
+    }
+
+    function changeSetting(key, dir) {
+        var current = config[key];
+        var step = stepFor(key, current, dir);
+        var next = current + dir * step;
+        // Alinea al múltiplo del paso para que los valores sean "redondos".
+        if (key !== "rounds") { next = dir > 0 ? Math.floor(next / step) * step : Math.ceil(next / step) * step; }
+        next = clamp(key, next);
+        if (next === current) { return false; }
+        config[key] = next;
+        renderConfig();
+        saveConfig();
+        return true;
+    }
+
+    function renderConfig() {
+        Object.keys(settingEls).forEach(function (key) {
+            var el = settingEls[key];
+            var value = config[key];
+            el.querySelector(".timer-value").textContent = el.getAttribute("data-format") === "count" ? String(value) : formatClock(value);
+            var l = limits(key);
+            el.querySelector('[data-dir="-1"]').disabled = value <= l.min;
+            el.querySelector('[data-dir="1"]').disabled = value >= l.max;
+        });
+
+        Array.prototype.forEach.call(document.querySelectorAll(".timer-preset"), function (btn) {
+            var match = ["prep", "work", "rounds", "rest"].every(function (key) {
+                return parseInt(btn.getAttribute("data-" + key), 10) === config[key];
+            });
+            btn.classList.toggle("is-active", match);
+        });
+
+        totalEl.textContent = formatClock(totalSeconds(config));
+        var rows = [
+            ["Preparación", config.prep > 0 ? formatClock(config.prep) : "Sin preparación"],
+            ["Trabajo", config.rounds + " × " + formatClock(config.work)],
+            ["Descanso", config.rest > 0 && config.rounds > 1 ? (config.rounds - 1) + " × " + formatClock(config.rest) : "Sin descanso"]
+        ];
+        summaryEl.innerHTML = rows.map(function (row) {
+            return '<li class="summary-row"><span>' + row[0] + "</span><strong>" + row[1] + "</strong></li>";
+        }).join("");
+    }
+
+    function totalSeconds(c) {
+        return c.prep + c.work * c.rounds + c.rest * Math.max(0, c.rounds - 1);
+    }
+
+    // Mantener pulsado para repetir.
+    Array.prototype.forEach.call(document.querySelectorAll(".timer-step"), function (btn) {
+        var key = btn.closest(".timer-setting").getAttribute("data-setting");
+        var dir = parseInt(btn.getAttribute("data-dir"), 10);
+        var holdTimer = null;
+        var repeatTimer = null;
+
+        function stopRepeat() {
+            window.clearTimeout(holdTimer);
+            window.clearInterval(repeatTimer);
+            holdTimer = repeatTimer = null;
+        }
+
+        btn.addEventListener("pointerdown", function (e) {
+            if (e.button !== undefined && e.button !== 0) { return; }
+            changeSetting(key, dir);
+            stopRepeat();
+            holdTimer = window.setTimeout(function () {
+                repeatTimer = window.setInterval(function () {
+                    if (!changeSetting(key, dir)) { stopRepeat(); }
+                }, 90);
+            }, 420);
+        });
+        ["pointerup", "pointerleave", "pointercancel"].forEach(function (name) { btn.addEventListener(name, stopRepeat); });
+        btn.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+
+        // Con ratón/táctil el cambio ya se hizo en pointerdown; un "click" de teclado
+        // (Enter/Espacio) llega con detail = 0 y es el único que se procesa aquí.
+        btn.addEventListener("click", function (e) {
+            e.preventDefault();
+            if (e.detail === 0) { changeSetting(key, dir); }
+        });
+    });
+
+    Array.prototype.forEach.call(document.querySelectorAll(".timer-preset"), function (btn) {
+        btn.addEventListener("click", function () {
+            ["prep", "work", "rounds", "rest"].forEach(function (key) {
+                config[key] = clamp(key, parseInt(btn.getAttribute("data-" + key), 10));
+            });
+            renderConfig();
+            saveConfig();
+        });
+    });
+
+    // ------------------------------------------------------------ Audio, vibración y pantalla
+
+    var audioContext = null;
+    var wakeLock = null;
+
+    function initAudio() {
+        try {
+            if (!audioContext) {
+                var Ctx = window.AudioContext || window.webkitAudioContext;
+                if (Ctx) { audioContext = new Ctx(); }
+            }
+            if (audioContext && audioContext.state === "suspended") { audioContext.resume(); }
+        } catch (ignore) { /* el audio es opcional */ }
+    }
+
+    function beep(frequency, duration, volume, delay) {
+        if (!audioContext) { return; }
+        try {
+            var oscillator = audioContext.createOscillator();
+            var gain = audioContext.createGain();
+            var start = audioContext.currentTime + (delay || 0) / 1000;
+            oscillator.type = "sine";
+            oscillator.frequency.value = frequency;
+            gain.gain.setValueAtTime(volume || 0.08, start);
+            gain.gain.exponentialRampToValueAtTime(0.0001, start + duration / 1000);
+            oscillator.connect(gain);
+            gain.connect(audioContext.destination);
+            oscillator.start(start);
+            oscillator.stop(start + duration / 1000 + 0.02);
+        } catch (ignore) { /* sin audio */ }
+    }
+
+    function vibrate(pattern) {
+        if (navigator.vibrate) {
+            try { navigator.vibrate(pattern); } catch (ignore) { /* opcional */ }
+        }
+    }
+
+    function requestWakeLock() {
+        if (!("wakeLock" in navigator) || wakeLock) { return; }
+        try {
+            navigator.wakeLock.request("screen").then(function (lock) {
+                wakeLock = lock;
+                lock.addEventListener("release", function () { wakeLock = null; });
+            }).catch(function () { });
+        } catch (ignore) { /* opcional */ }
+    }
+
+    function releaseWakeLock() {
+        if (wakeLock) {
+            try { wakeLock.release(); } catch (ignore) { /* opcional */ }
+            wakeLock = null;
+        }
+    }
+
+    // ------------------------------------------------------------ Ejecución
+
+    var phases = [];
+    var phaseIndex = 0;
+    var phaseEndAt = 0;        // marca temporal (ms) en que termina la fase actual
+    var pausedRemainingMs = 0; // tiempo restante de la fase al pausar
+    var paused = false;
+    var finished = false;
+    var running = false;
+    var tickId = null;
+    var lastWholeSecond = null;
+    var totalMs = 0;
+    var run = null;            // copia de la configuración usada en esta ejecución
+
+    var PHASE_INFO = {
+        prep: { label: "Preparación", css: "is-prep" },
+        work: { label: "Trabajo", css: "is-work" },
+        rest: { label: "Descanso", css: "is-rest" }
+    };
+
+    function buildPhases(c) {
+        var list = [];
+        if (c.prep > 0) { list.push({ type: "prep", seconds: c.prep, round: 0 }); }
+        for (var round = 1; round <= c.rounds; round++) {
+            list.push({ type: "work", seconds: c.work, round: round });
+            if (round < c.rounds && c.rest > 0) { list.push({ type: "rest", seconds: c.rest, round: round }); }
+        }
+        return list;
+    }
+
+    function start() {
+        initAudio();
+        run = { prep: config.prep, work: config.work, rounds: config.rounds, rest: config.rest };
+        phases = buildPhases(run);
+        totalMs = totalSeconds(run) * 1000;
+        phaseIndex = 0;
+        paused = false;
+        finished = false;
+        running = true;
+        player.hidden = false;
+        player.setAttribute("aria-hidden", "false");
+        document.body.style.overflow = "hidden";
+        mainEl.classList.remove("is-done");
+        pauseBtn.classList.remove("is-hidden");
+        skipBtn.classList.remove("is-hidden");
+        stopBtn.classList.remove("is-hidden");
+        restartBtn.classList.add("is-hidden");
+        pauseBtn.textContent = "Pausar";
+        requestWakeLock();
+        renderDots();
+        enterPhase(Date.now());
+        window.clearInterval(tickId);
+        tickId = window.setInterval(tick, 100);
+    }
+
+    function enterPhase(startAt) {
+        var phase = phases[phaseIndex];
+        phaseEndAt = startAt + phase.seconds * 1000;
+        lastWholeSecond = null;
+
+        var info = PHASE_INFO[phase.type];
+        phaseEl.textContent = info.label;
+        phaseEl.className = "wp-phase " + info.css;
+        timerEl.className = "wp-timer " + info.css;
+        phaseBar.className = "it-phase-bar " + info.css;
+        player.setAttribute("data-phase", phase.type);
+
+        if (phase.type === "prep") {
+            roundEl.textContent = run.rounds + (run.rounds === 1 ? " ronda" : " rondas") + " · prepárate";
+        } else {
+            roundEl.textContent = "Ronda " + phase.round + " de " + run.rounds;
+        }
+
+        var next = phases[phaseIndex + 1];
+        if (!next) {
+            nextEl.innerHTML = "Última fase";
+        } else {
+            nextEl.innerHTML = "Siguiente: <strong>" + PHASE_INFO[next.type].label.toLowerCase() + " · " + formatClock(next.seconds) + "</strong>";
+        }
+
+        updateDots();
+        render(Date.now());
+    }
+
+    function cueForPhase(type) {
+        if (type === "work") {
+            beep(880, 420, 0.1);
+            vibrate([180]);
+        } else if (type === "rest") {
+            beep(440, 420, 0.09);
+            vibrate([90, 60, 90]);
+        }
+    }
+
+    function tick() {
+        if (!running || paused || finished) { return; }
+        var now = Date.now();
+
+        // Si la pestaña estuvo en segundo plano, puede haber pasado más de una fase.
+        var changed = false;
+        while (now >= phaseEndAt) {
+            var endedAt = phaseEndAt;
+            if (phaseIndex >= phases.length - 1) {
+                finish();
+                return;
+            }
+            phaseIndex++;
+            enterPhase(endedAt);
+            changed = true;
+        }
+        if (changed) { cueForPhase(phases[phaseIndex].type); }
+
+        render(now);
+    }
+
+    function render(now) {
+        var remainingMs = paused ? pausedRemainingMs : Math.max(0, phaseEndAt - now);
+        var phase = phases[phaseIndex];
+        var whole = Math.ceil(remainingMs / 1000);
+        timerEl.textContent = formatClock(whole);
+
+        // Aviso en los 3 últimos segundos de la fase.
+        if (!paused && whole !== lastWholeSecond) {
+            if (lastWholeSecond !== null && whole > 0 && whole <= 3) { beep(660, 130, 0.07); }
+            lastWholeSecond = whole;
+        }
+
+        var phaseMs = phase.seconds * 1000;
+        phaseBar.style.width = (phaseMs > 0 ? (1 - remainingMs / phaseMs) * 100 : 100).toFixed(2) + "%";
+
+        var doneMs = 0;
+        for (var i = 0; i < phaseIndex; i++) { doneMs += phases[i].seconds * 1000; }
+        doneMs += phaseMs - remainingMs;
+        updateOverall(doneMs);
+    }
+
+    function updateOverall(doneMs) {
+        var pct = totalMs > 0 ? Math.min(100, doneMs / totalMs * 100) : 100;
+        progressBar.style.width = pct.toFixed(2) + "%";
+        elapsedEl.textContent = formatClock(Math.floor(doneMs / 1000)) + " transcurrido";
+        remainingEl.textContent = formatClock(Math.ceil(Math.max(0, totalMs - doneMs) / 1000)) + " restante";
+    }
+
+    function renderDots() {
+        dotsEl.innerHTML = "";
+        dotsEl.hidden = run.rounds > MAX_DOTS;
+        if (dotsEl.hidden) { return; }
+        for (var i = 1; i <= run.rounds; i++) {
+            var dot = document.createElement("span");
+            dot.className = "wp-dot";
+            dotsEl.appendChild(dot);
+        }
+    }
+
+    function updateDots() {
+        if (dotsEl.hidden) { return; }
+        var phase = phases[phaseIndex];
+        Array.prototype.forEach.call(dotsEl.children, function (dot, index) {
+            var round = index + 1;
+            var done = round < phase.round || (phase.type === "rest" && round === phase.round);
+            dot.classList.toggle("is-done", done);
+            dot.classList.toggle("is-current", phase.type === "work" && round === phase.round);
+        });
+    }
+
+    function togglePause() {
+        if (!running || finished) { return; }
+        if (paused) {
+            paused = false;
+            phaseEndAt = Date.now() + pausedRemainingMs;
+            pauseBtn.textContent = "Pausar";
+            player.classList.remove("is-paused");
+            requestWakeLock();
+        } else {
+            paused = true;
+            pausedRemainingMs = Math.max(0, phaseEndAt - Date.now());
+            pauseBtn.textContent = "Reanudar";
+            player.classList.add("is-paused");
+        }
+        render(Date.now());
+    }
+
+    function skipPhase() {
+        if (!running || finished) { return; }
+        if (phaseIndex >= phases.length - 1) {
+            finish();
+            return;
+        }
+        phaseIndex++;
+        enterPhase(Date.now());
+        if (paused) { pausedRemainingMs = phases[phaseIndex].seconds * 1000; render(Date.now()); }
+        cueForPhase(phases[phaseIndex].type);
+    }
+
+    function finish() {
+        finished = true;
+        paused = false;
+        player.classList.remove("is-paused");
+        window.clearInterval(tickId);
+        tickId = null;
+        releaseWakeLock();
+
+        phaseEl.textContent = "Completado";
+        phaseEl.className = "wp-phase is-done";
+        timerEl.className = "wp-timer";
+        timerEl.textContent = formatClock(0);
+        phaseBar.style.width = "100%";
+        mainEl.classList.add("is-done");
+        roundEl.textContent = run.rounds + (run.rounds === 1 ? " ronda completada" : " rondas completadas");
+        nextEl.textContent = "Buen trabajo.";
+        Array.prototype.forEach.call(dotsEl.children, function (dot) {
+            dot.classList.add("is-done");
+            dot.classList.remove("is-current");
+        });
+        updateOverall(totalMs);
+
+        pauseBtn.classList.add("is-hidden");
+        skipBtn.classList.add("is-hidden");
+        stopBtn.classList.add("is-hidden");
+        restartBtn.classList.remove("is-hidden");
+
+        beep(880, 180, 0.09);
+        beep(1100, 180, 0.09, 220);
+        beep(1320, 380, 0.1, 440);
+        vibrate([120, 80, 120, 80, 260]);
+    }
+
+    function close() {
+        running = false;
+        finished = false;
+        paused = false;
+        window.clearInterval(tickId);
+        tickId = null;
+        releaseWakeLock();
+        player.hidden = true;
+        player.setAttribute("aria-hidden", "true");
+        player.classList.remove("is-paused");
+        document.body.style.overflow = "";
+        startBtn.focus();
+    }
+
+    function confirmClose() {
+        if (running && !finished && !window.confirm("¿Parar el temporizador?")) { return; }
+        close();
+    }
+
+    startBtn.addEventListener("click", function (e) { e.preventDefault(); start(); });
+    pauseBtn.addEventListener("click", togglePause);
+    skipBtn.addEventListener("click", skipPhase);
+    stopBtn.addEventListener("click", confirmClose);
+    closeBtn.addEventListener("click", confirmClose);
+    restartBtn.addEventListener("click", start);
+
+    document.addEventListener("keydown", function (e) {
+        if (player.hidden) { return; }
+        if (e.key === " " || e.key === "Spacebar") {
+            e.preventDefault();
+            togglePause();
+        } else if (e.key === "Escape") {
+            e.preventDefault();
+            confirmClose();
+        }
+    });
+
+    // El bloqueo de pantalla se pierde al cambiar de pestaña; se vuelve a pedir al volver.
+    document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState === "visible" && running && !paused && !finished) {
+            requestWakeLock();
+            tick();
+        }
+    });
+
+    // ------------------------------------------------------------ Utilidades
+
+    function formatClock(totalSecondsValue) {
+        var s = Math.max(0, Math.round(totalSecondsValue));
+        var hours = Math.floor(s / 3600);
+        var minutes = Math.floor((s % 3600) / 60);
+        var seconds = s % 60;
+        if (hours > 0) { return hours + ":" + pad(minutes) + ":" + pad(seconds); }
+        return minutes + ":" + pad(seconds);
+    }
+
+    function pad(value) {
+        return value < 10 ? "0" + value : String(value);
+    }
+
+    renderConfig();
+})();

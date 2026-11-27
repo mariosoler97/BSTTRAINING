@@ -1,0 +1,625 @@
+﻿Imports System.Globalization
+Imports System.Linq
+
+Public Class EquipmentOption
+    Public Property EquipmentId As Integer
+    Public Property Name As String
+    Public Property Mask As Integer
+    Public Property Description As String
+    Public Property SortOrder As Integer
+    Public Property IsActive As Boolean = True
+    Public Property ExerciseCount As Integer
+
+    ''' <summary>Icono SVG del material (los cinco iniciales tienen el suyo; el resto, uno genérico).</summary>
+    Public ReadOnly Property IconSvg As String
+        Get
+            Dim path As String
+            Select Case Mask
+                Case EquipmentInfo.Mancuernas
+                    path = "<path d=""M4 9v6M7 6.5v11M17 6.5v11M20 9v6M7 12h10""></path>"
+                Case EquipmentInfo.Banca
+                    path = "<path d=""M3 10.5h18M5.5 10.5V7M18.5 10.5V7M6.5 10.5V18M17.5 10.5V18M6.5 14.5h11""></path>"
+                Case EquipmentInfo.Cajon
+                    path = "<path d=""M12 3 4 7v10l8 4 8-4V7z""></path><path d=""M4 7l8 4 8-4M12 11v10""></path>"
+                Case EquipmentInfo.Comba
+                    path = "<path d=""M8 5c0 9 1.6 12 4 12s4-3 4-12""></path><rect x=""6"" y=""2.5"" width=""4"" height=""5"" rx=""1.6""></rect><rect x=""14"" y=""2.5"" width=""4"" height=""5"" rx=""1.6""></rect>"
+                Case EquipmentInfo.Barra
+                    path = "<path d=""M2.5 9v6M5.5 6.5v11M18.5 6.5v11M21.5 9v6M5.5 12h13""></path>"
+                Case Else
+                    path = "<rect x=""4"" y=""7"" width=""16"" height=""12"" rx=""2""></rect><path d=""M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M4 12h16""></path>"
+            End Select
+            Return "<svg viewBox=""0 0 24 24"" width=""22"" height=""22"" fill=""none"" stroke=""currentColor"" stroke-width=""1.7"" stroke-linecap=""round"" stroke-linejoin=""round"" aria-hidden=""true"">" & path & "</svg>"
+        End Get
+    End Property
+
+    Public ReadOnly Property StatusText As String
+        Get
+            Return If(IsActive, "Activo", "Inactivo")
+        End Get
+    End Property
+
+    Public ReadOnly Property UsageText As String
+        Get
+            If ExerciseCount = 0 Then Return "Ningún ejercicio activo lo usa"
+            If ExerciseCount = 1 Then Return "1 ejercicio activo lo usa"
+            Return ExerciseCount.ToString(Globalization.CultureInfo.InvariantCulture) & " ejercicios activos lo usan"
+        End Get
+    End Property
+End Class
+
+''' <summary>
+''' Material disponible. Los tipos viven en dbo.Equipment (los gestiona el administrador);
+''' cada uno tiene un bit (Mask) que se combina en Exercises.EquipmentMask y Trainings.EquipmentMask.
+''' Un ejercicio está disponible si todo su material está entre el seleccionado.
+''' </summary>
+Public NotInheritable Class EquipmentInfo
+
+    Public Const Mancuernas As Integer = 1
+    Public Const Banca As Integer = 2
+    Public Const Cajon As Integer = 4
+    Public Const Comba As Integer = 8
+    Public Const Barra As Integer = 16
+
+    ''' <summary>Material inicial que se crea en dbo.Equipment si no existe.</summary>
+    Public Shared Function Defaults() As List(Of EquipmentOption)
+        Return New List(Of EquipmentOption) From {
+            New EquipmentOption With {.Name = "Mancuernas", .Mask = Mancuernas, .SortOrder = 10, .Description = "Goblet, zancadas, remo, press y trabajo metabólico."},
+            New EquipmentOption With {.Name = "Banca", .Mask = Banca, .SortOrder = 20, .Description = "Press, aperturas, fondos, step y apoyo para búlgaras."},
+            New EquipmentOption With {.Name = "Cajón pliométrico", .Mask = Cajon, .SortOrder = 30, .Description = "Saltos, step-ups, flexiones declinadas y potencia."},
+            New EquipmentOption With {.Name = "Comba", .Mask = Comba, .SortOrder = 40, .Description = "Calentamiento, dobles, ritmo y trabajo de boxeo."},
+            New EquipmentOption With {.Name = "Barra", .Mask = Barra, .SortOrder = 50, .Description = "Fuerza, remo, press, peso muerto y potencia."}
+        }
+    End Function
+
+    ''' <summary>Todo el material (también el inactivo, para poder nombrarlo en planes antiguos).</summary>
+    Public Shared Function All() As List(Of EquipmentOption)
+        Return EquipmentService.GetAll()
+    End Function
+
+    ''' <summary>Material que se ofrece al crear un plan.</summary>
+    Public Shared Function Active() As List(Of EquipmentOption)
+        Return All().Where(Function(e) e.IsActive).ToList()
+    End Function
+
+    Public Shared Function Names(mask As Integer) As List(Of String)
+        Dim result As New List(Of String)
+        For Each item In All()
+            If item.Mask <> 0 AndAlso (mask And item.Mask) = item.Mask Then result.Add(item.Name)
+        Next
+        Return result
+    End Function
+
+    Public Shared Function Text(mask As Integer) As String
+        Dim items = Names(mask)
+        If items.Count = 0 Then Return "Peso corporal"
+        Return String.Join(" · ", items)
+    End Function
+
+End Class
+
+''' <summary>Tipo de ejercicio que entiende el generador de planes (categoría + zona).</summary>
+Public Class ExerciseTypeOption
+    Public Property Key As String
+    Public Property Category As String
+    Public Property FocusArea As String
+    Public Property Label As String
+    Public Property IsWarmup As Boolean
+    Public Property IsBoxing As Boolean
+End Class
+
+''' <summary>
+''' Tipos de ejercicio cerrados: WorkoutGenerator reparte los ejercicios por estas categorías,
+''' así que el administrador elige uno de ellos en vez de escribir texto libre.
+''' </summary>
+Public NotInheritable Class ExerciseTypes
+
+    Public Shared ReadOnly All As New List(Of ExerciseTypeOption) From {
+        New ExerciseTypeOption With {.Key = "warmup", .Category = "Calentamiento", .FocusArea = "Calentamiento", .Label = "Calentamiento", .IsWarmup = True},
+        New ExerciseTypeOption With {.Key = "lower", .Category = "Fuerza", .FocusArea = "Tren inferior", .Label = "Fuerza · Tren inferior"},
+        New ExerciseTypeOption With {.Key = "upper", .Category = "Fuerza", .FocusArea = "Tren superior", .Label = "Fuerza · Tren superior"},
+        New ExerciseTypeOption With {.Key = "conditioning", .Category = "Metabolico", .FocusArea = "Acondicionamiento", .Label = "Metabólico · Acondicionamiento"},
+        New ExerciseTypeOption With {.Key = "fullbody", .Category = "Metabolico", .FocusArea = "Full body", .Label = "Metabólico · Full body"},
+        New ExerciseTypeOption With {.Key = "core", .Category = "Core", .FocusArea = "Core", .Label = "Core"},
+        New ExerciseTypeOption With {.Key = "boxing", .Category = "Boxeo", .FocusArea = "Boxeo", .Label = "Boxeo", .IsBoxing = True}
+    }
+
+    Public Shared Function Find(key As String) As ExerciseTypeOption
+        Return All.FirstOrDefault(Function(t) String.Equals(t.Key, key, StringComparison.OrdinalIgnoreCase))
+    End Function
+
+    Public Shared Function KeyFor(category As String, focusArea As String) As String
+        Dim match = All.FirstOrDefault(Function(t) String.Equals(t.Category, category, StringComparison.OrdinalIgnoreCase) AndAlso
+                                                    String.Equals(t.FocusArea, focusArea, StringComparison.OrdinalIgnoreCase))
+        If match Is Nothing Then match = All.FirstOrDefault(Function(t) String.Equals(t.Category, category, StringComparison.OrdinalIgnoreCase))
+        Return If(match Is Nothing, "", match.Key)
+    End Function
+
+    Public Shared Function LabelFor(category As String, focusArea As String) As String
+        Dim found = Find(KeyFor(category, focusArea))
+        Return If(found Is Nothing, category & " · " & focusArea, found.Label)
+    End Function
+
+    ''' <summary>Nombre legible de una categoría (Metabolico → Metabólico).</summary>
+    Public Shared Function CategoryText(category As String) As String
+        If String.Equals(category, "Metabolico", StringComparison.OrdinalIgnoreCase) Then Return "Metabólico"
+        Return If(category, "")
+    End Function
+
+End Class
+
+Public Class ExerciseCatalogItem
+    Public Property ExerciseId As Integer
+    Public Property Name As String
+    Public Property Description As String
+    Public Property Category As String
+    Public Property FocusArea As String
+    Public Property EquipmentMask As Integer
+    Public Property MetricType As String
+    Public Property DefaultSets As Integer
+    Public Property DefaultReps As Integer?
+    Public Property DefaultSeconds As Integer?
+    Public Property DefaultRestSeconds As Integer
+    Public Property IsWarmup As Boolean
+    Public Property IsBoxing As Boolean
+    Public Property Difficulty As Integer
+    Public Property Instructions As String
+    Public Property IsActive As Boolean
+    Public Property SeedKey As String
+    Public Property UpdatedAt As DateTime?
+    Public Property TimesUsed As Integer
+
+    ''' <summary>True si viene del catálogo inicial (SeedExercises).</summary>
+    Public ReadOnly Property IsSeeded As Boolean
+        Get
+            Return Not String.IsNullOrEmpty(SeedKey)
+        End Get
+    End Property
+
+    Public ReadOnly Property TypeLabel As String
+        Get
+            Return ExerciseTypes.LabelFor(Category, FocusArea)
+        End Get
+    End Property
+
+    Public ReadOnly Property UsageText As String
+        Get
+            If TimesUsed = 0 Then Return "aún no está en ningún plan"
+            If TimesUsed = 1 Then Return "en 1 plan"
+            Return "en " & TimesUsed.ToString(CultureInfo.InvariantCulture) & " planes"
+        End Get
+    End Property
+
+    Public ReadOnly Property OriginText As String
+        Get
+            If Not IsSeeded Then Return "Creado por admin"
+            If UpdatedAt.HasValue Then Return "Catálogo · editado"
+            Return "Catálogo"
+        End Get
+    End Property
+
+    Public ReadOnly Property EquipmentText As String
+        Get
+            Return EquipmentInfo.Text(EquipmentMask)
+        End Get
+    End Property
+
+    Public ReadOnly Property MetricLabel As String
+        Get
+            Return If(String.Equals(MetricType, "time", StringComparison.OrdinalIgnoreCase), "Tiempo", "Repeticiones")
+        End Get
+    End Property
+
+    Public ReadOnly Property Prescription As String
+        Get
+            Dim sets = If(DefaultSets > 0, DefaultSets, 3)
+            If String.Equals(MetricType, "time", StringComparison.OrdinalIgnoreCase) Then
+                Dim secs = If(DefaultSeconds.GetValueOrDefault() > 0, DefaultSeconds.GetValueOrDefault(), 30)
+                Return If(sets > 1, sets.ToString(CultureInfo.InvariantCulture) & " × " & AppDates.FormatSeconds(secs), AppDates.FormatSeconds(secs))
+            End If
+            Dim reps = If(DefaultReps.GetValueOrDefault() > 0, DefaultReps.GetValueOrDefault(), 10)
+            Return If(sets > 1, sets.ToString(CultureInfo.InvariantCulture) & " × " & reps.ToString(CultureInfo.InvariantCulture) & " reps", reps.ToString(CultureInfo.InvariantCulture) & " reps")
+        End Get
+    End Property
+
+    Public ReadOnly Property DisplayText As String
+        Get
+            Dim parts As New List(Of String) From {Name}
+            If EquipmentMask <> 0 Then parts.Add(EquipmentText)
+            parts.Add(Prescription)
+            Return String.Join(" · ", parts)
+        End Get
+    End Property
+End Class
+
+Public Class Training
+    Public Property TrainingId As Integer
+    Public Property WeekStart As Date
+    Public Property WeekEnd As Date
+    Public Property Title As String
+    Public Property IncludeBoxing As Boolean
+    Public Property TrainingDays As Integer
+    Public Property BoxingDays As Integer
+    Public Property TargetMinutes As Integer
+    Public Property EquipmentMask As Integer
+    Public Property EquipmentText As String
+    Public Property CreatedAt As DateTime
+    Public Property TotalCompletedSessions As Integer
+    Public Property Days As New List(Of TrainingDay)
+
+    Public ReadOnly Property TrainingDayCount As Integer
+        Get
+            Return Days.Where(Function(d) Not d.IsRestDay).Count()
+        End Get
+    End Property
+
+    Public ReadOnly Property CompletedDayCount As Integer
+        Get
+            Return Days.Where(Function(d) Not d.IsRestDay AndAlso d.IsCompleted).Count()
+        End Get
+    End Property
+
+    Public ReadOnly Property ProgressPercent As Integer
+        Get
+            If TrainingDayCount = 0 Then Return 0
+            Return CInt(Math.Round(CompletedDayCount * 100.0 / TrainingDayCount))
+        End Get
+    End Property
+
+    Public ReadOnly Property WeekRangeText As String
+        Get
+            Return AppDates.FormatWeekRange(WeekStart)
+        End Get
+    End Property
+
+    Public ReadOnly Property WeekParam As String
+        Get
+            Return AppDates.WeekStartParam(WeekStart)
+        End Get
+    End Property
+End Class
+
+Public Class TrainingDay
+    Public Property TrainingDayId As Integer
+    Public Property TrainingId As Integer
+    Public Property DayIndex As Integer
+    Public Property TrainingDate As Date
+    Public Property Title As String
+    Public Property Focus As String
+    Public Property IsRestDay As Boolean
+    Public Property EstimatedMinutes As Integer
+    Public Property Participants As Integer = 1
+    Public Property WeekStart As Date
+    Public Property EquipmentText As String
+    Public Property IncludeBoxing As Boolean
+    Public Property BlockCount As Integer
+    Public Property ExerciseCount As Integer
+    Public Property CompletedSessionCount As Integer
+    Public Property LastCompletedAt As DateTime?
+    Public Property LastDurationSeconds As Integer
+    Public Property Blocks As New List(Of TrainingBlock)
+
+    Public ReadOnly Property IsCompleted As Boolean
+        Get
+            Return CompletedSessionCount > 0
+        End Get
+    End Property
+
+    Public ReadOnly Property DayName As String
+        Get
+            Return AppDates.DayName(TrainingDate)
+        End Get
+    End Property
+
+    Public ReadOnly Property DayShort As String
+        Get
+            Return AppDates.DayShort(TrainingDate)
+        End Get
+    End Property
+
+    Public ReadOnly Property DateNumber As Integer
+        Get
+            Return TrainingDate.Day
+        End Get
+    End Property
+
+    Public ReadOnly Property IsToday As Boolean
+        Get
+            Return TrainingDate.Date = Date.Today
+        End Get
+    End Property
+
+    Public ReadOnly Property StatusLabel As String
+        Get
+            If IsRestDay Then Return "Descanso"
+            If IsCompleted Then Return "Completado"
+            If IsToday Then Return "Hoy"
+            If TrainingDate.Date > Date.Today Then Return "Planificado"
+            Return "Pendiente"
+        End Get
+    End Property
+
+    Public ReadOnly Property DurationText As String
+        Get
+            If IsRestDay Then Return "Recuperación"
+            If IsCompleted AndAlso LastDurationSeconds > 0 Then Return AppDates.FormatDuration(LastDurationSeconds)
+            Return EstimatedMinutes.ToString(CultureInfo.InvariantCulture) & " min"
+        End Get
+    End Property
+
+    Public ReadOnly Property SummaryText As String
+        Get
+            If IsRestDay Then Return "Movilidad suave, paseo y estiramientos. El descanso también entrena."
+            Dim text = BlockCount.ToString(CultureInfo.InvariantCulture) & " bloques · " & ExerciseCount.ToString(CultureInfo.InvariantCulture) & " ejercicios"
+            If Participants > 1 Then text &= " · " & ParticipantsText
+            Return text
+        End Get
+    End Property
+
+    Public ReadOnly Property ParticipantsText As String
+        Get
+            If Participants <= 1 Then Return "Individual"
+            If Participants >= 9 Then Return "9+ personas"
+            Return Participants.ToString(CultureInfo.InvariantCulture) & " personas"
+        End Get
+    End Property
+
+    Public ReadOnly Property CardCss As String
+        Get
+            Dim classes As New List(Of String) From {"day-card"}
+            If IsRestDay Then classes.Add("is-rest")
+            If IsCompleted Then classes.Add("is-completed")
+            If IsToday Then classes.Add("is-today")
+            Return String.Join(" ", classes)
+        End Get
+    End Property
+
+    Public ReadOnly Property StripCss As String
+        Get
+            Dim classes As New List(Of String) From {"week-strip-day"}
+            If IsRestDay Then classes.Add("is-rest")
+            If IsCompleted Then classes.Add("is-completed")
+            If IsToday Then classes.Add("is-today")
+            Return String.Join(" ", classes)
+        End Get
+    End Property
+
+    Public ReadOnly Property DayUrl As String
+        Get
+            Return "Day.aspx?id=" & TrainingDayId.ToString(CultureInfo.InvariantCulture)
+        End Get
+    End Property
+
+    Public ReadOnly Property WeekUrl As String
+        Get
+            Return "Week.aspx?week=" & AppDates.WeekStartParam(WeekStart) & "#day-" & TrainingDayId.ToString(CultureInfo.InvariantCulture)
+        End Get
+    End Property
+
+    Public ReadOnly Property CompletedText As String
+        Get
+            If Not IsCompleted OrElse Not LastCompletedAt.HasValue Then Return ""
+            Return "Última sesión: " & LastCompletedAt.Value.ToString("d MMM · HH:mm", CultureInfo.GetCultureInfo("es-ES"))
+        End Get
+    End Property
+End Class
+
+Public Class TrainingBlock
+    Public Property BlockId As Integer
+    Public Property TrainingDayId As Integer
+    Public Property BlockOrder As Integer
+    Public Property Title As String
+    Public Property BlockType As String
+    Public Property Rounds As Integer
+    Public Property RestSeconds As Integer
+    Public Property Notes As String
+    Public Property Exercises As New List(Of TrainingExercise)
+
+    Public ReadOnly Property BlockTypeCss As String
+        Get
+            Dim value = If(BlockType, "").ToLowerInvariant()
+            value = value.Replace("á", "a").Replace("é", "e").Replace("í", "i").Replace("ó", "o").Replace("ú", "u")
+            Return value.Replace(" ", "-")
+        End Get
+    End Property
+
+    Public ReadOnly Property Icon As String
+        Get
+            Select Case BlockTypeCss
+                Case "calentamiento"
+                    Return Svg("<circle cx=""12"" cy=""12"" r=""4""/><path d=""M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4""/>")
+                Case "fuerza"
+                    Return Svg("<path d=""M4 9v6M7 6.5v11M17 6.5v11M20 9v6M7 12h10""/>")
+                Case "metabolico"
+                    Return Svg("<path d=""M13 2 5 13h6l-1 9 9-12h-6l1-8z""/>")
+                Case "boxeo"
+                    Return Svg("<path d=""M7.5 12.5V8.8c0-2 1.4-3.3 3.4-3.3h2c2 0 3.3 1.3 3.3 3.3v4.4c0 1.4-.6 2.4-1.9 2.9l-3.8 1.4c-1.7.6-3-.4-3-2.2z""/><path d=""M10.5 5.5v6M13.2 5.5v5.5""/><path d=""M7.5 13c-1.3.1-2.2 1-2.2 2.2 0 1.1.8 1.9 1.9 1.9""/>")
+                Case "core"
+                    Return Svg("<circle cx=""12"" cy=""12"" r=""8""/><circle cx=""12"" cy=""12"" r=""3.5""/><circle cx=""12"" cy=""12"" r=""0.8"" fill=""currentColor"" stroke=""none""/>")
+                Case Else
+                    Return Svg("<circle cx=""12"" cy=""12"" r=""8""/><path d=""M12 8v4l2.5 2""/>")
+            End Select
+        End Get
+    End Property
+
+    Private Shared Function Svg(content As String) As String
+        Return "<svg viewBox=""0 0 24 24"" width=""22"" height=""22"" fill=""none"" stroke=""currentColor"" stroke-width=""1.8"" stroke-linecap=""round"" stroke-linejoin=""round"" aria-hidden=""true"">" & content & "</svg>"
+    End Function
+
+    Public ReadOnly Property ExerciseCount As Integer
+        Get
+            Return Exercises.Count
+        End Get
+    End Property
+
+    Public ReadOnly Property MetaText As String
+        Get
+            If Exercises.Count = 0 Then Return "Sin ejercicios"
+            Select Case BlockTypeCss
+                Case "calentamiento"
+                    Return Exercises.Count.ToString(CultureInfo.InvariantCulture) & " movimientos de activación"
+                Case "boxeo"
+                    Dim seconds = Exercises.Select(Function(e) e.Seconds.GetValueOrDefault()).DefaultIfEmpty(180).Max()
+                    Return Rounds.ToString(CultureInfo.InvariantCulture) & " rondas · " & AppDates.FormatSeconds(seconds) & " por ronda"
+                Case "metabolico"
+                    Return Rounds.ToString(CultureInfo.InvariantCulture) & " rondas · " & Exercises.Count.ToString(CultureInfo.InvariantCulture) & " estaciones"
+                Case Else
+                    Return Exercises.Count.ToString(CultureInfo.InvariantCulture) & " ejercicios · " & TotalSets.ToString(CultureInfo.InvariantCulture) & " series totales"
+            End Select
+        End Get
+    End Property
+
+    Public ReadOnly Property TotalSets As Integer
+        Get
+            Return Exercises.Sum(Function(e) Math.Max(1, e.Sets))
+        End Get
+    End Property
+End Class
+
+Public Class TrainingExercise
+    Public Property TrainingExerciseId As Integer
+    Public Property BlockId As Integer
+    Public Property ExerciseOrder As Integer
+    Public Property ExerciseId As Integer?
+    Public Property Name As String
+    Public Property MetricType As String
+    Public Property Sets As Integer
+    Public Property Reps As Integer?
+    Public Property Seconds As Integer?
+    Public Property RestSeconds As Integer
+    Public Property Instructions As String
+    Public Property EquipmentText As String
+
+    Public ReadOnly Property IsTimed As Boolean
+        Get
+            Return String.Equals(MetricType, "time", StringComparison.OrdinalIgnoreCase)
+        End Get
+    End Property
+
+    Public ReadOnly Property Prescription As String
+        Get
+            Dim safeSets = Math.Max(1, Sets)
+            If IsTimed Then
+                Dim secs = If(Seconds.GetValueOrDefault() > 0, Seconds.GetValueOrDefault(), 30)
+                Return If(safeSets > 1, safeSets.ToString(CultureInfo.InvariantCulture) & " × " & AppDates.FormatSeconds(secs), AppDates.FormatSeconds(secs))
+            End If
+            Dim safeReps = If(Reps.GetValueOrDefault() > 0, Reps.GetValueOrDefault(), 10)
+            Return If(safeSets > 1, safeSets.ToString(CultureInfo.InvariantCulture) & " × " & safeReps.ToString(CultureInfo.InvariantCulture) & " reps", safeReps.ToString(CultureInfo.InvariantCulture) & " reps")
+        End Get
+    End Property
+
+    Public ReadOnly Property RestText As String
+        Get
+            If RestSeconds <= 0 Then Return "Sin descanso"
+            Return "Descanso " & AppDates.FormatSeconds(RestSeconds)
+        End Get
+    End Property
+
+    Public ReadOnly Property EquipmentLabel As String
+        Get
+            If String.IsNullOrWhiteSpace(EquipmentText) Then Return "Peso corporal"
+            Return EquipmentText
+        End Get
+    End Property
+End Class
+
+Public Class SessionSummary
+    Public Property SessionId As Integer
+    Public Property TrainingDayId As Integer
+    Public Property Title As String
+    Public Property Focus As String
+    Public Property TrainingDate As Date
+    Public Property WeekStart As Date
+    Public Property DurationSeconds As Integer
+    Public Property TotalSets As Integer
+    Public Property ExercisesCompleted As Integer
+    Public Property Participants As Integer = 1
+    Public Property CompletedAt As DateTime
+
+    Public ReadOnly Property DurationText As String
+        Get
+            Return AppDates.FormatDuration(DurationSeconds)
+        End Get
+    End Property
+
+    Public ReadOnly Property DateNumber As Integer
+        Get
+            Return TrainingDate.Day
+        End Get
+    End Property
+
+    Public ReadOnly Property MonthShort As String
+        Get
+            Return AppDates.ShortMonth(TrainingDate.Month)
+        End Get
+    End Property
+
+    Public ReadOnly Property DateText As String
+        Get
+            Return AppDates.FormatShortDate(TrainingDate) & " · " & TrainingDate.ToString("HH:mm", CultureInfo.GetCultureInfo("es-ES"))
+        End Get
+    End Property
+
+    Public ReadOnly Property DayUrl As String
+        Get
+            Return "Day.aspx?id=" & TrainingDayId.ToString(CultureInfo.InvariantCulture)
+        End Get
+    End Property
+
+    Public ReadOnly Property CompletedTimeText As String
+        Get
+            Return CompletedAt.ToString("HH:mm", CultureInfo.GetCultureInfo("es-ES"))
+        End Get
+    End Property
+
+    Public ReadOnly Property SetsText As String
+        Get
+            Dim text = TotalSets.ToString(CultureInfo.InvariantCulture) & " series"
+            If Participants > 1 Then
+                text &= If(Participants >= 9, " · 9+ personas", " · " & Participants.ToString(CultureInfo.InvariantCulture) & " personas")
+            End If
+            Return text
+        End Get
+    End Property
+End Class
+
+Public Class DashboardStats
+    Public Property TotalSessions As Integer
+    Public Property TotalMinutes As Integer
+    Public Property MonthSessions As Integer
+    Public Property StreakDays As Integer
+End Class
+
+Public Class CalendarCell
+    Public Property CellDate As Date?
+    Public Property DayNumber As Integer
+    Public Property IsCurrentMonth As Boolean
+    Public Property IsToday As Boolean
+    Public Property IsRestDay As Boolean
+    Public Property HasTraining As Boolean
+    Public Property IsCompleted As Boolean
+    Public Property Title As String
+    Public Property StatusText As String
+    Public Property Url As String
+
+    Public ReadOnly Property IsBlank As Boolean
+        Get
+            Return Not CellDate.HasValue
+        End Get
+    End Property
+
+    Public ReadOnly Property CssClass As String
+        Get
+            Dim classes As New List(Of String) From {"cal-cell"}
+            If Not CellDate.HasValue Then
+                classes.Add("is-blank")
+                Return String.Join(" ", classes)
+            End If
+            If Not IsCurrentMonth Then classes.Add("is-outside")
+            If IsToday Then classes.Add("is-today")
+            If IsRestDay Then classes.Add("is-rest")
+            If HasTraining Then classes.Add("has-training")
+            If IsCompleted Then classes.Add("is-completed")
+            Return String.Join(" ", classes)
+        End Get
+    End Property
+End Class

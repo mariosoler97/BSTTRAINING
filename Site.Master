@@ -1,0 +1,165 @@
+﻿<%@ Master Language="VB" AutoEventWireup="true" CodeBehind="Site.master.vb" Inherits="TESTOPENCLAUDE.SiteMaster" %>
+
+<!DOCTYPE html>
+<html lang="es">
+<head runat="server">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#ffffff" />
+    <title><%: Page.Title %> · BST Training</title>
+
+    <asp:PlaceHolder runat="server">
+        <%: Scripts.Render("~/bundles/modernizr") %>
+    </asp:PlaceHolder>
+
+    <webopt:bundlereference runat="server" path="~/Content/css" />
+    <link href="<%: TESTOPENCLAUDE.AppAssets.Url("~/Content/app.css") %>" rel="stylesheet" />
+    <link href="<%: ResolveUrl("~/Content/Images/icon-bst-64.png") %>" rel="icon" type="image/png" />
+    <link href="<%: ResolveUrl("~/Content/Images/icon-bst-180.png") %>" rel="apple-touch-icon" />
+</head>
+<body class="<%= BodyCssClass %>">
+    <form runat="server">
+        <asp:ScriptManager ID="ScriptManager1" runat="server" EnablePageMethods="true" ScriptMode="Release">
+            <Scripts>
+                <asp:ScriptReference Name="MsAjaxBundle" />
+                <asp:ScriptReference Name="jquery" />
+                <asp:ScriptReference Name="WebForms.js" Assembly="System.Web" Path="~/Scripts/WebForms/WebForms.js" />
+                <asp:ScriptReference Name="WebUIValidation.js" Assembly="System.Web" Path="~/Scripts/WebForms/WebUIValidation.js" />
+                <asp:ScriptReference Name="WebFormsBundle" />
+            </Scripts>
+        </asp:ScriptManager>
+
+        <div class="app-shell">
+            <header class="site-header">
+                <nav class="navbar navbar-expand-lg">
+                    <div class="container-fluid app-container">
+                        <a class="brand" href="<%: ResolveUrl("~/Default.aspx") %>" aria-label="BST Training, inicio">
+                            <img class="brand-logo" src="<%: ResolveUrl("~/Content/Images/logo-bst-dark-small.png") %>" alt="" width="66" height="42" />
+                            <span class="brand-text">
+                                <span class="brand-name">BST Training</span>
+                                <span class="brand-sub">Bakio Surf Taldea</span>
+                            </span>
+                        </a>
+
+                        <asp:PlaceHolder ID="phAppNav" runat="server">
+                        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavigation"
+                                aria-controls="mainNavigation" aria-expanded="false" aria-label="Abrir navegación">
+                            <span class="burger-line"></span>
+                            <span class="burger-line"></span>
+                            <span class="burger-line"></span>
+                        </button>
+
+                        <div class="collapse navbar-collapse" id="mainNavigation">
+                            <ul class="navbar-nav main-nav">
+                                <li class="nav-item">
+                                    <a class="nav-link<%= NavClass("Default") %>" href="<%: ResolveUrl("~/Default.aspx") %>">Inicio</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link<%= NavClass("Week") %>" href="<%: ResolveUrl("~/Week.aspx") %>">Mi semana</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link<%= NavClass("Calendar") %>" href="<%: ResolveUrl("~/Calendar.aspx") %>">Calendario</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link<%= NavClass("Timer") %>" href="<%: ResolveUrl("~/Timer.aspx") %>">Temporizador</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link<%= NavClass("Community") %><%= NavClass("UserProgress") %>" href="<%: ResolveUrl("~/Community.aspx") %>">Comunidad</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link<%= NavClass("Stats") %>" href="<%: ResolveUrl("~/Stats.aspx") %>">Estadísticas</a>
+                                </li>
+                                <% If IsAdmin Then %>
+                                <li class="nav-item">
+                                    <a class="nav-link nav-admin<%= NavClassPrefix("Admin") %>" href="<%: ResolveUrl("~/AdminUsers.aspx") %>">Admin</a>
+                                </li>
+                                <% End If %>
+                            </ul>
+
+                            <div class="header-actions">
+                                <a class="user-chip<%= NavClass("Profile") %>" href="<%: ResolveUrl("~/Profile.aspx") %>" title="Mi perfil">
+                                    <span class="user-avatar"><%: UserInitials %></span>
+                                    <span class="user-name"><%: UserDisplayName %></span>
+                                </a>
+                                <asp:LinkButton ID="lnkLogout" runat="server" CssClass="btn btn-ghost btn-sm" CausesValidation="false" OnClick="lnkLogout_Click">Salir</asp:LinkButton>
+                                <div class="view-toggle" role="group" aria-label="Modo de visualización">
+                                    <a href="<%= DesktopUrl %>" class="view-toggle-btn<%= If(ViewMode = "desktop", " is-active", "") %>" title="Modo escritorio" aria-label="Modo escritorio">
+                                        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"></rect><path d="M8 20h8M12 16v4"></path></svg>
+                                    </a>
+                                    <a href="<%= MobileUrl %>" class="view-toggle-btn<%= If(ViewMode = "mobile", " is-active", "") %>" title="Modo móvil" aria-label="Modo móvil">
+                                        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2.5"></rect><path d="M11 18h2"></path></svg>
+                                    </a>
+                                </div>
+                                <a class="btn btn-accent btn-sm header-create" href="<%: ResolveUrl("~/CreatePlan.aspx") %>" aria-label="Nueva semana" title="Nueva semana">
+                                    <span class="btn-plus">+</span> <span class="header-create-text">Nueva semana</span>
+                                </a>
+                            </div>
+                        </div>
+                        </asp:PlaceHolder>
+                    </div>
+                </nav>
+            </header>
+
+            <main class="app-main">
+                <div class="app-container">
+                    <asp:ContentPlaceHolder ID="MainContent" runat="server" />
+                </div>
+            </main>
+
+            <footer class="site-footer">
+                <div class="app-container footer-inner">
+                    <div class="footer-brand">
+                        <img class="brand-logo small" src="<%: ResolveUrl("~/Content/Images/logo-bst-dark-small.png") %>" alt="" width="44" height="28" />
+                        <span>BST Training · Entrena fuera del agua.</span>
+                    </div>
+                    <asp:PlaceHolder ID="phFooterLinks" runat="server">
+                    <div class="footer-links">
+                        <a href="<%: ResolveUrl("~/Week.aspx") %>">Mi semana</a>
+                        <a href="<%: ResolveUrl("~/Calendar.aspx#historial") %>">Historial</a>
+                        <a href="<%: ResolveUrl("~/Timer.aspx") %>">Temporizador</a>
+                        <a href="<%: ResolveUrl("~/Community.aspx") %>">Comunidad</a>
+                        <a href="<%: ResolveUrl("~/Stats.aspx") %>">Estadísticas</a>
+                        <a href="<%: ResolveUrl("~/CreatePlan.aspx") %>">Crear plan</a>
+                        <% If IsAdmin Then %><a href="<%: ResolveUrl("~/AdminUsers.aspx") %>">Administración</a><% End If %>
+                    </div>
+                    </asp:PlaceHolder>
+                    <div class="footer-year">&copy; <%: DateTime.Now.Year %> BST Training</div>
+                </div>
+            </footer>
+        </div>
+
+        <asp:PlaceHolder ID="phTabbar" runat="server">
+        <nav class="mobile-tabbar" aria-label="Navegación móvil">
+            <a class="tab-item<%= NavClass("Default") %>" href="<%: ResolveUrl("~/Default.aspx") %>">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"></path><path d="M5.5 10.5V20h13v-9.5"></path></svg>
+                <span>Inicio</span>
+            </a>
+            <a class="tab-item<%= NavClass("Week") %>" href="<%: ResolveUrl("~/Week.aspx") %>">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"></rect><path d="M3.5 9h17M8 3v4M16 3v4"></path></svg>
+                <span>Semana</span>
+            </a>
+            <a class="tab-item tab-create" href="<%: ResolveUrl("~/CreatePlan.aspx") %>" aria-label="Crear nueva semana">
+                <span class="tab-create-inner">+</span>
+            </a>
+            <a class="tab-item<%= NavClass("Calendar") %>" href="<%: ResolveUrl("~/Calendar.aspx") %>">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"></rect><path d="M7 3v4M17 3v4M3.5 9h17"></path><path d="M8 13h2M14 13h2M8 16.5h2M14 16.5h2"></path></svg>
+                <span>Calendario</span>
+            </a>
+            <a class="tab-item<%= NavClass("Timer") %>" href="<%: ResolveUrl("~/Timer.aspx") %>">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"></circle><path d="M12 9.5v4l2.5 1.5M9.5 2.5h5M12 2.5v3.5M18.5 6.5l1.5-1.5"></path></svg>
+                <span>Timer</span>
+            </a>
+            <a class="tab-item<%= NavClass("Community") %><%= NavClass("UserProgress") %>" href="<%: ResolveUrl("~/Community.aspx") %>">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3.2"></circle><path d="M3.5 19.5c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"></path><circle cx="17" cy="9.5" r="2.4"></circle><path d="M16 14.6c2.3.1 3.9 1.6 4.5 4.4"></path></svg>
+                <span>Comunidad</span>
+            </a>
+        </nav>
+        </asp:PlaceHolder>
+
+        <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+    </form>
+
+    <script src="<%: ResolveUrl("~/Scripts/bootstrap.bundle.min.js") %>"></script>
+    <script src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/app.js") %>"></script>
+</body>
+</html>

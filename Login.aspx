@@ -1,0 +1,51 @@
+﻿<%@ Page Title="Iniciar sesión" Language="VB" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Login.aspx.vb" Inherits="TESTOPENCLAUDE.Login" %>
+
+<asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
+
+    <div class="auth-shell">
+        <section class="auth-intro">
+            <img class="auth-logo" src="<%: ResolveUrl("~/Content/Images/logo-bst-dark.png") %>" alt="BST · Bakio Surf Taldea" width="260" height="165" />
+            <span class="eyebrow">Bienvenido de nuevo</span>
+            <h1>Entrena fuera del agua.</h1>
+            <p>Inicia sesión para ver tu semana, continuar tus sesiones y seguir el progreso de la comunidad.</p>
+            <ul class="auth-points">
+                <li>Planes semanales según tu material</li>
+                <li>Temporizador guiado por series y descansos</li>
+                <li>Historial y progreso compartido</li>
+            </ul>
+        </section>
+
+        <asp:Panel ID="pnlForm" runat="server" CssClass="panel auth-card" DefaultButton="btnLogin">
+            <h2>Iniciar sesión</h2>
+
+            <asp:Panel ID="pnlInfo" runat="server" Visible="false" CssClass="form-message is-visible is-info">
+                <asp:Literal ID="litInfo" runat="server" />
+            </asp:Panel>
+            <asp:Panel ID="pnlMessage" runat="server" Visible="false" CssClass="form-message is-visible">
+                <asp:Literal ID="litMessage" runat="server" />
+            </asp:Panel>
+
+            <div class="field">
+                <label for="<%= txtEmail.ClientID %>">Email</label>
+                <asp:TextBox ID="txtEmail" runat="server" TextMode="Email" CssClass="form-control" MaxLength="256" autocomplete="email" placeholder="tu@email.com" />
+            </div>
+            <div class="field">
+                <label for="<%= txtPassword.ClientID %>">Contraseña</label>
+                <asp:TextBox ID="txtPassword" runat="server" TextMode="Password" CssClass="form-control" autocomplete="current-password" />
+            </div>
+
+            <label class="switch-row auth-remember">
+                <asp:CheckBox ID="chkRemember" runat="server" />
+                <span class="switch-copy">
+                    <strong>Recordarme</strong>
+                    <span>Mantener la sesión iniciada en este dispositivo.</span>
+                </span>
+            </label>
+
+            <asp:Button ID="btnLogin" runat="server" Text="Entrar" CssClass="btn btn-accent btn-lg btn-block auth-submit" OnClick="btnLogin_Click" />
+
+            <p class="auth-switch">¿Aún no tienes cuenta? <a href="<%: ResolveUrl("~/Register.aspx") %>">Crear cuenta</a></p>
+        </asp:Panel>
+    </div>
+
+</asp:Content>

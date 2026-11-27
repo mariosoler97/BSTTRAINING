@@ -1,0 +1,291 @@
+﻿Imports System.Globalization
+Imports System.Web
+Imports System.Web.UI.WebControls
+
+Public Class CreatePlan
+    Inherits Page
+
+    Protected Sub Page_Load(ByVal sender As Object, ByVal e As EventArgs) Handles Me.Load
+        If Not IsPostBack Then
+            ViewState("CreateStep") = 1
+            rptEquipment.DataSource = EquipmentInfo.Active()
+            rptEquipment.DataBind()
+            txtWeekStart.Text = AppDates.GetNextWeekStart().ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
+            txtWeekStart.Attributes("min") = Date.Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
+            UpdateWeekRangeLabel()
+        End If
+        UpdateSummaryLabels()
+        UpdateStep()
+    End Sub
+
+    Protected Sub btnPreview_Click(sender As Object, e As EventArgs)
+        HideMessages()
+        Dim weekStart = ReadWeekStart()
+        If Not weekStart.HasValue Then Return
+
+        Dim mask = SelectedEquipmentMask()
+        Dim trainingDays = SelectedTrainingDays()
+        Dim boxingDays = SelectedBoxingDays()
+        Dim includeBoxing = boxingDays > 0
+        Dim duration = SelectedDuration()
+        ddlBoxingDays.SelectedValue = boxingDays.ToString(CultureInfo.InvariantCulture)
+        Dim available = TrainingService.GetExercisesForEquipment(mask)
+
+        If available.Count = 0 Then
+            ShowMessage("No hay ejercicios disponibles con ese material. Prueba a marcar alguna opción más.", False)
+            Return
+        End If
+
+        BuildExerciseLists(available, includeBoxing)
+        UpdateReviewSummary(weekStart.Value, mask, trainingDays, boxingDays, duration)
+
+        Dim existing = TrainingService.GetTrainingByWeekStart(CurrentUser.Id, weekStart.Value)
+        pnlExisting.Visible = existing IsNot Nothing
+        If existing IsNot Nothing Then
+            Dim hasHistory = TrainingService.WeekHasCompletedSessions(CurrentUser.Id, weekStart.Value)
+            If hasHistory Then
+                litExisting.Text = "Ya existe un plan para esta semana y tiene sesiones completadas. No se puede sustituir para no perder tu historial: elige otra semana."
+                btnCreate.Enabled = False
+                btnCreate.Text = "Semana con historial"
+            Else
+                litExisting.Text = "Ya existe un plan para esta semana. Si continúas, se sustituirá por el nuevo. Todavía no tiene sesiones completadas."
+                btnCreate.Enabled = True
+                btnCreate.Text = "Reemplazar plan semanal"
+            End If
+        Else
+            btnCreate.Enabled = True
+            btnCreate.Text = "Crear entrenamientos"
+        End If
+
+        SetStep(2)
+        pnlStep2Message.Visible = False
+    End Sub
+
+    Protected Sub btnBack_Click(sender As Object, e As EventArgs)
+        HideMessages()
+        SetStep(1)
+        UpdateWeekRangeLabel()
+    End Sub
+
+    Protected Sub btnCreate_Click(sender As Object, e As EventArgs)
+        pnlStep2Message.Visible = False
+        Dim weekStart = ReadWeekStart()
+        If Not weekStart.HasValue Then
+            SetStep(1)
+            Return
+        End If
+
+        If TrainingService.WeekHasCompletedSessions(CurrentUser.Id, weekStart.Value) Then
+            ShowStep2Message("Esta semana ya tiene sesiones completadas y no se puede sustituir para no perder tu historial. Elige otra semana.", True)
+            Return
+        End If
+
+        Dim mask = SelectedEquipmentMask()
+        Dim trainingDays = SelectedTrainingDays()
+        Dim boxingDays = SelectedBoxingDays()
+        Dim includeBoxing = boxingDays > 0
+        Dim duration = SelectedDuration()
+        Dim selectedIds = CollectSelectedIds()
+
+        Dim allEligible = TrainingService.GetExercisesForEquipment(mask)
+        Dim selected = allEligible.Where(Function(exercise) selectedIds.Contains(exercise.ExerciseId)).ToList()
+
+        Dim warmupCount = selected.Where(Function(x) x.IsWarmup OrElse String.Equals(x.Category, "Calentamiento", StringComparison.OrdinalIgnoreCase)).Count()
+        Dim strengthCount = selected.Where(Function(x) String.Equals(x.Category, "Fuerza", StringComparison.OrdinalIgnoreCase)).Count()
+        Dim conditioningCount = selected.Where(Function(x) String.Equals(x.Category, "Metabolico", StringComparison.OrdinalIgnoreCase) OrElse String.Equals(x.Category, "Cardio", StringComparison.OrdinalIgnoreCase)).Count()
+        Dim coreCount = selected.Where(Function(x) String.Equals(x.Category, "Core", StringComparison.OrdinalIgnoreCase)).Count()
+        Dim boxingCount = selected.Where(Function(x) String.Equals(x.Category, "Boxeo", StringComparison.OrdinalIgnoreCase)).Count()
+
+        Dim problems As New List(Of String)
+        If warmupCount < 3 Then problems.Add("al menos 3 ejercicios de calentamiento")
+        If strengthCount < 4 Then problems.Add("al menos 4 ejercicios de fuerza")
+        If conditioningCount < 2 Then problems.Add("al menos 2 ejercicios metabólicos")
+        If coreCount < 2 Then problems.Add("al menos 2 ejercicios de core")
+        If includeBoxing AndAlso boxingCount < 4 Then problems.Add("al menos 4 ejercicios de boxeo para sesiones completas")
+
+        If problems.Count > 0 Then
+            ShowStep2Message("Para crear un plan equilibrado necesitas " & String.Join(", ", problems) & ". Vuelve a marcar algún ejercicio.", True)
+            Return
+        End If
+
+        Try
+            Dim training = WorkoutGenerator.Generate(weekStart.Value, mask, trainingDays, boxingDays, duration, selected)
+            TrainingService.SaveTraining(CurrentUser.Id, training)
+            Response.Redirect("~/Week.aspx?week=" & AppDates.WeekStartParam(weekStart.Value) & "&created=1", False)
+            Context.ApplicationInstance.CompleteRequest()
+        Catch ex As Exception
+            ShowStep2Message("No se pudo crear el plan: " & HttpUtility.HtmlEncode(ex.Message), True)
+        End Try
+    End Sub
+
+    Private Sub BuildExerciseLists(exercises As List(Of ExerciseCatalogItem), includeBoxing As Boolean)
+        Dim warmup = exercises.Where(Function(x) x.IsWarmup OrElse String.Equals(x.Category, "Calentamiento", StringComparison.OrdinalIgnoreCase)).ToList()
+        Dim strength = exercises.Where(Function(x) String.Equals(x.Category, "Fuerza", StringComparison.OrdinalIgnoreCase)).ToList()
+        Dim conditioning = exercises.Where(Function(x) String.Equals(x.Category, "Metabolico", StringComparison.OrdinalIgnoreCase) OrElse String.Equals(x.Category, "Cardio", StringComparison.OrdinalIgnoreCase)).ToList()
+        Dim core = exercises.Where(Function(x) String.Equals(x.Category, "Core", StringComparison.OrdinalIgnoreCase)).ToList()
+        Dim boxing = If(includeBoxing,
+            exercises.Where(Function(x) String.Equals(x.Category, "Boxeo", StringComparison.OrdinalIgnoreCase)).ToList(),
+            New List(Of ExerciseCatalogItem)())
+
+        BindList(cblWarmup, warmup)
+        BindList(cblStrength, strength)
+        BindList(cblConditioning, conditioning)
+        BindList(cblCore, core)
+        BindList(cblBoxing, boxing)
+
+        pnlWarmupGroup.Visible = warmup.Count > 0
+        pnlStrengthGroup.Visible = strength.Count > 0
+        pnlConditioningGroup.Visible = conditioning.Count > 0
+        pnlCoreGroup.Visible = core.Count > 0
+        pnlBoxingGroup.Visible = includeBoxing AndAlso boxing.Count > 0
+
+        litWarmupCount.Text = warmup.Count.ToString()
+        litStrengthCount.Text = strength.Count.ToString()
+        litConditioningCount.Text = conditioning.Count.ToString()
+        litCoreCount.Text = core.Count.ToString()
+        litBoxingCount.Text = boxing.Count.ToString()
+    End Sub
+
+    Private Shared Sub BindList(list As CheckBoxList, exercises As List(Of ExerciseCatalogItem))
+        list.Items.Clear()
+        For Each exercise In exercises
+            Dim item As New ListItem(exercise.DisplayText, exercise.ExerciseId.ToString(CultureInfo.InvariantCulture)) With {
+                .Selected = True
+            }
+            list.Items.Add(item)
+        Next
+    End Sub
+
+    Private Sub UpdateReviewSummary(weekStart As Date, mask As Integer, trainingDays As Integer, boxingDays As Integer, durationMinutes As Integer)
+        litReviewWeek.Text = HttpUtility.HtmlEncode(AppDates.FormatWeekRange(weekStart))
+        litReviewEquipment.Text = HttpUtility.HtmlEncode(EquipmentInfo.Text(mask))
+        litReviewTrainingDays.Text = HttpUtility.HtmlEncode(DaysLabel(trainingDays))
+        litReviewBoxing.Text = HttpUtility.HtmlEncode(BoxingDaysLabel(boxingDays))
+        litReviewDuration.Text = durationMinutes.ToString(CultureInfo.InvariantCulture) & " min"
+    End Sub
+
+    Private Sub UpdateSummaryLabels()
+        litSummaryTrainingDays.Text = HttpUtility.HtmlEncode(DaysLabel(SelectedTrainingDays()))
+        litSummaryBoxing.Text = HttpUtility.HtmlEncode(BoxingDaysLabel(SelectedBoxingDays()))
+        litSummaryDuration.Text = SelectedDuration().ToString(CultureInfo.InvariantCulture) & " min"
+    End Sub
+
+    Private Shared Function DaysLabel(days As Integer) As String
+        Return days.ToString(CultureInfo.InvariantCulture) & If(days = 1, " día", " días")
+    End Function
+
+    Private Shared Function BoxingDaysLabel(days As Integer) As String
+        If days <= 0 Then Return "Sin boxeo"
+        Return DaysLabel(days)
+    End Function
+
+    Private Function SelectedTrainingDays() As Integer
+        Dim days As Integer
+        If Integer.TryParse(ddlTrainingDays.SelectedValue, days) Then
+            Return Math.Max(2, Math.Min(6, days))
+        End If
+        Return 5
+    End Function
+
+    Private Function SelectedBoxingDays() As Integer
+        Dim maxBoxing = Math.Min(3, SelectedTrainingDays())
+        Dim days As Integer
+        If Integer.TryParse(ddlBoxingDays.SelectedValue, days) Then
+            Return Math.Max(0, Math.Min(maxBoxing, days))
+        End If
+        Return 0
+    End Function
+
+    Private Function SelectedDuration() As Integer
+        Dim minutes As Integer
+        If Integer.TryParse(ddlDuration.SelectedValue, minutes) Then
+            Return Math.Max(15, Math.Min(90, minutes))
+        End If
+        Return 45
+    End Function
+
+    Private Function ReadWeekStart() As Date?
+        Dim parsed As Date
+        If Not Date.TryParseExact(txtWeekStart.Text, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, parsed) Then
+            If Not Date.TryParse(txtWeekStart.Text, CultureInfo.GetCultureInfo("es-ES"), DateTimeStyles.None, parsed) Then
+                ShowMessage("Elige una fecha válida para la semana.", False)
+                Return Nothing
+            End If
+        End If
+
+        Dim monday = AppDates.GetMondayOfWeek(parsed)
+        txtWeekStart.Text = monday.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
+        UpdateWeekRangeLabel()
+        Return monday
+    End Function
+
+    Private Sub UpdateWeekRangeLabel()
+        Dim parsed As Date
+        If Date.TryParseExact(txtWeekStart.Text, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, parsed) Then
+            litWeekRange.Text = "Semana del " & HttpUtility.HtmlEncode(AppDates.FormatWeekRange(parsed)) & "."
+        End If
+    End Sub
+
+    ''' <summary>Bits del material marcado. Solo cuenta material que sigue activo.</summary>
+    Private Function SelectedEquipmentMask() As Integer
+        Dim activeMask = 0
+        For Each equipment In EquipmentInfo.Active()
+            activeMask = activeMask Or equipment.Mask
+        Next
+
+        Dim mask = 0
+        For Each item As RepeaterItem In rptEquipment.Items
+            Dim check = TryCast(item.FindControl("chkEquipment"), CheckBox)
+            Dim hidden = TryCast(item.FindControl("hfMask"), HiddenField)
+            Dim value As Integer
+            If check IsNot Nothing AndAlso check.Checked AndAlso hidden IsNot Nothing AndAlso
+               Integer.TryParse(hidden.Value, NumberStyles.None, CultureInfo.InvariantCulture, value) Then
+                mask = mask Or value
+            End If
+        Next
+        Return mask And activeMask
+    End Function
+
+    Private Function CollectSelectedIds() As HashSet(Of Integer)
+        Dim ids As New HashSet(Of Integer)
+        Dim lists As CheckBoxList() = {cblWarmup, cblStrength, cblConditioning, cblCore, cblBoxing}
+        For Each list In lists
+            For Each item As ListItem In list.Items
+                Dim id As Integer
+                If item.Selected AndAlso Integer.TryParse(item.Value, id) Then ids.Add(id)
+            Next
+        Next
+        Return ids
+    End Function
+
+    Private Sub SetStep(stepNumber As Integer)
+        ViewState("CreateStep") = stepNumber
+        UpdateStep()
+    End Sub
+
+    Private Sub UpdateStep()
+        Dim stepNumber = 1
+        If ViewState("CreateStep") IsNot Nothing Then stepNumber = Convert.ToInt32(ViewState("CreateStep"))
+        pnlStep1.Visible = stepNumber = 1
+        pnlStep2.Visible = stepNumber = 2
+    End Sub
+
+    Private Sub HideMessages()
+        pnlMessage.Visible = False
+        pnlStep2Message.Visible = False
+    End Sub
+
+    Private Sub ShowMessage(text As String, warning As Boolean)
+        pnlMessage.Visible = True
+        pnlMessage.CssClass = "form-message is-visible" & If(warning, " is-warning", "")
+        litMessage.Text = HttpUtility.HtmlEncode(text)
+    End Sub
+
+    Private Sub ShowStep2Message(text As String, warning As Boolean)
+        pnlStep2Message.Visible = True
+        pnlStep2Message.CssClass = "form-message is-visible" & If(warning, " is-warning", "")
+        litStep2Message.Text = HttpUtility.HtmlEncode(text)
+        SetStep(2)
+    End Sub
+
+End Class

@@ -1,0 +1,316 @@
+﻿Imports System.Data.SqlClient
+
+''' <summary>Crea la base de datos, el esquema y el catálogo inicial de ejercicios.</summary>
+Public NotInheritable Class DatabaseInitializer
+
+    Private Shared ReadOnly SyncRoot As New Object()
+
+    Public Shared Sub EnsureCreated()
+        SyncLock SyncRoot
+            EnsureDatabaseExists()
+            CreateSchema()
+            SeedEquipment()
+            SeedCatalog()
+        End SyncLock
+    End Sub
+
+    Private Shared Sub EnsureDatabaseExists()
+        Dim builder As New SqlConnectionStringBuilder(Db.ConnectionString)
+        Dim databaseName = builder.InitialCatalog
+        If String.IsNullOrWhiteSpace(databaseName) Then Return
+
+        builder.InitialCatalog = "master"
+        Using connection As New SqlConnection(builder.ConnectionString)
+            connection.Open()
+            Using command As New SqlCommand(
+                "IF DB_ID(@DatabaseName) IS NULL " &
+                "BEGIN " &
+                "  DECLARE @sql NVARCHAR(MAX) = N'CREATE DATABASE [' + REPLACE(@DatabaseName, N']', N']]') + N']'; " &
+                "  EXEC sp_executesql @sql; " &
+                "END", connection)
+                command.Parameters.AddWithValue("@DatabaseName", databaseName)
+                command.ExecuteNonQuery()
+            End Using
+        End Using
+    End Sub
+
+    Private Shared Sub CreateSchema()
+        ExecuteBatch(
+            "IF OBJECT_ID(N'dbo.Users', N'U') IS NULL " &
+            "BEGIN " &
+            "  CREATE TABLE dbo.Users ( " &
+            "    UserId INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_Users PRIMARY KEY, " &
+            "    Email NVARCHAR(256) NOT NULL, " &
+            "    PasswordHash NVARCHAR(200) NOT NULL, " &
+            "    DisplayName NVARCHAR(80) NOT NULL CONSTRAINT DF_Users_DisplayName DEFAULT (N''), " &
+            "    BirthDate DATE NULL, " &
+            "    Sex NVARCHAR(20) NULL, " &
+            "    HeightCm INT NULL, " &
+            "    WeightKg DECIMAL(5,1) NULL, " &
+            "    FitnessLevel NVARCHAR(20) NULL, " &
+            "    Goal NVARCHAR(40) NULL, " &
+            "    ShareProgress BIT NOT NULL CONSTRAINT DF_Users_ShareProgress DEFAULT (1), " &
+            "    ProfileCompletedAt DATETIME2 NULL, " &
+            "    FailedLoginCount INT NOT NULL CONSTRAINT DF_Users_FailedLoginCount DEFAULT (0), " &
+            "    LockoutUntil DATETIME2 NULL, " &
+            "    LastLoginAt DATETIME2 NULL, " &
+            "    CreatedAt DATETIME2 NOT NULL CONSTRAINT DF_Users_CreatedAt DEFAULT (SYSDATETIME()) " &
+            "  ); " &
+            "  CREATE UNIQUE INDEX UX_Users_Email ON dbo.Users(Email); " &
+            "END")
+
+        ExecuteBatch(
+            "IF OBJECT_ID(N'dbo.Exercises', N'U') IS NULL " &
+            "BEGIN " &
+            "  CREATE TABLE dbo.Exercises ( " &
+            "    ExerciseId INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_Exercises PRIMARY KEY, " &
+            "    Name NVARCHAR(120) NOT NULL, " &
+            "    Description NVARCHAR(1000) NULL, " &
+            "    Category NVARCHAR(40) NOT NULL, " &
+            "    FocusArea NVARCHAR(40) NOT NULL, " &
+            "    EquipmentMask INT NOT NULL CONSTRAINT DF_Exercises_EquipmentMask DEFAULT (0), " &
+            "    MetricType NVARCHAR(10) NOT NULL, " &
+            "    DefaultSets INT NOT NULL CONSTRAINT DF_Exercises_DefaultSets DEFAULT (3), " &
+            "    DefaultReps INT NULL, " &
+            "    DefaultSeconds INT NULL, " &
+            "    DefaultRestSeconds INT NOT NULL CONSTRAINT DF_Exercises_DefaultRest DEFAULT (60), " &
+            "    IsWarmup BIT NOT NULL CONSTRAINT DF_Exercises_IsWarmup DEFAULT (0), " &
+            "    IsBoxing BIT NOT NULL CONSTRAINT DF_Exercises_IsBoxing DEFAULT (0), " &
+            "    Difficulty TINYINT NOT NULL CONSTRAINT DF_Exercises_Difficulty DEFAULT (2), " &
+            "    Instructions NVARCHAR(1000) NULL, " &
+            "    IsActive BIT NOT NULL CONSTRAINT DF_Exercises_IsActive DEFAULT (1) " &
+            "  ); " &
+            "  CREATE UNIQUE INDEX UX_Exercises_Name ON dbo.Exercises(Name); " &
+            "END")
+
+        ExecuteBatch(
+            "IF OBJECT_ID(N'dbo.Trainings', N'U') IS NULL " &
+            "BEGIN " &
+            "  CREATE TABLE dbo.Trainings ( " &
+            "    TrainingId INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_Trainings PRIMARY KEY, " &
+            "    WeekStart DATE NOT NULL, " &
+            "    WeekEnd DATE NOT NULL, " &
+            "    Title NVARCHAR(160) NOT NULL, " &
+            "    IncludeBoxing BIT NOT NULL CONSTRAINT DF_Trainings_Boxing DEFAULT (0), " &
+            "    TrainingDays INT NOT NULL CONSTRAINT DF_Trainings_TrainingDays DEFAULT (0), " &
+            "    BoxingDays INT NOT NULL CONSTRAINT DF_Trainings_BoxingDays DEFAULT (0), " &
+            "    TargetMinutes INT NOT NULL CONSTRAINT DF_Trainings_TargetMinutes DEFAULT (0), " &
+            "    EquipmentMask INT NOT NULL CONSTRAINT DF_Trainings_Equipment DEFAULT (0), " &
+            "    EquipmentText NVARCHAR(240) NOT NULL CONSTRAINT DF_Trainings_EquipmentText DEFAULT (N''), " &
+            "    CreatedAt DATETIME2 NOT NULL CONSTRAINT DF_Trainings_CreatedAt DEFAULT (SYSDATETIME()) " &
+            "  ); " &
+            "END")
+
+        ExecuteBatch(
+            "IF OBJECT_ID(N'dbo.TrainingDays', N'U') IS NULL " &
+            "BEGIN " &
+            "  CREATE TABLE dbo.TrainingDays ( " &
+            "    TrainingDayId INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_TrainingDays PRIMARY KEY, " &
+            "    TrainingId INT NOT NULL, " &
+            "    DayIndex INT NOT NULL, " &
+            "    TrainingDate DATE NOT NULL, " &
+            "    Title NVARCHAR(120) NOT NULL, " &
+            "    Focus NVARCHAR(120) NOT NULL, " &
+            "    IsRestDay BIT NOT NULL CONSTRAINT DF_TrainingDays_Rest DEFAULT (0), " &
+            "    EstimatedMinutes INT NOT NULL CONSTRAINT DF_TrainingDays_Minutes DEFAULT (0), " &
+            "    Participants INT NOT NULL CONSTRAINT DF_TrainingDays_Participants DEFAULT (1), " &
+            "    CONSTRAINT FK_TrainingDays_Trainings FOREIGN KEY (TrainingId) REFERENCES dbo.Trainings(TrainingId) ON DELETE CASCADE " &
+            "  ); " &
+            "  CREATE UNIQUE INDEX UX_TrainingDays_Training_Day ON dbo.TrainingDays(TrainingId, DayIndex); " &
+            "  CREATE INDEX IX_TrainingDays_Date ON dbo.TrainingDays(TrainingDate); " &
+            "END")
+
+        ExecuteBatch(
+            "IF OBJECT_ID(N'dbo.TrainingBlocks', N'U') IS NULL " &
+            "BEGIN " &
+            "  CREATE TABLE dbo.TrainingBlocks ( " &
+            "    BlockId INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_TrainingBlocks PRIMARY KEY, " &
+            "    TrainingDayId INT NOT NULL, " &
+            "    BlockOrder INT NOT NULL, " &
+            "    Title NVARCHAR(120) NOT NULL, " &
+            "    BlockType NVARCHAR(30) NOT NULL, " &
+            "    Rounds INT NOT NULL CONSTRAINT DF_TrainingBlocks_Rounds DEFAULT (1), " &
+            "    RestSeconds INT NOT NULL CONSTRAINT DF_TrainingBlocks_Rest DEFAULT (0), " &
+            "    Notes NVARCHAR(400) NULL, " &
+            "    CONSTRAINT FK_TrainingBlocks_Days FOREIGN KEY (TrainingDayId) REFERENCES dbo.TrainingDays(TrainingDayId) ON DELETE CASCADE " &
+            "  ); " &
+            "  CREATE INDEX IX_TrainingBlocks_Day ON dbo.TrainingBlocks(TrainingDayId); " &
+            "END")
+
+        ExecuteBatch(
+            "IF OBJECT_ID(N'dbo.TrainingExercises', N'U') IS NULL " &
+            "BEGIN " &
+            "  CREATE TABLE dbo.TrainingExercises ( " &
+            "    TrainingExerciseId INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_TrainingExercises PRIMARY KEY, " &
+            "    BlockId INT NOT NULL, " &
+            "    ExerciseOrder INT NOT NULL, " &
+            "    ExerciseId INT NULL, " &
+            "    Name NVARCHAR(120) NOT NULL, " &
+            "    MetricType NVARCHAR(10) NOT NULL, " &
+            "    Sets INT NOT NULL CONSTRAINT DF_TrainingExercises_Sets DEFAULT (1), " &
+            "    Reps INT NULL, " &
+            "    Seconds INT NULL, " &
+            "    RestSeconds INT NOT NULL CONSTRAINT DF_TrainingExercises_Rest DEFAULT (0), " &
+            "    Instructions NVARCHAR(1000) NULL, " &
+            "    EquipmentText NVARCHAR(240) NULL, " &
+            "    CONSTRAINT FK_TrainingExercises_Blocks FOREIGN KEY (BlockId) REFERENCES dbo.TrainingBlocks(BlockId) ON DELETE CASCADE, " &
+            "    CONSTRAINT FK_TrainingExercises_Catalog FOREIGN KEY (ExerciseId) REFERENCES dbo.Exercises(ExerciseId) " &
+            "  ); " &
+            "  CREATE INDEX IX_TrainingExercises_Block ON dbo.TrainingExercises(BlockId); " &
+            "END")
+
+        ExecuteBatch(
+            "IF OBJECT_ID(N'dbo.WorkoutSessions', N'U') IS NULL " &
+            "BEGIN " &
+            "  CREATE TABLE dbo.WorkoutSessions ( " &
+            "    SessionId INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_WorkoutSessions PRIMARY KEY, " &
+            "    TrainingDayId INT NOT NULL, " &
+            "    StartedAt DATETIME2 NOT NULL, " &
+            "    CompletedAt DATETIME2 NOT NULL, " &
+            "    DurationSeconds INT NOT NULL, " &
+            "    TotalSets INT NOT NULL, " &
+            "    ExercisesCompleted INT NOT NULL, " &
+            "    Participants INT NOT NULL CONSTRAINT DF_WorkoutSessions_Participants DEFAULT (1), " &
+            "    Status NVARCHAR(20) NOT NULL CONSTRAINT DF_WorkoutSessions_Status DEFAULT (N'Completed'), " &
+            "    CONSTRAINT FK_WorkoutSessions_Days FOREIGN KEY (TrainingDayId) REFERENCES dbo.TrainingDays(TrainingDayId) ON DELETE CASCADE " &
+            "  ); " &
+            "  CREATE INDEX IX_WorkoutSessions_Day ON dbo.WorkoutSessions(TrainingDayId); " &
+            "  CREATE INDEX IX_WorkoutSessions_Completed ON dbo.WorkoutSessions(CompletedAt); " &
+            "END")
+
+        ' Migraciones para bases de datos creadas antes de existir estas columnas.
+        ExecuteBatch(
+            "IF COL_LENGTH(N'dbo.TrainingDays', N'Participants') IS NULL " &
+            "  ALTER TABLE dbo.TrainingDays ADD Participants INT NOT NULL CONSTRAINT DF_TrainingDays_Participants DEFAULT (1);")
+
+        ExecuteBatch(
+            "IF COL_LENGTH(N'dbo.WorkoutSessions', N'Participants') IS NULL " &
+            "  ALTER TABLE dbo.WorkoutSessions ADD Participants INT NOT NULL CONSTRAINT DF_WorkoutSessions_Participants DEFAULT (1);")
+
+        ExecuteBatch(
+            "IF COL_LENGTH(N'dbo.Trainings', N'TrainingDays') IS NULL " &
+            "  ALTER TABLE dbo.Trainings ADD TrainingDays INT NOT NULL CONSTRAINT DF_Trainings_TrainingDays DEFAULT (0);")
+
+        ExecuteBatch(
+            "IF COL_LENGTH(N'dbo.Trainings', N'BoxingDays') IS NULL " &
+            "  ALTER TABLE dbo.Trainings ADD BoxingDays INT NOT NULL CONSTRAINT DF_Trainings_BoxingDays DEFAULT (0);")
+
+        ExecuteBatch(
+            "IF COL_LENGTH(N'dbo.Trainings', N'TargetMinutes') IS NULL " &
+            "  ALTER TABLE dbo.Trainings ADD TargetMinutes INT NOT NULL CONSTRAINT DF_Trainings_TargetMinutes DEFAULT (0);")
+
+        ' Multiusuario: cada plan pertenece a un usuario. Los planes antiguos (UserId NULL)
+        ' los reclama el primer usuario que se registra (ver UserService.Register).
+        ExecuteBatch(
+            "IF COL_LENGTH(N'dbo.Trainings', N'UserId') IS NULL " &
+            "  ALTER TABLE dbo.Trainings ADD UserId INT NULL CONSTRAINT FK_Trainings_Users REFERENCES dbo.Users(UserId);")
+
+        ExecuteBatch(
+            "IF EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'UX_Trainings_WeekStart' AND object_id = OBJECT_ID(N'dbo.Trainings')) " &
+            "  DROP INDEX UX_Trainings_WeekStart ON dbo.Trainings;")
+
+        ExecuteBatch(
+            "IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'UX_Trainings_User_WeekStart' AND object_id = OBJECT_ID(N'dbo.Trainings')) " &
+            "  CREATE UNIQUE INDEX UX_Trainings_User_WeekStart ON dbo.Trainings(UserId, WeekStart);")
+
+        ' Administración: rol de administrador (se activa a mano en BD) y cuentas desactivadas.
+        ExecuteBatch(
+            "IF COL_LENGTH(N'dbo.Users', N'IsAdmin') IS NULL " &
+            "  ALTER TABLE dbo.Users ADD IsAdmin BIT NOT NULL CONSTRAINT DF_Users_IsAdmin DEFAULT (0);")
+
+        ExecuteBatch(
+            "IF COL_LENGTH(N'dbo.Users', N'IsDisabled') IS NULL " &
+            "  ALTER TABLE dbo.Users ADD IsDisabled BIT NOT NULL CONSTRAINT DF_Users_IsDisabled DEFAULT (0);")
+
+        ' Tipos de material gestionables por el administrador. Mask es el bit que usan
+        ' Exercises.EquipmentMask y Trainings.EquipmentMask.
+        ExecuteBatch(
+            "IF OBJECT_ID(N'dbo.Equipment', N'U') IS NULL " &
+            "BEGIN " &
+            "  CREATE TABLE dbo.Equipment ( " &
+            "    EquipmentId INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_Equipment PRIMARY KEY, " &
+            "    Name NVARCHAR(60) NOT NULL, " &
+            "    Description NVARCHAR(200) NULL, " &
+            "    Mask INT NOT NULL, " &
+            "    SortOrder INT NOT NULL CONSTRAINT DF_Equipment_SortOrder DEFAULT (0), " &
+            "    IsActive BIT NOT NULL CONSTRAINT DF_Equipment_IsActive DEFAULT (1), " &
+            "    CreatedAt DATETIME2 NOT NULL CONSTRAINT DF_Equipment_CreatedAt DEFAULT (SYSDATETIME()) " &
+            "  ); " &
+            "  CREATE UNIQUE INDEX UX_Equipment_Mask ON dbo.Equipment(Mask); " &
+            "  CREATE UNIQUE INDEX UX_Equipment_Name ON dbo.Equipment(Name); " &
+            "END")
+
+        ' Catálogo editable: SeedKey identifica los ejercicios del catálogo inicial (aunque se
+        ' renombren) y UpdatedAt marca los editados por un administrador, que el seed ya no pisa.
+        ExecuteBatch(
+            "IF COL_LENGTH(N'dbo.Exercises', N'SeedKey') IS NULL " &
+            "  ALTER TABLE dbo.Exercises ADD SeedKey NVARCHAR(120) NULL;")
+
+        ExecuteBatch(
+            "IF COL_LENGTH(N'dbo.Exercises', N'UpdatedAt') IS NULL " &
+            "  ALTER TABLE dbo.Exercises ADD UpdatedAt DATETIME2 NULL;")
+    End Sub
+
+    Private Shared Sub SeedEquipment()
+        For Each item In EquipmentInfo.Defaults()
+            Db.Execute(
+                "IF NOT EXISTS (SELECT 1 FROM dbo.Equipment WHERE Mask = @Mask) " &
+                "  AND NOT EXISTS (SELECT 1 FROM dbo.Equipment WHERE Name = @Name) " &
+                "  INSERT INTO dbo.Equipment (Name, Description, Mask, SortOrder, IsActive) VALUES (@Name, @Description, @Mask, @SortOrder, 1);",
+                Db.Param("@Name", item.Name),
+                Db.Param("@Description", item.Description),
+                Db.Param("@Mask", item.Mask),
+                Db.Param("@SortOrder", item.SortOrder))
+        Next
+        EquipmentService.ClearCache()
+    End Sub
+
+    ''' <summary>
+    ''' Inserta o actualiza el catálogo inicial. Respeta los cambios del administrador: no toca los
+    ''' ejercicios editados (UpdatedAt) ni su estado activo, y localiza los renombrados por SeedKey.
+    ''' </summary>
+    Private Shared Sub SeedCatalog()
+        For Each item In SeedExercises.All()
+            Db.Execute(
+                "DECLARE @Id INT = (SELECT TOP 1 ExerciseId FROM dbo.Exercises WHERE SeedKey = @Name ORDER BY ExerciseId); " &
+                "IF @Id IS NULL SET @Id = (SELECT TOP 1 ExerciseId FROM dbo.Exercises WHERE Name = @Name AND SeedKey IS NULL); " &
+                "IF @Id IS NULL " &
+                "BEGIN " &
+                "  IF NOT EXISTS (SELECT 1 FROM dbo.Exercises WHERE Name = @Name) " &
+                "    INSERT INTO dbo.Exercises " &
+                "      (Name, Description, Category, FocusArea, EquipmentMask, MetricType, DefaultSets, DefaultReps, DefaultSeconds, DefaultRestSeconds, IsWarmup, IsBoxing, Difficulty, Instructions, IsActive, SeedKey) " &
+                "    VALUES " &
+                "      (@Name, @Description, @Category, @FocusArea, @EquipmentMask, @MetricType, @DefaultSets, @DefaultReps, @DefaultSeconds, @DefaultRestSeconds, @IsWarmup, @IsBoxing, @Difficulty, @Instructions, 1, @Name); " &
+                "END " &
+                "ELSE " &
+                "BEGIN " &
+                "  UPDATE dbo.Exercises SET SeedKey = @Name WHERE ExerciseId = @Id AND SeedKey IS NULL; " &
+                "  UPDATE dbo.Exercises SET " &
+                "    Description = @Description, Category = @Category, FocusArea = @FocusArea, EquipmentMask = @EquipmentMask, " &
+                "    MetricType = @MetricType, DefaultSets = @DefaultSets, DefaultReps = @DefaultReps, " &
+                "    DefaultSeconds = @DefaultSeconds, DefaultRestSeconds = @DefaultRestSeconds, IsWarmup = @IsWarmup, " &
+                "    IsBoxing = @IsBoxing, Difficulty = @Difficulty, Instructions = @Instructions " &
+                "  WHERE ExerciseId = @Id AND UpdatedAt IS NULL; " &
+                "END",
+                Db.Param("@Name", item.Name),
+                Db.Param("@Description", item.Description),
+                Db.Param("@Category", item.Category),
+                Db.Param("@FocusArea", item.FocusArea),
+                Db.Param("@EquipmentMask", item.EquipmentMask),
+                Db.Param("@MetricType", item.MetricType),
+                Db.Param("@DefaultSets", item.DefaultSets),
+                Db.Param("@DefaultReps", If(item.DefaultReps.HasValue, CObj(item.DefaultReps.Value), CObj(DBNull.Value))),
+                Db.Param("@DefaultSeconds", If(item.DefaultSeconds.HasValue, CObj(item.DefaultSeconds.Value), CObj(DBNull.Value))),
+                Db.Param("@DefaultRestSeconds", item.DefaultRestSeconds),
+                Db.Param("@IsWarmup", item.IsWarmup),
+                Db.Param("@IsBoxing", item.IsBoxing),
+                Db.Param("@Difficulty", item.Difficulty),
+                Db.Param("@Instructions", item.Instructions))
+        Next
+    End Sub
+
+    Private Shared Sub ExecuteBatch(sql As String)
+        Db.Execute(sql)
+    End Sub
+
+End Class

@@ -1,0 +1,236 @@
+﻿<%@ Page Title="Crear semana" Language="VB" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="CreatePlan.aspx.vb" Inherits="TESTOPENCLAUDE.CreatePlan" %>
+
+<asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
+
+    <asp:Panel ID="pnlStep1" runat="server">
+        <div class="page-head">
+            <div>
+                <span class="eyebrow">Nueva semana</span>
+                <h1>Diseña tu semana</h1>
+                <p>Dinos qué material tienes, cuántos días quieres boxear y cuánto debe durar cada sesión. Después podrás revisar todos los ejercicios antes de crear el plan.</p>
+            </div>
+            <div class="head-actions">
+                <a class="btn btn-ghost" href="<%: ResolveUrl("~/Default.aspx") %>">Volver al inicio</a>
+            </div>
+        </div>
+
+        <asp:Panel ID="pnlMessage" runat="server" Visible="false" CssClass="form-message is-visible">
+            <asp:Literal ID="litMessage" runat="server" />
+        </asp:Panel>
+
+        <div class="create-grid">
+            <section class="panel">
+                <div class="panel-head">
+                    <div>
+                        <h2>1. ¿Qué material tienes?</h2>
+                        <p>Marca todo lo que puedas usar. Siempre incluimos ejercicios de peso corporal.</p>
+                    </div>
+                </div>
+
+                <asp:Repeater ID="rptEquipment" runat="server">
+                    <HeaderTemplate><div class="equipment-grid"></HeaderTemplate>
+                    <ItemTemplate>
+                        <label class="equipment-card">
+                            <asp:CheckBox ID="chkEquipment" runat="server" />
+                            <asp:HiddenField ID="hfMask" runat="server" Value='<%# Eval("Mask") %>' />
+                            <span class="equip-icon"><%# Eval("IconSvg") %></span>
+                            <span class="equip-copy">
+                                <span class="equip-title"><%#: Eval("Name") %></span>
+                                <span class="equip-desc"><%#: Eval("Description") %></span>
+                            </span>
+                        </label>
+                    </ItemTemplate>
+                    <FooterTemplate></div></FooterTemplate>
+                </asp:Repeater>
+
+                <div class="create-options">
+                    <div class="field">
+                        <label for="<%= ddlTrainingDays.ClientID %>">Días de entrenamiento</label>
+                        <asp:DropDownList ID="ddlTrainingDays" runat="server" CssClass="form-select">
+                            <asp:ListItem Value="2" Text="2 días" />
+                            <asp:ListItem Value="3" Text="3 días" />
+                            <asp:ListItem Value="4" Text="4 días" />
+                            <asp:ListItem Value="5" Text="5 días" Selected="True" />
+                            <asp:ListItem Value="6" Text="6 días" />
+                        </asp:DropDownList>
+                    </div>
+                    <div class="field">
+                        <label for="<%= ddlBoxingDays.ClientID %>">Días de boxeo</label>
+                        <asp:DropDownList ID="ddlBoxingDays" runat="server" CssClass="form-select">
+                            <asp:ListItem Value="0" Text="Sin boxeo" />
+                            <asp:ListItem Value="1" Text="1 día" />
+                            <asp:ListItem Value="2" Text="2 días" Selected="True" />
+                            <asp:ListItem Value="3" Text="3 días" />
+                        </asp:DropDownList>
+                    </div>
+                    <div class="field">
+                        <label for="<%= ddlDuration.ClientID %>">Duración de cada sesión</label>
+                        <asp:DropDownList ID="ddlDuration" runat="server" CssClass="form-select">
+                            <asp:ListItem Value="20" Text="20 min · exprés" />
+                            <asp:ListItem Value="30" Text="30 min" />
+                            <asp:ListItem Value="45" Text="45 min" Selected="True" />
+                            <asp:ListItem Value="60" Text="60 min" />
+                        </asp:DropDownList>
+                    </div>
+                </div>
+            </section>
+
+            <aside class="panel">
+                <div class="panel-head">
+                    <div>
+                        <h2>2. Elige la semana</h2>
+                        <p>Por defecto preparamos la próxima semana.</p>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="<%= txtWeekStart.ClientID %>">Inicio de semana</label>
+                    <asp:TextBox ID="txtWeekStart" runat="server" TextMode="Date" CssClass="form-control" />
+                </div>
+                <p class="fine-print" style="margin-top:-8px;margin-bottom:18px;">
+                    Se ajustará automáticamente al lunes. <asp:Literal ID="litWeekRange" runat="server" />
+                </p>
+
+                <div class="summary-list">
+                    <div class="summary-row"><span>Días de entrenamiento</span><strong id="summaryTrainingDays"><asp:Literal ID="litSummaryTrainingDays" runat="server" /></strong></div>
+                    <div class="summary-row"><span>Días de boxeo</span><strong id="summaryBoxingDays"><asp:Literal ID="litSummaryBoxing" runat="server" /></strong></div>
+                    <div class="summary-row"><span>Duración por sesión</span><strong id="summaryDuration"><asp:Literal ID="litSummaryDuration" runat="server" /></strong></div>
+                    <div class="summary-row"><span>Peso corporal</span><strong>Siempre incluido</strong></div>
+                </div>
+
+                <asp:Button ID="btnPreview" runat="server" CssClass="btn btn-accent btn-block btn-lg" Text="Ver ejercicios disponibles" OnClick="btnPreview_Click" />
+                <p class="fine-print">No se guarda nada todavía. Primero verás la lista completa de ejercicios y podrás quitar los que no quieras.</p>
+            </aside>
+        </div>
+    </asp:Panel>
+
+    <asp:Panel ID="pnlStep2" runat="server" Visible="false">
+        <div class="page-head">
+            <div>
+                <span class="eyebrow">Paso final</span>
+                <h1>Revisa tu plan</h1>
+                <p>Estos son todos los ejercicios disponibles con el material seleccionado. Desmarca los que no quieras incluir.</p>
+            </div>
+            <div class="head-actions">
+                <asp:Button ID="btnBackTop" runat="server" CssClass="btn btn-ghost" Text="Cambiar material" OnClick="btnBack_Click" CausesValidation="false" />
+            </div>
+        </div>
+
+        <asp:Panel ID="pnlExisting" runat="server" Visible="false" CssClass="alert-box">
+            <asp:Literal ID="litExisting" runat="server" />
+        </asp:Panel>
+
+        <div class="review-layout">
+            <section class="panel">
+                <div class="panel-head">
+                    <div>
+                        <h2>Ejercicios disponibles</h2>
+                        <p>La lista se adapta al material y al boxeo. Desmarca lo que prefieras evitar.</p>
+                    </div>
+                    <div class="bulk-actions">
+                        <button type="button" class="link-btn" onclick="forjaCheckAll(true)">Marcar todo</button>
+                        <button type="button" class="link-btn" onclick="forjaCheckAll(false)">Desmarcar todo</button>
+                    </div>
+                </div>
+
+                <div class="exercise-groups">
+                    <asp:Panel ID="pnlWarmupGroup" runat="server" CssClass="exercise-group" Visible="false">
+                        <h3>Calentamiento <span><asp:Literal ID="litWarmupCount" runat="server" /> ejercicios</span></h3>
+                        <asp:CheckBoxList ID="cblWarmup" runat="server" RepeatLayout="UnorderedList" RepeatDirection="Vertical" CssClass="check-list" />
+                    </asp:Panel>
+
+                    <asp:Panel ID="pnlStrengthGroup" runat="server" CssClass="exercise-group" Visible="false">
+                        <h3>Fuerza <span><asp:Literal ID="litStrengthCount" runat="server" /> ejercicios</span></h3>
+                        <asp:CheckBoxList ID="cblStrength" runat="server" RepeatLayout="UnorderedList" RepeatDirection="Vertical" CssClass="check-list" />
+                    </asp:Panel>
+
+                    <asp:Panel ID="pnlConditioningGroup" runat="server" CssClass="exercise-group" Visible="false">
+                        <h3>Metabólico y cardio <span><asp:Literal ID="litConditioningCount" runat="server" /> ejercicios</span></h3>
+                        <asp:CheckBoxList ID="cblConditioning" runat="server" RepeatLayout="UnorderedList" RepeatDirection="Vertical" CssClass="check-list" />
+                    </asp:Panel>
+
+                    <asp:Panel ID="pnlCoreGroup" runat="server" CssClass="exercise-group" Visible="false">
+                        <h3>Core <span><asp:Literal ID="litCoreCount" runat="server" /> ejercicios</span></h3>
+                        <asp:CheckBoxList ID="cblCore" runat="server" RepeatLayout="UnorderedList" RepeatDirection="Vertical" CssClass="check-list" />
+                    </asp:Panel>
+
+                    <asp:Panel ID="pnlBoxingGroup" runat="server" CssClass="exercise-group" Visible="false">
+                        <h3>Boxeo <span><asp:Literal ID="litBoxingCount" runat="server" /> ejercicios</span></h3>
+                        <asp:CheckBoxList ID="cblBoxing" runat="server" RepeatLayout="UnorderedList" RepeatDirection="Vertical" CssClass="check-list" />
+                    </asp:Panel>
+                </div>
+            </section>
+
+            <aside class="review-side">
+                <section class="panel">
+                    <div class="panel-head">
+                        <div>
+                            <h2>Resumen</h2>
+                            <p>Todo listo para crear.</p>
+                        </div>
+                    </div>
+
+                    <div class="summary-list">
+                        <div class="summary-row"><span>Semana</span><strong><asp:Literal ID="litReviewWeek" runat="server" /></strong></div>
+                        <div class="summary-row"><span>Material</span><strong><asp:Literal ID="litReviewEquipment" runat="server" /></strong></div>
+                        <div class="summary-row"><span>Días de entrenamiento</span><strong><asp:Literal ID="litReviewTrainingDays" runat="server" /></strong></div>
+                        <div class="summary-row"><span>Boxeo</span><strong><asp:Literal ID="litReviewBoxing" runat="server" /></strong></div>
+                        <div class="summary-row"><span>Duración por sesión</span><strong><asp:Literal ID="litReviewDuration" runat="server" /></strong></div>
+                        <div class="summary-row"><span>Estructura</span><strong>3–4 bloques por sesión</strong></div>
+                    </div>
+
+                    <asp:Panel ID="pnlStep2Message" runat="server" Visible="false" CssClass="form-message is-visible">
+                        <asp:Literal ID="litStep2Message" runat="server" />
+                    </asp:Panel>
+
+                    <asp:Button ID="btnCreate" runat="server" CssClass="btn btn-accent btn-block btn-lg" Text="Crear entrenamientos" OnClick="btnCreate_Click" CausesValidation="false" />
+                    <asp:Button ID="btnBack" runat="server" CssClass="btn btn-ghost btn-block" Text="Volver atrás" OnClick="btnBack_Click" CausesValidation="false" />
+                    <p class="fine-print">
+                        Si ya existe un plan para esa semana y todavía no tiene sesiones, se sustituirá.
+                        Si ya tiene sesiones completadas, se conservará para no perder tu historial.
+                    </p>
+                </section>
+            </aside>
+        </div>
+    </asp:Panel>
+
+    <script>
+        (function () {
+            var days = document.getElementById("<%= ddlTrainingDays.ClientID %>");
+            var boxing = document.getElementById("<%= ddlBoxingDays.ClientID %>");
+            var duration = document.getElementById("<%= ddlDuration.ClientID %>");
+            var daysText = document.getElementById("summaryTrainingDays");
+            var boxingText = document.getElementById("summaryBoxingDays");
+            var durationText = document.getElementById("summaryDuration");
+
+            function selectedText(select) {
+                return select && select.selectedIndex >= 0 ? select.options[select.selectedIndex].text : "";
+            }
+
+            function syncBoxingLimit() {
+                if (!days || !boxing) { return; }
+                var max = parseInt(days.value, 10);
+                if (isNaN(max)) { max = 5; }
+                for (var i = 0; i < boxing.options.length; i += 1) {
+                    boxing.options[i].disabled = parseInt(boxing.options[i].value, 10) > max;
+                }
+                if (parseInt(boxing.value, 10) > max) {
+                    boxing.value = String(max);
+                }
+            }
+
+            function updateSummary() {
+                syncBoxingLimit();
+                if (daysText) { daysText.textContent = selectedText(days); }
+                if (boxingText) { boxingText.textContent = selectedText(boxing); }
+                if (durationText) { durationText.textContent = selectedText(duration); }
+            }
+
+            if (days) { days.addEventListener("change", updateSummary); }
+            if (boxing) { boxing.addEventListener("change", updateSummary); }
+            if (duration) { duration.addEventListener("change", updateSummary); }
+            updateSummary();
+        })();
+    </script>
+
+</asp:Content>

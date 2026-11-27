@@ -1,0 +1,653 @@
+﻿(function () {
+    "use strict";
+
+    var workout = window.WORKOUT_DATA;
+    var startButton = document.getElementById("startWorkout");
+    if (!workout || !startButton) { return; }
+
+    var player = document.getElementById("workoutPlayer");
+    var wpClose = document.getElementById("wpClose");
+    var wpPause = document.getElementById("wpPause");
+    var wpSkip = document.getElementById("wpSkip");
+    var wpSkipExercise = document.getElementById("wpSkipExercise");
+    var wpSkipBlock = document.getElementById("wpSkipBlock");
+    var wpStop = document.getElementById("wpStop");
+    var wpDone = document.getElementById("wpDone");
+    var wpBlockLabel = document.getElementById("wpBlockLabel");
+    var wpProgressLabel = document.getElementById("wpProgressLabel");
+    var wpProgressBar = document.getElementById("wpProgressBar");
+    var wpPhase = document.getElementById("wpPhase");
+    var wpTitle = document.getElementById("wpTitle");
+    var wpSubtitle = document.getElementById("wpSubtitle");
+    var wpTimer = document.getElementById("wpTimer");
+    var wpTimerUnit = document.getElementById("wpTimerUnit");
+    var wpRound = document.getElementById("wpRound");
+    var wpDots = document.getElementById("wpDots");
+    var wpInstructions = document.getElementById("wpInstructions");
+    var wpNext = document.getElementById("wpNext");
+    var wpSaveState = document.getElementById("wpSaveState");
+    var wpMain = document.getElementById("wpMain");
+
+    var steps = buildSteps(workout);
+    if (steps.length === 0) { return; }
+
+    var currentIndex = 0;
+    var startedAt = null;
+    var timerId = null;
+    var timerEndAt = 0;
+    var timerRemaining = 0;
+    var running = false;
+    var paused = false;
+    var lastDisplayed = -1;
+    var totalSetsCompleted = 0;
+    var exercisesCompleted = 0;
+    var setCounts = {};
+    var countedExercises = {};
+    var finished = false;
+    var stoppedEarly = false;
+    var saved = false;
+    var saving = false;
+    var audioContext = null;
+    var wakeLock = null;
+
+    function buildSteps(data) {
+        var workSteps = [];
+        var blocks = data.blocks || [];
+        for (var b = 0; b < blocks.length; b += 1) {
+            var block = blocks[b];
+            var exercises = block.exercises || [];
+            for (var e = 0; e < exercises.length; e += 1) {
+                var exercise = exercises[e];
+                var sets = Math.max(1, parseInt(exercise.sets, 10) || 1);
+                for (var s = 1; s <= sets; s += 1) {
+                    workSteps.push({
+                        kind: "work",
+                        block: block,
+                        exercise: exercise,
+                        blockIndex: b,
+                        exerciseIndex: e,
+                        exerciseKey: b + ":" + e,
+                        set: s,
+                        sets: sets
+                    });
+                }
+            }
+        }
+
+        var result = [];
+        for (var i = 0; i < workSteps.length; i += 1) {
+            result.push(workSteps[i]);
+            if (i < workSteps.length - 1) {
+                var restSeconds = Math.max(0, parseInt(workSteps[i].exercise.restSeconds, 10) || 0);
+                if (restSeconds > 0) {
+                    result.push({
+                        kind: "rest",
+                        seconds: restSeconds,
+                        block: workSteps[i].block,
+                        previous: workSteps[i],
+                        next: workSteps[i + 1]
+                    });
+                }
+            }
+        }
+        return result;
+    }
+
+    function initAudio() {
+        try {
+            if (!audioContext) {
+                var Ctx = window.AudioContext || window.webkitAudioContext;
+                if (Ctx) { audioContext = new Ctx(); }
+            }
+            if (audioContext && audioContext.state === "suspended") { audioContext.resume(); }
+        } catch (ignore) { /* el audio es opcional */ }
+    }
+
+    function beep(frequency, duration, volume) {
+        if (!audioContext) { return; }
+        try {
+            var oscillator = audioContext.createOscillator();
+            var gain = audioContext.createGain();
+            oscillator.type = "sine";
+            oscillator.frequency.value = frequency;
+            gain.gain.value = volume || 0.06;
+            oscillator.connect(gain);
+            gain.connect(audioContext.destination);
+            var now = audioContext.currentTime;
+            gain.gain.setValueAtTime(gain.gain.value, now);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + duration / 1000);
+            oscillator.start(now);
+            oscillator.stop(now + duration / 1000 + 0.02);
+        } catch (ignore) { /* sin audio */ }
+    }
+
+    function vibrate(pattern) {
+        if (navigator.vibrate) {
+            try { navigator.vibrate(pattern); } catch (ignore) { /* opcional */ }
+        }
+    }
+
+    function requestWakeLock() {
+        if (!("wakeLock" in navigator) || wakeLock) { return; }
+        try {
+            navigator.wakeLock.request("screen").then(function (lock) {
+                wakeLock = lock;
+            }).catch(function () { });
+        } catch (ignore) { /* opcional */ }
+    }
+
+    function releaseWakeLock() {
+        if (wakeLock) {
+            try { wakeLock.release(); } catch (ignore) { /* opcional */ }
+            wakeLock = null;
+        }
+    }
+
+    function clearTimer() {
+        if (timerId) {
+            window.clearInterval(timerId);
+            timerId = null;
+        }
+    }
+
+    function formatTime(totalSeconds) {
+        var seconds = Math.max(0, Math.floor(totalSeconds));
+        var hours = Math.floor(seconds / 3600);
+        var minutes = Math.floor((seconds % 3600) / 60);
+        var secs = seconds % 60;
+        if (hours > 0) {
+            return hours + ":" + pad(minutes) + ":" + pad(secs);
+        }
+        return pad(minutes) + ":" + pad(secs);
+    }
+
+    function pad(value) {
+        return value < 10 ? "0" + value : String(value);
+    }
+
+    function findNextWork(fromIndex) {
+        for (var i = fromIndex + 1; i < steps.length; i += 1) {
+            if (steps[i].kind === "work") { return steps[i]; }
+        }
+        return null;
+    }
+
+    function findNextBlockStart(blockIndex) {
+        for (var i = currentIndex + 1; i < steps.length; i += 1) {
+            var candidate = steps[i];
+            if (candidate.kind === "work" && candidate.blockIndex !== blockIndex) { return i; }
+        }
+        return -1;
+    }
+
+    function setProgress() {
+        var percent = Math.round((currentIndex / steps.length) * 100);
+        if (finished) { percent = 100; }
+        wpProgressBar.style.width = percent + "%";
+        wpProgressLabel.textContent = percent + "%";
+    }
+
+    function setControls(options) {
+        wpPause.classList.toggle("is-hidden", !options.pause);
+        wpSkip.classList.toggle("is-hidden", !options.skip);
+        wpSkipExercise.classList.toggle("is-hidden", !options.skipExercise);
+        wpSkipBlock.classList.toggle("is-hidden", !options.skipBlock);
+        wpStop.classList.toggle("is-hidden", !options.stop);
+        wpDone.classList.toggle("is-hidden", !options.done);
+        if (options.skipText) { wpSkip.textContent = options.skipText; }
+        if (options.skipBlockText) { wpSkipBlock.textContent = options.skipBlockText; }
+        if (options.doneText) { wpDone.textContent = options.doneText; }
+        wpDone.disabled = false;
+    }
+
+    function renderDots(step, highlightedSet) {
+        wpDots.innerHTML = "";
+        if (!step) { return; }
+        var sets = Math.max(1, step.sets || 1);
+        var completed = setCounts[step.exerciseKey] || 0;
+        for (var i = 1; i <= sets; i += 1) {
+            var dot = document.createElement("span");
+            dot.className = "wp-dot";
+            if (i <= completed) { dot.className += " is-done"; }
+            if (i === highlightedSet) { dot.className += " is-current"; }
+            wpDots.appendChild(dot);
+        }
+    }
+
+    function renderCurrent() {
+        clearTimer();
+        running = false;
+        paused = false;
+        lastDisplayed = -1;
+        var step = steps[currentIndex];
+
+        if (!step) {
+            finishWorkout();
+            return;
+        }
+
+        wpPhase.classList.remove("is-rest", "is-done");
+        wpTimer.classList.remove("is-rest", "is-reps");
+        wpMain.classList.remove("is-done");
+        wpSaveState.textContent = "";
+        wpSaveState.classList.remove("is-error");
+        wpPause.textContent = "Pausar";
+
+        if (step.kind === "rest") {
+            renderRest(step);
+            return;
+        }
+
+        var exercise = step.exercise;
+        var isTimed = exercise.metric === "time";
+        var blockType = String(step.block.type || "").toLowerCase();
+        var isBoxing = blockType.indexOf("boxeo") >= 0;
+        var isWarmup = blockType.indexOf("calentamiento") >= 0;
+        var canSkipBlock = findNextBlockStart(step.blockIndex) >= 0;
+        var skipBlockText = isWarmup ? "Saltar calentamiento" : "Saltar bloque";
+
+        wpBlockLabel.textContent = step.block.title || "Entrenamiento";
+        wpPhase.textContent = isBoxing ? "Ronda" : (isTimed ? "Trabajo" : "Serie");
+        wpTitle.textContent = exercise.name;
+        wpSubtitle.textContent = (step.block.title || "") + " · " + (step.set === 1 ? "primera serie" : "serie " + step.set);
+        wpRound.textContent = isBoxing
+            ? "Ronda " + step.set + " de " + step.sets
+            : "Serie " + step.set + " de " + step.sets;
+        wpInstructions.textContent = exercise.instructions || "";
+
+        var next = findNextWork(currentIndex);
+        wpNext.innerHTML = next
+            ? "Siguiente: <strong>" + escapeHtml(next.exercise.name) + "</strong> · serie " + next.set + " de " + next.sets
+            : "Último bloque del entrenamiento.";
+
+        renderDots(step, step.set);
+        setProgress();
+
+        if (isTimed) {
+            wpTimerUnit.textContent = "segundos";
+            wpTimer.textContent = formatTime(exercise.seconds || 30);
+            setControls({
+                pause: true,
+                skip: true,
+                skipText: isBoxing ? "Saltar ronda" : "Saltar serie",
+                skipExercise: step.sets > 1,
+                skipBlock: canSkipBlock,
+                skipBlockText: skipBlockText,
+                stop: true,
+                done: false
+            });
+            startTimer(Math.max(1, parseInt(exercise.seconds, 10) || 30));
+        } else {
+            wpTimer.classList.add("is-reps");
+            wpTimerUnit.textContent = "repeticiones";
+            wpTimer.textContent = String(Math.max(1, parseInt(exercise.reps, 10) || 10));
+            setControls({
+                pause: false,
+                skip: true,
+                skipText: isBoxing ? "Saltar ronda" : "Saltar serie",
+                skipExercise: step.sets > 1,
+                skipBlock: canSkipBlock,
+                skipBlockText: skipBlockText,
+                stop: true,
+                done: true,
+                doneText: isBoxing ? "Ronda completada" : "Serie completada"
+            });
+        }
+    }
+
+    function renderRest(step) {
+        var next = step.next;
+        var blockIndex = step.previous ? step.previous.blockIndex : -1;
+        var isWarmup = String(step.block.type || "").toLowerCase().indexOf("calentamiento") >= 0;
+        var canSkipBlock = blockIndex >= 0 && findNextBlockStart(blockIndex) >= 0;
+        wpBlockLabel.textContent = step.block.title || "Entrenamiento";
+        wpPhase.textContent = "Descanso";
+        wpPhase.classList.add("is-rest");
+        wpTimer.classList.add("is-rest");
+        wpTitle.textContent = "Recupera";
+        wpSubtitle.textContent = "Baja pulsaciones y prepárate para la siguiente serie.";
+        wpRound.textContent = "Descanso de " + formatTime(step.seconds);
+        wpTimerUnit.textContent = "segundos";
+        wpTimer.textContent = formatTime(step.seconds);
+        wpInstructions.textContent = "Respira profundo. Mantén el movimiento suave si lo necesitas.";
+        wpNext.innerHTML = next
+            ? "Siguiente: <strong>" + escapeHtml(next.exercise.name) + "</strong> · serie " + next.set + " de " + next.sets
+            : "Última serie del entrenamiento.";
+        if (next) { renderDots(next, next.set); } else { wpDots.innerHTML = ""; }
+        setProgress();
+        setControls({ pause: true, skip: true, skipText: "Saltar descanso", skipExercise: false, skipBlock: canSkipBlock, skipBlockText: isWarmup ? "Saltar calentamiento" : "Saltar bloque", stop: true, done: false });
+        startTimer(Math.max(1, step.seconds));
+    }
+
+    function startTimer(seconds) {
+        clearTimer();
+        timerRemaining = Math.max(1, seconds);
+        timerEndAt = Date.now() + timerRemaining * 1000;
+        running = true;
+        paused = false;
+        lastDisplayed = -1;
+        updateTimer(timerRemaining, true);
+        timerId = window.setInterval(tick, 200);
+    }
+
+    function tick() {
+        if (!running) { return; }
+        var remaining = Math.max(0, Math.ceil((timerEndAt - Date.now()) / 1000));
+        if (remaining !== lastDisplayed) {
+            if (remaining > 0 && remaining <= 3) {
+                beep(880, 80, 0.07);
+            }
+            updateTimer(remaining, false);
+        }
+        if (Date.now() >= timerEndAt) {
+            clearTimer();
+            running = false;
+            beep(1320, 260, 0.09);
+            vibrate([100, 60, 180]);
+            completeCurrent();
+        }
+    }
+
+    function updateTimer(remaining, force) {
+        if (!force && remaining === lastDisplayed) { return; }
+        lastDisplayed = remaining;
+        timerRemaining = remaining;
+        var step = steps[currentIndex];
+        if (!step) { return; }
+        if (step.kind === "rest" || step.exercise.metric === "time") {
+            wpTimer.textContent = formatTime(remaining);
+        }
+    }
+
+    function pauseTimer() {
+        if (!running) { return; }
+        timerRemaining = Math.max(0, Math.ceil((timerEndAt - Date.now()) / 1000));
+        clearTimer();
+        running = false;
+        paused = true;
+        wpPause.textContent = "Reanudar";
+    }
+
+    function resumeTimer() {
+        if (running || !paused) { return; }
+        timerEndAt = Date.now() + Math.max(1, timerRemaining) * 1000;
+        running = true;
+        paused = false;
+        wpPause.textContent = "Pausar";
+        timerId = window.setInterval(tick, 200);
+    }
+
+    function completeCurrent() {
+        advance(true);
+    }
+
+    function advance(didCompleteWork) {
+        var step = steps[currentIndex];
+        if (!step) { return; }
+
+        if (step.kind === "work" && didCompleteWork) {
+            totalSetsCompleted += 1;
+            setCounts[step.exerciseKey] = (setCounts[step.exerciseKey] || 0) + 1;
+            if (setCounts[step.exerciseKey] >= step.sets && !countedExercises[step.exerciseKey]) {
+                countedExercises[step.exerciseKey] = true;
+                exercisesCompleted += 1;
+            }
+        }
+
+        clearTimer();
+        running = false;
+        paused = false;
+        currentIndex += 1;
+        if (currentIndex >= steps.length) {
+            finishWorkout();
+        } else {
+            renderCurrent();
+        }
+    }
+
+    function finishWorkout(stopped) {
+        finished = true;
+        stoppedEarly = !!stopped;
+        clearTimer();
+        releaseWakeLock();
+        var duration = startedAt ? Math.max(1, Math.round((Date.now() - startedAt.getTime()) / 1000)) : 0;
+
+        wpBlockLabel.textContent = stopped ? "Entrenamiento detenido" : "Entrenamiento completado";
+        wpPhase.textContent = stopped ? "Detenido" : "Completado";
+        wpPhase.classList.add("is-done");
+        wpTitle.textContent = stopped ? "Entrenamiento detenido" : "¡Buen trabajo!";
+        wpSubtitle.textContent = (workout.dayTitle || "Sesión") + " · " + totalSetsCompleted + " series completadas";
+        wpTimer.classList.remove("is-rest", "is-reps");
+        wpTimer.textContent = "✓";
+        wpTimerUnit.textContent = stopped ? "sesión detenida" : "sesión terminada";
+        wpRound.textContent = formatTime(duration) + " de trabajo";
+        wpDots.innerHTML = "";
+        wpInstructions.textContent = stopped
+            ? "Guardamos las series que has completado."
+            : "Estamos guardando tu sesión en el historial.";
+        wpNext.innerHTML = "";
+        wpMain.classList.add("is-done");
+        setProgress();
+        setControls({ pause: false, skip: false, skipExercise: false, skipBlock: false, stop: false, done: true, doneText: "Guardando…" });
+        wpDone.disabled = true;
+        saveSession(duration);
+    }
+
+    function skipCurrentExercise() {
+        var step = steps[currentIndex];
+        if (!step) { return; }
+        if (step.kind !== "work") {
+            advance(false);
+            return;
+        }
+
+        var key = step.exerciseKey;
+        var nextIndex = currentIndex + 1;
+        while (nextIndex < steps.length) {
+            var candidate = steps[nextIndex];
+            if (candidate.kind === "work" && candidate.exerciseKey === key) {
+                nextIndex += 1;
+                continue;
+            }
+            if (candidate.kind === "rest" && candidate.previous && candidate.previous.exerciseKey === key) {
+                nextIndex += 1;
+                continue;
+            }
+            break;
+        }
+
+        clearTimer();
+        running = false;
+        paused = false;
+        currentIndex = nextIndex;
+        if (currentIndex >= steps.length) {
+            finishWorkout();
+        } else {
+            renderCurrent();
+        }
+    }
+
+    function skipCurrentBlock() {
+        var step = steps[currentIndex];
+        if (!step) { return; }
+        var blockIndex = step.kind === "work" ? step.blockIndex : (step.previous ? step.previous.blockIndex : -1);
+        if (blockIndex < 0) { advance(false); return; }
+
+        var nextIndex = findNextBlockStart(blockIndex);
+        if (nextIndex < 0) { return; }
+
+        clearTimer();
+        running = false;
+        paused = false;
+        currentIndex = nextIndex;
+        if (currentIndex >= steps.length) {
+            finishWorkout();
+        } else {
+            renderCurrent();
+        }
+    }
+
+    function stopWorkout() {
+        if (finished) { return; }
+        if (totalSetsCompleted <= 0) {
+            if (!window.confirm("¿Parar el entrenamiento? No se ha completado ninguna serie.")) { return; }
+            closePlayer(false);
+            return;
+        }
+        if (!window.confirm("¿Parar el entrenamiento? Se guardarán las series completadas.")) { return; }
+        finishWorkout(true);
+    }
+
+    function saveSession(duration) {
+        if (saving) { return; }
+        saving = true;
+        saved = false;
+        wpSaveState.classList.remove("is-error");
+        wpSaveState.textContent = "Guardando sesión…";
+        wpDone.disabled = true;
+
+        if (typeof PageMethods === "undefined" || !PageMethods.CompleteWorkout) {
+            handleSaveError("No está disponible el servicio de guardado.");
+            return;
+        }
+
+        PageMethods.CompleteWorkout(
+            workout.dayId,
+            startedAt.toISOString(),
+            duration,
+            totalSetsCompleted,
+            exercisesCompleted,
+            handleSaved,
+            function (error) {
+                var message = "Error de conexión.";
+                if (error && error.get_message) { message = error.get_message(); }
+                else if (error && error.message) { message = error.message; }
+                handleSaveError(message);
+            }
+        );
+    }
+
+    function handleSaved() {
+        saving = false;
+        saved = true;
+        wpSaveState.classList.remove("is-error");
+        wpSaveState.textContent = "Sesión guardada en tu historial.";
+        wpInstructions.textContent = "Todo listo. Puedes cerrar y ver el resumen del día.";
+        wpDone.textContent = "Cerrar y ver resumen";
+        wpDone.disabled = false;
+        wpDone.classList.add("is-primary");
+        if (window.forjaToast) {
+            window.forjaToast(stoppedEarly ? "Sesión guardada con lo completado." : "Entrenamiento guardado. ¡Buen trabajo!");
+        }
+        beep(660, 180, 0.08);
+        window.setTimeout(function () { beep(990, 260, 0.08); }, 220);
+    }
+
+    function handleSaveError(message) {
+        saving = false;
+        saved = false;
+        wpSaveState.classList.add("is-error");
+        wpSaveState.textContent = "No se pudo guardar: " + message;
+        wpDone.textContent = "Reintentar guardado";
+        wpDone.disabled = false;
+        wpDone.classList.add("is-primary");
+    }
+
+    function closePlayer(shouldReload) {
+        clearTimer();
+        releaseWakeLock();
+        player.hidden = true;
+        player.setAttribute("aria-hidden", "true");
+        document.body.style.overflow = "";
+        if (shouldReload) {
+            window.location.reload();
+        }
+    }
+
+    function openPlayer() {
+        initAudio();
+        startedAt = new Date();
+        currentIndex = 0;
+        totalSetsCompleted = 0;
+        exercisesCompleted = 0;
+        setCounts = {};
+        countedExercises = {};
+        finished = false;
+        stoppedEarly = false;
+        saved = false;
+        saving = false;
+        wpSaveState.textContent = "";
+        wpSaveState.classList.remove("is-error");
+        wpDone.classList.add("is-primary");
+        player.hidden = false;
+        player.setAttribute("aria-hidden", "false");
+        document.body.style.overflow = "hidden";
+        requestWakeLock();
+        beep(520, 120, 0.06);
+        renderCurrent();
+    }
+
+    function escapeHtml(value) {
+        return String(value || "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
+    }
+
+    startButton.addEventListener("click", openPlayer);
+
+    wpPause.addEventListener("click", function () {
+        if (finished) { return; }
+        if (running) { pauseTimer(); } else { resumeTimer(); }
+    });
+
+    wpSkip.addEventListener("click", function () {
+        if (finished) { return; }
+        advance(false);
+    });
+
+    wpSkipExercise.addEventListener("click", function () {
+        if (finished) { return; }
+        beep(700, 90, 0.05);
+        skipCurrentExercise();
+    });
+
+    wpSkipBlock.addEventListener("click", function () {
+        if (finished) { return; }
+        beep(620, 90, 0.05);
+        skipCurrentBlock();
+    });
+
+    wpStop.addEventListener("click", stopWorkout);
+
+    wpDone.addEventListener("click", function () {
+        if (finished) {
+            if (saved) {
+                closePlayer(true);
+            } else {
+                var step = steps[currentIndex];
+                var duration = startedAt ? Math.max(1, Math.round((Date.now() - startedAt.getTime()) / 1000)) : 0;
+                saveSession(duration);
+            }
+            return;
+        }
+
+        var current = steps[currentIndex];
+        if (current && current.kind === "work" && current.exercise.metric !== "time") {
+            beep(760, 100, 0.06);
+            advance(true);
+        }
+    });
+
+    wpClose.addEventListener("click", function () {
+        if (!finished) {
+            if (!window.confirm("¿Salir del entrenamiento? Se perderá el progreso de esta sesión.")) { return; }
+            closePlayer(false);
+            return;
+        }
+        closePlayer(true);
+    });
+
+})();

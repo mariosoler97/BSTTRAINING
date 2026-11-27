@@ -1,0 +1,117 @@
+﻿<%@ Page Title="Temporizador" Language="VB" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Timer.aspx.vb" Inherits="TESTOPENCLAUDE.TimerPage" %>
+
+<asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
+
+    <div class="page-head">
+        <div>
+            <span class="eyebrow">Herramienta</span>
+            <h1>Temporizador</h1>
+            <p>Configura un temporizador por intervalos y úsalo para lo que quieras: boxeo, HIIT, circuitos o estiramientos.</p>
+        </div>
+    </div>
+
+    <div class="timer-layout">
+        <section class="panel">
+            <div class="panel-head">
+                <div>
+                    <h2>Configuración</h2>
+                    <p>Mantén pulsado + o − para cambiar el valor más rápido.</p>
+                </div>
+            </div>
+
+            <div class="timer-presets" role="group" aria-label="Configuraciones rápidas">
+                <button type="button" class="timer-preset" data-prep="10" data-work="20" data-rounds="8" data-rest="10">Tabata <span>20/10 × 8</span></button>
+                <button type="button" class="timer-preset" data-prep="10" data-work="40" data-rounds="10" data-rest="20">HIIT <span>40/20 × 10</span></button>
+                <button type="button" class="timer-preset" data-prep="10" data-work="180" data-rounds="3" data-rest="60">Boxeo <span>3′/1′ × 3</span></button>
+                <button type="button" class="timer-preset" data-prep="10" data-work="60" data-rounds="6" data-rest="30">Circuito <span>60/30 × 6</span></button>
+            </div>
+
+            <div class="timer-settings">
+                <div class="timer-setting is-prep" data-setting="prep" data-min="0" data-max="120" data-format="time">
+                    <span class="timer-setting-label">Preparación</span>
+                    <span class="timer-setting-help">Cuenta atrás antes de empezar</span>
+                    <div class="timer-stepper">
+                        <button type="button" class="timer-step" data-dir="-1" aria-label="Menos tiempo de preparación">−</button>
+                        <output class="timer-value" aria-live="polite">0:10</output>
+                        <button type="button" class="timer-step" data-dir="1" aria-label="Más tiempo de preparación">+</button>
+                    </div>
+                </div>
+
+                <div class="timer-setting is-work" data-setting="work" data-min="5" data-max="3600" data-format="time">
+                    <span class="timer-setting-label">Trabajo</span>
+                    <span class="timer-setting-help">Tiempo de ejercicio por ronda</span>
+                    <div class="timer-stepper">
+                        <button type="button" class="timer-step" data-dir="-1" aria-label="Menos tiempo de trabajo">−</button>
+                        <output class="timer-value" aria-live="polite">0:40</output>
+                        <button type="button" class="timer-step" data-dir="1" aria-label="Más tiempo de trabajo">+</button>
+                    </div>
+                </div>
+
+                <div class="timer-setting is-rounds" data-setting="rounds" data-min="1" data-max="99" data-format="count">
+                    <span class="timer-setting-label">Rondas</span>
+                    <span class="timer-setting-help">Número de rondas de trabajo</span>
+                    <div class="timer-stepper">
+                        <button type="button" class="timer-step" data-dir="-1" aria-label="Menos rondas">−</button>
+                        <output class="timer-value" aria-live="polite">8</output>
+                        <button type="button" class="timer-step" data-dir="1" aria-label="Más rondas">+</button>
+                    </div>
+                </div>
+
+                <div class="timer-setting is-rest" data-setting="rest" data-min="0" data-max="1800" data-format="time">
+                    <span class="timer-setting-label">Descanso</span>
+                    <span class="timer-setting-help">Entre rondas (0 = sin descanso)</span>
+                    <div class="timer-stepper">
+                        <button type="button" class="timer-step" data-dir="-1" aria-label="Menos descanso">−</button>
+                        <output class="timer-value" aria-live="polite">0:20</output>
+                        <button type="button" class="timer-step" data-dir="1" aria-label="Más descanso">+</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <aside class="panel timer-summary">
+            <span class="eyebrow">Resumen</span>
+            <div class="timer-total" id="itTotal">0:00</div>
+            <span class="timer-total-label">duración total</span>
+            <ul class="summary-list" id="itSummary"></ul>
+            <button type="button" class="btn btn-accent btn-lg btn-block" id="itStart">Empezar</button>
+            <p class="fine-print">Avisos sonoros en los 3 últimos segundos de cada fase. La pantalla se mantiene encendida mientras el temporizador está activo (si el navegador lo permite).</p>
+        </aside>
+    </div>
+
+    <div id="intervalPlayer" class="workout-player interval-player" hidden aria-hidden="true">
+        <div class="wp-shell">
+            <header class="wp-header">
+                <button type="button" class="wp-close" id="itClose" aria-label="Cerrar temporizador">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+                </button>
+                <div class="wp-progress-wrap">
+                    <div class="wp-progress-meta">
+                        <span id="itElapsed">0:00 transcurrido</span>
+                        <span id="itRemaining">0:00 restante</span>
+                    </div>
+                    <div class="wp-progress"><div class="wp-progress-bar" id="itProgressBar"></div></div>
+                </div>
+            </header>
+
+            <main class="wp-main" id="itMain">
+                <div class="wp-phase" id="itPhase">Preparación</div>
+                <div class="wp-timer" id="itTimer">0:10</div>
+                <div class="it-phase-track" aria-hidden="true"><div class="it-phase-bar" id="itPhaseBar"></div></div>
+                <div class="wp-round" id="itRound"></div>
+                <div class="wp-dots" id="itDots"></div>
+                <p class="wp-next" id="itNext"></p>
+            </main>
+
+            <footer class="wp-controls">
+                <button type="button" class="wp-btn" id="itPause">Pausar</button>
+                <button type="button" class="wp-btn" id="itSkip">Saltar fase</button>
+                <button type="button" class="wp-btn is-stop" id="itStop">Parar</button>
+                <button type="button" class="wp-btn is-primary is-hidden" id="itRestart">Repetir</button>
+            </footer>
+        </div>
+    </div>
+
+    <script src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/interval-timer.js") %>"></script>
+
+</asp:Content>

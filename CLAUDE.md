@@ -1,0 +1,82 @@
+﻿# CLAUDE.md
+
+**BST Training** (club de surf Bakio Surf Taldea): aplicación web de **entrenamientos funcionales**: genera la planificación de la semana siguiente según el material disponible, guía cada sesión con un temporizador y guarda el historial en un calendario.
+
+Idioma: interfaz y textos en **español**; código (clases, métodos, variables, tablas) en **inglés**.
+
+## Stack
+
+* **.NET Framework 4.8.1**, **ASP.NET Web Forms** en **VB.NET** (proyecto `TESTOPENCLAUDE.vbproj`; `.aspx` + code-behind `.aspx.vb` + `.aspx.designer.vb`, Master Page `Site.Master`). **No es C# ni MVC**: no crear archivos `.cs`, controladores ni vistas Razor.
+* **SQL Server** local. Acceso a datos con **ADO.NET** (`System.Data.SqlClient`) a través de la clase `Db` (`Data/Db.vb`). **No se usa Entity Framework.**
+* Frontend: **Bootstrap 5** + JavaScript vanilla. Estilos propios en `Content/app.css`: **tema claro** (fondos blancos) con los colores del logo, siempre mediante las variables de `:root` (`--accent` azul de botones/enlaces, `--ocean` = azul del logo `#3b87b4`, `--sand` = arena del logo `#c5af86` y `--sand-ink` para texto, `--text` azul marino, `--orange` preparación, `--green` completado). Sobre fondo claro usar `logo-bst-dark*.png` (letras azul marino); `logo-bst*.png` (letras blancas) solo sobre fondos oscuros. Enlazar CSS/JS propios con `TESTOPENCLAUDE.AppAssets.Url("~/...")` para que el navegador no use versiones en caché.
+* No añadir paquetes NuGet sin necesidad. Si hace falta uno, decirlo antes.
+
+## Estructura
+
+* `Models/Models.vb`: modelos (`Training`, `TrainingDay`, `TrainingBlock`, `TrainingExercise`, `ExerciseCatalogItem`, `EquipmentOption`, `SessionSummary`, `CalendarCell`, `DashboardStats`).
+* `Models/UserModels.vb`: `AppUser`, `UserProfileOptions` (niveles, objetivos, sexo), `CommunityMember`, `WeeklyActivity`.
+* `Data/Db.vb`: conexión y helpers de consulta (`OpenConnection`, `Query`, `Param`…).
+* `Data/TrainingService.vb`: lógica de generación de planes y consultas. **Todos los métodos reciben `userId`.**
+* `Data/UserService.vb`: registro, login (con bloqueo tras 5 intentos fallidos), perfil y cambio de contraseña.
+* `Data/CommunityService.vb`: progreso visible de otros usuarios.
+* `Data/EquipmentService.vb` (material, cacheado), `Data/CatalogService.vb` (catálogo de ejercicios), `Data/StatsService.vb` (estadísticas); `Models/AdminModels.vb`; `Services/ChartHtml.vb` (gráficos HTML+CSS, sin librerías).
+* `Security/AdminPage.vb`: clase base de las páginas `Admin*.aspx` (404 si el usuario no es administrador).
+* `Security/PasswordHasher.vb` (PBKDF2-SHA256) y `Security/CurrentUser.vb` (usuario autenticado, login/logout).
+* `Data/DatabaseInitializer.vb` + `Data/SeedExercises.vb`: creación de la BD, esquema y catálogo inicial de ejercicios.
+* `AppDates.vb`: utilidades de fechas (semanas lunes-domingo).
+* `Scripts/app.js`, `Scripts/workout-player.js` (temporizador de sesión), `Scripts/interval-timer.js` (temporizador independiente): JavaScript propio. El resto de `Scripts/` y `packages/` son librerías de terceros.
+
+## Base de datos y configuración
+
+* Base de datos local **`TESTOPENCODE`**, usuario **`sa`**.
+* La cadena de conexión vive **solo en `Web.config`** (`<connectionStrings>`, nombre **`ForjaDb`**). Nunca hardcodear la conexión en código; leerla siempre vía `Db.ConnectionString`.
+* La contraseña está en `Web.config`; **no copiarla en otros archivos, logs ni commits**.
+* Tablas: `SchemaVersions` (solo la crean los scripts de `Database/`), `Users` (con `IsAdmin` e `IsDisabled`), `Equipment` (tipos de material; `Mask` es un bit, máx. 31 tipos), `Exercises` (con `SeedKey` y `UpdatedAt`), `Trainings` (con `UserId`; único por `UserId` + `WeekStart`), `TrainingDays`, `TrainingBlocks`, `TrainingExercises`, `WorkoutSessions`. Días y sesiones pertenecen al usuario a través de `Trainings.UserId`.
+* El esquema lo crea `DatabaseInitializer.EnsureCreated()` en `Application_Start` (`Global.asax.vb`) con scripts **idempotentes** (`IF OBJECT_ID(...) IS NULL`). Los cambios de esquema se hacen ahí, de forma idempotente y compatible con bases de datos ya existentes. No modificar tablas a mano.
+
+## Scripts de base de datos para producción (OBLIGATORIO)
+
+**Cada cambio de esquema** (tabla, columna, índice, FK, constraint o dato estructural) se entrega en **tres sitios a la vez**:
+
+1. `Data/DatabaseInitializer.vb`: el cambio idempotente que aplica la app al arrancar.
+2. **Un script nuevo** en `Database/Scripts/NNN_descripcion.sql` (siguiente número, nunca editar uno ya entregado salvo para corregir un fallo). Seguir la plantilla de los existentes: cabecera con fecha, requisitos y cambios; protección contra bases de datos del sistema (`DB_ID() <= 4`); cada paso idempotente y en su propio batch (`GO`); bloque final que **verifica** el resultado y registra la versión en `dbo.SchemaVersions`; `SET NOEXEC OFF` al final. Mismos nombres de constraints e índices que el initializer.
+3. **Regenerar el script completo**: `powershell -ExecutionPolicy Bypass -File Database\generar-script-completo.ps1` (nunca editar `Database/FORJA_completo.sql` a mano). Añadir el script nuevo al `.vbproj` como `<None Include>` y una fila al historial de `Database/README.md`.
+
+Antes de entregar, probar en bases de datos de prueba con autenticación de Windows (`sqlcmd -E -I -b`), **nunca** en `TESTOPENCODE` ni en `master`: (a) BD vacía + script completo, (b) BD con la versión anterior + solo el script nuevo, (c) script completo ejecutado dos veces; y comparar que el esquema resultante es idéntico al que crea la app. Avisar al usuario de qué scripts tiene que aplicar en producción.
+* Usar siempre consultas **parametrizadas** (`Db.Param`); nunca concatenar valores en SQL.
+
+## Usuarios y privacidad
+
+* **Forms Authentication** (configurada en `Web.config`): todo requiere sesión salvo `Login.aspx`, `Register.aspx` y los recursos estáticos. `User.Identity.Name` es el `UserId`; usar `CurrentUser.Id` (páginas) o `CurrentUser.RequireId()` (PageMethods).
+* Contraseñas solo como hash PBKDF2 (`PasswordHasher`); nunca guardarlas ni registrarlas en claro.
+* Cada usuario **solo ve y modifica sus propios** planes, días y sesiones: toda consulta de `TrainingService` filtra por `userId`. Mantener este filtro en cualquier consulta nueva.
+* Tras registrarse, `Site.Master` obliga a completar los datos básicos (`Profile.aspx?welcome=1`) antes de usar la app.
+* **Comunidad**: solo aparecen usuarios con `ShareProgress = 1` y perfil completado. Se muestra nombre, nivel, objetivo, sesiones, minutos y racha; **nunca** email, peso, altura ni fecha de nacimiento, ni el contenido de sus planes.
+* Al crearse el esquema multiusuario, los planes antiguos (`UserId` NULL) los hereda el primer usuario que se registra.
+
+## Funcionalidades (flujo de usuario)
+
+0. **Cuenta**: `Register.aspx` (email + contraseña) → `Profile.aspx` (datos básicos) → app. `Login.aspx` para entrar; "Salir" en la cabecera.
+
+1. **Inicio** (`Default.aspx`): botón principal "Crear entrenamientos de la próxima semana".
+2. **Asistente de creación** (`CreatePlan.aspx`):
+
+   * Paso 1: material disponible (mancuernas, banca, cajón pliométrico, compa, barra) + incluir boxeo sí/no.
+   * Paso 2: lista de **todos los ejercicios disponibles**; el usuario puede **quitar** los que no quiera.
+   * Paso 3: generar y guardar el plan de la semana siguiente (lunes a domingo).
+3. **Semana** (`Week.aspx`): acceso a cada día con su calentamiento y bloques.
+4. **Detalle de día** (`Day.aspx`): secciones del entrenamiento y botón "Comenzar".
+5. **Sesión con temporizador** (JavaScript en cliente, `Scripts/workout-player.js`):
+
+   * Bloques por series: mostrar **series restantes** y marcar cada una como hecha.
+   * Si hay **descanso** entre series o tramos, mostrarlo con cuenta atrás.
+   * Pausar / saltar / terminar. Al terminar, guardar la sesión en `WorkoutSessions` con estado `Completed`.
+6. **Calendario histórico** (`Calendar.aspx`): vista mensual con lo realizado; al pulsar un día se ve el detalle.
+7. **Temporizador** (`Timer.aspx`, `Scripts/interval-timer.js`): temporizador por intervalos independiente de los planes. Se configura preparación, tiempo de trabajo, rondas y descanso entre rondas (sin descanso tras la última); presets rápidos y última configuración recordada en `localStorage`. Pantalla completa con pausa, saltar fase y parar. No guarda nada en la base de datos.
+8. **Comunidad** (`Community.aspx`): ranking por actividad de los últimos 30 días; `UserProgress.aspx?id=` muestra estadísticas, últimas 8 semanas y sesiones recientes de un usuario que comparte su progreso.
+9. **Estadísticas** (`Stats.aspx`, todos los usuarios): filtros Club / Solo yo y periodo (30 días, 90 días, 12 meses, todo). Usuarios más activos, ejercicios más realizados (sin calentamiento), sesiones por semana (12 últimas), por día de la semana y series por tipo. Privacidad: el ranking de usuarios solo muestra a quien comparte su progreso (y a uno mismo) salvo a un admin; nunca emails.
+10. **Administración** (`AdminUsers.aspx`, `AdminExercises.aspx`, `AdminEquipment.aspx`; solo `Users.IsAdmin = 1`):
+   * Usuarios: hacer/quitar admin, desactivar/reactivar (la sesión abierta se cierra), desbloquear, contraseña temporal (se muestra una vez; solo se guarda el hash). Nadie puede cambiar su propio rol ni desactivarse.
+   * Ejercicios: crear, editar, activar/desactivar (no se borran: los planes los referencian). El tipo es una lista cerrada (`ExerciseTypes`) porque `WorkoutGenerator` reparte por categoría. Editar marca `UpdatedAt` y el seed ya no lo sobrescribe.
+   * Material: crear (se asigna el primer bit libre), editar, activar/desactivar. `CreatePlan.aspx` muestra solo el material activo. Usar `EquipmentInfo`/`EquipmentService` (nunca listas fijas) y llamar a `EquipmentService.ClearCache()` tras cambiarlo.
+   * El primer admin se nombra en BD: `UPDATE dbo.Users SET IsAdmin = 1 WHERE Email = '...'` (bloque opcional del script 003).
