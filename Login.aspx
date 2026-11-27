@@ -4,7 +4,8 @@
 
     <div class="auth-shell">
         <section class="auth-intro">
-            <img class="auth-logo" src="<%: ResolveUrl("~/Content/Images/logo-bst-training-dark.png") %>" alt="BST Training · Bakio Surf Taldea" width="343" height="180" />
+            <img class="auth-logo logo-on-light" src="<%: ResolveUrl("~/Content/Images/logo-bst-training-dark.png") %>" alt="BST Training · Bakio Surf Taldea" width="343" height="180" />
+            <img class="auth-logo logo-on-dark" src="<%: ResolveUrl("~/Content/Images/logo-bst-training.png") %>" alt="BST Training · Bakio Surf Taldea" width="343" height="180" />
             <span class="eyebrow">Bienvenido de nuevo</span>
             <h1>Entrena fuera del agua.</h1>
             <p>Inicia sesión para ver tu semana, continuar tus sesiones y seguir el progreso de la comunidad.</p>
@@ -33,6 +34,8 @@
                 <label for="<%= txtPassword.ClientID %>">Contraseña</label>
                 <asp:TextBox ID="txtPassword" runat="server" TextMode="Password" CssClass="form-control" autocomplete="current-password" />
             </div>
+
+            <p class="auth-forgot"><a href="<%: ResolveUrl("~/ForgotPassword.aspx") %>">¿Has olvidado tu contraseña?</a></p>
 
             <label class="switch-row auth-remember">
                 <asp:CheckBox ID="chkRemember" runat="server" />

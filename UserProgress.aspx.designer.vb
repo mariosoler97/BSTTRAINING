@@ -24,4 +24,8 @@ Partial Public Class UserProgress
     Protected WithEvents rptSessions As Global.System.Web.UI.WebControls.Repeater
     Protected WithEvents pnlNoSessions As Global.System.Web.UI.WebControls.Panel
 
+
+    Protected WithEvents pnlBadges As Global.System.Web.UI.WebControls.Panel
+    Protected WithEvents litBadgesSummary As Global.System.Web.UI.WebControls.Literal
+    Protected WithEvents rptBadges As Global.System.Web.UI.WebControls.Repeater
 End Class

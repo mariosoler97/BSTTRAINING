@@ -256,8 +256,13 @@
         return list;
     }
 
+    function speak(text) {
+        if (window.bstVoice) { window.bstVoice.say(text); }
+    }
+
     function start() {
         initAudio();
+        if (window.bstVoice) { window.bstVoice.prime(); }
         run = { prep: config.prep, work: config.work, rounds: config.rounds, rest: config.rest };
         phases = buildPhases(run);
         totalMs = totalSeconds(run) * 1000;
@@ -319,8 +324,12 @@
 
         if (phase.type === "prep") {
             roundEl.textContent = run.rounds + (run.rounds === 1 ? " ronda" : " rondas") + " · prepárate";
+            speak("Prepárate.");
         } else {
             roundEl.textContent = "Ronda " + phase.round + " de " + run.rounds;
+            speak(phase.type === "work"
+                ? "Trabajo. Ronda " + phase.round + " de " + run.rounds + "."
+                : "Descanso.");
         }
 
         var next = phases[phaseIndex + 1];
@@ -373,7 +382,7 @@
 
         // Aviso en los 3 últimos segundos de la fase.
         if (!paused && whole !== lastWholeSecond) {
-            if (lastWholeSecond !== null && whole > 0 && whole <= 3) { beep(660, 130, 0.07); }
+            if (lastWholeSecond !== null && whole > 0 && whole <= 3) { beep(660, 130, 0.07); speak(String(whole)); }
             lastWholeSecond = whole;
         }
 
@@ -428,6 +437,7 @@
             pausedRemainingMs = Math.max(0, phaseEndAt - Date.now());
             pauseBtn.textContent = "Reanudar";
             player.classList.add("is-paused");
+            if (window.bstVoice) { window.bstVoice.cancel(); }
         }
         render(Date.now());
     }
@@ -475,10 +485,12 @@
         beep(880, 180, 0.09);
         beep(1100, 180, 0.09, 220);
         beep(1320, 380, 0.1, 440);
+        speak("Terminado. ¡Buen trabajo!");
         vibrate([120, 80, 120, 80, 260]);
     }
 
     function close() {
+        if (window.bstVoice) { window.bstVoice.cancel(); }
         running = false;
         finished = false;
         paused = false;

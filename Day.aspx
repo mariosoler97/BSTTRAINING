@@ -45,7 +45,7 @@
                 <asp:Panel ID="pnlStart" runat="server" Visible="false">
                     <button type="button" class="btn btn-accent btn-lg" id="startWorkout" data-day-id="<%= DayId %>">
                         <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6c0 .8.9 1.3 1.6.9l10.1-6.8a1.1 1.1 0 0 0 0-1.8L9.6 4.3A1.1 1.1 0 0 0 8 5.2z"></path></svg>
-                        Comenzar entrenamiento
+                        <%: StartText %>
                     </button>
                 </asp:Panel>
                 <a class="btn btn-ghost" href="<%: ResolveUrl("~/Calendar.aspx") %>">Ver calendario</a>
@@ -84,8 +84,25 @@
                                     <article class="exercise-row">
                                         <div class="ex-index"><%# Container.ItemIndex + 1 %></div>
                                         <div class="ex-main">
-                                            <h3><%#: Eval("Name") %></h3>
+                                            <div class="ex-title-row">
+                                                <h3><%#: Eval("Name") %></h3>
+                                                <button type="button" class="ex-swap" data-swap="<%# Eval("TrainingExerciseId") %>" data-swap-name="<%#: Eval("Name") %>" title="Cambiar por otro ejercicio equivalente">
+                                                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h11l-3-3M17 17H6l3 3"></path></svg>
+                                                    Cambiar
+                                                </button>
+                                            </div>
                                             <p><%#: Eval("Instructions") %></p>
+                                            <asp:PlaceHolder runat="server" Visible='<%# CBool(Eval("HasImage")) %>'>
+                                                <a class="ex-media-img" href="<%#: Eval("MediaUrl") %>" target="_blank" rel="noopener noreferrer" title="Ver la demostración a tamaño completo">
+                                                    <img src="<%#: Eval("MediaUrl") %>" alt="Demostración de <%#: Eval("Name") %>" loading="lazy" referrerpolicy="no-referrer" />
+                                                </a>
+                                            </asp:PlaceHolder>
+                                            <asp:PlaceHolder runat="server" Visible='<%# CBool(Eval("HasVideoLink")) %>'>
+                                                <a class="ex-media-link" href="<%#: Eval("MediaUrl") %>" target="_blank" rel="noopener noreferrer">
+                                                    <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6c0 .8.9 1.3 1.6.9l10.1-6.8a1.1 1.1 0 0 0 0-1.8L9.6 4.3A1.1 1.1 0 0 0 8 5.2z"></path></svg>
+                                                    Ver cómo se hace
+                                                </a>
+                                            </asp:PlaceHolder>
                                             <div class="ex-tags">
                                                 <span class="tag"><%#: Eval("Prescription") %></span>
                                                 <span class="tag ghost"><%#: Eval("RestText") %></span>
@@ -104,9 +121,30 @@
 
     <bst:WorkoutPlayer ID="ucPlayer" runat="server" />
 
+    <div class="modal fade swap-modal" id="swapModal" tabindex="-1" aria-labelledby="swapModalTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div>
+                        <span class="eyebrow">Cambiar ejercicio</span>
+                        <h2 class="modal-title" id="swapModalTitle">Elige una alternativa</h2>
+                        <p class="swap-current" id="swapCurrent"></p>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="swap-state" id="swapState" aria-live="polite">Cargando alternativas…</p>
+                    <div class="swap-list" id="swapList"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script>
         <asp:Literal ID="litWorkoutJson" runat="server" />
     </script>
+    <script src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/day-swap.js") %>"></script>
+    <script src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/voice-coach.js") %>"></script>
     <script src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/workout-player.js") %>"></script>
 
 </asp:Content>

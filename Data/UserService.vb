@@ -23,7 +23,7 @@ Public NotInheritable Class UserService
     Private Const LockoutMinutes As Integer = 10
 
     Private Const UserSelectSql As String =
-        "SELECT UserId, Email, DisplayName, BirthDate, Sex, HeightCm, WeightKg, FitnessLevel, Goal, ShareProgress, ProfileCompletedAt, CreatedAt, IsAdmin, IsDisabled " &
+        "SELECT UserId, Email, DisplayName, BirthDate, Sex, HeightCm, WeightKg, FitnessLevel, Goal, ShareProgress, ProfileCompletedAt, CreatedAt, IsAdmin, IsDisabled, LastSeenVersion " &
         "FROM dbo.Users "
 
     Public Shared Function NormalizeEmail(email As String) As String
@@ -76,10 +76,12 @@ Public NotInheritable Class UserService
 
                     Dim userId As Integer
                     Using insertCommand As New SqlCommand(
-                        "INSERT INTO dbo.Users (Email, PasswordHash, CreatedAt) VALUES (@Email, @PasswordHash, SYSDATETIME()); " &
+                        "INSERT INTO dbo.Users (Email, PasswordHash, CreatedAt, LastSeenVersion) VALUES (@Email, @PasswordHash, SYSDATETIME(), @LastSeenVersion); " &
                         "SELECT CAST(SCOPE_IDENTITY() AS INT);", connection, transaction)
                         insertCommand.Parameters.AddWithValue("@Email", normalized)
                         insertCommand.Parameters.AddWithValue("@PasswordHash", hash)
+                        ' Una cuenta nueva no necesita las novedades anteriores a su registro.
+                        insertCommand.Parameters.AddWithValue("@LastSeenVersion", AppVersion.Display)
                         userId = Convert.ToInt32(insertCommand.ExecuteScalar(), CultureInfo.InvariantCulture)
                     End Using
 
@@ -286,8 +288,15 @@ Public NotInheritable Class UserService
             .ProfileCompletedAt = Db.NullableDate(row, "ProfileCompletedAt"),
             .CreatedAt = Db.DateValue(row, "CreatedAt"),
             .IsAdmin = Db.BoolValue(row, "IsAdmin"),
-            .IsDisabled = Db.BoolValue(row, "IsDisabled")
+            .IsDisabled = Db.BoolValue(row, "IsDisabled"),
+            .LastSeenVersion = Db.StringValue(row, "LastSeenVersion")
         }
     End Function
+
+    ''' <summary>Registra que el usuario ya ha visto las novedades hasta esta versión.</summary>
+    Public Shared Sub SetLastSeenVersion(userId As Integer, version As String)
+        Db.Execute("UPDATE dbo.Users SET LastSeenVersion = @Version WHERE UserId = @UserId",
+                   Db.Param("@Version", If(version, "").Substring(0, Math.Min(40, If(version, "").Length))), Db.Param("@UserId", userId))
+    End Sub
 
 End Class

@@ -38,6 +38,13 @@ Public Class UserProgress
         rptWeeks.DataSource = CommunityService.GetWeeklyActivity(member.UserId, 8)
         rptWeeks.DataBind()
 
+        ' Solo las insignias conseguidas (no se enseña el detalle de su actividad).
+        Dim earnedBadges = BadgeService.GetBadges(member.UserId).Where(Function(b) b.Earned).ToList()
+        pnlBadges.Visible = earnedBadges.Count > 0
+        litBadgesSummary.Text = HttpUtility.HtmlEncode(earnedBadges.Count.ToString(CultureInfo.InvariantCulture) & If(earnedBadges.Count = 1, " insignia conseguida.", " insignias conseguidas."))
+        rptBadges.DataSource = earnedBadges
+        rptBadges.DataBind()
+
         Dim sessions = TrainingService.GetRecentSessions(member.UserId, 10)
         rptSessions.Visible = sessions.Count > 0
         pnlNoSessions.Visible = sessions.Count = 0

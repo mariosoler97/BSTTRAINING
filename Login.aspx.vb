@@ -9,6 +9,7 @@ Public Class Login
 
         If Request.QueryString("out") = "1" Then
             ShowInfo("Has cerrado sesión.")
+
         ElseIf Not String.IsNullOrEmpty(Request.QueryString("ReturnUrl")) Then
             ShowInfo("Inicia sesión para continuar.")
         End If

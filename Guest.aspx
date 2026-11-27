@@ -108,6 +108,7 @@
     <script>
         <asp:Literal ID="litWorkoutJson" runat="server" />
     </script>
+    <script src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/voice-coach.js") %>"></script>
     <script src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/workout-player.js") %>"></script>
 
 </asp:Content>

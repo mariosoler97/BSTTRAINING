@@ -33,6 +33,8 @@
             <div class="head-actions">
                 <asp:HyperLink ID="lnkPrevWeek" runat="server" CssClass="btn btn-ghost btn-sm" Text="← Semana anterior" Visible="false" />
                 <asp:HyperLink ID="lnkNextWeek" runat="server" CssClass="btn btn-ghost btn-sm" Text="Semana siguiente →" Visible="false" />
+                <asp:HiddenField ID="hfWeekStart" runat="server" />
+                <asp:Button ID="btnRepeat" runat="server" CssClass="btn btn-ghost" Text="Repetir la semana siguiente" OnClick="btnRepeat_Click" CausesValidation="false" Visible="false" />
                 <a class="btn btn-accent" href="<%: ResolveUrl("~/CreatePlan.aspx") %>">Crear otra semana</a>
             </div>
         </div>

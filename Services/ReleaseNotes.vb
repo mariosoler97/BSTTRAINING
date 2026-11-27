@@ -1,0 +1,138 @@
+﻿Imports System.Globalization
+
+''' <summary>Novedades de una versión, escritas para el usuario (no técnicas).</summary>
+Public Class ReleaseNote
+    Public Property Version As String
+    Public Property ReleaseDate As Date
+    Public Property Title As String
+    Public Property Items As New List(Of String)
+
+    Public ReadOnly Property Number As System.Version
+        Get
+            Return ReleaseNotes.ParseVersion(Version)
+        End Get
+    End Property
+
+    Public ReadOnly Property VersionLabel As String
+        Get
+            Return "v" & Version
+        End Get
+    End Property
+
+    Public ReadOnly Property DateText As String
+        Get
+            Return ReleaseDate.ToString("d MMM yyyy", CultureInfo.GetCultureInfo("es-ES"))
+        End Get
+    End Property
+End Class
+
+''' <summary>
+''' Novedades que se muestran a los usuarios al entrar (Site.Master) y en News.aspx.
+''' Cada versión con cambios visibles añade aquí su entrada (la más nueva arriba); las versiones
+''' sin cambios para el usuario (p. ej. configuración del servidor) se pueden omitir.
+''' </summary>
+Public NotInheritable Class ReleaseNotes
+
+    ''' <summary>Máximo de versiones en la ventana de novedades; el resto, en News.aspx.</summary>
+    Public Const MaxInPopup As Integer = 4
+
+    Private Shared ReadOnly _all As New Lazy(Of List(Of ReleaseNote))(AddressOf Build)
+
+    ''' <summary>Todas las notas hasta la versión actual, de la más nueva a la más antigua.</summary>
+    Public Shared Function All() As List(Of ReleaseNote)
+        Dim current = ParseVersion(AppVersion.Display)
+        Return _all.Value.Where(Function(n) n.Number <= current).OrderByDescending(Function(n) n.Number).ToList()
+    End Function
+
+    ''' <summary>Notas posteriores a la última versión vista (todas si no ha visto ninguna).</summary>
+    Public Shared Function Since(lastSeenVersion As String) As List(Of ReleaseNote)
+        Dim notes = All()
+        If String.IsNullOrWhiteSpace(lastSeenVersion) Then Return notes
+        Dim seen = ParseVersion(lastSeenVersion)
+        Return notes.Where(Function(n) n.Number > seen).ToList()
+    End Function
+
+    ''' <summary>"0.12.0-beta" → 0.12.0. Lo que no se entienda cuenta como 0.0.0.</summary>
+    Public Shared Function ParseVersion(value As String) As System.Version
+        Dim text = If(value, "").Trim().TrimStart("v"c, "V"c)
+        Dim dash = text.IndexOf("-"c)
+        If dash >= 0 Then text = text.Substring(0, dash)
+        Dim parsed As System.Version = Nothing
+        If System.Version.TryParse(text, parsed) Then
+            Return New System.Version(parsed.Major, parsed.Minor, Math.Max(0, parsed.Build))
+        End If
+        Return New System.Version(0, 0, 0)
+    End Function
+
+    Private Shared Function Note(version As String, year As Integer, month As Integer, day As Integer, title As String, ParamArray items As String()) As ReleaseNote
+        Return New ReleaseNote With {.Version = version, .ReleaseDate = New Date(year, month, day), .Title = title, .Items = items.ToList()}
+    End Function
+
+    Private Shared Function Build() As List(Of ReleaseNote)
+        Return New List(Of ReleaseNote) From {
+            Note("0.26.0-beta", 2026, 11, 27, "¿Olvidaste la contraseña?",
+                 "Pide a un administrador del club una contraseña temporal; después cámbiala en Mi perfil → Cambiar contraseña."),
+            Note("0.25.0-beta", 2026, 11, 27, "Avisos del club",
+                 "Los avisos del club (quedadas, cambios de horario…) te aparecerán al entrar en la app y en la página de Novedades."),
+            Note("0.24.0-beta", 2026, 11, 27, "Retos del club",
+                 "En Comunidad verás los retos del club: un objetivo entre todos, con barra de progreso y lo que llevas tú.",
+                 "Cada sesión que completas suma."),
+            Note("0.23.0-beta", 2026, 11, 27, "Insignias",
+                 "Gana insignias entrenando: rachas, semanas completas, número de sesiones, madrugador, boxeador…",
+                 "Míralas en tu perfil; tus sesiones anteriores también cuentan."),
+            Note("0.22.0-beta", 2026, 11, 27, "Ver cómo se hace cada ejercicio",
+                 "Los ejercicios pueden tener un vídeo o una imagen de demostración: búscalos en el detalle del día y durante el entrenamiento («Ver cómo se hace»)."),
+            Note("0.21.0-beta", 2026, 11, 27, "Cambia un ejercicio que no te encaje",
+                 "En el detalle de un día, pulsa «Cambiar» junto a un ejercicio y elige otro equivalente con tu material."),
+            Note("0.20.0-beta", 2026, 11, 27, "Repite lo que te funcionó",
+                 "En «Mi semana», «Repetir la semana siguiente» copia el plan tal cual en la semana de después.",
+                 "Un día que ya hiciste se puede repetir con «Repetir entrenamiento»."),
+            Note("0.19.0-beta", 2026, 11, 27, "Tu semana se adapta a ti",
+                 "Al crear la semana tenemos en cuenta cuántos días completaste la anterior y lo duro que te resultó: si vas sobrado sube un poco; si te costó, baja.",
+                 "Puedes desactivar el ajuste en el resumen antes de crearla."),
+            Note("0.18.0-beta", 2026, 11, 27, "¿Cómo de duro fue?",
+                 "Al terminar un entrenamiento puedes puntuar el esfuerzo del 1 al 10 y dejar una nota.",
+                 "Lo verás en tu historial del calendario."),
+            Note("0.16.0-beta", 2026, 11, 27, "Modo oscuro",
+                 "Elige el tema en el pie de página: Automático (como tu móvil), Claro u Oscuro.",
+                 "Ideal para entrenar de noche sin deslumbrarte."),
+            Note("0.15.0-beta", 2026, 11, 27, "Avisos por voz",
+                 "El temporizador y el reproductor te dicen en voz alta el ejercicio, la serie, los descansos y la cuenta atrás: ya no hace falta mirar la pantalla.",
+                 "Puedes silenciarlos con el botón del altavoz."),
+            Note("0.14.0-beta", 2026, 11, 27, "Instala BST Training en tu móvil",
+                 "Pulsa «Instalar app» en el pie de página (en iPhone: Compartir → Añadir a pantalla de inicio) y tendrás la app con su icono, a pantalla completa.",
+                 "El temporizador y los entrenamientos de prueba funcionan incluso sin conexión."),
+            Note("0.13.0-beta", 2026, 11, 27, "Avisos de novedades",
+                 "Al entrar en la app verás qué ha cambiado desde tu última visita.",
+                 "Puedes consultar todas las novedades cuando quieras desde «Novedades», en el pie de página."),
+            Note("0.12.0-beta", 2026, 11, 27, "Modo invitado",
+                 "Desde la pantalla de inicio de sesión se puede usar el temporizador o hacer un entrenamiento de prueba sin tener cuenta.",
+                 "Hay cinco entrenamientos para elegir: Express sin material, Core y estabilidad, Piernas y potencia, Full body con mancuernas y Boxeo y cardio.",
+                 "Perfecto para enseñar la app a alguien antes de que se registre."),
+            Note("0.11.0-beta", 2026, 11, 27, "Modo móvil automático",
+                 "La app detecta si entras desde el móvil o desde el ordenador y se adapta sola.",
+                 "Si prefieres el otro modo, elígelo en la cabecera y se recordará."),
+            Note("0.10.0-beta", 2026, 11, 27, "Temporizador con anillo",
+                 "El progreso del temporizador se ve en un anillo alrededor de los números: el grueso es la fase actual y el fino, la sesión completa."),
+            Note("0.9.0-beta", 2026, 11, 27, "Nuevo logo",
+                 "Estrenamos el logo de BST Training en toda la aplicación."),
+            Note("0.8.0-beta", 2026, 11, 27, "Versión visible",
+                 "En el pie de página puedes ver qué versión de la app estás usando (de momento, beta)."),
+            Note("0.7.0-beta", 2026, 11, 27, "Estadísticas y administración",
+                 "Nueva sección de Estadísticas: usuarios más activos, ejercicios más realizados y sesiones por semana y por día, con filtros Club / Solo yo y por periodo.",
+                 "Los administradores pueden gestionar usuarios, ejercicios y tipos de material."),
+            Note("0.6.0-beta", 2026, 11, 26, "Tema claro",
+                 "Fondos blancos y los colores del logo (azul y arena) en toda la app."),
+            Note("0.5.0-beta", 2026, 11, 26, "Ahora somos BST Training",
+                 "La app pasa a llamarse BST Training, con el logo y los colores de Bakio Surf Taldea."),
+            Note("0.3.0-beta", 2026, 11, 26, "Temporizador por intervalos",
+                 "Temporizador independiente: preparación, trabajo, rondas y descanso, con presets rápidos (Tabata, HIIT, boxeo, circuito)."),
+            Note("0.2.0-beta", 2026, 11, 26, "Cuentas y comunidad",
+                 "Cada uno tiene su cuenta y ve solo sus entrenamientos.",
+                 "Comunidad: sigue el progreso de los compañeros que lo comparten."),
+            Note("0.1.0-beta", 2026, 11, 15, "Primera versión",
+                 "Crea tu semana de entrenamientos según el material que tengas, entrena con el temporizador guiado y consulta lo que has hecho en el calendario.")
+        }
+    End Function
+
+End Class

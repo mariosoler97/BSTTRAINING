@@ -7,7 +7,7 @@ Public Class SiteMaster
     Private Const ViewCookieName As String = "forja_view"
 
     ''' <summary>Páginas de acceso (sin sesión); con sesión iniciada se redirige al inicio. También permitidas en Web.config.</summary>
-    Private Shared ReadOnly PublicPages As New HashSet(Of String)(StringComparer.OrdinalIgnoreCase) From {"Login", "Register"}
+    Private Shared ReadOnly PublicPages As New HashSet(Of String)(StringComparer.OrdinalIgnoreCase) From {"Login", "Register", "ForgotPassword"}
 
     ''' <summary>Páginas del modo invitado: abiertas con y sin sesión (también permitidas en Web.config). No usan la base de datos.</summary>
     Private Shared ReadOnly GuestPages As New HashSet(Of String)(StringComparer.OrdinalIgnoreCase) From {"Guest", "Timer"}
@@ -90,7 +90,77 @@ Public Class SiteMaster
         phTabbar.Visible = showAppChrome
         phFooterLinks.Visible = showAppChrome
         phGuestNav.Visible = IsGuestMode
+        If showAppChrome Then ShowPendingNews()
     End Sub
+
+    ''' <summary>Páginas donde no se abre la ventana de novedades.</summary>
+    Private Shared ReadOnly NoNewsPopupPages As New HashSet(Of String)(StringComparer.OrdinalIgnoreCase) From {"News", "Profile"}
+
+    Private _pendingNewsCount As Integer
+
+    ''' <summary>Versiones con novedades que no caben en la ventana (se ven en News.aspx).</summary>
+    Public ReadOnly Property MoreNewsCount As Integer
+        Get
+            Return Math.Max(0, _pendingNewsCount - ReleaseNotes.MaxInPopup)
+        End Get
+    End Property
+
+    ''' <summary>
+    ''' Al entrar (petición GET normal), si hay versiones nuevas desde la última que vio el usuario,
+    ''' muestra sus novedades una vez y las marca como vistas (Users.LastSeenVersion).
+    ''' </summary>
+    Private Sub ShowPendingNews()
+        If Page.IsPostBack OrElse Not String.Equals(Request.HttpMethod, "GET", StringComparison.OrdinalIgnoreCase) Then Return
+        If NoNewsPopupPages.Contains(CurrentPageKey()) Then Return
+
+        ' Avisos del club que el usuario aún no ha visto (se marcan como vistos al mostrarlos).
+        Dim announcements = AnnouncementService.GetUnread(_user.UserId)
+        If announcements.Count > 0 Then
+            rptAnnouncements.DataSource = announcements
+            rptAnnouncements.DataBind()
+            _hasAnnouncements = True
+            phNews.Visible = True
+            AnnouncementService.MarkRead(_user.UserId, announcements.Select(Function(a) a.AnnouncementId))
+        End If
+
+        ' Novedades de la app desde la última versión vista.
+        Dim current = ReleaseNotes.ParseVersion(AppVersion.Display)
+        If ReleaseNotes.ParseVersion(_user.LastSeenVersion) >= current Then Return
+
+        Dim pending = ReleaseNotes.Since(_user.LastSeenVersion)
+        _pendingNewsCount = pending.Count
+        If pending.Count > 0 Then
+            rptNews.DataSource = pending.Take(ReleaseNotes.MaxInPopup).ToList()
+            rptNews.DataBind()
+            phNews.Visible = True
+        End If
+        UserService.SetLastSeenVersion(_user.UserId, AppVersion.Display)
+        _user.LastSeenVersion = AppVersion.Display
+    End Sub
+
+    Private _hasAnnouncements As Boolean
+
+    ''' <summary>True si la ventana lleva avisos del club.</summary>
+    Public ReadOnly Property HasAnnouncements As Boolean
+        Get
+            Return _hasAnnouncements
+        End Get
+    End Property
+
+    ''' <summary>True si la ventana lleva novedades de la app.</summary>
+    Public ReadOnly Property HasReleaseNews As Boolean
+        Get
+            Return _pendingNewsCount > 0
+        End Get
+    End Property
+
+    Public ReadOnly Property NewsModalTitle As String
+        Get
+            If _hasAnnouncements AndAlso _pendingNewsCount = 0 Then Return If(rptAnnouncements.Items.Count = 1, "Aviso del club", "Avisos del club")
+            If _hasAnnouncements Then Return "Avisos y novedades"
+            Return "Lo nuevo en BST Training"
+        End Get
+    End Property
 
     Protected Sub lnkLogout_Click(sender As Object, e As EventArgs)
         CurrentUser.SignOut()
@@ -119,7 +189,9 @@ Public Class SiteMaster
 
     Public ReadOnly Property BodyAttributes As String
         Get
-            Return If(ViewIsAuto, " data-view-auto=""1""", "")
+            ' data-sw: URL del service worker (app instalable); la versión hace que cada publicación lo renueve.
+            Dim sw = " data-sw=""" & HttpUtility.HtmlAttributeEncode(ResolveUrl("~/sw.js") & "?v=" & HttpUtility.UrlEncode(AppVersion.Display)) & """"
+            Return If(ViewIsAuto, " data-view-auto=""1""", "") & sw
         End Get
     End Property
 

@@ -93,7 +93,7 @@ Public NotInheritable Class TrainingService
     Public Shared Function GetRecentSessions(userId As Integer, limit As Integer) As List(Of SessionSummary)
         Dim safeLimit = Math.Max(1, Math.Min(limit, 100))
         Dim table = Db.Query(
-            "SELECT TOP (@Limit) s.SessionId, s.TrainingDayId, s.CompletedAt, s.DurationSeconds, s.TotalSets, s.ExercisesCompleted, s.Participants, " &
+            "SELECT TOP (@Limit) s.SessionId, s.TrainingDayId, s.CompletedAt, s.DurationSeconds, s.TotalSets, s.ExercisesCompleted, s.Participants, s.Effort, s.Notes, " &
             "d.Title, d.Focus, d.TrainingDate, t.WeekStart " &
             "FROM dbo.WorkoutSessions s " &
             "INNER JOIN dbo.TrainingDays d ON d.TrainingDayId = s.TrainingDayId " &
@@ -224,6 +224,109 @@ Public NotInheritable Class TrainingService
         End Using
     End Function
 
+    ''' <summary>
+    ''' Copia el plan de una semana del usuario (días, bloques y ejercicios) en otra semana. Si la
+    ''' semana destino tiene un plan sin sesiones, se sustituye; si tiene sesiones, no se toca.
+    ''' </summary>
+    Public Shared Function CopyWeek(userId As Integer, sourceWeekStart As Date, targetWeekStart As Date) As Integer
+        Dim source = GetTrainingByWeekStart(userId, sourceWeekStart)
+        If source Is Nothing Then Throw New ArgumentException("No existe esa semana.")
+        Dim target = AppDates.GetMondayOfWeek(targetWeekStart)
+        If target = source.WeekStart Then Throw New ArgumentException("La semana destino es la misma.")
+        If WeekHasCompletedSessions(userId, target) Then
+            Throw New InvalidOperationException("La semana destino ya tiene sesiones completadas y no se puede sustituir.")
+        End If
+
+        Dim copy As New Training With {
+            .WeekStart = target,
+            .WeekEnd = target.AddDays(6),
+            .Title = "Plan funcional · " & AppDates.FormatWeekRange(target),
+            .IncludeBoxing = source.IncludeBoxing,
+            .TrainingDays = source.TrainingDays,
+            .BoxingDays = source.BoxingDays,
+            .TargetMinutes = source.TargetMinutes,
+            .EquipmentMask = source.EquipmentMask,
+            .EquipmentText = source.EquipmentText,
+            .CreatedAt = Date.Now
+        }
+        For Each sourceDay In source.Days
+            ' El día completo (con bloques y ejercicios); SaveTraining inserta copias nuevas.
+            Dim day = GetTrainingDay(userId, sourceDay.TrainingDayId)
+            If day Is Nothing Then Continue For
+            day.TrainingDate = target.AddDays(day.DayIndex)
+            day.WeekStart = target
+            copy.Days.Add(day)
+        Next
+        Return SaveTraining(userId, copy)
+    End Function
+
+    ''' <summary>
+    ''' Ejercicios por los que se puede cambiar uno del plan: misma categoría que el bloque, material
+    ''' disponible en esa semana, activos y que no estén ya en el día. Primero los de la misma zona.
+    ''' </summary>
+    Public Shared Function GetSwapAlternatives(userId As Integer, trainingExerciseId As Integer) As List(Of ExerciseCatalogItem)
+        Dim info = Db.Query(
+            "SELECT b.BlockType, b.TrainingDayId, t.EquipmentMask, te.ExerciseId, ISNULL(e.FocusArea, N'') AS FocusArea " &
+            "FROM dbo.TrainingExercises te " &
+            "INNER JOIN dbo.TrainingBlocks b ON b.BlockId = te.BlockId " &
+            "INNER JOIN dbo.TrainingDays d ON d.TrainingDayId = b.TrainingDayId " &
+            "INNER JOIN dbo.Trainings t ON t.TrainingId = d.TrainingId " &
+            "LEFT JOIN dbo.Exercises e ON e.ExerciseId = te.ExerciseId " &
+            "WHERE te.TrainingExerciseId = @Id AND t.UserId = @UserId",
+            Db.Param("@Id", trainingExerciseId), Db.Param("@UserId", userId))
+        If info.Rows.Count = 0 Then Throw New ArgumentException("El ejercicio no existe.")
+        Dim row = info.Rows(0)
+        Dim category = Db.StringValue(row, "BlockType")
+        Dim focus = Db.StringValue(row, "FocusArea")
+        Dim dayId = Db.IntValue(row, "TrainingDayId")
+
+        Dim inDay = Db.Query(
+            "SELECT DISTINCT te.ExerciseId FROM dbo.TrainingExercises te INNER JOIN dbo.TrainingBlocks b ON b.BlockId = te.BlockId " &
+            "WHERE b.TrainingDayId = @DayId AND te.ExerciseId IS NOT NULL",
+            Db.Param("@DayId", dayId))
+        Dim used As New HashSet(Of Integer)
+        For Each r As DataRow In inDay.Rows
+            used.Add(Db.IntValue(r, "ExerciseId"))
+        Next
+
+        Return GetExercisesForEquipment(Db.IntValue(row, "EquipmentMask")) _
+            .Where(Function(e) String.Equals(e.Category, category, StringComparison.OrdinalIgnoreCase) AndAlso Not used.Contains(e.ExerciseId)) _
+            .OrderBy(Function(e) If(String.Equals(e.FocusArea, focus, StringComparison.OrdinalIgnoreCase), 0, 1)) _
+            .ThenBy(Function(e) e.Name) _
+            .ToList()
+    End Function
+
+    ''' <summary>Cambia un ejercicio del plan por otro del catálogo (de las alternativas permitidas).</summary>
+    Public Shared Sub SwapExercise(userId As Integer, trainingExerciseId As Integer, exerciseId As Integer)
+        Dim replacement = GetSwapAlternatives(userId, trainingExerciseId).FirstOrDefault(Function(e) e.ExerciseId = exerciseId)
+        If replacement Is Nothing Then Throw New ArgumentException("Ese ejercicio no es una alternativa válida.")
+
+        Dim current = Db.Query("SELECT MetricType, Reps, Seconds FROM dbo.TrainingExercises WHERE TrainingExerciseId = @Id", Db.Param("@Id", trainingExerciseId))
+        Dim currentRow = current.Rows(0)
+        Dim isTime = String.Equals(replacement.MetricType, "time", StringComparison.OrdinalIgnoreCase)
+        Dim sameMetric = String.Equals(Db.StringValue(currentRow, "MetricType"), replacement.MetricType, StringComparison.OrdinalIgnoreCase)
+        ' Misma métrica: se conserva la prescripción del plan (incluido el ajuste semanal). Si cambia, la del catálogo.
+        Dim reps As Integer? = Nothing
+        Dim seconds As Integer? = Nothing
+        If isTime Then
+            seconds = If(sameMetric AndAlso Db.NullableInt(currentRow, "Seconds").HasValue, Db.NullableInt(currentRow, "Seconds"), If(replacement.DefaultSeconds, 30))
+        Else
+            reps = If(sameMetric AndAlso Db.NullableInt(currentRow, "Reps").HasValue, Db.NullableInt(currentRow, "Reps"), If(replacement.DefaultReps, 10))
+        End If
+
+        Db.Execute(
+            "UPDATE dbo.TrainingExercises SET ExerciseId = @ExerciseId, Name = @Name, MetricType = @MetricType, Reps = @Reps, Seconds = @Seconds, " &
+            "Instructions = @Instructions, EquipmentText = @EquipmentText WHERE TrainingExerciseId = @Id",
+            Db.Param("@ExerciseId", replacement.ExerciseId),
+            Db.Param("@Name", replacement.Name),
+            Db.Param("@MetricType", If(isTime, "time", "reps")),
+            Db.Param("@Reps", reps),
+            Db.Param("@Seconds", seconds),
+            Db.Param("@Instructions", If(replacement.Instructions, "")),
+            Db.Param("@EquipmentText", If(replacement.EquipmentText, "")),
+            Db.Param("@Id", trainingExerciseId))
+    End Sub
+
     Private Shared Function UserOwnsDay(userId As Integer, dayId As Integer) As Boolean
         Return Db.Scalar(Of Integer)(
             "SELECT COUNT(*) FROM dbo.TrainingDays d INNER JOIN dbo.Trainings t ON t.TrainingId = d.TrainingId " &
@@ -345,8 +448,10 @@ Public NotInheritable Class TrainingService
 
     Private Shared Function LoadExercises(blockId As Integer) As List(Of TrainingExercise)
         Dim table = Db.Query(
-            "SELECT TrainingExerciseId, BlockId, ExerciseOrder, ExerciseId, Name, MetricType, Sets, Reps, Seconds, RestSeconds, Instructions, EquipmentText " &
-            "FROM dbo.TrainingExercises WHERE BlockId = @BlockId ORDER BY ExerciseOrder",
+            "SELECT te.TrainingExerciseId, te.BlockId, te.ExerciseOrder, te.ExerciseId, te.Name, te.MetricType, te.Sets, te.Reps, te.Seconds, te.RestSeconds, " &
+            "te.Instructions, te.EquipmentText, e.MediaUrl " &
+            "FROM dbo.TrainingExercises te LEFT JOIN dbo.Exercises e ON e.ExerciseId = te.ExerciseId " &
+            "WHERE te.BlockId = @BlockId ORDER BY te.ExerciseOrder",
             Db.Param("@BlockId", blockId))
 
         Dim result As New List(Of TrainingExercise)
@@ -478,7 +583,8 @@ Public NotInheritable Class TrainingService
             .Seconds = Db.NullableInt(row, "Seconds"),
             .RestSeconds = Db.IntValue(row, "RestSeconds"),
             .Instructions = Db.StringValue(row, "Instructions"),
-            .EquipmentText = Db.StringValue(row, "EquipmentText")
+            .EquipmentText = Db.StringValue(row, "EquipmentText"),
+            .MediaUrl = Db.StringValue(row, "MediaUrl")
         }
     End Function
 
@@ -494,8 +600,27 @@ Public NotInheritable Class TrainingService
             .Title = Db.StringValue(row, "Title"),
             .Focus = Db.StringValue(row, "Focus"),
             .TrainingDate = Db.DateValue(row, "TrainingDate"),
-            .WeekStart = Db.DateValue(row, "WeekStart")
+            .WeekStart = Db.DateValue(row, "WeekStart"),
+            .Effort = If(row.Table.Columns.Contains("Effort") AndAlso Not Convert.IsDBNull(row("Effort")), CType(Convert.ToInt32(row("Effort"), CultureInfo.InvariantCulture), Integer?), Nothing),
+            .Notes = Db.StringValue(row, "Notes")
         }
     End Function
+
+    ''' <summary>Guarda el esfuerzo percibido (1-10) y la nota de una sesión del propio usuario.</summary>
+    Public Shared Sub SetSessionFeedback(userId As Integer, sessionId As Integer, effort As Integer, notes As String)
+        If effort < 1 OrElse effort > 10 Then Throw New ArgumentException("El esfuerzo va del 1 al 10.")
+        Dim cleanNotes = If(notes, "").Trim()
+        If cleanNotes.Length > 300 Then cleanNotes = cleanNotes.Substring(0, 300)
+        Dim updated = Db.Execute(
+            "UPDATE s SET s.Effort = @Effort, s.Notes = @Notes " &
+            "FROM dbo.WorkoutSessions s INNER JOIN dbo.TrainingDays d ON d.TrainingDayId = s.TrainingDayId " &
+            "INNER JOIN dbo.Trainings t ON t.TrainingId = d.TrainingId " &
+            "WHERE s.SessionId = @SessionId AND t.UserId = @UserId",
+            Db.Param("@Effort", effort),
+            Db.Param("@Notes", If(cleanNotes.Length = 0, Nothing, cleanNotes)),
+            Db.Param("@SessionId", sessionId),
+            Db.Param("@UserId", userId))
+        If updated = 0 Then Throw New ArgumentException("La sesión no existe.")
+    End Sub
 
 End Class

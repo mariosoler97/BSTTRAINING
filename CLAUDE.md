@@ -10,6 +10,9 @@ Idioma: interfaz y textos en **español**; código (clases, métodos, variables,
 * **SQL Server** local. Acceso a datos con **ADO.NET** (`System.Data.SqlClient`) a través de la clase `Db` (`Data/Db.vb`). **No se usa Entity Framework.**
 * Frontend: **Bootstrap 5** + JavaScript vanilla. Estilos propios en `Content/app.css`: **tema claro** (fondos blancos) con los colores del logo, siempre mediante las variables de `:root` (`--accent` azul de botones/enlaces, `--ocean` = azul del logo `#3b87b4`, `--sand` = arena del logo `#c5af86` y `--sand-ink` para texto, `--text` azul marino, `--orange` preparación, `--green` completado). Logo: `logo-bst-training-dark*.png` (letras azul marino) sobre fondo claro; `logo-bst-training.png` (letras blancas) solo sobre fondos oscuros. El logo ya incluye "BST Training" y "bakio surf taldea": no repetir el nombre en texto junto a él. Los iconos (`icon-bst-*.png`) usan solo la marca "bst". Enlazar CSS/JS propios con `TESTOPENCLAUDE.AppAssets.Url("~/...")` para que el navegador no use versiones en caché.
 * Modo escritorio/móvil (`body.view-desktop` / `body.view-mobile`): se detecta solo con `Services/DeviceDetector.vb` (cookie del navegador `forja_view_auto`, cabecera `Sec-CH-UA-Mobile`, agente de usuario; tabletas = escritorio) y lo confirma el script inline al inicio de `<body>` en `Site.Master`. No usar `Request.Browser.IsMobileDevice`. Una elección manual distinta del dispositivo se guarda en la cookie `forja_view`.
+* **Tema claro / oscuro**: el script del `<head>` de `Site.Master` pone `html[data-theme]` (preferencia `bst_theme` en localStorage; selector en el pie). Todos los colores de `app.css` van en variables de `:root` (incluidos los canales `--ink-rgb`, `--paper-rgb`, `--shadow-rgb` para los `rgba(...)`) y `:root[data-theme="dark"]` las redefine. **No escribir colores fijos** (`#fff`, `rgba(18, 48, 74, …)`…) en CSS nuevo: usar las variables. Logos: clases `logo-on-light` / `logo-on-dark`.
+* **App instalable (PWA)**: `manifest.webmanifest`, `sw.js` (registrado desde `app.js` con `?v=<versión>`) y `Offline.html`. El service worker **nunca** guarda páginas con datos personales: solo estáticos y copias **anónimas** de `Timer.aspx` y `Guest.aspx`. Si una página nueva debe funcionar sin conexión, tiene que ser pública y no usar la BD.
+* Bootstrap se carga al final de `Site.Master`: el JS de una página que use `bootstrap.*` debe iniciarse en `DOMContentLoaded`, y los modales que estén dentro de `.app-shell` se mueven a `<body>`.
 * No añadir paquetes NuGet sin necesidad. Si hace falta uno, decirlo antes.
 
 ## Estructura
@@ -25,7 +28,9 @@ Idioma: interfaz y textos en **español**; código (clases, métodos, variables,
 * `Security/PasswordHasher.vb` (PBKDF2-SHA256) y `Security/CurrentUser.vb` (usuario autenticado, login/logout).
 * `Data/DatabaseInitializer.vb` + `Data/SeedExercises.vb`: creación de la BD, esquema y catálogo inicial de ejercicios.
 * `AppDates.vb`: utilidades de fechas (semanas lunes-domingo).
-* `Controls/WorkoutPlayer.ascx`: marcado del reproductor de sesión (compartido por `Day.aspx` y `Guest.aspx`).
+* `Controls/WorkoutPlayer.ascx`: marcado del reproductor de sesión (compartido por `Day.aspx` y `Guest.aspx`), con la valoración final (esfuerzo y nota).
+* `Services/ReleaseNotes.vb` (novedades), `Services/WeekAdaptation.vb` (ajuste de la semana según la anterior), `Services/BadgeService.vb` (insignias, calculadas al vuelo), `Services/ExerciseMedia.vb` (validación de vídeo/imagen), `Data/ChallengeService.vb` (retos), `Data/AnnouncementService.vb` (avisos).
+* `Scripts/voice-coach.js` (avisos por voz, `window.bstVoice`), `Scripts/day-swap.js` (cambiar ejercicio).
 * `Scripts/app.js`, `Scripts/workout-player.js` (temporizador de sesión), `Scripts/interval-timer.js` (temporizador independiente): JavaScript propio. El resto de `Scripts/` y `packages/` son librerías de terceros.
 
 ## Base de datos y configuración
@@ -36,7 +41,8 @@ Idioma: interfaz y textos en **español**; código (clases, métodos, variables,
 * Las contraseñas están en `Web.config` y `Web.Release.config` (el usuario decidió subirlas así a GitHub). No copiarlas en otros archivos ni logs.
 * **Producción es real y compartida** con tablas de otra aplicación (`Tableros`, `Tarjetas`, `Usuarios`, `Listas`…): no tocarlas. Nunca usar producción para pruebas ni ejecutar en ella nada que no sea de solo lectura sin que el usuario lo pida.
 * Los cambios de esquema llegan a las dos BD: la app los aplica al arrancar (`DatabaseInitializer`) tanto en local como en producción, y además se entregan los scripts de `Database/`.
-* Tablas: `SchemaVersions` (solo la crean los scripts de `Database/`), `Users` (con `IsAdmin` e `IsDisabled`), `Equipment` (tipos de material; `Mask` es un bit, máx. 31 tipos), `Exercises` (con `SeedKey` y `UpdatedAt`), `Trainings` (con `UserId`; único por `UserId` + `WeekStart`), `TrainingDays`, `TrainingBlocks`, `TrainingExercises`, `WorkoutSessions`. Días y sesiones pertenecen al usuario a través de `Trainings.UserId`.
+* Tablas nuevas desde la 0.18: `Challenges`, `Announcements` + `AnnouncementReads`; columnas `WorkoutSessions.Effort` (1-10) y `Notes`, `Exercises.MediaUrl`.
+* Tablas: `SchemaVersions` (solo la crean los scripts de `Database/`), `Users` (con `IsAdmin`, `IsDisabled` y `LastSeenVersion`), `Equipment` (tipos de material; `Mask` es un bit, máx. 31 tipos), `Exercises` (con `SeedKey` y `UpdatedAt`), `Trainings` (con `UserId`; único por `UserId` + `WeekStart`), `TrainingDays`, `TrainingBlocks`, `TrainingExercises`, `WorkoutSessions`. Días y sesiones pertenecen al usuario a través de `Trainings.UserId`.
 * El esquema lo crea `DatabaseInitializer.EnsureCreated()` en `Application_Start` (`Global.asax.vb`) con scripts **idempotentes** (`IF OBJECT_ID(...) IS NULL`). Los cambios de esquema se hacen ahí, de forma idempotente y compatible con bases de datos ya existentes. No modificar tablas a mano.
 
 ## Versionado (OBLIGATORIO)
@@ -47,6 +53,7 @@ La app muestra su versión (insignia "Beta" en la cabecera y `vX.Y.Z-beta` en el
 * SemVer mientras sea beta: funcionalidad nueva o cambio visible → sube MENOR (0.9.0 → 0.10.0); corrección o ajuste pequeño → sube PARCHE (0.9.0 → 0.9.1).
 * **Cada petición del usuario que cambie la app es una versión nueva**, aunque haya varias en la misma sesión o el mismo día. Nunca agrupar cambios distintos en una versión ni dejar un cambio sin subir el número. Subir la versión al hacer el cambio, no al final.
 * Añadir la entrada en `CHANGELOG.md` (fecha, qué cambia en español para el usuario, y si hay scripts de BD que aplicar).
+* **Novedades para los usuarios**: si la versión tiene cambios visibles, añadir también su nota en `Services/ReleaseNotes.vb` (arriba del todo; título corto y frases sencillas, sin detalles técnicos). Es lo que ven los usuarios en la ventana de novedades al entrar y en `News.aspx`. Las versiones sin cambios visibles (configuración, scripts) se omiten.
 * Al salir de beta se quita el sufijo (`1.0.0`) y la insignia desaparece sola.
 
 ## Scripts de base de datos para producción (OBLIGATORIO)
@@ -72,7 +79,7 @@ Antes de entregar, probar en bases de datos de prueba con autenticación de Wind
 
 ## Funcionalidades (flujo de usuario)
 
-0. **Cuenta**: `Register.aspx` (email + contraseña) → `Profile.aspx` (datos básicos) → app. `Login.aspx` para entrar; "Salir" en la cabecera. Desde `Login.aspx` también se entra **como invitado**: `Guest.aspx` (elegir entre 5 entrenamientos predefinidos y hacerlo con el reproductor) o `Timer.aspx`. Nada se guarda.
+0. **Cuenta**: `Register.aspx` (email + contraseña) → `Profile.aspx` (datos básicos) → app. `Login.aspx` para entrar; "Salir" en la cabecera. **No hay servidor de correo**: si alguien olvida la contraseña, un admin le da una temporal (`AdminUsers.aspx`, «Nueva contraseña») y luego la cambia en `Profile.aspx`; `ForgotPassword.aspx` (pública) solo lo explica. No añadir envíos de email sin SMTP. Desde `Login.aspx` también se entra **como invitado**: `Guest.aspx` (elegir entre 5 entrenamientos predefinidos y hacerlo con el reproductor) o `Timer.aspx`. Nada se guarda.
 
 1. **Inicio** (`Default.aspx`): botón principal "Crear entrenamientos de la próxima semana".
 2. **Asistente de creación** (`CreatePlan.aspx`):
@@ -96,3 +103,6 @@ Antes de entregar, probar en bases de datos de prueba con autenticación de Wind
    * Ejercicios: crear, editar, activar/desactivar (no se borran: los planes los referencian). El tipo es una lista cerrada (`ExerciseTypes`) porque `WorkoutGenerator` reparte por categoría. Editar marca `UpdatedAt` y el seed ya no lo sobrescribe.
    * Material: crear (se asigna el primer bit libre), editar, activar/desactivar. `CreatePlan.aspx` muestra solo el material activo. Usar `EquipmentInfo`/`EquipmentService` (nunca listas fijas) y llamar a `EquipmentService.ClearCache()` tras cambiarlo.
    * El primer admin se nombra en BD: `UPDATE dbo.Users SET IsAdmin = 1 WHERE Email = '...'` (bloque opcional del script 003).
+11. **Novedades**: al entrar (GET normal, fuera de `Profile` y `News`), `Site.Master` muestra una ventana con las notas de `ReleaseNotes` posteriores a `Users.LastSeenVersion` (máx. 4) y la marca como vista; una cuenta nueva se crea con la versión actual. `News.aspx` (enlace en el pie) muestra todo el historial.
+12. **Entrenar mejor**: al terminar una sesión se valora el esfuerzo (1-10) y una nota (`Day.aspx` `SaveFeedback`; se ven en el historial del calendario). `CreatePlan` ajusta la intensidad con `WeekAdaptation` según la semana anterior (desactivable). `Week.aspx` «Repetir la semana siguiente» (`TrainingService.CopyWeek`). En `Day.aspx` «Cambiar» sustituye un ejercicio por una alternativa del mismo tipo y material (`GetSwapAlternatives`/`SwapExercise`). Avisos por voz en los dos reproductores.
+13. **Club**: insignias (`BadgeService`, en el perfil y en `UserProgress` solo las conseguidas; aviso al completar la sesión que la gana), retos (`AdminChallenges.aspx`, se ven en `Community.aspx`; en el ranking del reto solo aparece quien comparte su progreso) y avisos (`AdminAnnouncements.aspx`; se muestran una vez en la ventana de novedades y en `News.aspx` mientras estén vigentes). Vídeo o imagen por ejercicio (`Exercises.MediaUrl`, solo http/https).

@@ -94,6 +94,28 @@
                 <p class="muted">Todavía no hay sesiones completadas.</p>
             </asp:Panel>
         </section>
+
+        <asp:Panel ID="pnlBadges" runat="server" CssClass="panel badges-panel" Visible="false">
+            <div class="panel-head">
+                <div>
+                    <h2>Insignias</h2>
+                    <p><asp:Literal ID="litBadgesSummary" runat="server" /></p>
+                </div>
+            </div>
+            <div class="badge-grid">
+                <asp:Repeater ID="rptBadges" runat="server">
+                    <ItemTemplate>
+                        <article class="<%#: Eval("CssClass") %>" title="<%#: Eval("Description") %>">
+                            <span class="badge-medal" aria-hidden="true"><%#: Eval("Mark") %></span>
+                            <div class="badge-body">
+                                <strong><%#: Eval("Title") %></strong>
+                                <span><%#: Eval("Description") %></span>
+                            </div>
+                        </article>
+                    </ItemTemplate>
+                </asp:Repeater>
+            </div>
+        </asp:Panel>
     </asp:Panel>
 
 </asp:Content>

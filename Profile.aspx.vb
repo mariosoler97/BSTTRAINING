@@ -42,6 +42,16 @@ Public Class ProfilePage
         txtBirthDate.Attributes("max") = Date.Today.ToString("yyyy-MM-dd", Invariant)
 
         pnlSaved.Visible = Request.QueryString("saved") = "1"
+
+        ' Insignias: no en el alta (todavía no hay sesiones).
+        If Not IsWelcome AndAlso user.ProfileCompleted Then
+            Dim badges = BadgeService.GetBadges(user.UserId)
+            Dim earned = badges.Where(Function(b) b.Earned).Count()
+            pnlBadges.Visible = True
+            litBadgesSummary.Text = HttpUtility.HtmlEncode(earned.ToString(Invariant) & " de " & badges.Count.ToString(Invariant) & " conseguidas. Se ganan entrenando.")
+            rptBadges.DataSource = badges.OrderByDescending(Function(b) b.Earned).ThenByDescending(Function(b) b.ProgressPercent).ToList()
+            rptBadges.DataBind()
+        End If
     End Sub
 
     Private Sub ApplyMode()

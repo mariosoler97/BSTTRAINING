@@ -16,6 +16,8 @@ Public Class AppUser
     Public Property CreatedAt As DateTime
     Public Property IsAdmin As Boolean
     Public Property IsDisabled As Boolean
+    ''' <summary>Última versión cuyas novedades ha visto (Nothing/vacío = ninguna).</summary>
+    Public Property LastSeenVersion As String
 
     Public ReadOnly Property ProfileCompleted As Boolean
         Get

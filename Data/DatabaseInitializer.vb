@@ -222,6 +222,80 @@ Public NotInheritable Class DatabaseInitializer
             "IF COL_LENGTH(N'dbo.Users', N'IsDisabled') IS NULL " &
             "  ALTER TABLE dbo.Users ADD IsDisabled BIT NOT NULL CONSTRAINT DF_Users_IsDisabled DEFAULT (0);")
 
+        ' Novedades: última versión cuyas novedades ha visto el usuario (NULL = ninguna).
+        ExecuteBatch(
+            "IF COL_LENGTH(N'dbo.Users', N'LastSeenVersion') IS NULL " &
+            "  ALTER TABLE dbo.Users ADD LastSeenVersion NVARCHAR(40) NULL;")
+
+        ' Recuperar contraseña por email se retiró (no hay servidor SMTP): la tabla de códigos solo llegó
+        ' a crearse en bases de datos de desarrollo (0.17.0 a 0.25.0, nunca publicadas). Se elimina si existe.
+        ExecuteBatch(
+            "IF OBJECT_ID(N'dbo.PasswordResets', N'U') IS NOT NULL " &
+            "  DROP TABLE dbo.PasswordResets;")
+
+        ' Valoración de cada sesión: esfuerzo percibido (1-10) y nota libre.
+        ExecuteBatch(
+            "IF COL_LENGTH(N'dbo.WorkoutSessions', N'Effort') IS NULL " &
+            "  ALTER TABLE dbo.WorkoutSessions ADD Effort TINYINT NULL CONSTRAINT CK_WorkoutSessions_Effort CHECK (Effort IS NULL OR Effort BETWEEN 1 AND 10);")
+
+        ExecuteBatch(
+            "IF COL_LENGTH(N'dbo.WorkoutSessions', N'Notes') IS NULL " &
+            "  ALTER TABLE dbo.WorkoutSessions ADD Notes NVARCHAR(300) NULL;")
+
+        ' Vídeo o imagen de demostración de cada ejercicio (lo pone un administrador).
+        ExecuteBatch(
+            "IF COL_LENGTH(N'dbo.Exercises', N'MediaUrl') IS NULL " &
+            "  ALTER TABLE dbo.Exercises ADD MediaUrl NVARCHAR(400) NULL;")
+
+        ' Retos del club: objetivo común (sesiones, minutos o días activos) entre dos fechas.
+        ExecuteBatch(
+            "IF OBJECT_ID(N'dbo.Challenges', N'U') IS NULL " &
+            "BEGIN " &
+            "  CREATE TABLE dbo.Challenges ( " &
+            "    ChallengeId INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_Challenges PRIMARY KEY, " &
+            "    Title NVARCHAR(100) NOT NULL, " &
+            "    Description NVARCHAR(300) NULL, " &
+            "    Metric NVARCHAR(20) NOT NULL CONSTRAINT CK_Challenges_Metric CHECK (Metric IN (N'sessions', N'minutes', N'activedays')), " &
+            "    Target INT NOT NULL CONSTRAINT CK_Challenges_Target CHECK (Target > 0), " &
+            "    StartDate DATE NOT NULL, " &
+            "    EndDate DATE NOT NULL, " &
+            "    IsActive BIT NOT NULL CONSTRAINT DF_Challenges_IsActive DEFAULT (1), " &
+            "    CreatedBy INT NULL CONSTRAINT FK_Challenges_Users REFERENCES dbo.Users(UserId) ON DELETE SET NULL, " &
+            "    CreatedAt DATETIME2 NOT NULL CONSTRAINT DF_Challenges_CreatedAt DEFAULT (SYSDATETIME()), " &
+            "    CONSTRAINT CK_Challenges_Dates CHECK (EndDate >= StartDate) " &
+            "  ); " &
+            "  CREATE INDEX IX_Challenges_Dates ON dbo.Challenges(StartDate, EndDate); " &
+            "END")
+
+        ' Avisos del club y quién los ha visto (cada usuario los recibe una vez al entrar).
+        ExecuteBatch(
+            "IF OBJECT_ID(N'dbo.Announcements', N'U') IS NULL " &
+            "BEGIN " &
+            "  CREATE TABLE dbo.Announcements ( " &
+            "    AnnouncementId INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_Announcements PRIMARY KEY, " &
+            "    Title NVARCHAR(120) NOT NULL, " &
+            "    Body NVARCHAR(1000) NOT NULL, " &
+            "    StartsAt DATETIME2 NOT NULL CONSTRAINT DF_Announcements_StartsAt DEFAULT (SYSDATETIME()), " &
+            "    EndsAt DATETIME2 NULL, " &
+            "    IsActive BIT NOT NULL CONSTRAINT DF_Announcements_IsActive DEFAULT (1), " &
+            "    CreatedBy INT NULL CONSTRAINT FK_Announcements_Users REFERENCES dbo.Users(UserId), " &
+            "    CreatedAt DATETIME2 NOT NULL CONSTRAINT DF_Announcements_CreatedAt DEFAULT (SYSDATETIME()), " &
+            "    CONSTRAINT CK_Announcements_Dates CHECK (EndsAt IS NULL OR EndsAt > StartsAt) " &
+            "  ); " &
+            "  CREATE INDEX IX_Announcements_Active ON dbo.Announcements(IsActive, StartsAt); " &
+            "END")
+
+        ExecuteBatch(
+            "IF OBJECT_ID(N'dbo.AnnouncementReads', N'U') IS NULL " &
+            "BEGIN " &
+            "  CREATE TABLE dbo.AnnouncementReads ( " &
+            "    AnnouncementId INT NOT NULL CONSTRAINT FK_AnnouncementReads_Announcements REFERENCES dbo.Announcements(AnnouncementId) ON DELETE CASCADE, " &
+            "    UserId INT NOT NULL CONSTRAINT FK_AnnouncementReads_Users REFERENCES dbo.Users(UserId) ON DELETE CASCADE, " &
+            "    ReadAt DATETIME2 NOT NULL CONSTRAINT DF_AnnouncementReads_ReadAt DEFAULT (SYSDATETIME()), " &
+            "    CONSTRAINT PK_AnnouncementReads PRIMARY KEY (AnnouncementId, UserId) " &
+            "  ); " &
+            "END")
+
         ' Tipos de material gestionables por el administrador. Mask es el bit que usan
         ' Exercises.EquipmentMask y Trainings.EquipmentMask.
         ExecuteBatch(

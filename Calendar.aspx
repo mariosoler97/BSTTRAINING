@@ -79,6 +79,12 @@
                     <span class="history-main">
                         <h3><%#: Eval("Title") %></h3>
                         <p><%#: Eval("Focus") %> · <%#: Eval("DurationText") %> · <%#: Eval("SetsText") %></p>
+                        <asp:PlaceHolder runat="server" Visible='<%# CBool(Eval("HasEffort")) OrElse CBool(Eval("HasNotes")) %>'>
+                            <p class="history-feedback">
+                                <asp:PlaceHolder runat="server" Visible='<%# CBool(Eval("HasEffort")) %>'><span class="effort-pill <%#: Eval("EffortCss") %>"><%#: Eval("EffortText") %></span></asp:PlaceHolder>
+                                <asp:PlaceHolder runat="server" Visible='<%# CBool(Eval("HasNotes")) %>'><span class="history-note">«<%#: Eval("Notes") %>»</span></asp:PlaceHolder>
+                            </p>
+                        </asp:PlaceHolder>
                     </span>
                     <span class="history-meta small muted"><%#: Eval("CompletedTimeText") %></span>
                     <span class="history-status">Completado</span>

@@ -7,6 +7,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#ffffff" />
     <title><%: Page.Title %> · BST Training</title>
+    <script>
+        // Tema (claro / oscuro / automático) antes de pintar, para que no parpadee. Preferencia en localStorage.
+        (function () {
+            var pref = "auto";
+            try { pref = window.localStorage.getItem("bst_theme") || "auto"; } catch (e) { }
+            if (pref !== "light" && pref !== "dark") { pref = "auto"; }
+            var dark = pref === "dark" || (pref === "auto" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+            var root = document.documentElement;
+            root.setAttribute("data-theme-pref", pref);
+            root.setAttribute("data-theme", dark ? "dark" : "light");
+        })();
+    </script>
 
     <asp:PlaceHolder runat="server">
         <%: Scripts.Render("~/bundles/modernizr") %>
@@ -16,6 +28,11 @@
     <link href="<%: TESTOPENCLAUDE.AppAssets.Url("~/Content/app.css") %>" rel="stylesheet" />
     <link href="<%: ResolveUrl("~/Content/Images/icon-bst-64.png") %>" rel="icon" type="image/png" />
     <link href="<%: ResolveUrl("~/Content/Images/icon-bst-180.png") %>" rel="apple-touch-icon" />
+    <link href="<%: ResolveUrl("~/manifest.webmanifest") %>" rel="manifest" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="BST Training" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 </head>
 <body class="<%= BodyCssClass %>"<%= BodyAttributes %>>
     <script>
@@ -61,7 +78,8 @@
                 <nav class="navbar navbar-expand-lg">
                     <div class="container-fluid app-container">
                         <a class="brand" href="<%: ResolveUrl("~/Default.aspx") %>" aria-label="BST Training, inicio">
-                            <img class="brand-logo" src="<%: ResolveUrl("~/Content/Images/logo-bst-training-dark-small.png") %>" alt="BST Training · Bakio Surf Taldea" width="95" height="50" />
+                            <img class="brand-logo logo-on-light" src="<%: ResolveUrl("~/Content/Images/logo-bst-training-dark-small.png") %>" alt="BST Training · Bakio Surf Taldea" width="95" height="50" />
+                            <img class="brand-logo logo-on-dark" src="<%: ResolveUrl("~/Content/Images/logo-bst-training-small.png") %>" alt="BST Training · Bakio Surf Taldea" width="95" height="50" />
                             <% If TESTOPENCLAUDE.AppVersion.IsPreRelease Then %><span class="version-badge"><%: TESTOPENCLAUDE.AppVersion.StageLabel %></span><% End If %>
                         </a>
 
@@ -141,7 +159,8 @@
             <footer class="site-footer">
                 <div class="app-container footer-inner">
                     <div class="footer-brand">
-                        <img class="brand-logo small" src="<%: ResolveUrl("~/Content/Images/logo-bst-training-dark-small.png") %>" alt="BST Training" width="65" height="34" />
+                        <img class="brand-logo small logo-on-light" src="<%: ResolveUrl("~/Content/Images/logo-bst-training-dark-small.png") %>" alt="BST Training" width="65" height="34" />
+                        <img class="brand-logo small logo-on-dark" src="<%: ResolveUrl("~/Content/Images/logo-bst-training-small.png") %>" alt="BST Training" width="65" height="34" />
                         <span>Entrena fuera del agua.</span>
                     </div>
                     <asp:PlaceHolder ID="phFooterLinks" runat="server">
@@ -152,9 +171,23 @@
                         <a href="<%: ResolveUrl("~/Community.aspx") %>">Comunidad</a>
                         <a href="<%: ResolveUrl("~/Stats.aspx") %>">Estadísticas</a>
                         <a href="<%: ResolveUrl("~/CreatePlan.aspx") %>">Crear plan</a>
+                        <a href="<%: ResolveUrl("~/News.aspx") %>">Novedades</a>
                         <% If IsAdmin Then %><a href="<%: ResolveUrl("~/AdminUsers.aspx") %>">Administración</a><% End If %>
                     </div>
                     </asp:PlaceHolder>
+                    <div class="theme-switch" role="group" aria-label="Tema de color">
+                        <span class="theme-switch-label">Tema</span>
+                        <button type="button" class="theme-choice" data-theme-choice="auto" aria-pressed="false">Automático</button>
+                        <button type="button" class="theme-choice" data-theme-choice="light" aria-pressed="false">Claro</button>
+                        <button type="button" class="theme-choice" data-theme-choice="dark" aria-pressed="false">Oscuro</button>
+                    </div>
+                    <div class="pwa-install" id="pwaInstall" hidden>
+                        <button type="button" class="btn btn-ghost btn-sm" id="pwaInstallButton">
+                            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"></path></svg>
+                            Instalar app
+                        </button>
+                        <p class="pwa-install-help" id="pwaInstallHelp" hidden>En iPhone: pulsa <strong>Compartir</strong> y luego <strong>«Añadir a pantalla de inicio»</strong>.</p>
+                    </div>
                     <div class="footer-year">&copy; <%: DateTime.Now.Year %> BST Training · <span class="app-version" title="Versión de la aplicación">v<%: TESTOPENCLAUDE.AppVersion.Display %></span></div>
                 </div>
             </footer>
@@ -189,6 +222,62 @@
         </asp:PlaceHolder>
 
         <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+        <asp:PlaceHolder ID="phNews" runat="server" Visible="false">
+        <div class="modal fade news-modal" id="newsModal" tabindex="-1" aria-labelledby="newsModalTitle" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <div>
+                            <span class="eyebrow"><%: If(HasAnnouncements, "Club", "Novedades") %></span>
+                            <h2 class="modal-title" id="newsModalTitle"><%: NewsModalTitle %></h2>
+                        </div>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                    </div>
+                    <div class="modal-body">
+                        <asp:Repeater ID="rptAnnouncements" runat="server">
+                            <ItemTemplate>
+                                <section class="news-item announcement-item">
+                                    <div class="news-item-meta">
+                                        <span class="announcement-badge">Aviso del club</span>
+                                        <span class="news-date"><%#: Eval("DateText") %></span>
+                                    </div>
+                                    <h3><%#: Eval("Title") %></h3>
+                                    <p class="announcement-body"><%#: Eval("Body") %></p>
+                                </section>
+                            </ItemTemplate>
+                        </asp:Repeater>
+                        <% If HasAnnouncements AndAlso HasReleaseNews Then %>
+                        <p class="news-divider">Novedades de la app</p>
+                        <% End If %>
+                        <asp:Repeater ID="rptNews" runat="server">
+                            <ItemTemplate>
+                                <section class="news-item">
+                                    <div class="news-item-meta">
+                                        <span class="news-version"><%#: Eval("VersionLabel") %></span>
+                                        <span class="news-date"><%#: Eval("DateText") %></span>
+                                    </div>
+                                    <h3><%#: Eval("Title") %></h3>
+                                    <ul>
+                                        <asp:Repeater ID="rptItems" runat="server" DataSource='<%# Eval("Items") %>'>
+                                            <ItemTemplate><li><%#: Container.DataItem %></li></ItemTemplate>
+                                        </asp:Repeater>
+                                    </ul>
+                                </section>
+                            </ItemTemplate>
+                        </asp:Repeater>
+                        <% If MoreNewsCount > 0 Then %>
+                        <p class="news-more"><%: "Y " & MoreNewsCount.ToString() & If(MoreNewsCount = 1, " versión anterior", " versiones anteriores") & " con más novedades." %></p>
+                        <% End If %>
+                    </div>
+                    <div class="modal-footer">
+                        <a class="btn btn-ghost" href="<%: ResolveUrl("~/News.aspx") %>">Ver todas las novedades</a>
+                        <button type="button" class="btn btn-accent" data-bs-dismiss="modal">Entendido</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        </asp:PlaceHolder>
     </form>
 
     <script src="<%: ResolveUrl("~/Scripts/bootstrap.bundle.min.js") %>"></script>

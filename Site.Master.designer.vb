@@ -28,6 +28,21 @@ Partial Public Class SiteMaster
     '''</summary>
     Protected WithEvents phGuestNav As Global.System.Web.UI.WebControls.PlaceHolder
 
+    '''<summary>
+    '''Control phNews.
+    '''</summary>
+    Protected WithEvents phNews As Global.System.Web.UI.WebControls.PlaceHolder
+
+    '''<summary>
+    '''Control rptNews.
+    '''</summary>
+    Protected WithEvents rptNews As Global.System.Web.UI.WebControls.Repeater
+
+    '''<summary>
+    '''Control rptAnnouncements.
+    '''</summary>
+    Protected WithEvents rptAnnouncements As Global.System.Web.UI.WebControls.Repeater
+
     Protected WithEvents phFooterLinks As Global.System.Web.UI.WebControls.PlaceHolder
     Protected WithEvents phTabbar As Global.System.Web.UI.WebControls.PlaceHolder
 End Class

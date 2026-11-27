@@ -5,6 +5,11 @@
         If IsPostBack Then Return
 
         Dim userId = CurrentUser.Id
+        Dim challenges = ChallengeService.GetCurrent(userId)
+        pnlChallenges.Visible = challenges.Count > 0
+        rptChallenges.DataSource = challenges
+        rptChallenges.DataBind()
+
         Dim members = CommunityService.GetMembers(userId)
         rptMembers.DataSource = members
         rptMembers.DataBind()

@@ -14,4 +14,7 @@ Partial Public Class Community
     Protected WithEvents rptMembers As Global.System.Web.UI.WebControls.Repeater
     Protected WithEvents pnlEmpty As Global.System.Web.UI.WebControls.Panel
 
+
+    Protected WithEvents pnlChallenges As Global.System.Web.UI.WebControls.Panel
+    Protected WithEvents rptChallenges As Global.System.Web.UI.WebControls.Repeater
 End Class
