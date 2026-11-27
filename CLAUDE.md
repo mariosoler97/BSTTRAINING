@@ -34,6 +34,15 @@ Idioma: interfaz y textos en **español**; código (clases, métodos, variables,
 * Tablas: `SchemaVersions` (solo la crean los scripts de `Database/`), `Users` (con `IsAdmin` e `IsDisabled`), `Equipment` (tipos de material; `Mask` es un bit, máx. 31 tipos), `Exercises` (con `SeedKey` y `UpdatedAt`), `Trainings` (con `UserId`; único por `UserId` + `WeekStart`), `TrainingDays`, `TrainingBlocks`, `TrainingExercises`, `WorkoutSessions`. Días y sesiones pertenecen al usuario a través de `Trainings.UserId`.
 * El esquema lo crea `DatabaseInitializer.EnsureCreated()` en `Application_Start` (`Global.asax.vb`) con scripts **idempotentes** (`IF OBJECT_ID(...) IS NULL`). Los cambios de esquema se hacen ahí, de forma idempotente y compatible con bases de datos ya existentes. No modificar tablas a mano.
 
+## Versionado (OBLIGATORIO)
+
+La app muestra su versión (insignia "Beta" en la cabecera y `vX.Y.Z-beta` en el pie). **Cada cambio que se entregue sube la versión**:
+
+* Única fuente: `My Project/AssemblyInfo.vb`. Cambiar a la vez `AssemblyInformationalVersion("0.Y.Z-beta")`, `AssemblyVersion("0.Y.Z.0")` y `AssemblyFileVersion("0.Y.Z.0")`. La app la lee con `AppVersion` (`AppVersion.vb`); no escribir el número en ningún otro sitio.
+* SemVer mientras sea beta: funcionalidad nueva o cambio visible → sube MENOR (0.1.0 → 0.2.0); corrección o ajuste pequeño → sube PARCHE (0.1.0 → 0.1.1). Varios cambios en la misma entrega = una sola subida.
+* Añadir la entrada en `CHANGELOG.md` (fecha, qué cambia en español para el usuario, y si hay scripts de BD que aplicar).
+* Al salir de beta se quita el sufijo (`1.0.0`) y la insignia desaparece sola.
+
 ## Scripts de base de datos para producción (OBLIGATORIO)
 
 **Cada cambio de esquema** (tabla, columna, índice, FK, constraint o dato estructural) se entrega en **tres sitios a la vez**:

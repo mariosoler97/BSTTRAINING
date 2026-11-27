@@ -36,7 +36,7 @@
                         <a class="brand" href="<%: ResolveUrl("~/Default.aspx") %>" aria-label="BST Training, inicio">
                             <img class="brand-logo" src="<%: ResolveUrl("~/Content/Images/logo-bst-dark-small.png") %>" alt="" width="66" height="42" />
                             <span class="brand-text">
-                                <span class="brand-name">BST Training</span>
+                                <span class="brand-name">BST Training<% If TESTOPENCLAUDE.AppVersion.IsPreRelease Then %> <span class="version-badge"><%: TESTOPENCLAUDE.AppVersion.StageLabel %></span><% End If %></span>
                                 <span class="brand-sub">Bakio Surf Taldea</span>
                             </span>
                         </a>
@@ -123,7 +123,7 @@
                         <% If IsAdmin Then %><a href="<%: ResolveUrl("~/AdminUsers.aspx") %>">Administración</a><% End If %>
                     </div>
                     </asp:PlaceHolder>
-                    <div class="footer-year">&copy; <%: DateTime.Now.Year %> BST Training</div>
+                    <div class="footer-year">&copy; <%: DateTime.Now.Year %> BST Training · <span class="app-version" title="Versión de la aplicación">v<%: TESTOPENCLAUDE.AppVersion.Display %></span></div>
                 </div>
             </footer>
         </div>

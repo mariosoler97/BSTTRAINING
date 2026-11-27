@@ -200,6 +200,7 @@
     <Content Include="Content\bootstrap-grid.min.css.map" />
     <Content Include="Content\bootstrap-grid.css.map" />
     <None Include="Database\README.md" />
+    <None Include="CHANGELOG.md" />
     <None Include="Database\generar-script-completo.ps1" />
     <None Include="Database\FORJA_completo.sql" />
     <None Include="Database\Scripts\001_esquema_base.sql" />
@@ -237,6 +238,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="AppAssets.vb" />
+    <Compile Include="AppVersion.vb" />
     <Compile Include="AppDates.vb" />
     <Compile Include="App_Start\BundleConfig.vb" />
     <Compile Include="App_Start\RouteConfig.vb" />
