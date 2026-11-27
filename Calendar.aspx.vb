@@ -16,9 +16,11 @@ Public Class Calendar
         Dim gridEnd = gridStart.AddDays(42)
 
         Dim days = TrainingService.GetTrainingDaysBetween(CurrentUser.Id, gridStart, gridEnd)
-        Dim byDate As New Dictionary(Of Date, TrainingDay)
+        ' Puede haber dos días en la misma fecha (el del plan y un entrenamiento del club).
+        Dim byDate As New Dictionary(Of Date, List(Of TrainingDay))
         For Each day In days
-            byDate(day.TrainingDate.Date) = day
+            If Not byDate.ContainsKey(day.TrainingDate.Date) Then byDate(day.TrainingDate.Date) = New List(Of TrainingDay)
+            byDate(day.TrainingDate.Date).Add(day)
         Next
 
         Dim events = ClubEventService.GetBetween(gridStart, gridEnd.AddDays(-1))
@@ -32,14 +34,17 @@ Public Class Calendar
                 .IsToday = dateValue.Date = Date.Today
             }
 
-            Dim day As TrainingDay = Nothing
-            If byDate.TryGetValue(dateValue.Date, day) Then
-                cell.IsRestDay = day.IsRestDay
-                cell.HasTraining = Not day.IsRestDay
-                cell.IsCompleted = day.IsCompleted
-                cell.Title = day.Title
+            Dim sameDay As List(Of TrainingDay) = Nothing
+            If byDate.TryGetValue(dateValue.Date, sameDay) Then
+                Dim workouts = sameDay.Where(Function(d) Not d.IsRestDay).ToList()
+                ' Enlace al primero pendiente (o al primero si ya están todos hechos).
+                Dim day = If(workouts.FirstOrDefault(Function(d) Not d.IsCompleted), If(workouts.FirstOrDefault(), sameDay(0)))
+                cell.IsRestDay = workouts.Count = 0
+                cell.HasTraining = workouts.Count > 0
+                cell.IsCompleted = workouts.Count > 0 AndAlso workouts.Any(Function(d) d.IsCompleted)
+                cell.Title = If(workouts.Count > 1, String.Join(" + ", workouts.Select(Function(d) d.Title)), day.Title)
                 cell.Url = "Day.aspx?id=" & day.TrainingDayId.ToString(CultureInfo.InvariantCulture)
-                cell.StatusText = If(day.IsRestDay, "Descanso", If(day.IsCompleted, "Completado", "Planificado"))
+                cell.StatusText = If(cell.IsRestDay, "Descanso", If(workouts.All(Function(d) d.IsCompleted), "Completado", If(cell.IsCompleted, "En parte", "Planificado")))
             End If
 
             Dim dayEvents = events.Where(Function(ev) ev.Covers(dateValue)).ToList()

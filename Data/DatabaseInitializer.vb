@@ -227,6 +227,63 @@ Public NotInheritable Class DatabaseInitializer
             "IF COL_LENGTH(N'dbo.Users', N'LastSeenVersion') IS NULL " &
             "  ALTER TABLE dbo.Users ADD LastSeenVersion NVARCHAR(40) NULL;")
 
+        ' Entrenamientos del club propuestos para un día. Al aceptarlo, cada usuario lo copia como un día
+        ' más de su plan (TrainingDays.ClubWorkoutId), así que va después de crear TrainingDays y Exercises.
+        ExecuteBatch(
+            "IF OBJECT_ID(N'dbo.ClubWorkouts', N'U') IS NULL " &
+            "BEGIN " &
+            "  CREATE TABLE dbo.ClubWorkouts ( " &
+            "    ClubWorkoutId INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_ClubWorkouts PRIMARY KEY, " &
+            "    WorkoutDate DATE NOT NULL, " &
+            "    Title NVARCHAR(120) NOT NULL, " &
+            "    Description NVARCHAR(500) NULL, " &
+            "    Sets INT NOT NULL CONSTRAINT DF_ClubWorkouts_Sets DEFAULT (3) CONSTRAINT CK_ClubWorkouts_Sets CHECK (Sets BETWEEN 1 AND 6), " &
+            "    IsActive BIT NOT NULL CONSTRAINT DF_ClubWorkouts_IsActive DEFAULT (1), " &
+            "    CreatedBy INT NULL CONSTRAINT FK_ClubWorkouts_Users REFERENCES dbo.Users(UserId), " &
+            "    CreatedAt DATETIME2 NOT NULL CONSTRAINT DF_ClubWorkouts_CreatedAt DEFAULT (SYSDATETIME()) " &
+            "  ); " &
+            "  CREATE INDEX IX_ClubWorkouts_Date ON dbo.ClubWorkouts(WorkoutDate); " &
+            "END")
+
+        ExecuteBatch(
+            "IF OBJECT_ID(N'dbo.ClubWorkoutExercises', N'U') IS NULL " &
+            "BEGIN " &
+            "  CREATE TABLE dbo.ClubWorkoutExercises ( " &
+            "    ClubWorkoutId INT NOT NULL CONSTRAINT FK_ClubWorkoutExercises_ClubWorkouts REFERENCES dbo.ClubWorkouts(ClubWorkoutId) ON DELETE CASCADE, " &
+            "    ExerciseId INT NOT NULL CONSTRAINT FK_ClubWorkoutExercises_Exercises REFERENCES dbo.Exercises(ExerciseId), " &
+            "    SortOrder INT NOT NULL CONSTRAINT DF_ClubWorkoutExercises_SortOrder DEFAULT (0), " &
+            "    CONSTRAINT PK_ClubWorkoutExercises PRIMARY KEY (ClubWorkoutId, ExerciseId) " &
+            "  ); " &
+            "END")
+
+        ExecuteBatch(
+            "IF COL_LENGTH(N'dbo.TrainingDays', N'ClubWorkoutId') IS NULL " &
+            "BEGIN " &
+            "  ALTER TABLE dbo.TrainingDays ADD ClubWorkoutId INT NULL CONSTRAINT FK_TrainingDays_ClubWorkouts REFERENCES dbo.ClubWorkouts(ClubWorkoutId); " &
+            "END")
+
+        ExecuteBatch(
+            "IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_TrainingDays_ClubWorkout' AND object_id = OBJECT_ID(N'dbo.TrainingDays')) " &
+            "  CREATE INDEX IX_TrainingDays_ClubWorkout ON dbo.TrainingDays(ClubWorkoutId);")
+
+        ' Registro de errores de la aplicación (AdminErrors.aspx). UserId sin FK: el registro se conserva.
+        ExecuteBatch(
+            "IF OBJECT_ID(N'dbo.ErrorLog', N'U') IS NULL " &
+            "BEGIN " &
+            "  CREATE TABLE dbo.ErrorLog ( " &
+            "    ErrorId INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_ErrorLog PRIMARY KEY, " &
+            "    OccurredAt DATETIME2 NOT NULL CONSTRAINT DF_ErrorLog_OccurredAt DEFAULT (SYSDATETIME()), " &
+            "    Url NVARCHAR(500) NULL, " &
+            "    HttpMethod NVARCHAR(10) NULL, " &
+            "    StatusCode INT NOT NULL CONSTRAINT DF_ErrorLog_StatusCode DEFAULT (500), " &
+            "    ExceptionType NVARCHAR(200) NULL, " &
+            "    Message NVARCHAR(1000) NULL, " &
+            "    Details NVARCHAR(MAX) NULL, " &
+            "    UserId INT NULL " &
+            "  ); " &
+            "  CREATE INDEX IX_ErrorLog_OccurredAt ON dbo.ErrorLog(OccurredAt); " &
+            "END")
+
         ' Contraseña temporal (la da un administrador): hay que cambiarla al entrar.
         ExecuteBatch(
             "IF COL_LENGTH(N'dbo.Users', N'MustChangePassword') IS NULL " &

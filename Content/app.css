@@ -5835,3 +5835,149 @@ body.view-mobile .news-page .news-item {
     background-clip: text;
     -webkit-text-fill-color: transparent;
 }
+/* ------------------------------------------------------ Registro de errores */
+
+.error-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.error-row {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+}
+
+.error-row summary {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 14px;
+    cursor: pointer;
+    list-style: none;
+}
+
+.error-row summary::-webkit-details-marker {
+    display: none;
+}
+
+.error-status {
+    flex: 0 0 auto;
+    padding: 2px 8px;
+    border-radius: 999px;
+    color: var(--ink-red);
+    background: rgba(210, 67, 79, .14);
+    font-size: .74rem;
+    font-weight: 800;
+}
+
+.error-main {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.error-main strong {
+    color: var(--text);
+    overflow-wrap: anywhere;
+}
+
+.error-row > p {
+    margin: 0 14px 6px;
+}
+
+.error-details {
+    max-height: 320px;
+    margin: 0 14px 14px;
+    padding: 12px;
+    overflow: auto;
+    border-radius: 10px;
+    color: var(--text);
+    background: var(--surface);
+    font-size: .74rem;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+/* --------------------------------------------------- Entrenamientos del club */
+
+.club-today {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-bottom: 22px;
+}
+
+.club-today-card {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px 28px;
+    padding: 22px 24px;
+    border: 1px solid rgba(59, 135, 180, .45);
+    border-left: 5px solid var(--accent);
+    border-radius: var(--radius);
+    background: linear-gradient(120deg, var(--accent-soft), var(--surface) 65%);
+    box-shadow: var(--shadow);
+}
+
+.club-today-copy {
+    display: flex;
+    flex: 1 1 320px;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.club-today-copy h2 {
+    margin: 4px 0 0;
+    font-size: 1.45rem;
+}
+
+.club-today-copy p {
+    margin: 0;
+    color: var(--muted);
+}
+
+.club-today-meta {
+    color: var(--text);
+    font-size: .86rem;
+    font-weight: 700;
+}
+
+.club-today-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+}
+
+.club-exercise-picker {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.club-exercise-group {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+}
+
+.club-exercise-group summary {
+    padding: 10px 14px;
+    color: var(--text);
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.club-exercise-group .check-list {
+    padding: 0 12px 12px;
+}
+
+.club-workout-admin .check-list {
+    grid-template-columns: 1fr;
+}

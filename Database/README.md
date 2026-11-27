@@ -46,6 +46,8 @@ sqlcmd -S SERVIDOR -d NOMBRE_BD -E -I -b -i "Database\FORJA_completo.sql"
 | 008 | `008_avisos_del_club.sql` | Tablas `Announcements` (avisos del club que publica un administrador) y `AnnouncementReads` (quién ha visto cada aviso). |
 | 009 | `009_contrasena_temporal.sql` | `Users.MustChangePassword`: quien entra con la contraseña temporal que da un administrador tiene que cambiarla antes de seguir. |
 | 010 | `010_eventos_del_club.sql` | Tabla `ClubEvents`: eventos del club en el calendario de todos (p. ej. local reservado), con su aviso opcional (enlazado a `Announcements`). |
+| 011 | `011_registro_de_errores.sql` | Tabla `ErrorLog`: errores de la aplicación para revisarlos en Administración → Errores (90 días). |
+| 012 | `012_entrenamientos_del_club.sql` | Tablas `ClubWorkouts` y `ClubWorkoutExercises` (entrenamiento del día que propone el club) y `TrainingDays.ClubWorkoutId` (copia en el plan de cada usuario). |
 
 ## Datos que no van en los scripts
 

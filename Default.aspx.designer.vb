@@ -27,5 +27,7 @@ Partial Public Class _Default
     Protected WithEvents litStatStreak As Global.System.Web.UI.WebControls.Literal
     Protected WithEvents rptRecent As Global.System.Web.UI.WebControls.Repeater
     Protected WithEvents pnlNoRecent As Global.System.Web.UI.WebControls.Panel
+    Protected WithEvents pnlClubToday As Global.System.Web.UI.WebControls.Panel
+    Protected WithEvents rptClubToday As Global.System.Web.UI.WebControls.Repeater
 
 End Class
