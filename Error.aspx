@@ -6,7 +6,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title><%: Heading %> · BST Training</title>
-    <link href="<%: ResolveUrl("~/Content/Images/icon-bst-64.png") %>" rel="icon" type="image/png" />
+    <link href="<%: TESTOPENCLAUDE.AppAssets.Url("~/Content/Images/icon-bst-64.png") %>" rel="icon" type="image/png" />
     <style>
         body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; box-sizing: border-box;
                font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #12304a; background: #f4f7fa; }
