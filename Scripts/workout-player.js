@@ -21,6 +21,9 @@
     var wpSubtitle = document.getElementById("wpSubtitle");
     var wpTimer = document.getElementById("wpTimer");
     var wpTimerUnit = document.getElementById("wpTimerUnit");
+    var wpRingPhase = document.getElementById("wpRingPhase");
+    var wpRingTotal = document.getElementById("wpRingTotal");
+    var frameId = null;
     var wpRound = document.getElementById("wpRound");
     var wpDots = document.getElementById("wpDots");
     var wpInstructions = document.getElementById("wpInstructions");
@@ -162,6 +165,62 @@
         }
     }
 
+    // ---- Anillo de progreso (como el del temporizador) ----
+    function setRing(ring, percent) {
+        if (!ring) { return; }
+        var pct = Math.max(0, Math.min(100, percent));
+        ring.style.strokeDashoffset = (100 - pct).toFixed(3);
+        // Con el extremo redondeado, un anillo a 0 % dibujaría un punto: se oculta mientras está vacío.
+        ring.style.visibility = pct < 0.2 ? "hidden" : "";
+    }
+
+    function setRingKind(kind) {
+        if (wpRingPhase) { wpRingPhase.setAttribute("class", "it-ring-phase" + (kind ? " is-" + kind : "")); }
+    }
+
+    // Parte hecha (0-1) del paso actual: por tiempo, lo transcurrido; por repeticiones, las series hechas del ejercicio.
+    function stepFraction(now) {
+        var step = steps[currentIndex];
+        if (!step) { return 1; }
+        var timed = step.kind === "rest" || step.exercise.metric === "time";
+        if (timed) {
+            var total = step.kind === "rest" ? step.seconds : Math.max(1, parseInt(step.exercise.seconds, 10) || 30);
+            var remaining = running ? Math.max(0, (timerEndAt - now) / 1000) : (paused ? timerRemaining : total);
+            return Math.max(0, Math.min(1, 1 - remaining / total));
+        }
+        return Math.min(1, (setCounts[step.exerciseKey] || 0) / Math.max(1, step.sets));
+    }
+
+    function updateRings(now) {
+        wpTimer.classList.toggle("is-long", wpTimer.textContent.length > 5);
+        if (finished) {
+            setRing(wpRingPhase, 100);
+            setRing(wpRingTotal, 100);
+            return;
+        }
+        var step = steps[currentIndex];
+        var fraction = stepFraction(now || Date.now());
+        setRing(wpRingPhase, fraction * 100);
+        // El paso de repeticiones cuenta como hecho al marcarlo, no a medias.
+        var partial = step && (step.kind === "rest" || step.exercise.metric === "time") ? fraction : 0;
+        setRing(wpRingTotal, ((currentIndex + partial) / steps.length) * 100);
+    }
+
+    function startFrames() {
+        if (frameId !== null || !window.requestAnimationFrame) { return; }
+        var frame = function () {
+            if (player.hidden) { frameId = null; return; }
+            updateRings(Date.now());
+            frameId = window.requestAnimationFrame(frame);
+        };
+        frameId = window.requestAnimationFrame(frame);
+    }
+
+    function stopFrames() {
+        if (frameId !== null && window.cancelAnimationFrame) { window.cancelAnimationFrame(frameId); }
+        frameId = null;
+    }
+
     function clearTimer() {
         if (timerId) {
             window.clearInterval(timerId);
@@ -253,9 +312,12 @@
         wpPause.textContent = "Pausar";
 
         if (step.kind === "rest") {
+            setRingKind("rest");
             renderRest(step);
+            updateRings();
             return;
         }
+        setRingKind(step.exercise.metric === "time" ? "" : "reps");
 
         var exercise = step.exercise;
         var isTimed = exercise.metric === "time";
@@ -283,6 +345,7 @@
         renderDots(step, step.set);
         setProgress();
 
+        updateRings();
         speak(exercise.name + ". " + (isBoxing ? "Ronda " : "Serie ") + step.set + " de " + step.sets + ". " +
             (isTimed ? Math.max(1, parseInt(exercise.seconds, 10) || 30) + " segundos." : Math.max(1, parseInt(exercise.reps, 10) || 10) + " repeticiones."));
 
@@ -365,6 +428,7 @@
 
     function tick() {
         if (!running) { return; }
+        updateRings(Date.now()); // además del bucle de fotogramas, por si el navegador no los pinta (pestaña oculta)
         var remaining = Math.max(0, Math.ceil((timerEndAt - Date.now()) / 1000));
         if (remaining !== lastDisplayed) {
             if (remaining > 0 && remaining <= 3) {
@@ -399,6 +463,7 @@
         clearTimer();
         running = false;
         paused = true;
+        player.classList.add("is-paused");
         wpPause.textContent = "Reanudar";
         stopSpeaking();
     }
@@ -408,6 +473,7 @@
         timerEndAt = Date.now() + Math.max(1, timerRemaining) * 1000;
         running = true;
         paused = false;
+        player.classList.remove("is-paused");
         wpPause.textContent = "Pausar";
         timerId = window.setInterval(tick, 200);
     }
@@ -455,6 +521,9 @@
         wpSubtitle.textContent = (workout.dayTitle || "Sesión") + " · " + totalSetsCompleted + " series completadas";
         wpTimer.classList.remove("is-rest", "is-reps");
         wpTimer.textContent = "✓";
+        player.classList.remove("is-paused");
+        setRingKind("done");
+        updateRings();
         wpTimerUnit.textContent = stopped ? "sesión detenida" : "sesión terminada";
         wpRound.textContent = formatTime(duration) + " de trabajo";
         wpDots.innerHTML = "";
@@ -689,6 +758,8 @@
     }
 
     function closePlayer(shouldReload) {
+        stopFrames();
+        player.classList.remove("is-paused");
         stopSpeaking();
         clearTimer();
         releaseWakeLock();
@@ -723,6 +794,7 @@
         requestWakeLock();
         beep(520, 120, 0.06);
         renderCurrent();
+        startFrames();
     }
 
     function escapeHtml(value) {

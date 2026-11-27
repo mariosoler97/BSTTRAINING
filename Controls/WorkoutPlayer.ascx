@@ -23,8 +23,19 @@
             <div class="wp-phase" id="wpPhase">Trabajo</div>
             <h2 id="wpTitle">Prepárate</h2>
             <p class="wp-subtitle" id="wpSubtitle"></p>
-            <div class="wp-timer" id="wpTimer">00:30</div>
-            <span class="wp-timer-unit" id="wpTimerUnit">segundos</span>
+            <div class="it-dial wp-dial" id="wpDial">
+                <!-- Anillo grueso: serie o descanso actual (o series hechas si es por repeticiones). Fino exterior: entrenamiento completo. -->
+                <svg class="it-ring" viewBox="0 0 220 220" aria-hidden="true" focusable="false">
+                    <circle class="it-ring-track is-total" cx="110" cy="110" r="105" pathLength="100"></circle>
+                    <circle class="it-ring-total" id="wpRingTotal" cx="110" cy="110" r="105" pathLength="100"></circle>
+                    <circle class="it-ring-track" cx="110" cy="110" r="91" pathLength="100"></circle>
+                    <circle class="it-ring-phase" id="wpRingPhase" cx="110" cy="110" r="91" pathLength="100"></circle>
+                </svg>
+                <div class="wp-dial-center">
+                    <div class="wp-timer" id="wpTimer">00:30</div>
+                    <span class="wp-timer-unit" id="wpTimerUnit">segundos</span>
+                </div>
+            </div>
             <div class="wp-round" id="wpRound"></div>
             <div class="wp-dots" id="wpDots"></div>
             <p class="wp-instructions" id="wpInstructions"></p>

@@ -70,6 +70,8 @@ Public NotInheritable Class ReleaseNotes
 
     Private Shared Function Build() As List(Of ReleaseNote)
         Return New List(Of ReleaseNote) From {
+            Note("0.27.0-beta", 2026, 11, 27, "Anillo de progreso en los entrenamientos",
+                 "Durante un entrenamiento verás el anillo alrededor de los números, como en el temporizador: el grueso es la serie o el descanso y el fino, todo el entrenamiento."),
             Note("0.26.0-beta", 2026, 11, 27, "¿Olvidaste la contraseña?",
                  "Pide a un administrador del club una contraseña temporal; después cámbiala en Mi perfil → Cambiar contraseña."),
             Note("0.25.0-beta", 2026, 11, 27, "Avisos del club",
