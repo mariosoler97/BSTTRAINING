@@ -5596,3 +5596,44 @@ body.view-mobile .news-page .news-item {
 .forgot-steps li span {
     flex: 0 0 26px;
 }
+
+/* ------------------------------------- Anillo de progreso en el reproductor de ejercicios */
+/* Usa las mismas piezas que el temporizador (.it-dial, .it-ring…), algo más pequeño porque hay más texto. */
+
+.wp-dial {
+    width: min(300px, 64vw, 36vh);
+    margin: 10px 0 12px;
+}
+
+.wp-dial-center {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.wp-dial .wp-timer {
+    margin: 0;
+    font-size: 24cqi;
+    line-height: 1;
+}
+
+.wp-dial .wp-timer-unit {
+    margin-top: 6px;
+}
+
+.it-ring-phase.is-reps {
+    stroke: var(--ocean);
+}
+
+.workout-player.is-paused .it-ring-phase {
+    opacity: .45;
+}
+
+.wp-main.is-done .wp-dial .wp-timer {
+    font-size: 30cqi;
+}
+
+.wp-dial .wp-timer.is-long {
+    font-size: 16cqi;
+}
