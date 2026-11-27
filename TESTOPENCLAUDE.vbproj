@@ -205,6 +205,7 @@
     <None Include="Database\Scripts\001_esquema_base.sql" />
     <None Include="Database\Scripts\002_usuarios_y_planes_por_usuario.sql" />
     <None Include="Database\Scripts\003_administracion_material_y_catalogo.sql" />
+    <None Include="My Project\PublishProfiles\site106870-WebDeploy.pubxml" />
     <None Include="Scripts\jquery-3.7.0.intellisense.js" />
     <Content Include="Scripts\jquery-3.7.0.js" />
     <Content Include="Scripts\jquery-3.7.0.min.js" />

@@ -29,9 +29,12 @@ Idioma: interfaz y textos en **español**; código (clases, métodos, variables,
 
 ## Base de datos y configuración
 
-* Base de datos local **`TESTOPENCODE`**, usuario **`sa`**.
-* La cadena de conexión vive **solo en `Web.config`** (`<connectionStrings>`, nombre **`ForjaDb`**). Nunca hardcodear la conexión en código; leerla siempre vía `Db.ConnectionString`.
-* La contraseña está en `Web.config`; **no copiarla en otros archivos, logs ni commits**.
+* Dos bases de datos, misma conexión **`ForjaDb`** (leerla siempre vía `Db.ConnectionString`; nunca hardcodearla en código):
+  * **Debug (Visual Studio)**: `Web.config` → local **`TESTOPENCODE`** en `localhost`, usuario **`sa`**.
+  * **Producción** (al publicar en Release con el perfil `site106870-WebDeploy`): `Web.Release.config` sustituye `ForjaDb` por la BD **`db79281`** del proveedor (`db79281.databaseasp.net`, solo accesible desde sus servidores; desde fuera, p. ej. SSMS, `db79281.public.databaseasp.net`).
+* Las contraseñas están en `Web.config` y `Web.Release.config` (el usuario decidió subirlas así a GitHub). No copiarlas en otros archivos ni logs.
+* **Producción es real y compartida** con tablas de otra aplicación (`Tableros`, `Tarjetas`, `Usuarios`, `Listas`…): no tocarlas. Nunca usar producción para pruebas ni ejecutar en ella nada que no sea de solo lectura sin que el usuario lo pida.
+* Los cambios de esquema llegan a las dos BD: la app los aplica al arrancar (`DatabaseInitializer`) tanto en local como en producción, y además se entregan los scripts de `Database/`.
 * Tablas: `SchemaVersions` (solo la crean los scripts de `Database/`), `Users` (con `IsAdmin` e `IsDisabled`), `Equipment` (tipos de material; `Mask` es un bit, máx. 31 tipos), `Exercises` (con `SeedKey` y `UpdatedAt`), `Trainings` (con `UserId`; único por `UserId` + `WeekStart`), `TrainingDays`, `TrainingBlocks`, `TrainingExercises`, `WorkoutSessions`. Días y sesiones pertenecen al usuario a través de `Trainings.UserId`.
 * El esquema lo crea `DatabaseInitializer.EnsureCreated()` en `Application_Start` (`Global.asax.vb`) con scripts **idempotentes** (`IF OBJECT_ID(...) IS NULL`). Los cambios de esquema se hacen ahí, de forma idempotente y compatible con bases de datos ya existentes. No modificar tablas a mano.
 
@@ -53,7 +56,7 @@ La app muestra su versión (insignia "Beta" en la cabecera y `vX.Y.Z-beta` en el
 2. **Un script nuevo** en `Database/Scripts/NNN_descripcion.sql` (siguiente número, nunca editar uno ya entregado salvo para corregir un fallo). Seguir la plantilla de los existentes: cabecera con fecha, requisitos y cambios; protección contra bases de datos del sistema (`DB_ID() <= 4`); cada paso idempotente y en su propio batch (`GO`); bloque final que **verifica** el resultado y registra la versión en `dbo.SchemaVersions`; `SET NOEXEC OFF` al final. Mismos nombres de constraints e índices que el initializer.
 3. **Regenerar el script completo**: `powershell -ExecutionPolicy Bypass -File Database\generar-script-completo.ps1` (nunca editar `Database/FORJA_completo.sql` a mano). Añadir el script nuevo al `.vbproj` como `<None Include>` y una fila al historial de `Database/README.md`.
 
-Antes de entregar, probar en bases de datos de prueba con autenticación de Windows (`sqlcmd -E -I -b`), **nunca** en `TESTOPENCODE` ni en `master`: (a) BD vacía + script completo, (b) BD con la versión anterior + solo el script nuevo, (c) script completo ejecutado dos veces; y comparar que el esquema resultante es idéntico al que crea la app. Avisar al usuario de qué scripts tiene que aplicar en producción.
+Antes de entregar, probar en bases de datos de prueba con autenticación de Windows (`sqlcmd -E -I -b`), **nunca** en `TESTOPENCODE`, en `master` ni en producción (`db79281`): (a) BD vacía + script completo, (b) BD con la versión anterior + solo el script nuevo, (c) script completo ejecutado dos veces; y comparar que el esquema resultante es idéntico al que crea la app. Avisar al usuario de qué scripts tiene que aplicar en producción.
 * Usar siempre consultas **parametrizadas** (`Db.Param`); nunca concatenar valores en SQL.
 
 ## Usuarios y privacidad
