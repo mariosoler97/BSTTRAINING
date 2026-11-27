@@ -90,17 +90,21 @@
                                         <div class="ex-main">
                                             <div class="ex-title-row">
                                                 <h3><%#: Eval("Name") %></h3>
+                                                <a class="ex-yt" href="<%#: Eval("YouTubeShortsUrl") %>" target="_blank" rel="noopener noreferrer" title="Buscar vídeos cortos en YouTube" aria-label="Buscar en YouTube Shorts: <%#: Eval("Name") %>">
+                                                    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4" fill="currentColor"></rect><path d="M10 9v6l5-3z" fill="#fff"></path></svg>
+                                                </a>
+                                                <asp:PlaceHolder runat="server" Visible='<%# CBool(Eval("HasImage")) %>'>
+                                                    <button type="button" class="ex-media-eye" data-media="<%#: Eval("MediaUrl") %>" data-media-title="<%#: Eval("Name") %>" title="Ver la animación" aria-label="Ver la animación de <%#: Eval("Name") %>">
+                                                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                                                    </button>
+                                                </asp:PlaceHolder>
                                                 <button type="button" class="ex-swap" data-swap="<%# Eval("TrainingExerciseId") %>" data-swap-name="<%#: Eval("Name") %>" title="Cambiar por otro ejercicio equivalente">
                                                     <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h11l-3-3M17 17H6l3 3"></path></svg>
                                                     Cambiar
                                                 </button>
                                             </div>
                                             <p><%#: Eval("Instructions") %></p>
-                                            <asp:PlaceHolder runat="server" Visible='<%# CBool(Eval("HasImage")) %>'>
-                                                <a class="ex-media-img" href="<%#: Eval("MediaUrl") %>" target="_blank" rel="noopener noreferrer" title="Ver la demostración a tamaño completo">
-                                                    <img src="<%#: Eval("MediaUrl") %>" alt="Demostración de <%#: Eval("Name") %>" loading="lazy" referrerpolicy="no-referrer" />
-                                                </a>
-                                            </asp:PlaceHolder>
+
                                             <asp:PlaceHolder runat="server" Visible='<%# CBool(Eval("HasVideoLink")) %>'>
                                                 <a class="ex-media-link" href="<%#: Eval("MediaUrl") %>" target="_blank" rel="noopener noreferrer">
                                                     <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6c0 .8.9 1.3 1.6.9l10.1-6.8a1.1 1.1 0 0 0 0-1.8L9.6 4.3A1.1 1.1 0 0 0 8 5.2z"></path></svg>
@@ -148,6 +152,7 @@
         <asp:Literal ID="litWorkoutJson" runat="server" />
     </script>
     <script src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/day-swap.js") %>"></script>
+    <script src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/media-viewer.js") %>"></script>
     <script src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/voice-coach.js") %>"></script>
     <script src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/workout-player.js") %>"></script>
 

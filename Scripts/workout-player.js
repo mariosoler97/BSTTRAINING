@@ -31,6 +31,8 @@
     var wpSaveState = document.getElementById("wpSaveState");
     var wpMain = document.getElementById("wpMain");
     var wpMedia = document.getElementById("wpMedia");
+    var wpMediaEye = document.getElementById("wpMediaEye");
+    var wpYouTube = document.getElementById("wpYouTube");
     var wpFeedback = document.getElementById("wpFeedback");
     var wpEffort = document.getElementById("wpEffort");
     var wpNotes = document.getElementById("wpNotes");
@@ -336,7 +338,7 @@
             ? "Ronda " + step.set + " de " + step.sets
             : "Serie " + step.set + " de " + step.sets;
         wpInstructions.textContent = exercise.instructions || "";
-        setMedia(exercise.media);
+        setMedia(exercise.media, exercise.mediaIsImage, exercise.name);
 
         var next = findNextWork(currentIndex);
         wpNext.innerHTML = next
@@ -383,11 +385,30 @@
     }
 
     // Enlace a la demostración del ejercicio (solo URLs http/https; el servidor ya las valida).
-    function setMedia(url) {
-        if (!wpMedia) { return; }
+    // Animación o imagen: botón con el ojo que la abre en el visor (Scripts/media-viewer.js); vídeo: enlace.
+    // Búsqueda de Shorts de YouTube del ejercicio (mismo formato que YouTubeShorts.SearchUrl en el servidor).
+    function setYouTube(name) {
+        if (!wpYouTube) { return; }
+        var clean = String(name || "").trim();
+        wpYouTube.hidden = !clean;
+        wpYouTube.setAttribute("href", clean
+            ? "https://www.youtube.com/results?search_query=" + encodeURIComponent(clean + " ejercicio técnica #shorts")
+            : "#");
+    }
+
+    function setMedia(url, isImage, name) {
+        setYouTube(name);
         var safe = typeof url === "string" && /^https?:\/\//i.test(url);
-        wpMedia.hidden = !safe;
-        wpMedia.setAttribute("href", safe ? url : "#");
+        var image = safe && !!isImage && !!wpMediaEye;
+        if (wpMediaEye) {
+            wpMediaEye.hidden = !image;
+            wpMediaEye.setAttribute("data-media", image ? url : "");
+            wpMediaEye.setAttribute("data-media-title", image ? (name || "") : "");
+        }
+        if (wpMedia) {
+            wpMedia.hidden = !safe || image;
+            wpMedia.setAttribute("href", safe && !image ? url : "#");
+        }
     }
 
     function renderRest(step) {
@@ -808,6 +829,7 @@
     }
 
     function closePlayer(shouldReload) {
+        if (window.bstMediaViewer) { window.bstMediaViewer.close(); }
         stopFrames();
         player.classList.remove("is-paused");
         stopSpeaking();

@@ -144,6 +144,7 @@
     <Content Include="sw.js" />
     <Content Include="Scripts\voice-coach.js" />
     <Content Include="Scripts\day-swap.js" />
+    <Content Include="Scripts\media-viewer.js" />
     <Content Include="manifest.webmanifest" />
     <Content Include="Offline.html" />
     <Content Include="Content\Images\icon-bst-192.png" />

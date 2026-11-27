@@ -11,6 +11,25 @@ Mientras la aplicación esté en beta, las versiones son `0.MENOR.PARCHE-beta`:
 
 > Nota: las versiones 0.1.0 a 0.7.0 se numeraron después, al reconstruir el historial; las fechas salen de los archivos. Los commits `a302303` y `68d6af6` se registraron como "0.1.0-beta" y "0.2.0-beta" antes de renumerar: corresponden a **0.8.0-beta** y **0.9.0-beta**.
 
+## [0.35.0-beta] - 2026-11-27
+
+### Añadido
+- **Icono de YouTube en cada ejercicio** (detalle del día, entrenamientos de prueba y reproductor): abre en otra pestaña la búsqueda de **Shorts** de YouTube de ese ejercicio («<nombre> ejercicio técnica #shorts»), para ver rápido cómo se hace.
+
+### Base de datos
+- Sin cambios.
+
+## [0.34.0-beta] - 2026-11-27
+
+### Cambiado
+- **Animaciones de los ejercicios a demanda**: si un ejercicio tiene una animación o imagen (GIF, JPG, PNG, WebP), ya no se muestra directamente; aparece un **icono de ojo** junto al nombre que la abre en una ventana. Hasta que se pulsa, la animación ni siquiera se carga.
+  - En el reproductor, durante el ejercicio, el botón «Ver animación» abre la misma ventana por encima del temporizador (que sigue corriendo).
+  - Se cierra con la X, con Esc o pulsando fuera; al cerrarla se deja de cargar.
+  - Los enlaces a vídeos (YouTube…) siguen como «Ver cómo se hace».
+
+### Base de datos
+- Sin cambios.
+
 ## [0.33.0-beta] - 2026-11-27
 
 ### Añadido

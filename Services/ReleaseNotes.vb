@@ -70,6 +70,10 @@ Public NotInheritable Class ReleaseNotes
 
     Private Shared Function Build() As List(Of ReleaseNote)
         Return New List(Of ReleaseNote) From {
+            Note("0.35.0-beta", 2026, 11, 27, "Vídeos cortos de cada ejercicio",
+                 "Junto a cada ejercicio hay un icono de YouTube que te lleva a vídeos cortos (Shorts) de ese ejercicio."),
+            Note("0.34.0-beta", 2026, 11, 27, "Animaciones con un toque",
+                 "Cuando un ejercicio tenga animación verás un ojo junto a su nombre: púlsalo y se abre en grande. También durante el entrenamiento («Ver animación»)."),
             Note("0.33.0-beta", 2026, 11, 27, "Entrenamientos del club",
                  "Cuando el entrenador proponga el entrenamiento del día, te saldrá en el inicio ese mismo día: pulsa «Hacerlo hoy» y se añade a tu semana.",
                  "Cuenta en tu historial, insignias y retos como cualquier otro."),
