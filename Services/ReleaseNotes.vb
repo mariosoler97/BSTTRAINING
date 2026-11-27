@@ -70,6 +70,8 @@ Public NotInheritable Class ReleaseNotes
 
     Private Shared Function Build() As List(Of ReleaseNote)
         Return New List(Of ReleaseNote) From {
+            Note("0.35.2-beta", 2026, 11, 27, "Nuevo icono de la app",
+                 "El icono de la app lleva ahora el logo de BST Training. Si la tienes en la pantalla de inicio del iPhone, quítala y vuelve a añadirla para verlo."),
             Note("0.35.0-beta", 2026, 11, 27, "Vídeos cortos de cada ejercicio",
                  "Junto a cada ejercicio hay un icono de YouTube que te lleva a vídeos cortos (Shorts) de ese ejercicio."),
             Note("0.34.0-beta", 2026, 11, 27, "Animaciones con un toque",

@@ -11,6 +11,16 @@ Mientras la aplicación esté en beta, las versiones son `0.MENOR.PARCHE-beta`:
 
 > Nota: las versiones 0.1.0 a 0.7.0 se numeraron después, al reconstruir el historial; las fechas salen de los archivos. Los commits `a302303` y `68d6af6` se registraron como "0.1.0-beta" y "0.2.0-beta" antes de renumerar: corresponden a **0.8.0-beta** y **0.9.0-beta**.
 
+## [0.35.2-beta] - 2026-11-27
+
+### Cambiado
+- **Icono de la app con el logo de BST Training**: el icono (pantalla de inicio del iPhone/Android, pestaña del navegador y app instalada) lleva ahora el logo completo de BST Training. Es cuadrado y sin transparencias, así que en iPhone ya no aparecen bordes blancos a la derecha y abajo.
+  - Los enlaces a los iconos llevan versión para que el navegador no use los antiguos guardados.
+  - En un iPhone que ya tenga la app en la pantalla de inicio hay que quitarla y volver a añadirla para ver el icono nuevo (iOS no lo actualiza solo).
+
+### Base de datos
+- Sin cambios.
+
 ## [0.35.1-beta] - 2026-11-27
 
 ### Cambiado
