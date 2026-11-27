@@ -253,6 +253,7 @@
     <Compile Include="Models\AdminModels.vb" />
     <Compile Include="Security\AdminPage.vb" />
     <Compile Include="Services\ChartHtml.vb" />
+    <Compile Include="Services\DeviceDetector.vb" />
     <Compile Include="Stats.aspx.vb">
       <DependentUpon>Stats.aspx</DependentUpon>
       <SubType>ASPXCodebehind</SubType>

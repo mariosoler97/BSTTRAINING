@@ -17,7 +17,34 @@
     <link href="<%: ResolveUrl("~/Content/Images/icon-bst-64.png") %>" rel="icon" type="image/png" />
     <link href="<%: ResolveUrl("~/Content/Images/icon-bst-180.png") %>" rel="apple-touch-icon" />
 </head>
-<body class="<%= BodyCssClass %>">
+<body class="<%= BodyCssClass %>"<%= BodyAttributes %>>
+    <script>
+        // Modo automático: antes de pintar, el navegador confirma si es un teléfono (también con
+        // pantalla táctil pequeña) y corrige el modo sin recargar. Las tabletas van en escritorio.
+        // El resultado se guarda en la cookie forja_view_auto para las páginas siguientes.
+        (function () {
+            var body = document.body;
+            if (!body || body.getAttribute("data-view-auto") !== "1") { return; }
+            var ua = navigator.userAgent || "";
+            var hints = navigator.userAgentData;
+            var isTablet = /iPad|Tablet|PlayBook|Silk|Kindle/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+            var isPhoneUa = !!(hints && hints.mobile === true) ||
+                /iPhone|iPod|Android.+Mobile|Windows Phone|IEMobile|BlackBerry|BB10|Opera Mini|webOS|Mobi/i.test(ua);
+            var coarse = !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
+            var shortSide = Math.min(screen.width || 0, screen.height || 0);
+            var mode = !isTablet && (isPhoneUa || (coarse && shortSide > 0 && shortSide < 600)) ? "mobile" : "desktop";
+            document.cookie = "forja_view_auto=" + mode + "; path=/; SameSite=Lax";
+            var current = body.classList.contains("view-mobile") ? "mobile" : "desktop";
+            if (mode === current) { return; }
+            body.classList.remove("view-" + current);
+            body.classList.add("view-" + mode);
+            document.addEventListener("DOMContentLoaded", function () {
+                Array.prototype.forEach.call(document.querySelectorAll(".view-toggle-btn"), function (el) {
+                    el.classList.toggle("is-active", el.getAttribute("data-view") === mode);
+                });
+            });
+        })();
+    </script>
     <form runat="server">
         <asp:ScriptManager ID="ScriptManager1" runat="server" EnablePageMethods="true" ScriptMode="Release">
             <Scripts>
@@ -80,10 +107,10 @@
                                 </a>
                                 <asp:LinkButton ID="lnkLogout" runat="server" CssClass="btn btn-ghost btn-sm" CausesValidation="false" OnClick="lnkLogout_Click">Salir</asp:LinkButton>
                                 <div class="view-toggle" role="group" aria-label="Modo de visualización">
-                                    <a href="<%= DesktopUrl %>" class="view-toggle-btn<%= If(ViewMode = "desktop", " is-active", "") %>" title="Modo escritorio" aria-label="Modo escritorio">
+                                    <a href="<%= DesktopUrl %>" class="view-toggle-btn<%= If(ViewMode = "desktop", " is-active", "") %>" data-view="desktop" title="Modo escritorio" aria-label="Modo escritorio">
                                         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"></rect><path d="M8 20h8M12 16v4"></path></svg>
                                     </a>
-                                    <a href="<%= MobileUrl %>" class="view-toggle-btn<%= If(ViewMode = "mobile", " is-active", "") %>" title="Modo móvil" aria-label="Modo móvil">
+                                    <a href="<%= MobileUrl %>" class="view-toggle-btn<%= If(ViewMode = "mobile", " is-active", "") %>" data-view="mobile" title="Modo móvil" aria-label="Modo móvil">
                                         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2.5"></rect><path d="M11 18h2"></path></svg>
                                     </a>
                                 </div>

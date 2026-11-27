@@ -74,7 +74,7 @@ Public Class SiteMaster
     End Sub
 
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As EventArgs) Handles Me.Load
-        ApplyViewPreference()
+        ResolveViewMode()
         Dim showAppChrome = IsSignedIn AndAlso _user.ProfileCompleted
         phAppNav.Visible = showAppChrome
         phTabbar.Visible = showAppChrome
@@ -87,11 +87,28 @@ Public Class SiteMaster
         Context.ApplicationInstance.CompleteRequest()
     End Sub
 
+    Private _viewMode As String
+    Private _viewIsAuto As Boolean
+
+    ''' <summary>"mobile" o "desktop" para esta petición.</summary>
     Public ReadOnly Property ViewMode As String
         Get
-            Dim value = Convert.ToString(Session("ViewMode"))
-            If String.Equals(value, "mobile", StringComparison.OrdinalIgnoreCase) Then Return "mobile"
-            Return "desktop"
+            ResolveViewMode()
+            Return _viewMode
+        End Get
+    End Property
+
+    ''' <summary>True si el modo es el detectado automáticamente (el usuario no ha elegido otro).</summary>
+    Public ReadOnly Property ViewIsAuto As Boolean
+        Get
+            ResolveViewMode()
+            Return _viewIsAuto
+        End Get
+    End Property
+
+    Public ReadOnly Property BodyAttributes As String
+        Get
+            Return If(ViewIsAuto, " data-view-auto=""1""", "")
         End Get
     End Property
 
@@ -122,30 +139,36 @@ Public Class SiteMaster
         Return If(CurrentPageKey().StartsWith(prefix, StringComparison.OrdinalIgnoreCase), " is-active", "")
     End Function
 
-    Private Sub ApplyViewPreference()
-        Dim requested = Request.QueryString("view")
-        If String.Equals(requested, "mobile", StringComparison.OrdinalIgnoreCase) OrElse
-           String.Equals(requested, "desktop", StringComparison.OrdinalIgnoreCase) Then
-            Session("ViewMode") = requested.ToLowerInvariant()
-            Dim cookie As New HttpCookie(ViewCookieName, requested.ToLowerInvariant()) With {
-                .Expires = Date.Now.AddYears(1),
-                .HttpOnly = True,
-                .Path = "/"
-            }
-            Response.Cookies.Set(cookie)
+    ''' <summary>
+    ''' Modo de visualización. Por defecto se detecta el dispositivo (DeviceDetector) en cada petición.
+    ''' Si el usuario elige con el selector un modo distinto al de su dispositivo, se recuerda un año
+    ''' (cookie forja_view); si elige el de su dispositivo, vuelve al modo automático.
+    ''' </summary>
+    Private Sub ResolveViewMode()
+        If _viewMode IsNot Nothing Then Return
+
+        Dim detected = DeviceDetector.Detect(Request)
+        Dim requested = If(Request.QueryString("view"), "").Trim().ToLowerInvariant()
+        If DeviceDetector.IsValidMode(requested) Then
+            _viewMode = requested
+            _viewIsAuto = requested = detected
+            If _viewIsAuto Then
+                Response.Cookies.Set(New HttpCookie(ViewCookieName, "") With {.Expires = Date.Now.AddDays(-1), .HttpOnly = True, .Path = "/"})
+            Else
+                Response.Cookies.Set(New HttpCookie(ViewCookieName, requested) With {.Expires = Date.Now.AddYears(1), .HttpOnly = True, .Path = "/"})
+            End If
             Return
         End If
-
-        Dim current = Convert.ToString(Session("ViewMode"))
-        If current = "mobile" OrElse current = "desktop" Then Return
 
         Dim saved = Request.Cookies(ViewCookieName)
-        If saved IsNot Nothing AndAlso (saved.Value = "mobile" OrElse saved.Value = "desktop") Then
-            Session("ViewMode") = saved.Value
+        If saved IsNot Nothing AndAlso DeviceDetector.IsValidMode(saved.Value) Then
+            _viewMode = saved.Value
+            _viewIsAuto = False
             Return
         End If
 
-        Session("ViewMode") = If(Request.Browser.IsMobileDevice, "mobile", "desktop")
+        _viewMode = detected
+        _viewIsAuto = True
     End Sub
 
     Private Function BuildViewUrl(mode As String) As String

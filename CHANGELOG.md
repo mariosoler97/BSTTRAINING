@@ -11,6 +11,15 @@ Mientras la aplicación esté en beta, las versiones son `0.MENOR.PARCHE-beta`:
 
 > Nota: las versiones 0.1.0 a 0.7.0 se numeraron después, al reconstruir el historial; las fechas salen de los archivos. Los commits `a302303` y `68d6af6` se registraron como "0.1.0-beta" y "0.2.0-beta" antes de renumerar: corresponden a **0.8.0-beta** y **0.9.0-beta**.
 
+## [0.11.0-beta] - 2026-11-27
+
+### Cambiado
+- La app detecta automáticamente si entras desde un móvil o desde un ordenador y se abre en el modo correspondiente (las tabletas, en escritorio). La detección se confirma en el propio navegador antes de pintar la página.
+- El selector escritorio/móvil sigue funcionando: si eliges un modo distinto al de tu dispositivo se recuerda; si eliges el de tu dispositivo, vuelve a ser automático.
+
+### Base de datos
+- Sin cambios.
+
 ## [0.10.0-beta] - 2026-11-27
 
 ### Cambiado
