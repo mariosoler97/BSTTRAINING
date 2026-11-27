@@ -90,14 +90,21 @@
                         <span id="itElapsed">0:00 transcurrido</span>
                         <span id="itRemaining">0:00 restante</span>
                     </div>
-                    <div class="wp-progress"><div class="wp-progress-bar" id="itProgressBar"></div></div>
                 </div>
             </header>
 
             <main class="wp-main" id="itMain">
                 <div class="wp-phase" id="itPhase">Preparación</div>
-                <div class="wp-timer" id="itTimer">0:10</div>
-                <div class="it-phase-track" aria-hidden="true"><div class="it-phase-bar" id="itPhaseBar"></div></div>
+                <div class="it-dial">
+                    <!-- Anillo grueso: fase actual. Anillo fino exterior: sesión completa. pathLength=100 => dashoffset = 100 - % -->
+                    <svg class="it-ring" viewBox="0 0 220 220" aria-hidden="true" focusable="false">
+                        <circle class="it-ring-track is-total" cx="110" cy="110" r="105" pathLength="100"></circle>
+                        <circle class="it-ring-total" id="itRingTotal" cx="110" cy="110" r="105" pathLength="100"></circle>
+                        <circle class="it-ring-track" cx="110" cy="110" r="91" pathLength="100"></circle>
+                        <circle class="it-ring-phase" id="itRingPhase" cx="110" cy="110" r="91" pathLength="100"></circle>
+                    </svg>
+                    <div class="wp-timer" id="itTimer" role="timer" aria-live="off">0:10</div>
+                </div>
                 <div class="wp-round" id="itRound"></div>
                 <div class="wp-dots" id="itDots"></div>
                 <p class="wp-next" id="itNext"></p>

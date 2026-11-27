@@ -39,7 +39,8 @@ Idioma: interfaz y textos en **español**; código (clases, métodos, variables,
 La app muestra su versión (insignia "Beta" en la cabecera y `vX.Y.Z-beta` en el pie). **Cada cambio que se entregue sube la versión**:
 
 * Única fuente: `My Project/AssemblyInfo.vb`. Cambiar a la vez `AssemblyInformationalVersion("0.Y.Z-beta")`, `AssemblyVersion("0.Y.Z.0")` y `AssemblyFileVersion("0.Y.Z.0")`. La app la lee con `AppVersion` (`AppVersion.vb`); no escribir el número en ningún otro sitio.
-* SemVer mientras sea beta: funcionalidad nueva o cambio visible → sube MENOR (0.1.0 → 0.2.0); corrección o ajuste pequeño → sube PARCHE (0.1.0 → 0.1.1). Varios cambios en la misma entrega = una sola subida.
+* SemVer mientras sea beta: funcionalidad nueva o cambio visible → sube MENOR (0.9.0 → 0.10.0); corrección o ajuste pequeño → sube PARCHE (0.9.0 → 0.9.1).
+* **Cada petición del usuario que cambie la app es una versión nueva**, aunque haya varias en la misma sesión o el mismo día. Nunca agrupar cambios distintos en una versión ni dejar un cambio sin subir el número. Subir la versión al hacer el cambio, no al final.
 * Añadir la entrada en `CHANGELOG.md` (fecha, qué cambia en español para el usuario, y si hay scripts de BD que aplicar).
 * Al salir de beta se quita el sufijo (`1.0.0`) y la insignia desaparece sola.
 
@@ -81,7 +82,7 @@ Antes de entregar, probar en bases de datos de prueba con autenticación de Wind
    * Si hay **descanso** entre series o tramos, mostrarlo con cuenta atrás.
    * Pausar / saltar / terminar. Al terminar, guardar la sesión en `WorkoutSessions` con estado `Completed`.
 6. **Calendario histórico** (`Calendar.aspx`): vista mensual con lo realizado; al pulsar un día se ve el detalle.
-7. **Temporizador** (`Timer.aspx`, `Scripts/interval-timer.js`): temporizador por intervalos independiente de los planes. Se configura preparación, tiempo de trabajo, rondas y descanso entre rondas (sin descanso tras la última); presets rápidos y última configuración recordada en `localStorage`. Pantalla completa con pausa, saltar fase y parar. No guarda nada en la base de datos.
+7. **Temporizador** (`Timer.aspx`, `Scripts/interval-timer.js`): temporizador por intervalos independiente de los planes. Se configura preparación, tiempo de trabajo, rondas y descanso entre rondas (sin descanso tras la última); presets rápidos y última configuración recordada en `localStorage`. Pantalla completa con pausa, saltar fase y parar; el progreso es un anillo SVG alrededor de los números (grueso: fase actual; fino exterior: sesión completa). No guarda nada en la base de datos.
 8. **Comunidad** (`Community.aspx`): ranking por actividad de los últimos 30 días; `UserProgress.aspx?id=` muestra estadísticas, últimas 8 semanas y sesiones recientes de un usuario que comparte su progreso.
 9. **Estadísticas** (`Stats.aspx`, todos los usuarios): filtros Club / Solo yo y periodo (30 días, 90 días, 12 meses, todo). Usuarios más activos, ejercicios más realizados (sin calentamiento), sesiones por semana (12 últimas), por día de la semana y series por tipo. Privacidad: el ranking de usuarios solo muestra a quien comparte su progreso (y a uno mismo) salvo a un admin; nunca emails.
 10. **Administración** (`AdminUsers.aspx`, `AdminExercises.aspx`, `AdminEquipment.aspx`; solo `Users.IsAdmin = 1`):

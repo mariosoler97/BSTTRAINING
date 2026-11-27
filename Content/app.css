@@ -3454,9 +3454,8 @@ body.view-mobile .app-shell {
     color: var(--accent);
 }
 
-.interval-player .wp-timer {
-    margin-top: 10px;
-    font-size: clamp(6rem, 22vw, 14rem);
+.interval-player .wp-progress-meta {
+    margin-bottom: 0;
 }
 
 .interval-player[data-phase="rest"] {
@@ -3480,27 +3479,74 @@ body.view-mobile .app-shell {
     50% { opacity: .2; }
 }
 
-.it-phase-track {
-    width: min(520px, 80%);
-    height: 6px;
-    margin-top: 22px;
-    border-radius: 99px;
-    background: rgba(18, 48, 74, .072);
-    overflow: hidden;
+/* Esfera: anillo de progreso alrededor de los números */
+.it-dial {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: min(440px, 78vw, 52vh);
+    aspect-ratio: 1;
+    margin: 14px 0 18px;
+    container-type: inline-size;
 }
 
-.it-phase-bar {
-    width: 0;
+.it-ring {
+    position: absolute;
+    inset: 0;
+    width: 100%;
     height: 100%;
-    border-radius: 99px;
-    background: var(--accent);
+    transform: rotate(-90deg);
+    overflow: visible;
 }
 
-.it-phase-bar.is-prep { background: var(--orange); }
-.it-phase-bar.is-rest { background: var(--sand); }
+.it-ring circle {
+    fill: none;
+    stroke-dasharray: 100;
+    stroke-dashoffset: 0;
+}
 
-.interval-player .wp-main.is-done .it-phase-bar {
-    background: var(--green);
+.it-ring-track {
+    stroke: rgba(18, 48, 74, .07);
+    stroke-width: 12;
+}
+
+.it-ring-track.is-total {
+    stroke-width: 3;
+}
+
+.it-ring-total {
+    stroke: var(--text);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-dashoffset: 100;
+    opacity: .55;
+}
+
+.it-ring-phase {
+    stroke: var(--accent);
+    stroke-width: 12;
+    stroke-linecap: round;
+    stroke-dashoffset: 100;
+    transition: stroke .25s ease;
+}
+
+.it-ring-phase.is-prep { stroke: var(--orange); }
+.it-ring-phase.is-rest { stroke: var(--sand); }
+.it-ring-phase.is-done { stroke: var(--green); }
+
+.interval-player .it-dial .wp-timer {
+    position: relative;
+    margin: 0;
+    font-size: 25cqi;
+    line-height: 1;
+}
+
+.interval-player .it-dial .wp-timer.is-long {
+    font-size: 17cqi;
+}
+
+.interval-player.is-paused .it-ring-phase {
+    opacity: .45;
 }
 
 @media (prefers-reduced-motion: reduce) {

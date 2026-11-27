@@ -24,13 +24,14 @@
     var mainEl = document.getElementById("itMain");
     var phaseEl = document.getElementById("itPhase");
     var timerEl = document.getElementById("itTimer");
-    var phaseBar = document.getElementById("itPhaseBar");
+    var ringPhase = document.getElementById("itRingPhase");
+    var ringTotal = document.getElementById("itRingTotal");
     var roundEl = document.getElementById("itRound");
     var dotsEl = document.getElementById("itDots");
     var nextEl = document.getElementById("itNext");
     var elapsedEl = document.getElementById("itElapsed");
     var remainingEl = document.getElementById("itRemaining");
-    var progressBar = document.getElementById("itProgressBar");
+
     var pauseBtn = document.getElementById("itPause");
     var skipBtn = document.getElementById("itSkip");
     var stopBtn = document.getElementById("itStop");
@@ -234,6 +235,7 @@
     var finished = false;
     var running = false;
     var tickId = null;
+    var frameId = null;        // requestAnimationFrame que redibuja los anillos con suavidad
     var lastWholeSecond = null;
     var totalMs = 0;
     var run = null;            // copia de la configuración usada en esta ejecución
@@ -277,6 +279,30 @@
         enterPhase(Date.now());
         window.clearInterval(tickId);
         tickId = window.setInterval(tick, 100);
+        startFrames();
+    }
+
+    // El intervalo de 100 ms lleva la lógica (fases, avisos); los anillos se redibujan en cada
+    // fotograma para que avancen de forma continua y no a saltos.
+    function startFrames() {
+        if (frameId !== null || !window.requestAnimationFrame) { return; }
+        var frame = function () {
+            if (!running || finished) { frameId = null; return; }
+            if (!paused && Date.now() < phaseEndAt) { render(Date.now()); }
+            frameId = window.requestAnimationFrame(frame);
+        };
+        frameId = window.requestAnimationFrame(frame);
+    }
+
+    // Anillo SVG con pathLength=100: el porcentaje recorrido es 100 - dashoffset.
+    function setRing(ring, percent) {
+        var pct = Math.max(0, Math.min(100, percent));
+        ring.style.strokeDashoffset = (100 - pct).toFixed(3);
+    }
+
+    function setTimerText(text) {
+        timerEl.textContent = text;
+        timerEl.classList.toggle("is-long", text.length > 5);
     }
 
     function enterPhase(startAt) {
@@ -288,7 +314,7 @@
         phaseEl.textContent = info.label;
         phaseEl.className = "wp-phase " + info.css;
         timerEl.className = "wp-timer " + info.css;
-        phaseBar.className = "it-phase-bar " + info.css;
+        ringPhase.setAttribute("class", "it-ring-phase " + info.css);
         player.setAttribute("data-phase", phase.type);
 
         if (phase.type === "prep") {
@@ -343,7 +369,7 @@
         var remainingMs = paused ? pausedRemainingMs : Math.max(0, phaseEndAt - now);
         var phase = phases[phaseIndex];
         var whole = Math.ceil(remainingMs / 1000);
-        timerEl.textContent = formatClock(whole);
+        setTimerText(formatClock(whole));
 
         // Aviso en los 3 últimos segundos de la fase.
         if (!paused && whole !== lastWholeSecond) {
@@ -352,7 +378,7 @@
         }
 
         var phaseMs = phase.seconds * 1000;
-        phaseBar.style.width = (phaseMs > 0 ? (1 - remainingMs / phaseMs) * 100 : 100).toFixed(2) + "%";
+        setRing(ringPhase, phaseMs > 0 ? (1 - remainingMs / phaseMs) * 100 : 100);
 
         var doneMs = 0;
         for (var i = 0; i < phaseIndex; i++) { doneMs += phases[i].seconds * 1000; }
@@ -362,7 +388,7 @@
 
     function updateOverall(doneMs) {
         var pct = totalMs > 0 ? Math.min(100, doneMs / totalMs * 100) : 100;
-        progressBar.style.width = pct.toFixed(2) + "%";
+        setRing(ringTotal, pct);
         elapsedEl.textContent = formatClock(Math.floor(doneMs / 1000)) + " transcurrido";
         remainingEl.textContent = formatClock(Math.ceil(Math.max(0, totalMs - doneMs) / 1000)) + " restante";
     }
@@ -429,8 +455,9 @@
         phaseEl.textContent = "Completado";
         phaseEl.className = "wp-phase is-done";
         timerEl.className = "wp-timer";
-        timerEl.textContent = formatClock(0);
-        phaseBar.style.width = "100%";
+        setTimerText(formatClock(0));
+        ringPhase.setAttribute("class", "it-ring-phase is-done");
+        setRing(ringPhase, 100);
         mainEl.classList.add("is-done");
         roundEl.textContent = run.rounds + (run.rounds === 1 ? " ronda completada" : " rondas completadas");
         nextEl.textContent = "Buen trabajo.";
