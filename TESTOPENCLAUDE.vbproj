@@ -135,10 +135,9 @@
     <Content Include="AdminUsers.aspx" />
     <Content Include="AdminExercises.aspx" />
     <Content Include="AdminEquipment.aspx" />
-    <Content Include="Content\Images\logo-bst.png" />
-    <Content Include="Content\Images\logo-bst-dark.png" />
-    <Content Include="Content\Images\logo-bst-dark-small.png" />
-    <Content Include="Content\Images\logo-bst-small.png" />
+    <Content Include="Content\Images\logo-bst-training.png" />
+    <Content Include="Content\Images\logo-bst-training-dark.png" />
+    <Content Include="Content\Images\logo-bst-training-dark-small.png" />
     <Content Include="Content\Images\icon-bst-64.png" />
     <Content Include="Content\Images\icon-bst-180.png" />
     <Content Include="Scripts\interval-timer.js" />

@@ -8,6 +8,14 @@ Mientras la aplicación esté en beta, las versiones son `0.MENOR.PARCHE-beta`:
 - **PARCHE** (0.1.**1**): corrección de errores o ajustes pequeños.
 - Si la versión incluye cambios de base de datos, se indica qué script aplicar en producción.
 
+## [0.2.0-beta] - 2026-11-27
+
+### Cambiado
+- Nuevo logo de BST Training (incluye "bakio surf taldea" y "Training") en la cabecera, el pie y las pantallas de inicio de sesión y registro. El nombre ya no se repite en texto junto al logo.
+
+### Base de datos
+- Sin cambios.
+
 ## [0.1.0-beta] - 2026-11-27
 
 Primera versión publicada en el repositorio.

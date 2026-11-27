@@ -4,7 +4,7 @@
 
     <div class="auth-shell">
         <section class="auth-intro">
-            <img class="auth-logo" src="<%: ResolveUrl("~/Content/Images/logo-bst-dark.png") %>" alt="BST · Bakio Surf Taldea" width="260" height="165" />
+            <img class="auth-logo" src="<%: ResolveUrl("~/Content/Images/logo-bst-training-dark.png") %>" alt="BST Training · Bakio Surf Taldea" width="343" height="180" />
             <span class="eyebrow">Bienvenido de nuevo</span>
             <h1>Entrena fuera del agua.</h1>
             <p>Inicia sesión para ver tu semana, continuar tus sesiones y seguir el progreso de la comunidad.</p>

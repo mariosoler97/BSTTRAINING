@@ -34,11 +34,8 @@
                 <nav class="navbar navbar-expand-lg">
                     <div class="container-fluid app-container">
                         <a class="brand" href="<%: ResolveUrl("~/Default.aspx") %>" aria-label="BST Training, inicio">
-                            <img class="brand-logo" src="<%: ResolveUrl("~/Content/Images/logo-bst-dark-small.png") %>" alt="" width="66" height="42" />
-                            <span class="brand-text">
-                                <span class="brand-name">BST Training<% If TESTOPENCLAUDE.AppVersion.IsPreRelease Then %> <span class="version-badge"><%: TESTOPENCLAUDE.AppVersion.StageLabel %></span><% End If %></span>
-                                <span class="brand-sub">Bakio Surf Taldea</span>
-                            </span>
+                            <img class="brand-logo" src="<%: ResolveUrl("~/Content/Images/logo-bst-training-dark-small.png") %>" alt="BST Training · Bakio Surf Taldea" width="95" height="50" />
+                            <% If TESTOPENCLAUDE.AppVersion.IsPreRelease Then %><span class="version-badge"><%: TESTOPENCLAUDE.AppVersion.StageLabel %></span><% End If %>
                         </a>
 
                         <asp:PlaceHolder ID="phAppNav" runat="server">
@@ -109,8 +106,8 @@
             <footer class="site-footer">
                 <div class="app-container footer-inner">
                     <div class="footer-brand">
-                        <img class="brand-logo small" src="<%: ResolveUrl("~/Content/Images/logo-bst-dark-small.png") %>" alt="" width="44" height="28" />
-                        <span>BST Training · Entrena fuera del agua.</span>
+                        <img class="brand-logo small" src="<%: ResolveUrl("~/Content/Images/logo-bst-training-dark-small.png") %>" alt="BST Training" width="65" height="34" />
+                        <span>Entrena fuera del agua.</span>
                     </div>
                     <asp:PlaceHolder ID="phFooterLinks" runat="server">
                     <div class="footer-links">
