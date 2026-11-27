@@ -5637,3 +5637,201 @@ body.view-mobile .news-page .news-item {
 .wp-dial .wp-timer.is-long {
     font-size: 16cqi;
 }
+/* Cambio obligatorio de la contraseña temporal */
+.password-forced {
+    grid-column: 1 / -1;
+    max-width: 560px;
+    border-color: rgba(220, 106, 44, .45);
+}
+/* Sesión guardada sin conexión */
+.wp-save-state.is-offline {
+    max-width: 460px;
+    margin-left: auto;
+    margin-right: auto;
+    padding: 10px 14px;
+    border: 1px solid rgba(197, 175, 134, .6);
+    border-radius: var(--radius-sm);
+    color: var(--ink-sand);
+    background: rgba(197, 175, 134, .14);
+    font-weight: 700;
+}
+/* ---------------------------------------------------------- Eventos del club */
+
+.club-event-tag {
+    display: inline-block;
+    margin-top: 6px;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: .72rem;
+    font-weight: 800;
+    line-height: 1.5;
+}
+
+.club-event-tag.is-reserved {
+    color: var(--ink-orange);
+    background: rgba(220, 106, 44, .14);
+}
+
+.club-event-tag.is-club {
+    color: var(--ink-sand);
+    background: rgba(197, 175, 134, .24);
+}
+
+.cal-club-event {
+    display: block;
+    margin: 2px 0;
+    padding: 1px 6px;
+    overflow: hidden;
+    border-radius: 6px;
+    font-size: .66rem;
+    font-weight: 800;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.cal-club-event.is-reserved {
+    color: var(--ink-orange);
+    background: rgba(220, 106, 44, .14);
+}
+
+.cal-club-event.is-club {
+    color: var(--ink-sand);
+    background: rgba(197, 175, 134, .24);
+}
+
+.legend-dot.club {
+    background: var(--orange);
+}
+
+.club-event-warning {
+    margin-bottom: 18px;
+}
+
+.club-event-list {
+    margin: 6px 0 0;
+    padding-left: 18px;
+}
+
+.club-event-list li + li {
+    margin-top: 4px;
+}
+
+.admin-form .switch-row + .switch-row,
+.admin-form .switch-row + .field {
+    margin-top: 12px;
+}
+
+/* ------------------------------------------------------------- Tema GTA VI */
+/* Tema oscuro con la paleta del logo de GTA VI: atardecer de rosa a naranja sobre violeta, con
+   toques turquesa. Va encima del tema oscuro (data-theme="dark" + data-skin="gta"), así que solo
+   cambia variables y unos pocos detalles con degradado. Solo colores: ni logo ni tipografía del juego. */
+
+:root[data-theme="dark"][data-skin="gta"] {
+    --bg: #140a24;
+    --bg-glow: #24103d;
+    --surface: #1e1134;
+    --surface-2: #26163f;
+    --surface-3: #301c4f;
+    --ink-rgb: 244, 226, 255;
+    --paper-rgb: 30, 17, 52;
+    --bg-glow-rgb: 36, 16, 61;
+    --border: rgba(244, 226, 255, .14);
+    --border-strong: rgba(244, 226, 255, .26);
+    --text: #fbeefe;
+    --muted: #cdb6e2;
+    --muted-2: #9d86b8;
+    --accent: #ff4fa3;
+    --accent-soft: rgba(255, 79, 163, .18);
+    --accent-strong: #ff86c0;
+    --on-accent: #1a0a26;
+    --orange: #ff8a3d;
+    --sand: #ffb25c;
+    --sand-ink: #ffc685;
+    --ocean: #2fd8d2;
+    --green: #3be2a0;
+    --red: #ff5a78;
+    --shadow: 0 18px 44px rgba(0, 0, 0, .5);
+    --glass-soft: rgba(244, 226, 255, .05);
+    --glass-line: rgba(244, 226, 255, .14);
+    --ink-red: #ff8fa6;
+    --ink-amber: #ffc46b;
+    --ink-green: #7cf0bf;
+    --ink-sand: #ffc685;
+    --ink-orange: #ffab73;
+    --gta-sunset: linear-gradient(120deg, #ff4fa3 0%, #ff6d7a 45%, #ff9a3c 100%);
+    --select-arrow: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23fbeefe' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+}
+
+/* Cielo de atardecer de fondo */
+:root[data-skin="gta"] body::before {
+    background:
+        radial-gradient(1100px 640px at 10% -12%, rgba(255, 79, 163, .26), transparent 60%),
+        radial-gradient(900px 560px at 100% 0%, rgba(255, 154, 60, .2), transparent 58%),
+        radial-gradient(900px 700px at 50% 110%, rgba(47, 216, 210, .08), transparent 60%);
+}
+
+:root[data-skin="gta"] .site-header {
+    border-bottom: 2px solid transparent;
+    border-image: var(--gta-sunset) 1;
+}
+
+/* Botones principales y destacados con el degradado del atardecer */
+:root[data-skin="gta"] .btn-accent,
+:root[data-skin="gta"] .theme-choice.is-active,
+:root[data-skin="gta"] .wp-btn.is-primary {
+    color: #1a0a26;
+    background: var(--gta-sunset);
+    border-color: transparent;
+    box-shadow: 0 10px 26px rgba(255, 79, 163, .28);
+}
+
+:root[data-skin="gta"] .btn-accent:hover {
+    color: #1a0a26;
+    background: linear-gradient(120deg, #ff6fb6 0%, #ff8590 45%, #ffad5c 100%);
+    box-shadow: 0 14px 34px rgba(255, 79, 163, .36);
+}
+
+/* Títulos grandes con el degradado */
+:root[data-skin="gta"] .page-head h1,
+:root[data-skin="gta"] .day-hero h1,
+:root[data-skin="gta"] .auth-intro h1 {
+    color: #ff6d7a;
+    background: var(--gta-sunset);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    /* Con el texto recortado al degradado, las letras con trazo bajo (g, p) necesitan algo de margen. */
+    padding-bottom: .12em;
+}
+
+/* Anillos y barras de progreso */
+:root[data-skin="gta"] .it-ring-phase:not(.is-prep):not(.is-rest):not(.is-done):not(.is-reps) {
+    stroke: var(--accent);
+}
+
+:root[data-skin="gta"] .it-ring-phase.is-rest {
+    stroke: var(--ocean);
+}
+
+:root[data-skin="gta"] .it-ring-total {
+    stroke: var(--sand);
+    opacity: .8;
+}
+
+:root[data-skin="gta"] .wp-progress-bar,
+:root[data-skin="gta"] .progress-bar,
+:root[data-skin="gta"] .challenge-bar-fill {
+    background: var(--gta-sunset);
+}
+
+:root[data-skin="gta"] .theme-choice-gta:not(.is-active) {
+    color: var(--accent);
+}
+
+/* Botón del selector con el degradado aunque no sea el tema activo, para reconocerlo */
+.theme-choice-gta:not(.is-active) {
+    background: linear-gradient(120deg, #ff4fa3, #ff9a3c);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}

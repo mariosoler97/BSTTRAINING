@@ -18,6 +18,8 @@ Public Class AppUser
     Public Property IsDisabled As Boolean
     ''' <summary>Última versión cuyas novedades ha visto (Nothing/vacío = ninguna).</summary>
     Public Property LastSeenVersion As String
+    ''' <summary>True si entra con una contraseña temporal del administrador: debe cambiarla antes de seguir.</summary>
+    Public Property MustChangePassword As Boolean
 
     Public ReadOnly Property ProfileCompleted As Boolean
         Get

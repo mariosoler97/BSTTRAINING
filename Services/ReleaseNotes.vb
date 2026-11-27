@@ -70,6 +70,15 @@ Public NotInheritable Class ReleaseNotes
 
     Private Shared Function Build() As List(Of ReleaseNote)
         Return New List(Of ReleaseNote) From {
+            Note("0.31.0-beta", 2026, 11, 27, "Nuevo tema GTA VI",
+                 "En el pie de página, junto a Claro y Oscuro, tienes un tema nuevo con los colores del logo de GTA VI: atardecer rosa y naranja sobre violeta."),
+            Note("0.30.0-beta", 2026, 11, 27, "Eventos del club en el calendario",
+                 "Cuando el local esté reservado o haya algo especial lo verás en el calendario, en tu semana y al crearla.",
+                 "También te avisaremos al entrar en la app."),
+            Note("0.29.0-beta", 2026, 11, 27, "Entrena aunque te quedes sin cobertura",
+                 "Si terminas un entrenamiento sin conexión, la sesión se guarda en tu móvil y se envía sola al recuperar internet."),
+            Note("0.28.0-beta", 2026, 11, 27, "Contraseña temporal más segura",
+                 "Si un administrador te da una contraseña temporal, al entrar te pediremos que la cambies por una tuya."),
             Note("0.27.0-beta", 2026, 11, 27, "Anillo de progreso en los entrenamientos",
                  "Durante un entrenamiento verás el anillo alrededor de los números, como en el temporizador: el grueso es la serie o el descanso y el fino, todo el entrenamiento."),
             Note("0.26.0-beta", 2026, 11, 27, "¿Olvidaste la contraseña?",

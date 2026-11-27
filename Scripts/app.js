@@ -42,6 +42,11 @@
             url.searchParams.delete("adapt");
             window.history.replaceState({}, "", url.pathname + (url.search ? url.search : "") + url.hash);
         }
+        if (url.searchParams.get("pwchanged") === "1") {
+            window.forjaToast("Contraseña cambiada. ¡Bienvenido de nuevo!");
+            url.searchParams.delete("pwchanged");
+            window.history.replaceState({}, "", url.pathname + (url.search ? url.search : "") + url.hash);
+        }
         if (url.searchParams.get("copied")) {
             window.forjaToast(url.searchParams.get("copied") === "1"
                 ? "Semana copiada. Aquí la tienes."
@@ -156,15 +161,17 @@
 
     function currentPref() {
         var pref = root.getAttribute("data-theme-pref") || "auto";
-        return pref === "light" || pref === "dark" ? pref : "auto";
+        return pref === "light" || pref === "dark" || pref === "gta" ? pref : "auto";
     }
 
     function apply(pref) {
-        var dark = pref === "dark" || (pref === "auto" && media && media.matches);
+        var gta = pref === "gta";
+        var dark = gta || pref === "dark" || (pref === "auto" && media && media.matches);
         root.setAttribute("data-theme-pref", pref);
         root.setAttribute("data-theme", dark ? "dark" : "light");
+        if (gta) { root.setAttribute("data-skin", "gta"); } else { root.removeAttribute("data-skin"); }
         var meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) { meta.setAttribute("content", dark ? "#0b1620" : "#ffffff"); }
+        if (meta) { meta.setAttribute("content", gta ? "#170b2b" : (dark ? "#0b1620" : "#ffffff")); }
         Array.prototype.forEach.call(document.querySelectorAll("[data-theme-choice]"), function (button) {
             var active = button.getAttribute("data-theme-choice") === pref;
             button.classList.toggle("is-active", active);
@@ -187,4 +194,129 @@
     }
 
     apply(currentPref());
+})();
+// Sesiones terminadas sin conexión: se guardan en este dispositivo (localStorage) y se envían solas
+// al recuperar la conexión. Cada sesión va marcada con su usuario y solo la envía esa cuenta; el
+// servidor evita duplicados (mismo día y misma hora de inicio).
+(function () {
+    "use strict";
+    var KEY = "bst_pending_sessions";
+    var MAX_ATTEMPTS = 3;
+    var flushing = false;
+
+    function read() {
+        try {
+            var list = JSON.parse(window.localStorage.getItem(KEY) || "[]");
+            return Array.isArray(list) ? list : [];
+        } catch (ignore) { return []; }
+    }
+
+    function write(list) {
+        try {
+            if (list.length) { window.localStorage.setItem(KEY, JSON.stringify(list)); }
+            else { window.localStorage.removeItem(KEY); }
+            return true;
+        } catch (ignore) { return false; }
+    }
+
+    function currentUser() {
+        return document.body ? document.body.getAttribute("data-uid") : null;
+    }
+
+    function add(entry) {
+        var uid = currentUser();
+        if (!uid) { return null; }
+        entry.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+        entry.uid = uid;
+        entry.queuedAt = new Date().toISOString();
+        entry.attempts = 0;
+        var list = read();
+        list.push(entry);
+        return write(list) ? entry.id : null;
+    }
+
+    function setFeedback(id, effort, notes) {
+        var list = read();
+        list.forEach(function (e) { if (e.id === id) { e.effort = effort; e.notes = notes; } });
+        return write(list);
+    }
+
+    function remove(id) {
+        write(read().filter(function (e) { return e.id !== id; }));
+    }
+
+    function post(method, payload) {
+        return window.fetch("/Day.aspx/" + method, {
+            method: "POST",
+            credentials: "same-origin",
+            redirect: "manual",
+            headers: { "Content-Type": "application/json; charset=utf-8" },
+            body: JSON.stringify(payload)
+        });
+    }
+
+    function flush() {
+        var uid = currentUser();
+        if (flushing || !uid || navigator.onLine === false || !window.fetch) { return Promise.resolve(0); }
+        var mine = read().filter(function (e) { return e.uid === uid; });
+        if (!mine.length) { return Promise.resolve(0); }
+        flushing = true;
+        var sent = 0;
+        var failed = [];
+
+        function next(i) {
+            if (i >= mine.length) { return Promise.resolve(); }
+            var e = mine[i];
+            return post("CompleteWorkout", {
+                dayId: e.dayId, startedAt: e.startedAt, durationSeconds: e.durationSeconds,
+                totalSets: e.totalSets, exercisesCompleted: e.exercisesCompleted
+            }).then(function (res) {
+                // Sin sesión iniciada el servidor redirige al login: se deja para más tarde.
+                if (res.type === "opaqueredirect" || res.status === 0 || res.status === 401) { throw new Error("auth"); }
+                if (res.ok) {
+                    return res.json().then(function (json) {
+                        var match = /^ok:(\d+)/.exec(String(json && json.d || ""));
+                        if (!match) { throw new Error("respuesta"); }
+                        var feedback = e.effort
+                            ? post("SaveFeedback", { sessionId: parseInt(match[1], 10), effort: e.effort, notes: e.notes || "" }).catch(function () { })
+                            : Promise.resolve();
+                        return feedback.then(function () { remove(e.id); sent += 1; });
+                    });
+                }
+                // El servidor la rechaza (p. ej. el día ya no existe): se reintenta un par de veces y se descarta.
+                return res.json().catch(function () { return {}; }).then(function (json) {
+                    var list = read();
+                    list.forEach(function (x) { if (x.id === e.id) { x.attempts = (x.attempts || 0) + 1; e.attempts = x.attempts; } });
+                    write(list);
+                    if (e.attempts >= MAX_ATTEMPTS) {
+                        remove(e.id);
+                        failed.push(json && json.Message ? json.Message : "error del servidor");
+                    }
+                });
+            }).then(function () { return next(i + 1); });
+        }
+
+        return next(0).catch(function () { /* sin conexión o sin sesión: se reintenta más tarde */ }).then(function () {
+            flushing = false;
+            if (window.forjaToast) {
+                if (sent) { window.forjaToast(sent === 1 ? "Sesión hecha sin conexión guardada en tu historial." : sent + " sesiones hechas sin conexión guardadas en tu historial."); }
+                failed.forEach(function (m) { window.forjaToast("No se pudo guardar una sesión hecha sin conexión: " + m, "error"); });
+            }
+            return sent;
+        });
+    }
+
+    window.bstPending = {
+        add: add,
+        setFeedback: setFeedback,
+        flush: flush,
+        count: function () { var uid = currentUser(); return read().filter(function (e) { return e.uid === uid; }).length; }
+    };
+
+    window.addEventListener("online", function () { flush(); });
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", function () { flush(); });
+    } else {
+        flush();
+    }
 })();

@@ -76,6 +76,12 @@ Public Class SiteMaster
                 Response.Redirect("~/Profile.aspx?welcome=1", True)
                 Return
             End If
+
+            ' Contraseña temporal del administrador: hasta cambiarla, solo el perfil.
+            If _user.MustChangePassword AndAlso Not String.Equals(pageKey, "Profile", StringComparison.OrdinalIgnoreCase) Then
+                Response.Redirect("~/Profile.aspx?changepw=1", True)
+                Return
+            End If
         ElseIf Not isPublic AndAlso Not GuestPages.Contains(pageKey) Then
             ' Defensa adicional por si la regla de Web.config no se aplicara.
             Response.Redirect("~/Login.aspx?ReturnUrl=" & HttpUtility.UrlEncode(Request.RawUrl), True)
@@ -191,7 +197,9 @@ Public Class SiteMaster
         Get
             ' data-sw: URL del service worker (app instalable); la versión hace que cada publicación lo renueve.
             Dim sw = " data-sw=""" & HttpUtility.HtmlAttributeEncode(ResolveUrl("~/sw.js") & "?v=" & HttpUtility.UrlEncode(AppVersion.Display)) & """"
-            Return If(ViewIsAuto, " data-view-auto=""1""", "") & sw
+            ' data-uid: para enviar las sesiones guardadas sin conexión solo con la cuenta que las hizo.
+            Dim uid = If(IsSignedIn, " data-uid=""" & _user.UserId.ToString(System.Globalization.CultureInfo.InvariantCulture) & """", "")
+            Return If(ViewIsAuto, " data-view-auto=""1""", "") & sw & uid
         End Get
     End Property
 

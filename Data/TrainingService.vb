@@ -353,11 +353,14 @@ Public NotInheritable Class TrainingService
             "SELECT ISNULL(Participants, 1) FROM dbo.TrainingDays WHERE TrainingDayId = @DayId",
             Db.Param("@DayId", dayId)))
 
+        ' Evita duplicados si la misma sesión llega dos veces (reintento, envío pendiente sin conexión).
+        ' Se compara con margen de unos milisegundos: datetime y datetime2 no guardan la misma precisión.
         Dim existing = Db.Scalar(Of Integer)(
             "SELECT ISNULL(MAX(SessionId), 0) FROM dbo.WorkoutSessions " &
-            "WHERE TrainingDayId = @DayId AND Status = N'Completed' AND StartedAt = @StartedAt",
+            "WHERE TrainingDayId = @DayId AND Status = N'Completed' " &
+            "AND StartedAt BETWEEN DATEADD(MILLISECOND, -5, @StartedAt) AND DATEADD(MILLISECOND, 5, @StartedAt)",
             Db.Param("@DayId", dayId),
-            Db.Param("@StartedAt", startedAt))
+            New SqlParameter("@StartedAt", SqlDbType.DateTime2) With {.Value = startedAt})
         If existing > 0 Then Return existing
 
         Return Db.Scalar(Of Integer)(
@@ -365,7 +368,7 @@ Public NotInheritable Class TrainingService
             "VALUES (@DayId, @StartedAt, @CompletedAt, @DurationSeconds, @TotalSets, @ExercisesCompleted, @Participants, N'Completed'); " &
             "SELECT CAST(SCOPE_IDENTITY() AS INT);",
             Db.Param("@DayId", dayId),
-            Db.Param("@StartedAt", startedAt),
+            New SqlParameter("@StartedAt", SqlDbType.DateTime2) With {.Value = startedAt},
             Db.Param("@CompletedAt", now),
             Db.Param("@DurationSeconds", safeDuration),
             Db.Param("@TotalSets", safeSets),

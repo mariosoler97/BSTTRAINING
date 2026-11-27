@@ -51,6 +51,10 @@
                 <a class="btn btn-ghost" href="<%: ResolveUrl("~/Calendar.aspx") %>">Ver calendario</a>
             </div>
 
+            <asp:Panel ID="pnlClubEvent" runat="server" Visible="false" CssClass="form-message is-visible is-warning club-event-warning">
+                <asp:Literal ID="litClubEvent" runat="server" />
+            </asp:Panel>
+
             <asp:Panel ID="pnlCompleted" runat="server" Visible="false" CssClass="completed-banner">
                 <span class="check">
                     <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.4 4.4L19 7.5"></path></svg>

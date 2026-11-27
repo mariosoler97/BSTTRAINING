@@ -53,6 +53,8 @@ Partial Public Class CreatePlan
     Protected WithEvents btnBack As Global.System.Web.UI.WebControls.Button
 
 
+    Protected WithEvents pnlEvents As Global.System.Web.UI.WebControls.Panel
+    Protected WithEvents litEvents As Global.System.Web.UI.WebControls.Literal
     Protected WithEvents pnlAdapt As Global.System.Web.UI.WebControls.Panel
     Protected WithEvents litAdaptHeadline As Global.System.Web.UI.WebControls.Literal
     Protected WithEvents litAdaptHistory As Global.System.Web.UI.WebControls.Literal

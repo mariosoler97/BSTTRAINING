@@ -179,6 +179,13 @@
                         <div class="summary-row"><span>Estructura</span><strong>3–4 bloques por sesión</strong></div>
                     </div>
 
+                    <asp:Panel ID="pnlEvents" runat="server" Visible="false" CssClass="form-message is-visible is-warning club-event-warning">
+                        <strong>Eventos del club esa semana</strong>
+                        <ul class="club-event-list">
+                            <asp:Literal ID="litEvents" runat="server" />
+                        </ul>
+                    </asp:Panel>
+
                     <asp:Panel ID="pnlAdapt" runat="server" Visible="false" CssClass="adapt-box">
                         <span class="eyebrow">Según tu semana anterior</span>
                         <strong class="adapt-headline"><asp:Literal ID="litAdaptHeadline" runat="server" /></strong>

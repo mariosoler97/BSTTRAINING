@@ -38,6 +38,7 @@ Partial Public Class ProfilePage
     Protected WithEvents btnChangePassword As Global.System.Web.UI.WebControls.Button
 
 
+    Protected WithEvents litPasswordHint As Global.System.Web.UI.WebControls.Literal
     Protected WithEvents pnlBadges As Global.System.Web.UI.WebControls.Panel
     Protected WithEvents litBadgesSummary As Global.System.Web.UI.WebControls.Literal
     Protected WithEvents rptBadges As Global.System.Web.UI.WebControls.Repeater

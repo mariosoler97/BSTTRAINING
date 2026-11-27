@@ -23,7 +23,7 @@ Public NotInheritable Class UserService
     Private Const LockoutMinutes As Integer = 10
 
     Private Const UserSelectSql As String =
-        "SELECT UserId, Email, DisplayName, BirthDate, Sex, HeightCm, WeightKg, FitnessLevel, Goal, ShareProgress, ProfileCompletedAt, CreatedAt, IsAdmin, IsDisabled, LastSeenVersion " &
+        "SELECT UserId, Email, DisplayName, BirthDate, Sex, HeightCm, WeightKg, FitnessLevel, Goal, ShareProgress, ProfileCompletedAt, CreatedAt, IsAdmin, IsDisabled, LastSeenVersion, MustChangePassword " &
         "FROM dbo.Users "
 
     Public Shared Function NormalizeEmail(email As String) As String
@@ -176,7 +176,7 @@ Public NotInheritable Class UserService
         End If
         Dim stored = Db.Scalar(Of String)("SELECT PasswordHash FROM dbo.Users WHERE UserId = @UserId", Db.Param("@UserId", userId))
         If Not PasswordHasher.Verify(If(currentPassword, ""), stored) Then Return False
-        Db.Execute("UPDATE dbo.Users SET PasswordHash = @Hash WHERE UserId = @UserId",
+        Db.Execute("UPDATE dbo.Users SET PasswordHash = @Hash, MustChangePassword = 0 WHERE UserId = @UserId",
                    Db.Param("@Hash", PasswordHasher.Hash(newPassword)), Db.Param("@UserId", userId))
         Return True
     End Function
@@ -256,7 +256,7 @@ Public NotInheritable Class UserService
         If actorUserId = userId Then Throw New InvalidOperationException("Para cambiar tu contraseña usa tu perfil.")
         Dim temporary = PasswordHasher.GenerateTemporaryPassword()
         Dim affected = Db.Execute(
-            "UPDATE dbo.Users SET PasswordHash = @Hash, FailedLoginCount = 0, LockoutUntil = NULL WHERE UserId = @UserId",
+            "UPDATE dbo.Users SET PasswordHash = @Hash, FailedLoginCount = 0, LockoutUntil = NULL, MustChangePassword = 1 WHERE UserId = @UserId",
             Db.Param("@Hash", PasswordHasher.Hash(temporary)), Db.Param("@UserId", userId))
         If affected = 0 Then Throw New InvalidOperationException("El usuario ya no existe.")
         Return temporary
@@ -289,7 +289,8 @@ Public NotInheritable Class UserService
             .CreatedAt = Db.DateValue(row, "CreatedAt"),
             .IsAdmin = Db.BoolValue(row, "IsAdmin"),
             .IsDisabled = Db.BoolValue(row, "IsDisabled"),
-            .LastSeenVersion = Db.StringValue(row, "LastSeenVersion")
+            .LastSeenVersion = Db.StringValue(row, "LastSeenVersion"),
+            .MustChangePassword = Db.BoolValue(row, "MustChangePassword")
         }
     End Function
 

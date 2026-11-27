@@ -49,6 +49,10 @@
             </div>
         </div>
 
+        <asp:Panel ID="pnlWeekEvents" runat="server" Visible="false" CssClass="form-message is-visible is-warning club-event-warning">
+            <strong>Evento del club:</strong> <asp:Literal ID="litWeekEvents" runat="server" />
+        </asp:Panel>
+
         <div class="week-days">
             <asp:Repeater ID="rptDays" runat="server">
                 <ItemTemplate>
@@ -64,6 +68,9 @@
                             </div>
                             <h2><%#: Eval("Title") %></h2>
                             <p><%#: Eval("SummaryText") %></p>
+                            <asp:PlaceHolder runat="server" Visible='<%# CBool(Eval("HasClubEvent")) %>'>
+                                <span class="club-event-tag <%#: Eval("ClubEventCss") %>"><%#: Eval("ClubEventText") %></span>
+                            </asp:PlaceHolder>
                             <asp:PlaceHolder runat="server" Visible='<%# CBool(Eval("IsCompleted")) %>'>
                                 <p class="small" style="margin-top:6px;color:var(--accent);"><%#: Eval("CompletedText") %></p>
                             </asp:PlaceHolder>

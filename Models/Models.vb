@@ -281,6 +281,16 @@ Public Class Training
 End Class
 
 Public Class TrainingDay
+    ''' <summary>Evento del club ese día (lo rellena la página), p. ej. «Local reservado: …».</summary>
+    Public Property ClubEventText As String
+    Public Property ClubEventCss As String
+
+    Public ReadOnly Property HasClubEvent As Boolean
+        Get
+            Return Not String.IsNullOrEmpty(ClubEventText)
+        End Get
+    End Property
+
     Public Property TrainingDayId As Integer
     Public Property TrainingId As Integer
     Public Property DayIndex As Integer
@@ -654,6 +664,15 @@ Public Class CalendarCell
     Public Property Title As String
     Public Property StatusText As String
     Public Property Url As String
+    ''' <summary>Evento del club ese día (ClubEvents), o vacío.</summary>
+    Public Property EventText As String
+    Public Property EventCss As String
+
+    Public ReadOnly Property HasEvent As Boolean
+        Get
+            Return Not String.IsNullOrEmpty(EventText)
+        End Get
+    End Property
 
     Public ReadOnly Property IsBlank As Boolean
         Get
