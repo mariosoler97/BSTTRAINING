@@ -6130,3 +6130,32 @@ button.wp-media {
 .wp-media-row .wp-media {
     margin: 0;
 }
+
+/* Acceso a administración junto al logo (solo en modo móvil; en escritorio está en el menú) */
+.mobile-admin-link {
+    display: none;
+}
+
+body.view-mobile .mobile-admin-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0 auto 0 10px;
+    padding: 7px 12px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    color: var(--sand-ink);
+    background: var(--surface);
+    font-size: .82rem;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+body.view-mobile .mobile-admin-link:hover,
+body.view-mobile .mobile-admin-link.is-active {
+    border-color: var(--sand);
+    color: var(--sand-ink);
+    background: var(--surface-2);
+}
+
