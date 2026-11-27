@@ -45,6 +45,15 @@
             <asp:Button ID="btnLogin" runat="server" Text="Entrar" CssClass="btn btn-accent btn-lg btn-block auth-submit" OnClick="btnLogin_Click" />
 
             <p class="auth-switch">¿Aún no tienes cuenta? <a href="<%: ResolveUrl("~/Register.aspx") %>">Crear cuenta</a></p>
+
+            <div class="guest-entry">
+                <span class="guest-divider">o entra como invitado</span>
+                <div class="guest-entry-actions">
+                    <a class="btn btn-ghost" id="lnkGuestWorkout" href="<%: ResolveUrl("~/Guest.aspx") %>">Entrenamiento de prueba</a>
+                    <a class="btn btn-ghost" id="lnkGuestTimer" href="<%: ResolveUrl("~/Timer.aspx") %>">Temporizador</a>
+                </div>
+                <p class="guest-entry-note">Sin cuenta no se guarda nada.</p>
+            </div>
         </asp:Panel>
     </div>
 

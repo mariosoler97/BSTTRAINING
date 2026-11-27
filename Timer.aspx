@@ -2,6 +2,14 @@
 
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
 
+    <% If DirectCast(Master, TESTOPENCLAUDE.SiteMaster).IsGuestMode Then %>
+    <div class="guest-note" role="note">
+        <span class="guest-note-badge">Modo invitado</span>
+        <span>El temporizador funciona igual sin cuenta.</span>
+        <a href="<%: ResolveUrl("~/Guest.aspx") %>">Ver entrenamientos de prueba</a>
+    </div>
+    <% End If %>
+
     <div class="page-head">
         <div>
             <span class="eyebrow">Herramienta</span>

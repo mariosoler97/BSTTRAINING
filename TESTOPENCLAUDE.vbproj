@@ -131,6 +131,8 @@
     <Content Include="Community.aspx" />
     <Content Include="UserProgress.aspx" />
     <Content Include="Timer.aspx" />
+    <Content Include="Guest.aspx" />
+    <Content Include="Controls\WorkoutPlayer.ascx" />
     <Content Include="Stats.aspx" />
     <Content Include="AdminUsers.aspx" />
     <Content Include="AdminExercises.aspx" />
@@ -255,6 +257,14 @@
     <Compile Include="Security\AdminPage.vb" />
     <Compile Include="Services\ChartHtml.vb" />
     <Compile Include="Services\DeviceDetector.vb" />
+    <Compile Include="Services\GuestWorkouts.vb" />
+    <Compile Include="Guest.aspx.vb">
+      <DependentUpon>Guest.aspx</DependentUpon>
+      <SubType>ASPXCodebehind</SubType>
+    </Compile>
+    <Compile Include="Guest.aspx.designer.vb">
+      <DependentUpon>Guest.aspx</DependentUpon>
+    </Compile>
     <Compile Include="Stats.aspx.vb">
       <DependentUpon>Stats.aspx</DependentUpon>
       <SubType>ASPXCodebehind</SubType>

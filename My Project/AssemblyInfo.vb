@@ -29,6 +29,6 @@ Imports System.Runtime.InteropServices
 
 ' Versión de BST Training. Es la única fuente: la aplicación la lee con AppVersion.
 ' Al cambiar de versión, actualizar las tres líneas y añadir la entrada en CHANGELOG.md.
-<Assembly: AssemblyVersion("0.11.1.0")>
-<Assembly: AssemblyFileVersion("0.11.1.0")>
-<Assembly: AssemblyInformationalVersion("0.11.1-beta")>
+<Assembly: AssemblyVersion("0.12.0.0")>
+<Assembly: AssemblyFileVersion("0.12.0.0")>
+<Assembly: AssemblyInformationalVersion("0.12.0-beta")>

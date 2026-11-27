@@ -47,6 +47,8 @@
     var stoppedEarly = false;
     var saved = false;
     var saving = false;
+    // Modo invitado: el entrenamiento se hace igual, pero no se guarda nada.
+    var isGuest = !!workout.guest;
     var audioContext = null;
     var wakeLock = null;
 
@@ -422,15 +424,33 @@
         wpTimerUnit.textContent = stopped ? "sesión detenida" : "sesión terminada";
         wpRound.textContent = formatTime(duration) + " de trabajo";
         wpDots.innerHTML = "";
-        wpInstructions.textContent = stopped
-            ? "Guardamos las series que has completado."
-            : "Estamos guardando tu sesión en el historial.";
+        wpInstructions.textContent = isGuest
+            ? "Estás en modo invitado: esta sesión no se guarda. Crea una cuenta para llevar tu historial."
+            : (stopped
+                ? "Guardamos las series que has completado."
+                : "Estamos guardando tu sesión en el historial.");
         wpNext.innerHTML = "";
         wpMain.classList.add("is-done");
         setProgress();
         setControls({ pause: false, skip: false, skipExercise: false, skipBlock: false, stop: false, done: true, doneText: "Guardando…" });
         wpDone.disabled = true;
+        if (isGuest) {
+            finishAsGuest();
+            return;
+        }
         saveSession(duration);
+    }
+
+    function finishAsGuest() {
+        saved = true;
+        wpSaveState.classList.remove("is-error");
+        wpSaveState.textContent = "Modo invitado · no se guarda en ningún historial.";
+        wpDone.textContent = "Cerrar";
+        wpDone.disabled = false;
+        wpDone.classList.add("is-primary");
+        if (!stoppedEarly && window.forjaToast) { window.forjaToast("Entrenamiento terminado. ¡Buen trabajo!"); }
+        beep(660, 180, 0.08);
+        window.setTimeout(function () { beep(990, 260, 0.08); }, 220);
     }
 
     function skipCurrentExercise() {
@@ -494,7 +514,9 @@
             closePlayer(false);
             return;
         }
-        if (!window.confirm("¿Parar el entrenamiento? Se guardarán las series completadas.")) { return; }
+        if (!window.confirm(isGuest
+            ? "¿Parar el entrenamiento?"
+            : "¿Parar el entrenamiento? Se guardarán las series completadas.")) { return; }
         finishWorkout(true);
     }
 
@@ -625,7 +647,7 @@
     wpDone.addEventListener("click", function () {
         if (finished) {
             if (saved) {
-                closePlayer(true);
+                closePlayer(!isGuest);
             } else {
                 var step = steps[currentIndex];
                 var duration = startedAt ? Math.max(1, Math.round((Date.now() - startedAt.getTime()) / 1000)) : 0;
@@ -647,7 +669,7 @@
             closePlayer(false);
             return;
         }
-        closePlayer(true);
+        closePlayer(!isGuest);
     });
 
 })();

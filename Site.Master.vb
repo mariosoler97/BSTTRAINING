@@ -6,8 +6,11 @@ Public Class SiteMaster
 
     Private Const ViewCookieName As String = "forja_view"
 
-    ''' <summary>Páginas accesibles sin sesión (también permitidas en Web.config).</summary>
+    ''' <summary>Páginas de acceso (sin sesión); con sesión iniciada se redirige al inicio. También permitidas en Web.config.</summary>
     Private Shared ReadOnly PublicPages As New HashSet(Of String)(StringComparer.OrdinalIgnoreCase) From {"Login", "Register"}
+
+    ''' <summary>Páginas del modo invitado: abiertas con y sin sesión (también permitidas en Web.config). No usan la base de datos.</summary>
+    Private Shared ReadOnly GuestPages As New HashSet(Of String)(StringComparer.OrdinalIgnoreCase) From {"Guest", "Timer"}
 
     Private _user As AppUser
 
@@ -27,6 +30,13 @@ Public Class SiteMaster
     Public ReadOnly Property UserDisplayName As String
         Get
             Return If(_user Is Nothing, "", _user.NameOrEmail)
+        End Get
+    End Property
+
+    ''' <summary>True si se está usando el modo invitado (página de invitado sin sesión iniciada).</summary>
+    Public ReadOnly Property IsGuestMode As Boolean
+        Get
+            Return _user Is Nothing AndAlso GuestPages.Contains(CurrentPageKey())
         End Get
     End Property
 
@@ -66,7 +76,7 @@ Public Class SiteMaster
                 Response.Redirect("~/Profile.aspx?welcome=1", True)
                 Return
             End If
-        ElseIf Not isPublic Then
+        ElseIf Not isPublic AndAlso Not GuestPages.Contains(pageKey) Then
             ' Defensa adicional por si la regla de Web.config no se aplicara.
             Response.Redirect("~/Login.aspx?ReturnUrl=" & HttpUtility.UrlEncode(Request.RawUrl), True)
             Return
@@ -79,6 +89,7 @@ Public Class SiteMaster
         phAppNav.Visible = showAppChrome
         phTabbar.Visible = showAppChrome
         phFooterLinks.Visible = showAppChrome
+        phGuestNav.Visible = IsGuestMode
     End Sub
 
     Protected Sub lnkLogout_Click(sender As Object, e As EventArgs)
