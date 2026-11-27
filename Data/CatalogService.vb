@@ -9,7 +9,7 @@ Public NotInheritable Class CatalogService
 
     Private Const SelectSql As String =
         "SELECT e.ExerciseId, e.Name, e.Description, e.Category, e.FocusArea, e.EquipmentMask, e.MetricType, e.DefaultSets, e.DefaultReps, " &
-        "e.DefaultSeconds, e.DefaultRestSeconds, e.IsWarmup, e.IsBoxing, e.Difficulty, e.Instructions, e.IsActive, e.SeedKey, e.UpdatedAt, " &
+        "e.DefaultSeconds, e.DefaultRestSeconds, e.IsWarmup, e.IsBoxing, e.Difficulty, e.Instructions, e.IsActive, e.SeedKey, e.UpdatedAt, e.MediaUrl, " &
         "(SELECT COUNT(*) FROM dbo.TrainingExercises te WHERE te.ExerciseId = e.ExerciseId) AS TimesUsed " &
         "FROM dbo.Exercises e "
 
@@ -84,15 +84,16 @@ Public NotInheritable Class CatalogService
             Db.Param("@Difficulty", item.Difficulty),
             Db.Param("@Instructions", item.Instructions),
             Db.Param("@IsActive", item.IsActive),
+            Db.Param("@MediaUrl", item.MediaUrl),
             Db.Param("@Id", item.ExerciseId)
         }
 
         If item.ExerciseId <= 0 Then
             Return Db.Scalar(Of Integer)(
                 "INSERT INTO dbo.Exercises (Name, Description, Category, FocusArea, EquipmentMask, MetricType, DefaultSets, DefaultReps, DefaultSeconds, " &
-                "  DefaultRestSeconds, IsWarmup, IsBoxing, Difficulty, Instructions, IsActive, SeedKey, UpdatedAt) " &
+                "  DefaultRestSeconds, IsWarmup, IsBoxing, Difficulty, Instructions, IsActive, SeedKey, UpdatedAt, MediaUrl) " &
                 "VALUES (@Name, @Description, @Category, @FocusArea, @EquipmentMask, @MetricType, @DefaultSets, @DefaultReps, @DefaultSeconds, " &
-                "  @DefaultRestSeconds, @IsWarmup, @IsBoxing, @Difficulty, @Instructions, @IsActive, NULL, SYSDATETIME()); " &
+                "  @DefaultRestSeconds, @IsWarmup, @IsBoxing, @Difficulty, @Instructions, @IsActive, NULL, SYSDATETIME(), @MediaUrl); " &
                 "SELECT CAST(SCOPE_IDENTITY() AS INT);", parameters)
         End If
 
@@ -100,7 +101,7 @@ Public NotInheritable Class CatalogService
             "UPDATE dbo.Exercises SET Name = @Name, Description = @Description, Category = @Category, FocusArea = @FocusArea, " &
             "  EquipmentMask = @EquipmentMask, MetricType = @MetricType, DefaultSets = @DefaultSets, DefaultReps = @DefaultReps, " &
             "  DefaultSeconds = @DefaultSeconds, DefaultRestSeconds = @DefaultRestSeconds, IsWarmup = @IsWarmup, IsBoxing = @IsBoxing, " &
-            "  Difficulty = @Difficulty, Instructions = @Instructions, IsActive = @IsActive, UpdatedAt = SYSDATETIME() " &
+            "  Difficulty = @Difficulty, Instructions = @Instructions, IsActive = @IsActive, MediaUrl = @MediaUrl, UpdatedAt = SYSDATETIME() " &
             "WHERE ExerciseId = @Id", parameters)
         If affected = 0 Then Throw New InvalidOperationException("El ejercicio ya no existe.")
         Return item.ExerciseId
@@ -157,6 +158,7 @@ Public NotInheritable Class CatalogService
         item.Instructions = If(item.Instructions, "").Trim()
         If item.Instructions.Length = 0 Then Throw New ArgumentException("Escribe una breve explicación de cómo se hace.")
         If item.Instructions.Length > TextMaxLength Then item.Instructions = item.Instructions.Substring(0, TextMaxLength)
+        item.MediaUrl = ExerciseMedia.Normalize(item.MediaUrl)
     End Sub
 
     Private Shared Function EscapeLike(value As String) As String
@@ -184,7 +186,8 @@ Public NotInheritable Class CatalogService
             .IsActive = Db.BoolValue(row, "IsActive", True),
             .SeedKey = If(String.IsNullOrEmpty(seedKey), Nothing, seedKey),
             .UpdatedAt = Db.NullableDate(row, "UpdatedAt"),
-            .TimesUsed = Db.IntValue(row, "TimesUsed")
+            .TimesUsed = Db.IntValue(row, "TimesUsed"),
+            .MediaUrl = If(String.IsNullOrEmpty(Db.StringValue(row, "MediaUrl")), Nothing, Db.StringValue(row, "MediaUrl"))
         }
     End Function
 

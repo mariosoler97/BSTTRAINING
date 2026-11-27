@@ -27,6 +27,14 @@
     var wpNext = document.getElementById("wpNext");
     var wpSaveState = document.getElementById("wpSaveState");
     var wpMain = document.getElementById("wpMain");
+    var wpMedia = document.getElementById("wpMedia");
+    var wpFeedback = document.getElementById("wpFeedback");
+    var wpEffort = document.getElementById("wpEffort");
+    var wpNotes = document.getElementById("wpNotes");
+    var wpFeedbackSave = document.getElementById("wpFeedbackSave");
+    var wpFeedbackState = document.getElementById("wpFeedbackState");
+    var savedSessionId = 0;
+    var selectedEffort = 0;
 
     var steps = buildSteps(workout);
     if (steps.length === 0) { return; }
@@ -51,6 +59,15 @@
     var isGuest = !!workout.guest;
     var audioContext = null;
     var wakeLock = null;
+
+    // Avisos por voz (Scripts/voice-coach.js); si no está cargado, no se habla.
+    function speak(text) {
+        if (window.bstVoice) { window.bstVoice.say(text); }
+    }
+
+    function stopSpeaking() {
+        if (window.bstVoice) { window.bstVoice.cancel(); }
+    }
 
     function buildSteps(data) {
         var workSteps = [];
@@ -256,6 +273,7 @@
             ? "Ronda " + step.set + " de " + step.sets
             : "Serie " + step.set + " de " + step.sets;
         wpInstructions.textContent = exercise.instructions || "";
+        setMedia(exercise.media);
 
         var next = findNextWork(currentIndex);
         wpNext.innerHTML = next
@@ -264,6 +282,9 @@
 
         renderDots(step, step.set);
         setProgress();
+
+        speak(exercise.name + ". " + (isBoxing ? "Ronda " : "Serie ") + step.set + " de " + step.sets + ". " +
+            (isTimed ? Math.max(1, parseInt(exercise.seconds, 10) || 30) + " segundos." : Math.max(1, parseInt(exercise.reps, 10) || 10) + " repeticiones."));
 
         if (isTimed) {
             wpTimerUnit.textContent = "segundos";
@@ -297,7 +318,16 @@
         }
     }
 
+    // Enlace a la demostración del ejercicio (solo URLs http/https; el servidor ya las valida).
+    function setMedia(url) {
+        if (!wpMedia) { return; }
+        var safe = typeof url === "string" && /^https?:\/\//i.test(url);
+        wpMedia.hidden = !safe;
+        wpMedia.setAttribute("href", safe ? url : "#");
+    }
+
     function renderRest(step) {
+        setMedia("");
         var next = step.next;
         var blockIndex = step.previous ? step.previous.blockIndex : -1;
         var isWarmup = String(step.block.type || "").toLowerCase().indexOf("calentamiento") >= 0;
@@ -317,6 +347,7 @@
             : "Última serie del entrenamiento.";
         if (next) { renderDots(next, next.set); } else { wpDots.innerHTML = ""; }
         setProgress();
+        speak("Descanso, " + step.seconds + " segundos." + (next ? " Siguiente: " + next.exercise.name + "." : ""));
         setControls({ pause: true, skip: true, skipText: "Saltar descanso", skipExercise: false, skipBlock: canSkipBlock, skipBlockText: isWarmup ? "Saltar calentamiento" : "Saltar bloque", stop: true, done: false });
         startTimer(Math.max(1, step.seconds));
     }
@@ -338,6 +369,7 @@
         if (remaining !== lastDisplayed) {
             if (remaining > 0 && remaining <= 3) {
                 beep(880, 80, 0.07);
+                speak(String(remaining));
             }
             updateTimer(remaining, false);
         }
@@ -368,6 +400,7 @@
         running = false;
         paused = true;
         wpPause.textContent = "Reanudar";
+        stopSpeaking();
     }
 
     function resumeTimer() {
@@ -408,6 +441,7 @@
     }
 
     function finishWorkout(stopped) {
+        setMedia("");
         finished = true;
         stoppedEarly = !!stopped;
         clearTimer();
@@ -434,6 +468,7 @@
         setProgress();
         setControls({ pause: false, skip: false, skipExercise: false, skipBlock: false, stop: false, done: true, doneText: "Guardando…" });
         wpDone.disabled = true;
+        speak(stopped ? "Entrenamiento detenido." : "Entrenamiento completado. ¡Buen trabajo!");
         if (isGuest) {
             finishAsGuest();
             return;
@@ -549,9 +584,87 @@
         );
     }
 
-    function handleSaved() {
+    // Valoración al terminar: esfuerzo percibido 1-10 y nota (solo con cuenta; se guarda aparte).
+    function buildEffortButtons() {
+        if (!wpEffort || wpEffort.children.length > 0) { return; }
+        for (var value = 1; value <= 10; value += 1) {
+            var button = document.createElement("button");
+            button.type = "button";
+            button.className = "wp-effort-btn" + (value >= 8 ? " is-hard" : (value >= 5 ? " is-medium" : " is-easy"));
+            button.textContent = String(value);
+            button.setAttribute("role", "radio");
+            button.setAttribute("aria-checked", "false");
+            button.setAttribute("data-effort", String(value));
+            wpEffort.appendChild(button);
+        }
+    }
+
+    function showFeedback(sessionId) {
+        if (!wpFeedback || isGuest || !(sessionId > 0)) { return; }
+        buildEffortButtons();
+        savedSessionId = sessionId;
+        selectedEffort = 0;
+        wpNotes.value = "";
+        wpFeedbackState.textContent = "";
+        wpFeedbackState.classList.remove("is-error");
+        wpFeedbackSave.disabled = true;
+        wpFeedbackSave.textContent = "Guardar valoración";
+        Array.prototype.forEach.call(wpEffort.children, function (b) {
+            b.classList.remove("is-selected");
+            b.setAttribute("aria-checked", "false");
+        });
+        wpFeedback.hidden = false;
+    }
+
+    function hideFeedback() {
+        if (wpFeedback) { wpFeedback.hidden = true; }
+        savedSessionId = 0;
+    }
+
+    if (wpEffort) {
+        wpEffort.addEventListener("click", function (event) {
+            var button = event.target.closest("[data-effort]");
+            if (!button) { return; }
+            selectedEffort = parseInt(button.getAttribute("data-effort"), 10) || 0;
+            Array.prototype.forEach.call(wpEffort.children, function (b) {
+                var on = b === button;
+                b.classList.toggle("is-selected", on);
+                b.setAttribute("aria-checked", on ? "true" : "false");
+            });
+            wpFeedbackSave.disabled = false;
+        });
+    }
+
+    if (wpFeedbackSave) {
+        wpFeedbackSave.addEventListener("click", function () {
+            if (!savedSessionId || !selectedEffort || typeof PageMethods === "undefined" || !PageMethods.SaveFeedback) { return; }
+            wpFeedbackSave.disabled = true;
+            wpFeedbackState.classList.remove("is-error");
+            wpFeedbackState.textContent = "Guardando…";
+            PageMethods.SaveFeedback(savedSessionId, selectedEffort, wpNotes.value || "", function () {
+                wpFeedbackState.textContent = "Valoración guardada. La tendremos en cuenta para tu próxima semana.";
+                wpFeedbackSave.textContent = "Guardada";
+            }, function (error) {
+                wpFeedbackSave.disabled = false;
+                wpFeedbackState.classList.add("is-error");
+                wpFeedbackState.textContent = "No se pudo guardar: " + (error && error.get_message ? error.get_message() : "error de conexión");
+            });
+        });
+    }
+
+    function handleSaved(result) {
         saving = false;
         saved = true;
+        var parts = String(result || "").split("|");
+        var match = /^ok:(\d+)$/.exec(parts[0]);
+        showFeedback(match ? parseInt(match[1], 10) : 0);
+        // Insignias conseguidas con esta sesión.
+        parts.slice(1).forEach(function (title, index) {
+            if (!title) { return; }
+            window.setTimeout(function () {
+                if (window.forjaToast) { window.forjaToast("¡Nueva insignia: " + title + "!"); }
+            }, 900 + index * 1200);
+        });
         wpSaveState.classList.remove("is-error");
         wpSaveState.textContent = "Sesión guardada en tu historial.";
         wpInstructions.textContent = "Todo listo. Puedes cerrar y ver el resumen del día.";
@@ -576,6 +689,7 @@
     }
 
     function closePlayer(shouldReload) {
+        stopSpeaking();
         clearTimer();
         releaseWakeLock();
         player.hidden = true;
@@ -587,7 +701,9 @@
     }
 
     function openPlayer() {
+        hideFeedback();
         initAudio();
+        if (window.bstVoice) { window.bstVoice.prime(); }
         startedAt = new Date();
         currentIndex = 0;
         totalSetsCompleted = 0;

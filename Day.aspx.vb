@@ -7,6 +7,14 @@ Public Class Day
     Inherits Page
 
     Private _dayId As Integer = 0
+    Private _startText As String = "Comenzar entrenamiento"
+
+    ''' <summary>Texto del botón de inicio («Repetir entrenamiento» si el día ya está completado).</summary>
+    Public ReadOnly Property StartText As String
+        Get
+            Return _startText
+        End Get
+    End Property
 
     Public ReadOnly Property DayId As Integer
         Get
@@ -61,6 +69,7 @@ Public Class Day
         litRestText.Text = HttpUtility.HtmlEncode(day.Focus)
 
         If day.IsCompleted Then
+            _startText = "Repetir entrenamiento"
             pnlCompleted.Visible = True
             Dim times = If(day.CompletedSessionCount = 1, "1 vez", day.CompletedSessionCount.ToString() & " veces")
             Dim last = If(day.LastCompletedAt.HasValue, day.LastCompletedAt.Value.ToString("d MMM · HH:mm", System.Globalization.CultureInfo.GetCultureInfo("es-ES")), "")
@@ -101,7 +110,8 @@ Public Class Day
                     .seconds = exercise.Seconds.GetValueOrDefault(),
                     .restSeconds = exercise.RestSeconds,
                     .instructions = exercise.Instructions,
-                    .equipment = exercise.EquipmentLabel
+                    .equipment = exercise.EquipmentLabel,
+                    .media = If(exercise.HasMedia, exercise.MediaUrl.Trim(), "")
                 })
             Next
             blocksData.Add(New With {
@@ -141,14 +151,45 @@ Public Class Day
 
     <WebMethod(EnableSession:=False)>
     <ScriptMethod(ResponseFormat:=ResponseFormat.Json)>
+    Public Shared Function GetAlternatives(trainingExerciseId As Integer) As Object
+        Return TrainingService.GetSwapAlternatives(CurrentUser.RequireId(), trainingExerciseId) _
+            .Select(Function(e) New With {
+                .id = e.ExerciseId,
+                .name = e.Name,
+                .focus = e.FocusArea,
+                .equipment = If(String.IsNullOrWhiteSpace(e.EquipmentText), "Peso corporal", e.EquipmentText),
+                .metric = If(String.Equals(e.MetricType, "time", StringComparison.OrdinalIgnoreCase), "Por tiempo", "Por repeticiones")
+            }).ToList()
+    End Function
+
+    <WebMethod(EnableSession:=False)>
+    <ScriptMethod(ResponseFormat:=ResponseFormat.Json)>
+    Public Shared Function SwapExercise(trainingExerciseId As Integer, exerciseId As Integer) As String
+        TrainingService.SwapExercise(CurrentUser.RequireId(), trainingExerciseId, exerciseId)
+        Return "ok"
+    End Function
+
+    <WebMethod(EnableSession:=False)>
+    <ScriptMethod(ResponseFormat:=ResponseFormat.Json)>
+    Public Shared Function SaveFeedback(sessionId As Integer, effort As Integer, notes As String) As String
+        TrainingService.SetSessionFeedback(CurrentUser.RequireId(), sessionId, effort, notes)
+        Return "ok"
+    End Function
+
+    <WebMethod(EnableSession:=False)>
+    <ScriptMethod(ResponseFormat:=ResponseFormat.Json)>
     Public Shared Function CompleteWorkout(dayId As Integer,
                                            startedAt As String,
                                            durationSeconds As Integer,
                                            totalSets As Integer,
                                            exercisesCompleted As Integer) As String
         Try
-            Dim sessionId = TrainingService.SaveWorkoutSession(CurrentUser.RequireId(), dayId, startedAt, durationSeconds, totalSets, exercisesCompleted)
-            Return "ok:" & sessionId.ToString()
+            Dim userId = CurrentUser.RequireId()
+            Dim before = BadgeService.EarnedKeys(userId)
+            Dim sessionId = TrainingService.SaveWorkoutSession(userId, dayId, startedAt, durationSeconds, totalSets, exercisesCompleted)
+            ' Insignias nuevas con esta sesión: "ok:<id>|Título|Título".
+            Dim newBadges = BadgeService.GetBadges(userId).Where(Function(b) b.Earned AndAlso Not before.Contains(b.Key)).Select(Function(b) b.Title.Replace("|", " "))
+            Return "ok:" & sessionId.ToString() & String.Concat(newBadges.Select(Function(t) "|" & t))
         Catch ex As Exception
             Throw New Exception("No se pudo guardar la sesión: " & ex.Message)
         End Try

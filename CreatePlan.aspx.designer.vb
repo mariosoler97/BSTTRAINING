@@ -52,4 +52,10 @@ Partial Public Class CreatePlan
     Protected WithEvents btnCreate As Global.System.Web.UI.WebControls.Button
     Protected WithEvents btnBack As Global.System.Web.UI.WebControls.Button
 
+
+    Protected WithEvents pnlAdapt As Global.System.Web.UI.WebControls.Panel
+    Protected WithEvents litAdaptHeadline As Global.System.Web.UI.WebControls.Literal
+    Protected WithEvents litAdaptHistory As Global.System.Web.UI.WebControls.Literal
+    Protected WithEvents litAdaptReason As Global.System.Web.UI.WebControls.Literal
+    Protected WithEvents chkAdapt As Global.System.Web.UI.WebControls.CheckBox
 End Class

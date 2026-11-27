@@ -48,7 +48,7 @@ Public Class AdminUsers
                     pnlMessage.CssClass = "form-message is-visible is-success"
                     litMessage.Text = "Contraseña temporal de <strong>" & HttpUtility.HtmlEncode(name) & "</strong>: " &
                         "<code class=""temp-password"">" & HttpUtility.HtmlEncode(temporary) & "</code><br />" &
-                        "Dásela en persona; solo se muestra ahora. Puede cambiarla en su perfil después de entrar."
+                        "Dásela en persona; solo se muestra ahora. Al entrar con ella podrá cambiarla en <em>Mi perfil → Cambiar contraseña</em>."
             End Select
         Catch ex As InvalidOperationException
             ShowMessage(ex.Message, True)

@@ -58,6 +58,7 @@ Public Class AdminExercises
             .DefaultRestSeconds = ReadInt(txtRest.Text, -1),
             .Difficulty = ReadInt(ddlDifficulty.SelectedValue, 2),
             .Instructions = txtInstructions.Text,
+            .MediaUrl = txtMediaUrl.Text,
             .IsActive = chkActive.Checked
         }
 
@@ -111,6 +112,7 @@ Public Class AdminExercises
         txtRest.Text = item.DefaultRestSeconds.ToString(CultureInfo.InvariantCulture)
         ddlDifficulty.SelectedValue = Math.Max(1, Math.Min(3, item.Difficulty)).ToString(CultureInfo.InvariantCulture)
         txtInstructions.Text = item.Instructions
+        txtMediaUrl.Text = If(item.MediaUrl, "")
         chkActive.Checked = item.IsActive
 
         Dim isNew = item.ExerciseId <= 0

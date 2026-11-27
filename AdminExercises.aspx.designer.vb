@@ -40,4 +40,6 @@ Partial Public Class AdminExercises
     Protected WithEvents rptExercises As Global.System.Web.UI.WebControls.Repeater
     Protected WithEvents pnlEmpty As Global.System.Web.UI.WebControls.Panel
 
+
+    Protected WithEvents txtMediaUrl As Global.System.Web.UI.WebControls.TextBox
 End Class

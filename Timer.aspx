@@ -99,6 +99,10 @@
                         <span id="itRemaining">0:00 restante</span>
                     </div>
                 </div>
+                <button type="button" class="wp-voice" data-voice-toggle aria-pressed="true" aria-label="Avisos por voz">
+                    <svg class="wp-voice-on" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"></path><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"></path></svg>
+                    <svg class="wp-voice-off" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"></path><path d="m16 10 4 4M20 10l-4 4"></path></svg>
+                </button>
             </header>
 
             <main class="wp-main" id="itMain">
@@ -127,6 +131,7 @@
         </div>
     </div>
 
+    <script src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/voice-coach.js") %>"></script>
     <script src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/interval-timer.js") %>"></script>
 
 </asp:Content>

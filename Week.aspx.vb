@@ -11,6 +11,41 @@ Public Class Week
         End Get
     End Property
 
+    ''' <summary>Botón «Repetir la semana siguiente»: copia este plan en la semana de después.</summary>
+    Private Sub ConfigureRepeat(weekStart As Date)
+        hfWeekStart.Value = AppDates.WeekStartParam(weekStart)
+        Dim target = weekStart.AddDays(7)
+        If TrainingService.WeekHasCompletedSessions(CurrentUser.Id, target) Then
+            btnRepeat.Visible = False
+            Return
+        End If
+        btnRepeat.Visible = True
+        btnRepeat.ToolTip = "Copia este plan en la semana del " & AppDates.FormatWeekRange(target)
+        If TrainingService.GetTrainingByWeekStart(CurrentUser.Id, target) IsNot Nothing Then
+            btnRepeat.Attributes("data-confirm") = "La semana del " & AppDates.FormatWeekRange(target) & " ya tiene un plan (sin sesiones). ¿Sustituirlo por una copia de esta semana?"
+        Else
+            btnRepeat.Attributes.Remove("data-confirm")
+        End If
+    End Sub
+
+    Protected Sub btnRepeat_Click(sender As Object, e As EventArgs)
+        Dim source = AppDates.TryParseWeek(hfWeekStart.Value)
+        If Not source.HasValue Then
+            LoadWeek()
+            Return
+        End If
+        Dim target = AppDates.GetMondayOfWeek(source.Value).AddDays(7)
+        Try
+            TrainingService.CopyWeek(CurrentUser.Id, source.Value, target)
+        Catch ex As Exception When TypeOf ex Is ArgumentException OrElse TypeOf ex Is InvalidOperationException
+            Response.Redirect("~/Week.aspx?week=" & AppDates.WeekStartParam(source.Value) & "&copied=0", False)
+            Context.ApplicationInstance.CompleteRequest()
+            Return
+        End Try
+        Response.Redirect("~/Week.aspx?week=" & AppDates.WeekStartParam(target) & "&copied=1", False)
+        Context.ApplicationInstance.CompleteRequest()
+    End Sub
+
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As EventArgs) Handles Me.Load
         If Not IsPostBack Then
             LoadWeek()
@@ -41,6 +76,8 @@ Public Class Week
         pnlEmpty.Visible = False
         pnlWeek.Visible = True
         Title = "Semana"
+
+        ConfigureRepeat(plan.WeekStart)
 
         _weekProgress = plan.ProgressPercent
         litWeekEyebrow.Text = "Semana del " & HttpUtility.HtmlEncode(plan.WeekRangeText)

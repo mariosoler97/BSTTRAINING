@@ -13,6 +13,10 @@
                 </div>
                 <div class="wp-progress"><div class="wp-progress-bar" id="wpProgressBar"></div></div>
             </div>
+            <button type="button" class="wp-voice" data-voice-toggle aria-pressed="true" aria-label="Avisos por voz">
+                <svg class="wp-voice-on" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"></path><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"></path></svg>
+                <svg class="wp-voice-off" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"></path><path d="m16 10 4 4M20 10l-4 4"></path></svg>
+            </button>
         </header>
 
         <main class="wp-main" id="wpMain">
@@ -24,8 +28,21 @@
             <div class="wp-round" id="wpRound"></div>
             <div class="wp-dots" id="wpDots"></div>
             <p class="wp-instructions" id="wpInstructions"></p>
+            <a class="wp-media" id="wpMedia" href="#" target="_blank" rel="noopener noreferrer" hidden>
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6c0 .8.9 1.3 1.6.9l10.1-6.8a1.1 1.1 0 0 0 0-1.8L9.6 4.3A1.1 1.1 0 0 0 8 5.2z"></path></svg>
+                Ver cómo se hace
+            </a>
             <p class="wp-next" id="wpNext"></p>
             <p class="wp-save-state" id="wpSaveState"></p>
+            <div class="wp-feedback" id="wpFeedback" hidden>
+                <p class="wp-feedback-title" id="wpFeedbackTitle">¿Cómo de duro ha sido?</p>
+                <div class="wp-effort" id="wpEffort" role="radiogroup" aria-labelledby="wpFeedbackTitle"></div>
+                <div class="wp-effort-scale"><span>Muy suave</span><span>Al máximo</span></div>
+                <label class="visually-hidden" for="wpNotes">Nota de la sesión</label>
+                <textarea class="wp-notes" id="wpNotes" maxlength="300" rows="2" placeholder="Nota (opcional): cómo te has sentido, cargas, molestias…"></textarea>
+                <button type="button" class="wp-btn is-primary" id="wpFeedbackSave" disabled>Guardar valoración</button>
+                <p class="wp-feedback-state" id="wpFeedbackState" aria-live="polite"></p>
+            </div>
         </main>
 
         <footer class="wp-controls">

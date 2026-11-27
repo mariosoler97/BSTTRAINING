@@ -26,5 +26,7 @@ Partial Public Class Week
     Protected WithEvents litWeekProgressText As Global.System.Web.UI.WebControls.Literal
     Protected WithEvents litWeekProgressPercent As Global.System.Web.UI.WebControls.Literal
     Protected WithEvents rptDays As Global.System.Web.UI.WebControls.Repeater
+    Protected WithEvents hfWeekStart As Global.System.Web.UI.WebControls.HiddenField
+    Protected WithEvents btnRepeat As Global.System.Web.UI.WebControls.Button
 
 End Class

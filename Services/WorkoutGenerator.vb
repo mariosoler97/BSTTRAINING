@@ -31,6 +31,9 @@ Public NotInheritable Class WorkoutGenerator
         Public Property CoreCount As Integer
         Public Property CoreSets As Integer
         Public Property RestScale As Double
+        ''' <summary>Ajuste por la semana anterior (WeekAdaptation); 1.0 = sin cambios.</summary>
+        Public Property RepsFactor As Double = 1.0
+        Public Property SecondsFactor As Double = 1.0
     End Class
 
     Public Shared Function Generate(weekStart As Date,
@@ -38,7 +41,8 @@ Public NotInheritable Class WorkoutGenerator
                                     trainingDays As Integer,
                                     boxingDays As Integer,
                                     targetMinutes As Integer,
-                                    exercises As List(Of ExerciseCatalogItem)) As Training
+                                    exercises As List(Of ExerciseCatalogItem),
+                                    Optional adaptation As WeekAdaptation = Nothing) As Training
         If exercises Is Nothing OrElse exercises.Count = 0 Then
             Throw New InvalidOperationException("No hay ejercicios seleccionados para generar el plan.")
         End If
@@ -46,6 +50,11 @@ Public NotInheritable Class WorkoutGenerator
         Dim safeTrainingDays = Math.Max(MinTrainingDays, Math.Min(MaxTrainingDays, trainingDays))
         Dim safeBoxingDays = Math.Max(0, Math.Min(Math.Min(MaxBoxingDays, safeTrainingDays), boxingDays))
         Dim profile = GetProfile(targetMinutes)
+        If adaptation IsNot Nothing AndAlso adaptation.Level <> 0 Then
+            profile.RepsFactor = adaptation.RepsFactor
+            profile.SecondsFactor = adaptation.SecondsFactor
+            profile.RestScale *= adaptation.RestFactor
+        End If
         Dim monday = AppDates.GetMondayOfWeek(weekStart)
         Dim seed = monday.Year * 10000 + monday.Month * 100 + monday.Day
         Dim random As New Random(seed Xor equipmentMask Xor (safeBoxingDays * 31) Xor (safeTrainingDays * 101) Xor profile.TargetMinutes)
@@ -315,6 +324,7 @@ Public NotInheritable Class WorkoutGenerator
         ' Día completo de boxeo: técnica, combinaciones, comba y core.
         If definition.IsBoxingDay Then
             BuildBoxingDayBlocks(day, definition, exercises, random, used, order, profile)
+            ApplyIntensity(day, profile)
             FitToDuration(day, profile.TargetMinutes)
             day.EstimatedMinutes = EstimateMinutes(day.Blocks)
             Return day
@@ -358,10 +368,28 @@ Public NotInheritable Class WorkoutGenerator
             End If
         End If
 
+        ApplyIntensity(day, profile)
         FitToDuration(day, profile.TargetMinutes)
         day.EstimatedMinutes = EstimateMinutes(day.Blocks)
         Return day
     End Function
+
+    ''' <summary>Aplica el ajuste de la semana anterior a repeticiones y tiempos (no al calentamiento).</summary>
+    Private Shared Sub ApplyIntensity(day As TrainingDay, profile As SessionProfile)
+        If profile.RepsFactor = 1.0 AndAlso profile.SecondsFactor = 1.0 Then Return
+        For Each block In day.Blocks
+            If String.Equals(block.BlockType, "Calentamiento", StringComparison.OrdinalIgnoreCase) Then Continue For
+            For Each exercise In block.Exercises
+                If exercise.IsTimed Then
+                    Dim seconds = exercise.Seconds.GetValueOrDefault(30) * profile.SecondsFactor
+                    exercise.Seconds = Math.Max(10, Math.Min(300, CInt(Math.Round(seconds / 5.0)) * 5))
+                Else
+                    Dim reps = exercise.Reps.GetValueOrDefault(10) * profile.RepsFactor
+                    exercise.Reps = Math.Max(3, Math.Min(50, CInt(Math.Round(reps))))
+                End If
+            Next
+        Next
+    End Sub
 
     Private Shared Sub BuildBoxingDayBlocks(day As TrainingDay,
                                             definition As DayDefinition,

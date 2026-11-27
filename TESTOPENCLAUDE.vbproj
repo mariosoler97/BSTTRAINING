@@ -132,6 +132,20 @@
     <Content Include="UserProgress.aspx" />
     <Content Include="Timer.aspx" />
     <Content Include="Guest.aspx" />
+    <Content Include="News.aspx" />
+    <Content Include="AdminChallenges.aspx" />
+    <Content Include="AdminAnnouncements.aspx" />
+    <Content Include="ForgotPassword.aspx" />
+
+    <Content Include="sw.js" />
+    <Content Include="Scripts\voice-coach.js" />
+    <Content Include="Scripts\day-swap.js" />
+    <Content Include="manifest.webmanifest" />
+    <Content Include="Offline.html" />
+    <Content Include="Content\Images\icon-bst-192.png" />
+    <Content Include="Content\Images\logo-bst-training-small.png" />
+    <Content Include="Content\Images\icon-bst-512.png" />
+    <Content Include="Content\Images\icon-bst-maskable-512.png" />
     <Content Include="Controls\WorkoutPlayer.ascx" />
     <Content Include="Stats.aspx" />
     <Content Include="AdminUsers.aspx" />
@@ -207,6 +221,11 @@
     <None Include="Database\Scripts\001_esquema_base.sql" />
     <None Include="Database\Scripts\002_usuarios_y_planes_por_usuario.sql" />
     <None Include="Database\Scripts\003_administracion_material_y_catalogo.sql" />
+    <None Include="Database\Scripts\004_novedades_por_usuario.sql" />
+    <None Include="Database\Scripts\005_valoracion_de_sesiones.sql" />
+    <None Include="Database\Scripts\006_video_de_ejercicios.sql" />
+    <None Include="Database\Scripts\007_retos_del_club.sql" />
+    <None Include="Database\Scripts\008_avisos_del_club.sql" />
     <None Include="My Project\PublishProfiles\site106870-WebDeploy.pubxml" />
     <None Include="Scripts\jquery-3.7.0.intellisense.js" />
     <Content Include="Scripts\jquery-3.7.0.js" />
@@ -258,6 +277,42 @@
     <Compile Include="Services\ChartHtml.vb" />
     <Compile Include="Services\DeviceDetector.vb" />
     <Compile Include="Services\GuestWorkouts.vb" />
+    <Compile Include="Services\ReleaseNotes.vb" />
+    <Compile Include="Services\WeekAdaptation.vb" />
+    <Compile Include="Services\ExerciseMedia.vb" />
+    <Compile Include="Services\BadgeService.vb" />
+    <Compile Include="Data\ChallengeService.vb" />
+    <Compile Include="Data\AnnouncementService.vb" />
+    <Compile Include="AdminAnnouncements.aspx.vb">
+      <DependentUpon>AdminAnnouncements.aspx</DependentUpon>
+      <SubType>ASPXCodebehind</SubType>
+    </Compile>
+    <Compile Include="AdminAnnouncements.aspx.designer.vb">
+      <DependentUpon>AdminAnnouncements.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="AdminChallenges.aspx.vb">
+      <DependentUpon>AdminChallenges.aspx</DependentUpon>
+      <SubType>ASPXCodebehind</SubType>
+    </Compile>
+    <Compile Include="AdminChallenges.aspx.designer.vb">
+      <DependentUpon>AdminChallenges.aspx</DependentUpon>
+    </Compile>
+
+    <Compile Include="ForgotPassword.aspx.vb">
+      <DependentUpon>ForgotPassword.aspx</DependentUpon>
+      <SubType>ASPXCodebehind</SubType>
+    </Compile>
+    <Compile Include="ForgotPassword.aspx.designer.vb">
+      <DependentUpon>ForgotPassword.aspx</DependentUpon>
+    </Compile>
+
+    <Compile Include="News.aspx.vb">
+      <DependentUpon>News.aspx</DependentUpon>
+      <SubType>ASPXCodebehind</SubType>
+    </Compile>
+    <Compile Include="News.aspx.designer.vb">
+      <DependentUpon>News.aspx</DependentUpon>
+    </Compile>
     <Compile Include="Guest.aspx.vb">
       <DependentUpon>Guest.aspx</DependentUpon>
       <SubType>ASPXCodebehind</SubType>

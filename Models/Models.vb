@@ -167,6 +167,8 @@ Public Class ExerciseCatalogItem
     Public Property SeedKey As String
     Public Property UpdatedAt As DateTime?
     Public Property TimesUsed As Integer
+    ''' <summary>Vídeo o imagen de demostración (https), o Nothing.</summary>
+    Public Property MediaUrl As String
 
     ''' <summary>True si viene del catálogo inicial (SeedExercises).</summary>
     Public ReadOnly Property IsSeeded As Boolean
@@ -488,6 +490,26 @@ Public Class TrainingExercise
     Public Property RestSeconds As Integer
     Public Property Instructions As String
     Public Property EquipmentText As String
+    ''' <summary>Vídeo o imagen del ejercicio del catálogo (Exercises.MediaUrl).</summary>
+    Public Property MediaUrl As String
+
+    Public ReadOnly Property HasMedia As Boolean
+        Get
+            Return ExerciseMedia.IsSafe(MediaUrl)
+        End Get
+    End Property
+
+    Public ReadOnly Property HasImage As Boolean
+        Get
+            Return ExerciseMedia.IsImage(MediaUrl)
+        End Get
+    End Property
+
+    Public ReadOnly Property HasVideoLink As Boolean
+        Get
+            Return HasMedia AndAlso Not HasImage
+        End Get
+    End Property
 
     Public ReadOnly Property IsTimed As Boolean
         Get
@@ -534,6 +556,38 @@ Public Class SessionSummary
     Public Property ExercisesCompleted As Integer
     Public Property Participants As Integer = 1
     Public Property CompletedAt As DateTime
+    ''' <summary>Esfuerzo percibido 1-10 (Nothing si no se valoró).</summary>
+    Public Property Effort As Integer?
+    Public Property Notes As String
+
+    Public ReadOnly Property HasEffort As Boolean
+        Get
+            Return Effort.HasValue
+        End Get
+    End Property
+
+    Public ReadOnly Property EffortText As String
+        Get
+            If Not Effort.HasValue Then Return ""
+            Return "Esfuerzo " & Effort.Value.ToString(CultureInfo.InvariantCulture) & "/10"
+        End Get
+    End Property
+
+    ''' <summary>Clase CSS por tramo de esfuerzo: suave (1-4), medio (5-7), duro (8-10).</summary>
+    Public ReadOnly Property EffortCss As String
+        Get
+            If Not Effort.HasValue Then Return ""
+            If Effort.Value >= 8 Then Return "is-hard"
+            If Effort.Value >= 5 Then Return "is-medium"
+            Return "is-easy"
+        End Get
+    End Property
+
+    Public ReadOnly Property HasNotes As Boolean
+        Get
+            Return Not String.IsNullOrWhiteSpace(Notes)
+        End Get
+    End Property
 
     Public ReadOnly Property DurationText As String
         Get

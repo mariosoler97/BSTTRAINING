@@ -11,6 +11,158 @@ Mientras la aplicación esté en beta, las versiones son `0.MENOR.PARCHE-beta`:
 
 > Nota: las versiones 0.1.0 a 0.7.0 se numeraron después, al reconstruir el historial; las fechas salen de los archivos. Los commits `a302303` y `68d6af6` se registraron como "0.1.0-beta" y "0.2.0-beta" antes de renumerar: corresponden a **0.8.0-beta** y **0.9.0-beta**.
 
+## [0.26.0-beta] - 2026-11-27
+
+### Cambiado
+- **Recuperar la contraseña sin email** (no hay servidor SMTP): «¿Has olvidado tu contraseña?» explica que un administrador genera una contraseña temporal (Administración → Usuarios → «Nueva contraseña») y que después cada uno la cambia en *Mi perfil → Cambiar contraseña*.
+- Se retira el envío de emails de la 0.17.0 (enlace por email, página `ResetPassword.aspx`, configuración SMTP en `Web.config`).
+
+### Base de datos
+- Se retira el script `005_recuperar_contrasena.sql` (nunca se publicó) y los siguientes pasan a numerarse `005` a `008`: `005_valoracion_de_sesiones.sql`, `006_video_de_ejercicios.sql`, `007_retos_del_club.sql` y `008_avisos_del_club.sql`.
+- Si una base de datos de desarrollo llegó a tener la tabla `PasswordResets`, la aplicación la elimina al arrancar.
+
+## [0.25.0-beta] - 2026-11-27
+
+### Añadido
+- **Avisos del club**: los administradores publican avisos («quedada el sábado», «el gimnasio cierra en Navidad») en Administración → Avisos, con fecha de publicación y, si se quiere, hasta cuándo se ven.
+  - Cada usuario ve el aviso una vez al entrar, en la ventana de novedades (encima de las novedades de la app).
+  - Mientras esté vigente, también aparece en la página Novedades.
+  - El administrador ve cuántas personas lo han visto y puede retirarlo o volver a publicarlo.
+- Pestaña «Avisos» en el panel de administración.
+
+### Base de datos
+- Aplicar `008_avisos_del_club.sql` (o `FORJA_completo.sql`): tablas `Announcements` y `AnnouncementReads`. La aplicación también las crea sola al arrancar.
+
+## [0.24.0-beta] - 2026-11-27
+
+### Añadido
+- **Retos del club**: los administradores crean retos comunes («100 sesiones entre todos en diciembre») en Administración → Retos: qué se cuenta (sesiones, minutos o días activos), el objetivo y las fechas.
+- En **Comunidad** se ven los retos en curso (y los terminados hace menos de una semana) con barra de progreso, lo que llevas tú y quién aporta más (solo quien comparte su progreso).
+- Pestaña «Retos» en el panel de administración.
+
+### Base de datos
+- Aplicar `007_retos_del_club.sql` (o `FORJA_completo.sql`): tabla `Challenges`. La aplicación también la crea sola al arrancar.
+
+## [0.23.0-beta] - 2026-11-27
+
+### Añadido
+- **Insignias**: 14 logros que se ganan entrenando (primera sesión; 10, 25, 50 y 100 sesiones; rachas de 3 y 7 días; semana completa; constancia de 4 semanas; 10 horas; boxeador; madrugador; nocturno; esfuerzo máximo).
+  - «Mis insignias» en el perfil, con el progreso de las que faltan.
+  - En el progreso de la comunidad se ven las insignias conseguidas de cada usuario que comparte su progreso.
+  - Aviso «¡Nueva insignia!» al terminar la sesión que la consigue.
+- Se calculan a partir de las sesiones guardadas: las sesiones anteriores también cuentan.
+
+### Base de datos
+- Sin cambios de esquema.
+
+## [0.22.0-beta] - 2026-11-27
+
+### Añadido
+- **Vídeo o imagen de cada ejercicio**: los administradores pueden poner en el catálogo un enlace https a un vídeo (YouTube, Instagram…) o a una imagen o GIF.
+  - Las imágenes se ven en el detalle del día; los vídeos, como enlace «Ver cómo se hace».
+  - El reproductor también muestra «Ver cómo se hace» durante el ejercicio.
+  - Solo se aceptan enlaces http(s).
+
+### Base de datos
+- Aplicar `006_video_de_ejercicios.sql` (o `FORJA_completo.sql`): columna `Exercises.MediaUrl`. La aplicación también la añade sola al arrancar.
+
+## [0.21.0-beta] - 2026-11-27
+
+### Añadido
+- **Cambiar un ejercicio** desde el detalle del día: botón «Cambiar» en cada ejercicio con alternativas equivalentes (mismo tipo de bloque, material disponible esa semana, activas y que no estén ya en el día; primero las de la misma zona).
+  - Si el nuevo ejercicio se mide igual (repeticiones o tiempo), conserva las series, repeticiones o segundos y el descanso del plan; si no, usa los valores del catálogo.
+
+### Base de datos
+- Sin cambios de esquema.
+
+## [0.20.0-beta] - 2026-11-27
+
+### Añadido
+- **Repetir la semana siguiente** (en «Mi semana»): copia el plan que estás viendo (días, bloques y ejercicios) en la semana de después. Si esa semana ya tiene un plan sin sesiones, pide confirmación y lo sustituye; si ya tiene sesiones, el botón no aparece.
+- En un día ya completado, el botón pasa a «Repetir entrenamiento» para volver a hacerlo.
+
+### Base de datos
+- Sin cambios de esquema.
+
+## [0.19.0-beta] - 2026-11-27
+
+### Añadido
+- **La semana siguiente se adapta a la anterior**: al crear una semana, la app mira la semana previa (días completados y esfuerzo medio) y ajusta la intensidad:
+  - Casi todo completado con esfuerzo asumible: +15 % repeticiones, +10 % tiempo de trabajo y −10 % descanso.
+  - Menos de la mitad completada o esfuerzo muy alto: −15 % repeticiones, −10 % tiempo y +15 % descanso.
+  - En otros casos se mantiene. El calentamiento no cambia.
+- El resumen de «Crear semana» explica el ajuste y permite desactivarlo.
+
+### Base de datos
+- Sin cambios de esquema (usa `WorkoutSessions.Effort` de la 0.18.0).
+
+## [0.18.0-beta] - 2026-11-27
+
+### Añadido
+- **Valoración al terminar un entrenamiento**: esfuerzo percibido del 1 (muy suave) al 10 (al máximo) y una nota opcional (hasta 300 caracteres), después de guardar la sesión.
+- El historial del calendario muestra el esfuerzo (con color según lo duro que fue) y la nota de cada sesión.
+
+### Base de datos
+- Aplicar `005_valoracion_de_sesiones.sql` (o `FORJA_completo.sql`): columnas `WorkoutSessions.Effort` y `WorkoutSessions.Notes`. La aplicación también las añade sola al arrancar.
+
+## [0.17.0-beta] - 2026-11-27
+
+### Añadido
+- **Recuperar la contraseña por email**: enlace «¿Has olvidado tu contraseña?» en el inicio de sesión. Se envía un enlace de un solo uso que caduca en 60 minutos para elegir una nueva.
+  - No revela si un email está registrado (la respuesta es siempre la misma).
+  - Límite de 3 enlaces por cuenta y 10 por conexión cada hora.
+  - Solo se guarda el hash del código; al cambiar la contraseña se desbloquea la cuenta y se anulan los demás enlaces.
+- Envío de emails configurable en `Web.config` (`system.net/mailSettings` y `Mail.From`). Sin servidor SMTP (en local) los emails se guardan en `App_Data\Mail`.
+
+### Base de datos
+- *(Retirado en la 0.26.0 antes de publicarse: no hay servidor de correo. Ni el script ni la tabla `PasswordResets` llegaron a producción.)*
+
+## [0.16.0-beta] - 2026-11-27
+
+### Añadido
+- **Modo oscuro**: selector «Tema» en el pie de página con Automático (sigue al sistema del dispositivo), Claro y Oscuro. Se recuerda en cada dispositivo y se aplica antes de pintar la página (sin parpadeo).
+- En modo oscuro se usa el logo con letras blancas.
+
+### Cambiado
+- Los colores de `app.css` pasan a variables (`--ink-rgb`, `--paper-rgb`, `--surface`…) para que los dos temas compartan los mismos estilos.
+
+### Base de datos
+- Sin cambios de esquema.
+
+## [0.15.0-beta] - 2026-11-27
+
+### Añadido
+- **Avisos por voz** en el reproductor de entrenamientos y en el temporizador (voz del propio navegador, en español):
+  - Ejercicio, serie o ronda y repeticiones o segundos al empezar cada serie; «descanso» y el siguiente ejercicio; cuenta atrás «3, 2, 1»; aviso al terminar.
+  - Temporizador: «prepárate», «trabajo, ronda X de Y», «descanso» y cuenta atrás.
+  - Botón de altavoz en la cabecera del reproductor para activarlos o desactivarlos (se recuerda en el dispositivo).
+
+### Base de datos
+- Sin cambios de esquema.
+
+## [0.14.0-beta] - 2026-11-27
+
+### Añadido
+- **App instalable** (PWA): BST Training se puede instalar en el móvil o el ordenador y se abre a pantalla completa, con su icono.
+  - Botón «Instalar app» en el pie (en iPhone explica cómo añadirla a la pantalla de inicio).
+  - Accesos directos al temporizador y a la semana desde el icono.
+  - Sin conexión funcionan el temporizador y los entrenamientos de prueba; el resto de páginas muestra un aviso «Sin conexión».
+  - Por privacidad, las páginas con datos personales nunca se guardan en el dispositivo.
+- Dentro de la app instalada, «Recordarme» viene marcado al iniciar sesión.
+
+### Base de datos
+- Sin cambios de esquema.
+
+## [0.13.0-beta] - 2026-11-27
+
+### Añadido
+- Avisos de novedades: al entrar en la app, cada usuario ve una ventana con lo nuevo desde la última versión que vio (hasta 4 versiones; el resto, en la página de novedades). Se muestra una sola vez.
+- Página **Novedades** (enlace en el pie) con el historial de cambios explicado para los usuarios.
+- Las cuentas nuevas empiezan sin novedades pendientes.
+
+### Base de datos
+- Aplicar `004_novedades_por_usuario.sql` (o `FORJA_completo.sql`): añade `Users.LastSeenVersion`. La aplicación también lo aplica sola al arrancar.
+
 ## [0.12.0-beta] - 2026-11-27
 
 ### Añadido

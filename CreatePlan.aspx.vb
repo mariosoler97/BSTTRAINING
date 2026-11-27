@@ -109,9 +109,12 @@ Public Class CreatePlan
         End If
 
         Try
-            Dim training = WorkoutGenerator.Generate(weekStart.Value, mask, trainingDays, boxingDays, duration, selected)
+            Dim adaptation As WeekAdaptation = Nothing
+            If chkAdapt.Checked Then adaptation = WeekAdaptation.ForWeek(CurrentUser.Id, weekStart.Value)
+            Dim training = WorkoutGenerator.Generate(weekStart.Value, mask, trainingDays, boxingDays, duration, selected, adaptation)
             TrainingService.SaveTraining(CurrentUser.Id, training)
-            Response.Redirect("~/Week.aspx?week=" & AppDates.WeekStartParam(weekStart.Value) & "&created=1", False)
+            Dim adaptParam = If(adaptation IsNot Nothing AndAlso adaptation.Level <> 0, "&adapt=" & adaptation.Code, "")
+            Response.Redirect("~/Week.aspx?week=" & AppDates.WeekStartParam(weekStart.Value) & "&created=1" & adaptParam, False)
             Context.ApplicationInstance.CompleteRequest()
         Catch ex As Exception
             ShowStep2Message("No se pudo crear el plan: " & HttpUtility.HtmlEncode(ex.Message), True)
@@ -162,6 +165,16 @@ Public Class CreatePlan
         litReviewTrainingDays.Text = HttpUtility.HtmlEncode(DaysLabel(trainingDays))
         litReviewBoxing.Text = HttpUtility.HtmlEncode(BoxingDaysLabel(boxingDays))
         litReviewDuration.Text = durationMinutes.ToString(CultureInfo.InvariantCulture) & " min"
+
+        ' Ajuste automático según la semana anterior (días completados y esfuerzo percibido).
+        Dim adaptation = WeekAdaptation.ForWeek(CurrentUser.Id, weekStart)
+        pnlAdapt.Visible = adaptation.HasHistory
+        If adaptation.HasHistory Then
+            litAdaptHeadline.Text = HttpUtility.HtmlEncode(adaptation.Headline)
+            litAdaptHistory.Text = HttpUtility.HtmlEncode(adaptation.HistoryText)
+            litAdaptReason.Text = HttpUtility.HtmlEncode(adaptation.Reason)
+            pnlAdapt.CssClass = "adapt-box is-" & adaptation.Code
+        End If
     End Sub
 
     Private Sub UpdateSummaryLabels()

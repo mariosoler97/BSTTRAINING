@@ -115,4 +115,28 @@
         </asp:Panel>
     </div>
 
+    <asp:Panel ID="pnlBadges" runat="server" CssClass="panel badges-panel" Visible="false">
+        <div class="panel-head">
+            <div>
+                <h2>Mis insignias</h2>
+                <p><asp:Literal ID="litBadgesSummary" runat="server" /></p>
+            </div>
+        </div>
+        <div class="badge-grid">
+            <asp:Repeater ID="rptBadges" runat="server">
+                <ItemTemplate>
+                    <article class="<%#: Eval("CssClass") %>" title="<%#: Eval("Description") %>">
+                        <span class="badge-medal" aria-hidden="true"><%#: Eval("Mark") %></span>
+                        <div class="badge-body">
+                            <strong><%#: Eval("Title") %></strong>
+                            <span><%#: Eval("Description") %></span>
+                            <span class="badge-progress"><span class="badge-progress-fill" style="width:<%# Eval("ProgressPercent") %>%"></span></span>
+                            <span class="badge-state"><%#: Eval("ProgressText") %></span>
+                        </div>
+                    </article>
+                </ItemTemplate>
+            </asp:Repeater>
+        </div>
+    </asp:Panel>
+
 </asp:Content>

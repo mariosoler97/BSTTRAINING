@@ -17,6 +17,8 @@
         <a class="admin-tab" href="<%: ResolveUrl("~/AdminUsers.aspx") %>">Usuarios</a>
         <a class="admin-tab is-active" href="<%: ResolveUrl("~/AdminExercises.aspx") %>" aria-current="page">Ejercicios</a>
         <a class="admin-tab" href="<%: ResolveUrl("~/AdminEquipment.aspx") %>">Material</a>
+        <a class="admin-tab" href="<%: ResolveUrl("~/AdminChallenges.aspx") %>">Retos</a>
+        <a class="admin-tab" href="<%: ResolveUrl("~/AdminAnnouncements.aspx") %>">Avisos</a>
         <a class="admin-tab" href="<%: ResolveUrl("~/Stats.aspx") %>">Estadísticas</a>
     </nav>
 
@@ -91,6 +93,12 @@
             <label for="<%= txtInstructions.ClientID %>">Cómo se hace *</label>
             <asp:TextBox ID="txtInstructions" runat="server" CssClass="form-control" TextMode="MultiLine" Rows="3" MaxLength="1000" />
             <span class="field-hint">Se muestra durante la sesión. Una o dos frases con la clave técnica.</span>
+        </div>
+
+        <div class="field">
+            <label for="<%= txtMediaUrl.ClientID %>">Vídeo o imagen (opcional)</label>
+            <asp:TextBox ID="txtMediaUrl" runat="server" CssClass="form-control" TextMode="Url" MaxLength="400" placeholder="https://…" />
+            <span class="field-hint">Enlace a un vídeo (YouTube, Instagram…) o a una imagen o GIF (.gif, .jpg, .png, .webp). Las imágenes se ven en el detalle del día; los vídeos, como enlace.</span>
         </div>
 
         <label class="switch-row">

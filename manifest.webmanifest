@@ -1,0 +1,23 @@
+{
+  "name": "BST Training",
+  "short_name": "BST Training",
+  "description": "Entrenamientos funcionales de Bakio Surf Taldea: tu semana, temporizador guiado e historial.",
+  "lang": "es",
+  "dir": "ltr",
+  "id": "/",
+  "start_url": "/Default.aspx?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    { "src": "/Content/Images/icon-bst-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/Content/Images/icon-bst-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/Content/Images/icon-bst-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Temporizador", "short_name": "Timer", "url": "/Timer.aspx?source=pwa", "icons": [{ "src": "/Content/Images/icon-bst-192.png", "sizes": "192x192" }] },
+    { "name": "Mi semana", "short_name": "Semana", "url": "/Week.aspx?source=pwa", "icons": [{ "src": "/Content/Images/icon-bst-192.png", "sizes": "192x192" }] }
+  ]
+}

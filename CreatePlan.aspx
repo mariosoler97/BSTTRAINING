@@ -179,6 +179,17 @@
                         <div class="summary-row"><span>Estructura</span><strong>3–4 bloques por sesión</strong></div>
                     </div>
 
+                    <asp:Panel ID="pnlAdapt" runat="server" Visible="false" CssClass="adapt-box">
+                        <span class="eyebrow">Según tu semana anterior</span>
+                        <strong class="adapt-headline"><asp:Literal ID="litAdaptHeadline" runat="server" /></strong>
+                        <p class="adapt-history"><asp:Literal ID="litAdaptHistory" runat="server" /></p>
+                        <p class="adapt-reason"><asp:Literal ID="litAdaptReason" runat="server" /></p>
+                        <label class="adapt-toggle">
+                            <asp:CheckBox ID="chkAdapt" runat="server" Checked="true" />
+                            <span>Ajustar la intensidad automáticamente</span>
+                        </label>
+                    </asp:Panel>
+
                     <asp:Panel ID="pnlStep2Message" runat="server" Visible="false" CssClass="form-message is-visible">
                         <asp:Literal ID="litStep2Message" runat="server" />
                     </asp:Panel>

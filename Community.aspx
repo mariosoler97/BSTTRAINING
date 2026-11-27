@@ -18,6 +18,40 @@
         No estás compartiendo tu progreso: tú ves a los demás, pero ellos no te ven a ti. Puedes activarlo en <a href="<%: ResolveUrl("~/Profile.aspx") %>">tu perfil</a>.
     </asp:Panel>
 
+    <asp:Panel ID="pnlChallenges" runat="server" Visible="false" CssClass="challenges">
+        <h2 class="section-title">Retos del club</h2>
+        <div class="challenge-grid">
+            <asp:Repeater ID="rptChallenges" runat="server">
+                <ItemTemplate>
+                    <article class="<%#: Eval("CssClass") %>">
+                        <div class="challenge-head">
+                            <span class="eyebrow"><%#: Eval("StatusText") %></span>
+                            <span class="challenge-dates"><%#: Eval("DatesText") %></span>
+                        </div>
+                        <h3><%#: Eval("Title") %></h3>
+                        <asp:PlaceHolder runat="server" Visible='<%# Not String.IsNullOrWhiteSpace(CStr(Eval("Description"))) %>'>
+                            <p class="challenge-desc"><%#: Eval("Description") %></p>
+                        </asp:PlaceHolder>
+                        <div class="challenge-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<%# Eval("Percent") %>" aria-label="Progreso del reto">
+                            <span class="challenge-bar-fill" style="width:<%# Eval("Percent") %>%"></span>
+                        </div>
+                        <div class="challenge-numbers">
+                            <strong><%#: Eval("ProgressText") %></strong>
+                            <span><%# Eval("Percent") %> %</span>
+                        </div>
+                        <p class="challenge-mine"><%#: Eval("MyContributionText") %></p>
+                        <asp:Repeater runat="server" DataSource='<%# Eval("TopContributors") %>'>
+                            <HeaderTemplate><ol class="challenge-top" aria-label="Quién aporta más"></HeaderTemplate>
+                            <ItemTemplate><li class="<%# If(CBool(Eval("IsCurrentUser")), "is-me", "") %>"><span><%#: Eval("DisplayName") %></span><strong><%#: Eval("Value") %></strong></li></ItemTemplate>
+                            <FooterTemplate></ol></FooterTemplate>
+                        </asp:Repeater>
+                    </article>
+                </ItemTemplate>
+            </asp:Repeater>
+        </div>
+        <h2 class="section-title">Ranking de actividad</h2>
+    </asp:Panel>
+
     <asp:Repeater ID="rptMembers" runat="server">
         <HeaderTemplate><div class="member-grid"></HeaderTemplate>
         <ItemTemplate>

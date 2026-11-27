@@ -39,6 +39,11 @@ sqlcmd -S SERVIDOR -d NOMBRE_BD -E -I -b -i "Database\FORJA_completo.sql"
 | 001 | `001_esquema_base.sql` | Tablas originales: ejercicios, planes, días, bloques, ejercicios del plan, sesiones. Tabla `SchemaVersions`. |
 | 002 | `002_usuarios_y_planes_por_usuario.sql` | Tabla `Users`, `Trainings.UserId` y semana única por usuario. Los planes antiguos los hereda el primer usuario registrado (o asígnalos con el bloque opcional del script). |
 | 003 | `003_administracion_material_y_catalogo.sql` | `Users.IsAdmin` y `Users.IsDisabled`; tabla `Equipment` con los 5 tipos de material iniciales; `Exercises.SeedKey` y `Exercises.UpdatedAt` para que el catálogo sea editable. El primer administrador se nombra con el bloque opcional del script. |
+| 004 | `004_novedades_por_usuario.sql` | `Users.LastSeenVersion`: última versión cuyas novedades ha visto cada usuario (ventana de novedades al entrar). |
+| 005 | `005_valoracion_de_sesiones.sql` | `WorkoutSessions.Effort` (esfuerzo percibido 1-10, con `CK_WorkoutSessions_Effort`) y `WorkoutSessions.Notes` (nota de la sesión). |
+| 006 | `006_video_de_ejercicios.sql` | `Exercises.MediaUrl`: vídeo o imagen de demostración de cada ejercicio (lo pone un administrador). |
+| 007 | `007_retos_del_club.sql` | Tabla `Challenges`: retos del club (sesiones, minutos o días activos entre dos fechas) que crea un administrador. |
+| 008 | `008_avisos_del_club.sql` | Tablas `Announcements` (avisos del club que publica un administrador) y `AnnouncementReads` (quién ha visto cada aviso). |
 
 ## Datos que no van en los scripts
 

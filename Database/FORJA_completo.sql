@@ -9,6 +9,11 @@
      · 001_esquema_base.sql
      · 002_usuarios_y_planes_por_usuario.sql
      · 003_administracion_material_y_catalogo.sql
+     · 004_novedades_por_usuario.sql
+     · 005_valoracion_de_sesiones.sql
+     · 006_video_de_ejercicios.sql
+     · 007_retos_del_club.sql
+     · 008_avisos_del_club.sql
 
    Para ver qué hay aplicado:  SELECT * FROM dbo.SchemaVersions ORDER BY Version;
 
@@ -540,6 +545,401 @@ IF @@ROWCOUNT = 0
 ELSE
     PRINT N'Hecho. El usuario verá el menú Admin la próxima vez que cargue una página.';
 ------------------------------------------------------------------------------------- */
+
+SET NOEXEC OFF;
+GO
+
+-- >>>>>>>>>>>>>>>>>>>>>>>>>>>> 004_novedades_por_usuario.sql >>>>>>>>>>>>>>>>>>>>>>>>>>>>
+/* =============================================================================
+   FORJA · Script 004 · Novedades por usuario
+   -----------------------------------------------------------------------------
+   Fecha: 2026-11-27
+   Requiere: 001, 002 y 003.
+   Cambios:
+     · dbo.Users.LastSeenVersion (NVARCHAR(40) NULL): última versión de la app
+       cuyas novedades ha visto el usuario. Al entrar, la aplicación le muestra las
+       novedades de las versiones posteriores y actualiza este valor.
+
+   Datos existentes: no se modifican. Los usuarios que ya existen quedan con NULL y
+   verán las novedades más recientes la próxima vez que entren.
+
+   · Idempotente: se puede ejecutar varias veces sin efectos secundarios.
+   · Ejecutar conectado a la base de datos de FORJA (nunca a master).
+   ============================================================================= */
+
+SET NOCOUNT ON;
+SET XACT_ABORT ON;
+SET ANSI_NULLS ON;
+SET QUOTED_IDENTIFIER ON;
+GO
+
+-- Protección: no ejecutar nunca en una base de datos del sistema (master, model, msdb, tempdb).
+DECLARE @CurrentDb SYSNAME = DB_NAME();
+IF DB_ID() <= 4
+BEGIN
+    RAISERROR(N'Selecciona la base de datos de FORJA antes de ejecutar este script (ahora estás en %s).', 16, 1, @CurrentDb);
+    SET NOEXEC ON;
+END
+GO
+
+PRINT N'== 004 · Novedades por usuario ==';
+GO
+
+IF OBJECT_ID(N'dbo.Users', N'U') IS NULL
+BEGIN
+    RAISERROR(N'004 · Falta la tabla dbo.Users: ejecuta antes los scripts 001, 002 y 003.', 16, 1);
+    SET NOEXEC ON;
+END
+GO
+
+-- Usuarios: última versión de novedades vista -------------------------------------------
+IF COL_LENGTH(N'dbo.Users', N'LastSeenVersion') IS NULL
+BEGIN
+    ALTER TABLE dbo.Users ADD LastSeenVersion NVARCHAR(40) NULL;
+    PRINT N'Añadida columna Users.LastSeenVersion';
+END
+GO
+
+-- Verificación y registro -------------------------------------------------------------
+IF COL_LENGTH(N'dbo.Users', N'LastSeenVersion') IS NULL
+BEGIN
+    RAISERROR(N'004 · La verificación ha fallado: revisa los errores anteriores y vuelve a ejecutar el script.', 16, 1);
+END
+ELSE IF NOT EXISTS (SELECT 1 FROM dbo.SchemaVersions WHERE Version = N'004')
+BEGIN
+    INSERT INTO dbo.SchemaVersions (Version, Description) VALUES (N'004', N'Novedades por usuario');
+    PRINT N'004 aplicado correctamente.';
+END
+ELSE
+    PRINT N'004 ya estaba aplicado.';
+GO
+
+SET NOEXEC OFF;
+GO
+
+-- >>>>>>>>>>>>>>>>>>>>>>>>>>>> 005_valoracion_de_sesiones.sql >>>>>>>>>>>>>>>>>>>>>>>>>>>>
+/* =============================================================================
+   FORJA · Script 005 · Valoración de las sesiones
+   -----------------------------------------------------------------------------
+   Fecha: 2026-11-27
+   Requiere: 001 a 004.
+   Cambios:
+     · dbo.WorkoutSessions.Effort (TINYINT NULL): esfuerzo percibido de la sesión,
+       del 1 (muy suave) al 10 (al máximo). Restricción CK_WorkoutSessions_Effort.
+     · dbo.WorkoutSessions.Notes (NVARCHAR(300) NULL): nota libre del usuario.
+     Se rellenan al terminar un entrenamiento y la app los usa para ajustar la
+     semana siguiente.
+
+   Datos existentes: no se modifican (las sesiones anteriores quedan sin valorar).
+
+   · Idempotente: se puede ejecutar varias veces sin efectos secundarios.
+   · Ejecutar conectado a la base de datos de FORJA (nunca a master).
+   ============================================================================= */
+
+SET NOCOUNT ON;
+SET XACT_ABORT ON;
+SET ANSI_NULLS ON;
+SET QUOTED_IDENTIFIER ON;
+GO
+
+-- Protección: no ejecutar nunca en una base de datos del sistema (master, model, msdb, tempdb).
+DECLARE @CurrentDb SYSNAME = DB_NAME();
+IF DB_ID() <= 4
+BEGIN
+    RAISERROR(N'Selecciona la base de datos de FORJA antes de ejecutar este script (ahora estás en %s).', 16, 1, @CurrentDb);
+    SET NOEXEC ON;
+END
+GO
+
+PRINT N'== 005 · Valoración de las sesiones ==';
+GO
+
+IF OBJECT_ID(N'dbo.WorkoutSessions', N'U') IS NULL
+BEGIN
+    RAISERROR(N'005 · Falta la tabla dbo.WorkoutSessions: ejecuta antes los scripts 001 a 004.', 16, 1);
+    SET NOEXEC ON;
+END
+GO
+
+-- Sesiones: esfuerzo percibido y nota ---------------------------------------------------
+IF COL_LENGTH(N'dbo.WorkoutSessions', N'Effort') IS NULL
+BEGIN
+    ALTER TABLE dbo.WorkoutSessions ADD Effort TINYINT NULL CONSTRAINT CK_WorkoutSessions_Effort CHECK (Effort IS NULL OR Effort BETWEEN 1 AND 10);
+    PRINT N'Añadida columna WorkoutSessions.Effort';
+END
+GO
+
+IF COL_LENGTH(N'dbo.WorkoutSessions', N'Notes') IS NULL
+BEGIN
+    ALTER TABLE dbo.WorkoutSessions ADD Notes NVARCHAR(300) NULL;
+    PRINT N'Añadida columna WorkoutSessions.Notes';
+END
+GO
+
+-- Verificación y registro -------------------------------------------------------------
+IF COL_LENGTH(N'dbo.WorkoutSessions', N'Effort') IS NULL
+   OR COL_LENGTH(N'dbo.WorkoutSessions', N'Notes') IS NULL
+   OR NOT EXISTS (SELECT 1 FROM sys.check_constraints WHERE name = N'CK_WorkoutSessions_Effort')
+BEGIN
+    RAISERROR(N'005 · La verificación ha fallado: revisa los errores anteriores y vuelve a ejecutar el script.', 16, 1);
+END
+ELSE IF NOT EXISTS (SELECT 1 FROM dbo.SchemaVersions WHERE Version = N'005')
+BEGIN
+    INSERT INTO dbo.SchemaVersions (Version, Description) VALUES (N'005', N'Valoración de las sesiones');
+    PRINT N'005 aplicado correctamente.';
+END
+ELSE
+    PRINT N'005 ya estaba aplicado.';
+GO
+
+SET NOEXEC OFF;
+GO
+
+-- >>>>>>>>>>>>>>>>>>>>>>>>>>>> 006_video_de_ejercicios.sql >>>>>>>>>>>>>>>>>>>>>>>>>>>>
+/* =============================================================================
+   FORJA · Script 006 · Vídeo o imagen de los ejercicios
+   -----------------------------------------------------------------------------
+   Fecha: 2026-11-27
+   Requiere: 001 a 005.
+   Cambios:
+     · dbo.Exercises.MediaUrl (NVARCHAR(400) NULL): enlace https a un vídeo
+       (YouTube, Instagram…) o a una imagen/GIF de demostración del ejercicio.
+       Lo pone un administrador desde la aplicación.
+
+   Datos existentes: no se modifican (ningún ejercicio tiene vídeo al principio).
+
+   · Idempotente: se puede ejecutar varias veces sin efectos secundarios.
+   · Ejecutar conectado a la base de datos de FORJA (nunca a master).
+   ============================================================================= */
+
+SET NOCOUNT ON;
+SET XACT_ABORT ON;
+SET ANSI_NULLS ON;
+SET QUOTED_IDENTIFIER ON;
+GO
+
+-- Protección: no ejecutar nunca en una base de datos del sistema (master, model, msdb, tempdb).
+DECLARE @CurrentDb SYSNAME = DB_NAME();
+IF DB_ID() <= 4
+BEGIN
+    RAISERROR(N'Selecciona la base de datos de FORJA antes de ejecutar este script (ahora estás en %s).', 16, 1, @CurrentDb);
+    SET NOEXEC ON;
+END
+GO
+
+PRINT N'== 006 · Vídeo o imagen de los ejercicios ==';
+GO
+
+IF OBJECT_ID(N'dbo.Exercises', N'U') IS NULL
+BEGIN
+    RAISERROR(N'006 · Falta la tabla dbo.Exercises: ejecuta antes los scripts 001 a 005.', 16, 1);
+    SET NOEXEC ON;
+END
+GO
+
+-- Ejercicios: vídeo o imagen de demostración ------------------------------------------
+IF COL_LENGTH(N'dbo.Exercises', N'MediaUrl') IS NULL
+BEGIN
+    ALTER TABLE dbo.Exercises ADD MediaUrl NVARCHAR(400) NULL;
+    PRINT N'Añadida columna Exercises.MediaUrl';
+END
+GO
+
+-- Verificación y registro -------------------------------------------------------------
+IF COL_LENGTH(N'dbo.Exercises', N'MediaUrl') IS NULL
+BEGIN
+    RAISERROR(N'006 · La verificación ha fallado: revisa los errores anteriores y vuelve a ejecutar el script.', 16, 1);
+END
+ELSE IF NOT EXISTS (SELECT 1 FROM dbo.SchemaVersions WHERE Version = N'006')
+BEGIN
+    INSERT INTO dbo.SchemaVersions (Version, Description) VALUES (N'006', N'Vídeo o imagen de los ejercicios');
+    PRINT N'006 aplicado correctamente.';
+END
+ELSE
+    PRINT N'006 ya estaba aplicado.';
+GO
+
+SET NOEXEC OFF;
+GO
+
+-- >>>>>>>>>>>>>>>>>>>>>>>>>>>> 007_retos_del_club.sql >>>>>>>>>>>>>>>>>>>>>>>>>>>>
+/* =============================================================================
+   FORJA · Script 007 · Retos del club
+   -----------------------------------------------------------------------------
+   Fecha: 2026-11-27
+   Requiere: 001 a 006.
+   Cambios:
+     · Nueva tabla dbo.Challenges: retos del club que crea un administrador.
+       Metric indica qué se cuenta (sessions = sesiones, minutes = minutos,
+       activedays = días activos por persona) y Target el objetivo común entre
+       StartDate y EndDate (incluidas). El progreso se calcula a partir de
+       dbo.WorkoutSessions; no se guarda.
+
+   Datos existentes: no se modifican (no hay retos al principio).
+
+   · Idempotente: se puede ejecutar varias veces sin efectos secundarios.
+   · Ejecutar conectado a la base de datos de FORJA (nunca a master).
+   ============================================================================= */
+
+SET NOCOUNT ON;
+SET XACT_ABORT ON;
+SET ANSI_NULLS ON;
+SET QUOTED_IDENTIFIER ON;
+GO
+
+-- Protección: no ejecutar nunca en una base de datos del sistema (master, model, msdb, tempdb).
+DECLARE @CurrentDb SYSNAME = DB_NAME();
+IF DB_ID() <= 4
+BEGIN
+    RAISERROR(N'Selecciona la base de datos de FORJA antes de ejecutar este script (ahora estás en %s).', 16, 1, @CurrentDb);
+    SET NOEXEC ON;
+END
+GO
+
+PRINT N'== 007 · Retos del club ==';
+GO
+
+IF OBJECT_ID(N'dbo.Users', N'U') IS NULL
+BEGIN
+    RAISERROR(N'007 · Falta la tabla dbo.Users: ejecuta antes los scripts 001 a 006.', 16, 1);
+    SET NOEXEC ON;
+END
+GO
+
+-- Retos del club ------------------------------------------------------------------------
+IF OBJECT_ID(N'dbo.Challenges', N'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.Challenges (
+        ChallengeId INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_Challenges PRIMARY KEY,
+        Title NVARCHAR(100) NOT NULL,
+        Description NVARCHAR(300) NULL,
+        Metric NVARCHAR(20) NOT NULL CONSTRAINT CK_Challenges_Metric CHECK (Metric IN (N'sessions', N'minutes', N'activedays')),
+        Target INT NOT NULL CONSTRAINT CK_Challenges_Target CHECK (Target > 0),
+        StartDate DATE NOT NULL,
+        EndDate DATE NOT NULL,
+        IsActive BIT NOT NULL CONSTRAINT DF_Challenges_IsActive DEFAULT (1),
+        CreatedBy INT NULL CONSTRAINT FK_Challenges_Users REFERENCES dbo.Users(UserId) ON DELETE SET NULL,
+        CreatedAt DATETIME2 NOT NULL CONSTRAINT DF_Challenges_CreatedAt DEFAULT (SYSDATETIME()),
+        CONSTRAINT CK_Challenges_Dates CHECK (EndDate >= StartDate)
+    );
+    CREATE INDEX IX_Challenges_Dates ON dbo.Challenges(StartDate, EndDate);
+    PRINT N'Creada tabla Challenges';
+END
+GO
+
+-- Verificación y registro -------------------------------------------------------------
+IF OBJECT_ID(N'dbo.Challenges', N'U') IS NULL
+   OR NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_Challenges_Dates' AND object_id = OBJECT_ID(N'dbo.Challenges'))
+   OR NOT EXISTS (SELECT 1 FROM sys.foreign_keys WHERE name = N'FK_Challenges_Users')
+   OR NOT EXISTS (SELECT 1 FROM sys.check_constraints WHERE name = N'CK_Challenges_Dates')
+BEGIN
+    RAISERROR(N'007 · La verificación ha fallado: revisa los errores anteriores y vuelve a ejecutar el script.', 16, 1);
+END
+ELSE IF NOT EXISTS (SELECT 1 FROM dbo.SchemaVersions WHERE Version = N'007')
+BEGIN
+    INSERT INTO dbo.SchemaVersions (Version, Description) VALUES (N'007', N'Retos del club');
+    PRINT N'007 aplicado correctamente.';
+END
+ELSE
+    PRINT N'007 ya estaba aplicado.';
+GO
+
+SET NOEXEC OFF;
+GO
+
+-- >>>>>>>>>>>>>>>>>>>>>>>>>>>> 008_avisos_del_club.sql >>>>>>>>>>>>>>>>>>>>>>>>>>>>
+/* =============================================================================
+   FORJA · Script 008 · Avisos del club
+   -----------------------------------------------------------------------------
+   Fecha: 2026-11-27
+   Requiere: 001 a 007.
+   Cambios:
+     · Nueva tabla dbo.Announcements: avisos que publica un administrador
+       («quedada el sábado»). Se ven entre StartsAt y EndsAt (si tiene).
+     · Nueva tabla dbo.AnnouncementReads: qué usuario ha visto cada aviso, para
+       mostrárselo una sola vez en la ventana de novedades al entrar.
+       Se borran solas si se borra el aviso o el usuario (ON DELETE CASCADE).
+
+   Datos existentes: no se modifican (no hay avisos al principio).
+
+   · Idempotente: se puede ejecutar varias veces sin efectos secundarios.
+   · Ejecutar conectado a la base de datos de FORJA (nunca a master).
+   ============================================================================= */
+
+SET NOCOUNT ON;
+SET XACT_ABORT ON;
+SET ANSI_NULLS ON;
+SET QUOTED_IDENTIFIER ON;
+GO
+
+-- Protección: no ejecutar nunca en una base de datos del sistema (master, model, msdb, tempdb).
+DECLARE @CurrentDb SYSNAME = DB_NAME();
+IF DB_ID() <= 4
+BEGIN
+    RAISERROR(N'Selecciona la base de datos de FORJA antes de ejecutar este script (ahora estás en %s).', 16, 1, @CurrentDb);
+    SET NOEXEC ON;
+END
+GO
+
+PRINT N'== 008 · Avisos del club ==';
+GO
+
+IF OBJECT_ID(N'dbo.Users', N'U') IS NULL
+BEGIN
+    RAISERROR(N'008 · Falta la tabla dbo.Users: ejecuta antes los scripts 001 a 007.', 16, 1);
+    SET NOEXEC ON;
+END
+GO
+
+-- Avisos del club ----------------------------------------------------------------------
+IF OBJECT_ID(N'dbo.Announcements', N'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.Announcements (
+        AnnouncementId INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_Announcements PRIMARY KEY,
+        Title NVARCHAR(120) NOT NULL,
+        Body NVARCHAR(1000) NOT NULL,
+        StartsAt DATETIME2 NOT NULL CONSTRAINT DF_Announcements_StartsAt DEFAULT (SYSDATETIME()),
+        EndsAt DATETIME2 NULL,
+        IsActive BIT NOT NULL CONSTRAINT DF_Announcements_IsActive DEFAULT (1),
+        CreatedBy INT NULL CONSTRAINT FK_Announcements_Users REFERENCES dbo.Users(UserId),
+        CreatedAt DATETIME2 NOT NULL CONSTRAINT DF_Announcements_CreatedAt DEFAULT (SYSDATETIME()),
+        CONSTRAINT CK_Announcements_Dates CHECK (EndsAt IS NULL OR EndsAt > StartsAt)
+    );
+    CREATE INDEX IX_Announcements_Active ON dbo.Announcements(IsActive, StartsAt);
+    PRINT N'Creada tabla Announcements';
+END
+GO
+
+-- Quién ha visto cada aviso -------------------------------------------------------------
+IF OBJECT_ID(N'dbo.AnnouncementReads', N'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.AnnouncementReads (
+        AnnouncementId INT NOT NULL CONSTRAINT FK_AnnouncementReads_Announcements REFERENCES dbo.Announcements(AnnouncementId) ON DELETE CASCADE,
+        UserId INT NOT NULL CONSTRAINT FK_AnnouncementReads_Users REFERENCES dbo.Users(UserId) ON DELETE CASCADE,
+        ReadAt DATETIME2 NOT NULL CONSTRAINT DF_AnnouncementReads_ReadAt DEFAULT (SYSDATETIME()),
+        CONSTRAINT PK_AnnouncementReads PRIMARY KEY (AnnouncementId, UserId)
+    );
+    PRINT N'Creada tabla AnnouncementReads';
+END
+GO
+
+-- Verificación y registro -------------------------------------------------------------
+IF OBJECT_ID(N'dbo.Announcements', N'U') IS NULL
+   OR OBJECT_ID(N'dbo.AnnouncementReads', N'U') IS NULL
+   OR NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_Announcements_Active' AND object_id = OBJECT_ID(N'dbo.Announcements'))
+   OR NOT EXISTS (SELECT 1 FROM sys.foreign_keys WHERE name = N'FK_AnnouncementReads_Users')
+   OR NOT EXISTS (SELECT 1 FROM sys.foreign_keys WHERE name = N'FK_AnnouncementReads_Announcements')
+BEGIN
+    RAISERROR(N'008 · La verificación ha fallado: revisa los errores anteriores y vuelve a ejecutar el script.', 16, 1);
+END
+ELSE IF NOT EXISTS (SELECT 1 FROM dbo.SchemaVersions WHERE Version = N'008')
+BEGIN
+    INSERT INTO dbo.SchemaVersions (Version, Description) VALUES (N'008', N'Avisos del club');
+    PRINT N'008 aplicado correctamente.';
+END
+ELSE
+    PRINT N'008 ya estaba aplicado.';
+GO
 
 SET NOEXEC OFF;
 GO
