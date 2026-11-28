@@ -11,6 +11,14 @@ Mientras la aplicación esté en beta, las versiones son `0.MENOR.PARCHE-beta`:
 
 > Nota: las versiones 0.1.0 a 0.7.0 se numeraron después, al reconstruir el historial; las fechas salen de los archivos. Los commits `a302303` y `68d6af6` se registraron como "0.1.0-beta" y "0.2.0-beta" antes de renumerar: corresponden a **0.8.0-beta** y **0.9.0-beta**.
 
+## [0.35.3-beta] - 2026-11-28
+
+### Corregido
+- **Temporizador en modo móvil**: mientras está abierto el reproductor de la sesión (o el temporizador por intervalos) se oculta la barra de menú inferior, que tapaba los botones (pausa, saltar, terminar…). Además la pantalla se ajusta a la altura visible del móvil (sin las barras del navegador ni la zona inferior del iPhone) y los botones quedan siempre fijos abajo aunque haya que desplazarse.
+
+### Base de datos
+- Sin cambios.
+
 ## [0.35.2-beta] - 2026-11-27
 
 ### Cambiado

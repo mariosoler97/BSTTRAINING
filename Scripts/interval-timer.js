@@ -273,6 +273,7 @@
         player.hidden = false;
         player.setAttribute("aria-hidden", "false");
         document.body.style.overflow = "hidden";
+        document.body.classList.add("player-open");
         mainEl.classList.remove("is-done");
         pauseBtn.classList.remove("is-hidden");
         skipBtn.classList.remove("is-hidden");
@@ -501,6 +502,7 @@
         player.setAttribute("aria-hidden", "true");
         player.classList.remove("is-paused");
         document.body.style.overflow = "";
+        document.body.classList.remove("player-open");
         startBtn.focus();
     }
 
