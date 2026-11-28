@@ -838,6 +838,7 @@
         player.hidden = true;
         player.setAttribute("aria-hidden", "true");
         document.body.style.overflow = "";
+        document.body.classList.remove("player-open");
         if (shouldReload) {
             window.location.reload();
         }
@@ -865,6 +866,7 @@
         player.hidden = false;
         player.setAttribute("aria-hidden", "false");
         document.body.style.overflow = "hidden";
+        document.body.classList.add("player-open");
         requestWakeLock();
         beep(520, 120, 0.06);
         renderCurrent();

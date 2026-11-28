@@ -6159,3 +6159,29 @@ body.view-mobile .mobile-admin-link.is-active {
     background: var(--surface-2);
 }
 
+
+/* ------------------------------------- Reproductor abierto (sesión o temporizador) */
+/* La barra inferior del móvil quedaba encima del reproductor y tapaba sus botones. */
+body.player-open .mobile-tabbar {
+    display: none !important;
+}
+
+/* Altura de la pantalla visible (sin las barras del navegador del móvil) y margen para la zona segura del iPhone. */
+.wp-shell {
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding-bottom: calc(30px + env(safe-area-inset-bottom, 0px));
+}
+
+body.view-mobile .wp-shell {
+    padding: calc(16px + env(safe-area-inset-top, 0px)) 18px calc(24px + env(safe-area-inset-bottom, 0px));
+}
+
+body.view-mobile .workout-player .wp-controls {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    padding-bottom: 4px;
+    background: var(--bg);
+}
+
