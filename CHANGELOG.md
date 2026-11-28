@@ -11,6 +11,22 @@ Mientras la aplicación esté en beta, las versiones son `0.MENOR.PARCHE-beta`:
 
 > Nota: las versiones 0.1.0 a 0.7.0 se numeraron después, al reconstruir el historial; las fechas salen de los archivos. Los commits `a302303` y `68d6af6` se registraron como "0.1.0-beta" y "0.2.0-beta" antes de renumerar: corresponden a **0.8.0-beta** y **0.9.0-beta**.
 
+## [0.36.0-beta] - 2026-11-28
+
+### Añadido
+- **Animaciones y detalles visuales** en toda la app:
+  - Las tarjetas y bloques de cada página entran con un pequeño desplazamiento escalonado, y los que están más abajo aparecen al llegar a ellos con el scroll.
+  - Las cifras de las estadísticas (inicio, estadísticas, progreso) cuentan desde cero hasta su valor.
+  - Olas del mar moviéndose despacio en la cabecera del inicio y del detalle de día.
+  - Las barras de progreso se rellenan al cargar; destello en los botones principales; las tarjetas se elevan al pasar por encima.
+  - Barra del móvil: indicador bajo la pestaña activa, botón «+» con un pulso suave y respuesta al pulsar.
+  - Transición suave al cambiar de página (en los navegadores que lo admiten) y entrada animada de las ventanas.
+  - **Confeti** al completar un entrenamiento o el temporizador, con los colores del tema.
+- Si el dispositivo tiene activado «Reducir movimiento», no se muestra ninguna animación.
+
+### Base de datos
+- Sin cambios.
+
 ## [0.35.3-beta] - 2026-11-28
 
 ### Corregido
