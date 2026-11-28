@@ -70,6 +70,9 @@ Public NotInheritable Class ReleaseNotes
 
     Private Shared Function Build() As List(Of ReleaseNote)
         Return New List(Of ReleaseNote) From {
+            Note("0.36.0-beta", 2026, 11, 28, "Una app con más vida",
+                 "Las pantallas aparecen con animaciones suaves, las cifras de tus estadísticas cuentan hasta su valor y hay olas en la cabecera.",
+                 "Al terminar un entrenamiento o el temporizador, ¡confeti!"),
             Note("0.35.3-beta", 2026, 11, 28, "Botones del temporizador siempre visibles",
                  "En el móvil, al empezar un entrenamiento o el temporizador se oculta la barra de menú de abajo, así que ya se ven y se pueden pulsar todos los botones."),
             Note("0.35.2-beta", 2026, 11, 27, "Nuevo icono de la app",

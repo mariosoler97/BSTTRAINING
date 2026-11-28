@@ -470,6 +470,7 @@
         ringPhase.setAttribute("class", "it-ring-phase is-done");
         setRing(ringPhase, 100);
         mainEl.classList.add("is-done");
+        if (window.bstConfetti) { window.bstConfetti(); }
         roundEl.textContent = run.rounds + (run.rounds === 1 ? " ronda completada" : " rondas completadas");
         nextEl.textContent = "Buen trabajo.";
         Array.prototype.forEach.call(dotsEl.children, function (dot) {

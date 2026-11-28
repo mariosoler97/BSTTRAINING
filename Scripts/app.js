@@ -320,3 +320,119 @@
         flush();
     }
 })();
+/* Animaciones: aparición al hacer scroll, contadores de estadísticas y confeti. */
+(function () {
+    "use strict";
+
+    var reduceMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+    function cssVar(name, fallback) {
+        var value = window.getComputedStyle(document.documentElement).getPropertyValue(name);
+        return (value && value.trim()) || fallback;
+    }
+
+    // Confeti con los colores del tema. Lo lanzan los reproductores al completar una sesión.
+    window.bstConfetti = function () {
+        if (reduceMotion || !document.body || !Element.prototype.animate) { return; }
+        var colors = [cssVar("--accent", "#2c78a6"), cssVar("--sand", "#c5af86"), cssVar("--orange", "#dc6a2c"),
+            cssVar("--green", "#2e9a5a"), cssVar("--ocean", "#3b87b4")];
+        var layer = document.createElement("div");
+        layer.className = "bst-confetti";
+        layer.setAttribute("aria-hidden", "true");
+        document.body.appendChild(layer);
+        var width = window.innerWidth;
+        var height = window.innerHeight;
+        var count = width < 600 ? 70 : 120;
+        var longest = 0;
+        for (var i = 0; i < count; i += 1) {
+            var piece = document.createElement("i");
+            piece.style.background = colors[i % colors.length];
+            if (i % 3 === 0) { piece.style.borderRadius = "50%"; piece.style.height = "8px"; }
+            layer.appendChild(piece);
+            var startX = width * (0.2 + Math.random() * 0.6);
+            var startY = height * 0.38;
+            var dx = (Math.random() - 0.5) * width * 0.9;
+            var peak = -(height * (0.2 + Math.random() * 0.3));
+            var endY = height + 40;
+            var spin = (Math.random() * 720 + 360) * (Math.random() < 0.5 ? -1 : 1);
+            var duration = 1800 + Math.random() * 1400;
+            var delay = Math.random() * 180;
+            longest = Math.max(longest, duration + delay);
+            piece.animate([
+                { transform: "translate(" + startX + "px," + startY + "px) rotate(0deg)", opacity: 1 },
+                { transform: "translate(" + (startX + dx * 0.6) + "px," + (startY + peak) + "px) rotate(" + (spin / 2) + "deg)", opacity: 1, offset: 0.3 },
+                { transform: "translate(" + (startX + dx) + "px," + endY + "px) rotate(" + spin + "deg)", opacity: 0.9 }
+            ], { duration: duration, delay: delay, easing: "cubic-bezier(.2,.6,.4,1)", fill: "both" });
+        }
+        window.setTimeout(function () { layer.remove(); }, longest + 200);
+    };
+
+    // Cuenta de 0 al valor en las tarjetas de estadísticas (solo números enteros, con o sin unidad).
+    function countUp(el) {
+        var text = (el.textContent || "").trim();
+        var match = /^(\d{1,7})(\D*)$/.exec(text);
+        if (!match) { return; }
+        var target = parseInt(match[1], 10);
+        var suffix = match[2];
+        if (target < 2) { return; }
+        var duration = Math.min(1400, 500 + target * 12);
+        var start = null;
+        el.textContent = "0" + suffix;
+        function step(now) {
+            if (start === null) { start = now; }
+            var t = Math.min(1, (now - start) / duration);
+            var eased = 1 - Math.pow(1 - t, 3);
+            el.textContent = Math.round(target * eased) + suffix;
+            if (t < 1) { window.requestAnimationFrame(step); } else { el.textContent = text; }
+        }
+        window.requestAnimationFrame(step);
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+        if (reduceMotion || !("IntersectionObserver" in window)) { return; }
+
+        var statObserver = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                if (!entry.isIntersecting) { return; }
+                statObserver.unobserve(entry.target);
+                countUp(entry.target);
+            });
+        }, { threshold: 0.4 });
+        Array.prototype.forEach.call(document.querySelectorAll(".app-main .stat-value"), function (el) {
+            statObserver.observe(el);
+        });
+
+        // Solo se ocultan los que están por debajo de la pantalla: lo que ya se ve no parpadea.
+        var selector = ".app-main .panel, .app-main .stat-card, .app-main .day-card, .app-main .block-card, " +
+            ".app-main .equipment-card, .app-main .activity-row, .app-main .history-row, .app-main .calendar-shell";
+        var viewport = window.innerHeight || document.documentElement.clientHeight;
+        var pending = [];
+        Array.prototype.forEach.call(document.querySelectorAll(selector), function (el) {
+            if (el.closest(".workout-player, .modal, .reveal")) { return; }
+            if (el.getBoundingClientRect().top > viewport) {
+                el.classList.add("reveal");
+                pending.push(el);
+            }
+        });
+        if (!pending.length) { return; }
+        var revealObserver = new IntersectionObserver(function (entries) {
+            var shown = 0;
+            entries.forEach(function (entry) {
+                if (!entry.isIntersecting) { return; }
+                revealObserver.unobserve(entry.target);
+                entry.target.style.transitionDelay = Math.min(shown, 5) * 70 + "ms";
+                entry.target.classList.add("is-in");
+                // Al terminar, fuera la clase: el hover de cada tarjeta vuelve a su transición normal.
+                (function (el) {
+                    window.setTimeout(function () {
+                        el.style.animation = "none"; // sin esto volvería a lanzarse la animación de entrada
+                        el.classList.remove("reveal", "is-in");
+                        el.style.transitionDelay = "";
+                    }, 1100);
+                })(entry.target);
+                shown += 1;
+            });
+        }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+        pending.forEach(function (el) { revealObserver.observe(el); });
+    });
+})();

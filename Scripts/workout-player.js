@@ -543,6 +543,7 @@
         wpSubtitle.textContent = (workout.dayTitle || "Sesión") + " · " + totalSetsCompleted + " series completadas";
         wpTimer.classList.remove("is-rest", "is-reps");
         wpTimer.textContent = "✓";
+        if (!stopped && window.bstConfetti) { window.bstConfetti(); }
         player.classList.remove("is-paused");
         setRingKind("done");
         updateRings();
