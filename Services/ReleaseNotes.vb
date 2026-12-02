@@ -70,6 +70,8 @@ Public NotInheritable Class ReleaseNotes
 
     Private Shared Function Build() As List(Of ReleaseNote)
         Return New List(Of ReleaseNote) From {
+            Note("0.39.1-beta", 2026, 12, 2, "Modo proyector sin scroll",
+                 "En el modo proyector ahora todo cabe en la pantalla: temporizador grande y los botones siempre a la vista."),
             Note("0.39.0-beta", 2026, 12, 2, "Modo proyector",
                  "Si entrenáis mirando una pantalla grande o un proyector, activa el modo proyector (icono del proyector en el temporizador o en el pie de página): todo se ve mucho más grande.",
                  "Ese dispositivo lo recordará y la próxima vez se abrirá ya en modo proyector."),
