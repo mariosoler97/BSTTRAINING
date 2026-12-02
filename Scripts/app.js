@@ -436,3 +436,48 @@
         pending.forEach(function (el) { revealObserver.observe(el); });
     });
 })();
+
+/* Modo proyector: temporizadores y botones más grandes. Se recuerda en este navegador (cookie bst_projector, 1 año);
+   el script del <head> de Site.Master lo aplica antes de pintar. */
+(function () {
+    "use strict";
+
+    var root = document.documentElement;
+
+    function isOn() {
+        return root.classList.contains("is-projector");
+    }
+
+    function sync() {
+        Array.prototype.forEach.call(document.querySelectorAll("[data-projector-toggle]"), function (button) {
+            button.setAttribute("aria-pressed", isOn() ? "true" : "false");
+            button.classList.toggle("is-active", isOn());
+        });
+    }
+
+    function set(on) {
+        root.classList.toggle("is-projector", on);
+        document.cookie = on
+            ? "bst_projector=1; max-age=31536000; path=/; SameSite=Lax"
+            : "bst_projector=; max-age=0; path=/; SameSite=Lax";
+        sync();
+        if (window.forjaToast) {
+            window.forjaToast(on
+                ? "Modo proyector activado. Este dispositivo lo recordará."
+                : "Modo proyector desactivado.");
+        }
+    }
+
+    document.addEventListener("click", function (event) {
+        var button = event.target.closest ? event.target.closest("[data-projector-toggle]") : null;
+        if (!button) { return; }
+        event.preventDefault();
+        set(!isOn());
+    });
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", sync);
+    } else {
+        sync();
+    }
+})();

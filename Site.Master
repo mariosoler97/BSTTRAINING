@@ -19,6 +19,8 @@
             root.setAttribute("data-theme-pref", pref);
             root.setAttribute("data-theme", dark ? "dark" : "light");
             if (pref === "gta") { root.setAttribute("data-skin", "gta"); }
+            // Modo proyector: se recuerda en este navegador con la cookie bst_projector (1 año).
+            if (/(?:^|;\s*)bst_projector=1(?:;|$)/.test(document.cookie)) { root.classList.add("is-projector"); }
         })();
     </script>
 
@@ -189,6 +191,10 @@
                         <button type="button" class="theme-choice" data-theme-choice="light" aria-pressed="false">Claro</button>
                         <button type="button" class="theme-choice" data-theme-choice="dark" aria-pressed="false">Oscuro</button>
                         <button type="button" class="theme-choice theme-choice-gta" data-theme-choice="gta" aria-pressed="false">GTA VI</button>
+                    </div>
+                    <div class="theme-switch" role="group" aria-label="Pantalla">
+                        <span class="theme-switch-label">Pantalla</span>
+                        <button type="button" class="theme-choice" data-projector-toggle aria-pressed="false" title="Temporizadores y botones más grandes para verlos desde lejos. Se recuerda en este dispositivo.">Modo proyector</button>
                     </div>
                     <div class="pwa-install" id="pwaInstall" hidden>
                         <button type="button" class="btn btn-ghost btn-sm" id="pwaInstallButton">

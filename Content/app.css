@@ -6842,3 +6842,164 @@ body.view-mobile .guest-chip span {
         animation: bst-rise .4s cubic-bezier(.2, .7, .2, 1) backwards;
     }
 }
+
+/* ------------------------------------- Modo proyector (0.39.0): todo lo del temporizador más grande */
+/* Se activa con html.is-projector (cookie bst_projector). Pensado para verlo desde lejos en una pantalla grande. */
+.wp-projector[aria-pressed="true"] {
+    border-color: var(--accent);
+    color: var(--on-accent);
+    background: var(--accent);
+}
+
+html.is-projector {
+    font-size: 18px;
+}
+
+html.is-projector body {
+    font-size: 18px;
+}
+
+/* Cabecera del reproductor */
+html.is-projector .wp-shell {
+    max-width: 1500px;
+    padding-left: 36px;
+    padding-right: 36px;
+}
+
+html.is-projector .wp-close,
+html.is-projector .wp-voice {
+    width: 60px;
+    height: 60px;
+    flex-basis: 60px;
+    border-radius: 16px;
+}
+
+html.is-projector .wp-close svg,
+html.is-projector .wp-voice svg {
+    width: 28px;
+    height: 28px;
+}
+
+html.is-projector .wp-progress {
+    height: 12px;
+}
+
+html.is-projector .wp-progress-meta {
+    font-size: 1rem;
+}
+
+/* Centro: fase, nombre, temporizador, series */
+html.is-projector .wp-phase {
+    padding: 10px 22px;
+    font-size: 1.15rem;
+}
+
+html.is-projector .wp-main h2 {
+    max-width: 1100px;
+    font-size: clamp(2.6rem, 5.5vw, 5rem);
+}
+
+html.is-projector .wp-subtitle {
+    max-width: 1000px;
+    font-size: 1.35rem;
+}
+
+html.is-projector .wp-dial {
+    width: min(560px, 80vw, 50vh);
+}
+
+html.is-projector .it-dial {
+    width: min(760px, 88vw, 64vh);
+}
+
+html.is-projector .wp-timer-unit {
+    font-size: 1.05rem;
+}
+
+html.is-projector .it-ring-phase,
+html.is-projector .it-ring-track {
+    stroke-width: 14;
+}
+
+html.is-projector .it-ring-total,
+html.is-projector .it-ring-track.is-total {
+    stroke-width: 4;
+}
+
+html.is-projector .wp-round {
+    font-size: 1.5rem;
+}
+
+html.is-projector .wp-dots {
+    gap: 10px;
+}
+
+html.is-projector .wp-dot {
+    width: 48px;
+    height: 12px;
+}
+
+html.is-projector .wp-instructions {
+    max-width: 900px;
+    font-size: 1.35rem;
+}
+
+html.is-projector .wp-next {
+    font-size: 1.25rem;
+}
+
+html.is-projector .wp-media {
+    padding: 12px 20px;
+    font-size: 1.05rem;
+}
+
+/* Botones de control */
+html.is-projector .wp-controls {
+    gap: 16px;
+    padding-top: 18px;
+}
+
+html.is-projector .wp-btn {
+    min-height: 76px;
+    padding: 18px 40px;
+    font-size: 1.35rem;
+}
+
+/* Panel lateral (escritorio) */
+html.is-projector .wp-side-label {
+    font-size: 1rem;
+}
+
+html.is-projector .wp-side-text {
+    font-size: clamp(1.4rem, 2vw, 2rem);
+}
+
+html.is-projector .wp-side-img {
+    max-height: 62vh;
+}
+
+/* Configuración del temporizador (Timer.aspx) y valoración final */
+html.is-projector .timer-value {
+    font-size: clamp(2rem, 18cqi, 3.4rem);
+}
+
+html.is-projector .timer-total {
+    font-size: 4.2rem;
+}
+
+html.is-projector .timer-step {
+    width: 64px;
+    height: 64px;
+    font-size: 1.6rem;
+}
+
+html.is-projector .timer-setting-label,
+html.is-projector .timer-preset {
+    font-size: 1.15rem;
+}
+
+html.is-projector .wp-effort-btn {
+    min-width: 60px;
+    min-height: 60px;
+    font-size: 1.3rem;
+}
