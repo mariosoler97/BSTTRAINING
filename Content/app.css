@@ -6764,3 +6764,81 @@ body.view-mobile .guest-chip span {
     .app-main .guest-groups > :nth-child(6) { animation-delay: .33s; }
     .app-main .guest-groups > :nth-child(n+7) { animation-delay: .38s; }
 }
+
+/* ------------------------------------- Reproductor en escritorio: animación o descripción al lado (0.38.0) */
+.wp-side {
+    display: none;
+}
+
+@media (min-width: 900px) {
+    body.view-desktop .workout-player .wp-shell:has(.wp-main.has-side) {
+        max-width: 1280px;
+    }
+
+    body.view-desktop .wp-main.has-side {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(300px, 42%);
+        column-gap: 48px;
+        align-content: center;
+        justify-items: center;
+    }
+
+    body.view-desktop .wp-main.has-side > * {
+        grid-column: 1;
+    }
+
+    body.view-desktop .wp-main.has-side > .wp-side:not([hidden]) {
+        display: flex;
+        grid-column: 2;
+        grid-row: 1 / span 20;
+        align-self: center;
+        flex-direction: column;
+        gap: 12px;
+        width: 100%;
+        padding: 18px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        background: var(--surface);
+        box-shadow: 0 18px 40px rgba(var(--shadow-rgb), .08);
+        text-align: left;
+    }
+
+    body.view-desktop .wp-main.side-is-text > .wp-instructions {
+        display: none;
+    }
+
+    .wp-side-label {
+        color: var(--accent);
+        font-size: .72rem;
+        font-weight: 800;
+        letter-spacing: .08em;
+        text-transform: uppercase;
+    }
+
+    .wp-side-img {
+        display: block;
+        width: 100%;
+        max-height: 52vh;
+        border-radius: var(--radius-sm);
+        object-fit: contain;
+        background: var(--surface-2);
+    }
+
+    .wp-side-img[hidden],
+    .wp-side-text[hidden] {
+        display: none;
+    }
+
+    .wp-side-text {
+        margin: 0;
+        color: var(--text);
+        font-size: clamp(1.05rem, 1.5vw, 1.35rem);
+        line-height: 1.55;
+    }
+}
+
+@media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
+    body.view-desktop .wp-main.has-side > .wp-side:not([hidden]) {
+        animation: bst-rise .4s cubic-bezier(.2, .7, .2, 1) backwards;
+    }
+}
