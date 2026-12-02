@@ -6843,163 +6843,173 @@ body.view-mobile .guest-chip span {
     }
 }
 
-/* ------------------------------------- Modo proyector (0.39.0): todo lo del temporizador más grande */
-/* Se activa con html.is-projector (cookie bst_projector). Pensado para verlo desde lejos en una pantalla grande. */
+/* ------------------------------------- Modo proyector (0.39.0, ajustado en 0.39.1) */
+/* Se activa con html.is-projector (cookie bst_projector). Todo se mide en función del alto de la pantalla (vh)
+   para que en un proyector 1080p quepa entero, sin scroll: el reproductor ocupa exactamente la pantalla, los
+   botones quedan siempre abajo y el centro se reparte el espacio que sobra. */
 .wp-projector[aria-pressed="true"] {
     border-color: var(--accent);
     color: var(--on-accent);
     background: var(--accent);
 }
 
-html.is-projector {
-    font-size: 18px;
+html.is-projector .workout-player .wp-shell {
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    max-width: 1680px;
+    padding: 2vh 3vw 2.2vh;
 }
 
-html.is-projector body {
-    font-size: 18px;
+html.is-projector body.view-desktop .workout-player .wp-shell:has(.wp-main.has-side) {
+    max-width: 1760px;
 }
 
-/* Cabecera del reproductor */
-html.is-projector .wp-shell {
-    max-width: 1500px;
-    padding-left: 36px;
-    padding-right: 36px;
+html.is-projector .workout-player .wp-main {
+    min-height: 0;
+    padding: 1vh 0;
+    overflow: hidden;
+}
+
+/* Al terminar (valoración final) sí se permite desplazar el centro. */
+html.is-projector .workout-player .wp-main.is-done {
+    overflow-y: auto;
+}
+
+/* Cabecera */
+html.is-projector .wp-header {
+    gap: 1.6vw;
 }
 
 html.is-projector .wp-close,
 html.is-projector .wp-voice {
-    width: 60px;
-    height: 60px;
-    flex-basis: 60px;
-    border-radius: 16px;
+    width: clamp(44px, 6vh, 64px);
+    height: clamp(44px, 6vh, 64px);
+    flex-basis: clamp(44px, 6vh, 64px);
+    border-radius: 1.4vh;
 }
 
 html.is-projector .wp-close svg,
 html.is-projector .wp-voice svg {
-    width: 28px;
-    height: 28px;
+    width: 2.8vh;
+    height: 2.8vh;
 }
 
 html.is-projector .wp-progress {
-    height: 12px;
+    height: 1vh;
 }
 
 html.is-projector .wp-progress-meta {
-    font-size: 1rem;
+    margin-bottom: .6vh;
+    font-size: clamp(.8rem, 1.7vh, 1.15rem);
 }
 
-/* Centro: fase, nombre, temporizador, series */
+/* Centro */
 html.is-projector .wp-phase {
-    padding: 10px 22px;
-    font-size: 1.15rem;
+    margin-bottom: 1vh;
+    padding: .6vh 1.4vw;
+    font-size: clamp(.8rem, 2vh, 1.3rem);
 }
 
 html.is-projector .wp-main h2 {
-    max-width: 1100px;
-    font-size: clamp(2.6rem, 5.5vw, 5rem);
+    max-width: 90%;
+    margin: 0 0 .5vh;
+    font-size: clamp(1.8rem, 5.8vh, 4.2rem);
+    line-height: 1.02;
 }
 
-html.is-projector .wp-subtitle {
-    max-width: 1000px;
-    font-size: 1.35rem;
+html.is-projector .wp-subtitle,
+html.is-projector .wp-media-row {
+    display: none;
 }
 
 html.is-projector .wp-dial {
-    width: min(560px, 80vw, 50vh);
+    width: min(38vh, 60vw);
+    margin: 1vh 0;
 }
 
-html.is-projector .it-dial {
-    width: min(760px, 88vw, 64vh);
+html.is-projector .wp-main.side-is-text .wp-dial {
+    width: min(44vh, 46vw);
+}
+
+html.is-projector .interval-player .it-dial {
+    width: min(54vh, 80vw);
+    margin: 1vh 0;
 }
 
 html.is-projector .wp-timer-unit {
-    font-size: 1.05rem;
-}
-
-html.is-projector .it-ring-phase,
-html.is-projector .it-ring-track {
-    stroke-width: 14;
-}
-
-html.is-projector .it-ring-total,
-html.is-projector .it-ring-track.is-total {
-    stroke-width: 4;
+    font-size: clamp(.7rem, 1.6vh, 1.1rem);
 }
 
 html.is-projector .wp-round {
-    font-size: 1.5rem;
+    margin-top: 1vh;
+    font-size: clamp(.9rem, 2.6vh, 1.8rem);
 }
 
 html.is-projector .wp-dots {
-    gap: 10px;
+    gap: .5vw;
+    margin-top: 1vh;
 }
 
 html.is-projector .wp-dot {
-    width: 48px;
-    height: 12px;
+    width: 4vh;
+    height: 1.1vh;
 }
 
 html.is-projector .wp-instructions {
-    max-width: 900px;
-    font-size: 1.35rem;
+    display: -webkit-box;
+    max-width: 90%;
+    min-height: 0;
+    margin-top: 1.2vh;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    font-size: clamp(.95rem, 2.3vh, 1.6rem);
+    line-height: 1.4;
 }
 
 html.is-projector .wp-next {
-    font-size: 1.25rem;
-}
-
-html.is-projector .wp-media {
-    padding: 12px 20px;
-    font-size: 1.05rem;
-}
-
-/* Botones de control */
-html.is-projector .wp-controls {
-    gap: 16px;
-    padding-top: 18px;
-}
-
-html.is-projector .wp-btn {
-    min-height: 76px;
-    padding: 18px 40px;
-    font-size: 1.35rem;
+    margin-top: 1vh;
+    font-size: clamp(.9rem, 2.2vh, 1.5rem);
 }
 
 /* Panel lateral (escritorio) */
-html.is-projector .wp-side-label {
-    font-size: 1rem;
+html.is-projector .wp-main.has-side > .wp-side:not([hidden]) {
+    max-height: 100%;
+    gap: 1.2vh;
+    padding: 2vh;
+    overflow: hidden;
 }
 
-html.is-projector .wp-side-text {
-    font-size: clamp(1.4rem, 2vw, 2rem);
+html.is-projector .wp-side-label {
+    font-size: clamp(.8rem, 1.8vh, 1.2rem);
 }
 
 html.is-projector .wp-side-img {
     max-height: 62vh;
 }
 
-/* Configuración del temporizador (Timer.aspx) y valoración final */
-html.is-projector .timer-value {
-    font-size: clamp(2rem, 18cqi, 3.4rem);
+html.is-projector .wp-side-text {
+    font-size: clamp(1.1rem, 3vh, 2.1rem);
+    line-height: 1.45;
 }
 
-html.is-projector .timer-total {
-    font-size: 4.2rem;
+/* Botones de control: siempre abajo y a la vista */
+html.is-projector .wp-controls {
+    flex: 0 0 auto;
+    gap: 1.2vw;
+    padding-top: 1.5vh;
 }
 
-html.is-projector .timer-step {
-    width: 64px;
-    height: 64px;
-    font-size: 1.6rem;
+html.is-projector .wp-btn {
+    min-height: clamp(48px, 7.5vh, 84px);
+    padding: 0 2.4vw;
+    font-size: clamp(.95rem, 2.4vh, 1.6rem);
 }
 
-html.is-projector .timer-setting-label,
-html.is-projector .timer-preset {
-    font-size: 1.15rem;
-}
-
+/* Valoración final */
 html.is-projector .wp-effort-btn {
-    min-width: 60px;
-    min-height: 60px;
-    font-size: 1.3rem;
+    min-width: clamp(40px, 5.5vh, 60px);
+    min-height: clamp(40px, 5.5vh, 60px);
+    font-size: clamp(.95rem, 2.2vh, 1.4rem);
 }
