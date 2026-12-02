@@ -11,6 +11,16 @@ Mientras la aplicación esté en beta, las versiones son `0.MENOR.PARCHE-beta`:
 
 > Nota: las versiones 0.1.0 a 0.7.0 se numeraron después, al reconstruir el historial; las fechas salen de los archivos. Los commits `a302303` y `68d6af6` se registraron como "0.1.0-beta" y "0.2.0-beta" antes de renumerar: corresponden a **0.8.0-beta** y **0.9.0-beta**.
 
+## [0.39.0-beta] - 2026-12-02
+
+### Añadido
+- **Modo proyector**: para seguir el entrenamiento o el temporizador desde lejos en una pantalla grande o un proyector. El temporizador, el anillo, el nombre del ejercicio, las series, las explicaciones y todos los botones e iconos se ven mucho más grandes.
+  - Se activa con el botón del proyector en la cabecera del reproductor de la sesión y del temporizador, o en el pie de página («Pantalla → Modo proyector»). También funciona en modo invitado.
+  - **Se recuerda en ese dispositivo** (cookie del navegador durante 1 año): la próxima vez se abre directamente en modo proyector. No se guarda la IP ni nada en la base de datos, así que los demás dispositivos de la misma wifi no cambian.
+
+### Base de datos
+- Sin cambios.
+
 ## [0.38.0-beta] - 2026-12-02
 
 ### Añadido

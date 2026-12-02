@@ -70,6 +70,9 @@ Public NotInheritable Class ReleaseNotes
 
     Private Shared Function Build() As List(Of ReleaseNote)
         Return New List(Of ReleaseNote) From {
+            Note("0.39.0-beta", 2026, 12, 2, "Modo proyector",
+                 "Si entrenáis mirando una pantalla grande o un proyector, activa el modo proyector (icono del proyector en el temporizador o en el pie de página): todo se ve mucho más grande.",
+                 "Ese dispositivo lo recordará y la próxima vez se abrirá ya en modo proyector."),
             Note("0.38.0-beta", 2026, 12, 2, "Ve cómo se hace mientras entrenas",
                  "En el ordenador, durante la sesión verás la animación del ejercicio al lado del temporizador (o su explicación si no tiene), y en el descanso, la del siguiente."),
             Note("0.37.0-beta", 2026, 12, 2, "Entrenar sin cuenta, a tu medida",
