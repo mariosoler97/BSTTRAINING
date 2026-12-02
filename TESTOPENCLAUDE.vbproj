@@ -144,6 +144,7 @@
     <Content Include="sw.js" />
     <Content Include="Scripts\voice-coach.js" />
     <Content Include="Scripts\day-swap.js" />
+    <Content Include="Scripts\guest-setup.js" />
     <Content Include="Scripts\media-viewer.js" />
     <Content Include="manifest.webmanifest" />
     <Content Include="Offline.html" />

@@ -11,6 +11,20 @@ Mientras la aplicación esté en beta, las versiones son `0.MENOR.PARCHE-beta`:
 
 > Nota: las versiones 0.1.0 a 0.7.0 se numeraron después, al reconstruir el historial; las fechas salen de los archivos. Los commits `a302303` y `68d6af6` se registraron como "0.1.0-beta" y "0.2.0-beta" antes de renumerar: corresponden a **0.8.0-beta** y **0.9.0-beta**.
 
+## [0.37.0-beta] - 2026-12-02
+
+### Añadido
+- **Modo invitado a medida** (`Guest.aspx`): antes de elegir el entrenamiento se elige:
+  1. **Duración**: 10, 20, 30, 45 o 60 minutos. El entrenamiento se ajusta solo: cambia las series, quita o añade ejercicios y, en las sesiones largas, añade una vuelta a la calma con estiramientos y otra vuelta de los bloques principales.
+  2. **Personas**: solo, en pareja o en grupo (3 o más). En pareja o en grupo, varios ejercicios se cambian por su versión **sincronizada** (sentadillas con choque de manos, burpees sincronizados, plancha frente a frente, ola de burpees, sombra en espejo…) y se añade un bloque final en equipo.
+  3. **Grupo**: cuerpo completo, piernas y glúteos, core y abdominales, tren superior y remada, cardio y HIIT, boxeo, y surf y movilidad.
+- **Más entrenamientos**: de 5 a 20, unos 3 por grupo (por ejemplo «Circuito total», «Glúteos y estabilidad», «Core anti-rotación», «Espalda para la remada», «HIIT sin material», «Cardio con comba», «Técnica y defensa», «Pop-up y equilibrio» o «Movilidad y estiramientos»).
+- La última duración y número de personas elegidos se recuerdan en el navegador. Cada combinación también funciona sin conexión una vez abierta.
+- Como siempre en modo invitado, no se guarda nada en la base de datos.
+
+### Base de datos
+- Sin cambios (los ejercicios en pareja, en grupo y de surf solo existen en el modo invitado).
+
 ## [0.36.0-beta] - 2026-11-28
 
 ### Añadido
