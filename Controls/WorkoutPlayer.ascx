@@ -54,6 +54,12 @@
                 </a>
             </div>
             <p class="wp-next" id="wpNext"></p>
+            <%-- Solo en modo escritorio: animación del ejercicio (o su descripción si no tiene), también en el descanso previo. --%>
+            <aside class="wp-side" id="wpSide" hidden aria-live="polite">
+                <span class="wp-side-label" id="wpSideLabel"></span>
+                <img class="wp-side-img" id="wpSideImg" alt="" hidden />
+                <p class="wp-side-text" id="wpSideText" hidden></p>
+            </aside>
             <p class="wp-save-state" id="wpSaveState"></p>
             <div class="wp-feedback" id="wpFeedback" hidden>
                 <p class="wp-feedback-title" id="wpFeedbackTitle">¿Cómo de duro ha sido?</p>

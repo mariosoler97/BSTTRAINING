@@ -33,6 +33,10 @@
     var wpMedia = document.getElementById("wpMedia");
     var wpMediaEye = document.getElementById("wpMediaEye");
     var wpYouTube = document.getElementById("wpYouTube");
+    var wpSide = document.getElementById("wpSide");
+    var wpSideLabel = document.getElementById("wpSideLabel");
+    var wpSideImg = document.getElementById("wpSideImg");
+    var wpSideText = document.getElementById("wpSideText");
     var wpFeedback = document.getElementById("wpFeedback");
     var wpEffort = document.getElementById("wpEffort");
     var wpNotes = document.getElementById("wpNotes");
@@ -339,6 +343,7 @@
             : "Serie " + step.set + " de " + step.sets;
         wpInstructions.textContent = exercise.instructions || "";
         setMedia(exercise.media, exercise.mediaIsImage, exercise.name);
+        setSide(exercise, "Cómo se hace");
 
         var next = findNextWork(currentIndex);
         wpNext.innerHTML = next
@@ -411,8 +416,38 @@
         }
     }
 
+    // Panel lateral (modo escritorio): la animación del ejercicio si la tiene; si no, su descripción.
+    // En el descanso muestra el ejercicio que viene. En móvil el CSS lo oculta.
+    function setSide(exercise, label) {
+        if (!wpSide) { return; }
+        var url = exercise && typeof exercise.media === "string" && /^https?:\/\//i.test(exercise.media) && exercise.mediaIsImage ? exercise.media : "";
+        var text = exercise ? String(exercise.instructions || "").trim() : "";
+        if (!exercise || (!url && !text)) {
+            wpSide.hidden = true;
+            wpMain.classList.remove("has-side", "side-is-text");
+            if (wpSideImg) { wpSideImg.removeAttribute("src"); }
+            return;
+        }
+        wpSideLabel.textContent = label;
+        if (url) {
+            if (wpSideImg.getAttribute("src") !== url) { wpSideImg.setAttribute("src", url); }
+            wpSideImg.alt = "Animación: " + (exercise.name || "ejercicio");
+            wpSideImg.hidden = false;
+            wpSideText.hidden = true;
+        } else {
+            wpSideImg.hidden = true;
+            wpSideImg.removeAttribute("src");
+            wpSideText.textContent = text;
+            wpSideText.hidden = false;
+        }
+        wpSide.hidden = false;
+        wpMain.classList.add("has-side");
+        wpMain.classList.toggle("side-is-text", !url);
+    }
+
     function renderRest(step) {
         setMedia("");
+        setSide(step.next ? step.next.exercise : null, step.next ? "Siguiente: " + step.next.exercise.name : "");
         var next = step.next;
         var blockIndex = step.previous ? step.previous.blockIndex : -1;
         var isWarmup = String(step.block.type || "").toLowerCase().indexOf("calentamiento") >= 0;
@@ -530,6 +565,7 @@
 
     function finishWorkout(stopped) {
         setMedia("");
+        setSide(null);
         finished = true;
         stoppedEarly = !!stopped;
         clearTimer();
