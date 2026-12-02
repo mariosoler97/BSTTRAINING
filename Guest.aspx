@@ -9,17 +9,55 @@
         <a href="<%: ResolveUrl("~/Register.aspx") %>">Crear cuenta</a>
     </div>
 
-    <asp:Panel ID="pnlList" runat="server">
+    <%-- Paso 1: duración, personas y grupo --%>
+    <asp:Panel ID="pnlGroups" runat="server">
         <div class="page-head">
             <div>
                 <span class="eyebrow">Entrenamientos de prueba</span>
-                <h1>Elige un entrenamiento</h1>
-                <p>Sesiones ya preparadas, con calentamiento y temporizador guiado por series y descansos.</p>
+                <h1>¿Cómo quieres entrenar hoy?</h1>
+                <p>Elige cuánto tiempo tienes, si entrenas solo o acompañado y qué quieres trabajar.</p>
             </div>
             <div class="head-actions">
                 <a class="btn btn-ghost" href="<%: ResolveUrl("~/Timer.aspx") %>">Solo temporizador</a>
             </div>
         </div>
+
+        <%= RenderConfig(False) %>
+
+        <h2 class="guest-step-title"><span class="guest-step-num">3</span> ¿Qué quieres trabajar?</h2>
+        <div class="guest-groups">
+            <asp:Repeater ID="rptGroups" runat="server">
+                <ItemTemplate>
+                    <a class="guest-group" data-guest-link="<%#: ResolveUrl("~/Guest.aspx?g=" & CStr(Eval("Key"))) %>"
+                       href="<%#: OptionUrl("~/Guest.aspx?g=" & CStr(Eval("Key"))) %>" id="group-<%#: Eval("Key") %>">
+                        <span class="guest-group-icon"><%# Eval("Icon") %></span>
+                        <span class="guest-group-copy">
+                            <strong><%#: Eval("Title") %></strong>
+                            <span><%#: Eval("Description") %></span>
+                            <small><%# Eval("WorkoutCount") %> entrenamientos · <%#: Eval("WorkoutSummary") %></small>
+                        </span>
+                        <svg class="guest-group-arrow" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 5 7 7-7 7"></path></svg>
+                    </a>
+                </ItemTemplate>
+            </asp:Repeater>
+        </div>
+    </asp:Panel>
+
+    <%-- Paso 2: entrenamientos del grupo, ya adaptados --%>
+    <asp:Panel ID="pnlList" runat="server" Visible="false">
+        <a class="back-link" href="<%: OptionUrl("~/Guest.aspx") %>">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 5-7 7 7 7"></path></svg>
+            Otros grupos
+        </a>
+        <div class="page-head">
+            <div>
+                <span class="eyebrow">Entrenamientos de prueba</span>
+                <h1><asp:Literal ID="litGroupTitle" runat="server" /></h1>
+                <p><asp:Literal ID="litGroupDescription" runat="server" /></p>
+            </div>
+        </div>
+
+        <%= RenderConfig(True) %>
 
         <div class="guest-grid">
             <asp:Repeater ID="rptWorkouts" runat="server">
@@ -32,6 +70,7 @@
                             <span class="meta-pill"><strong><%# Eval("EstimatedMinutes") %></strong> min</span>
                             <span class="meta-pill"><strong><%# Eval("ExerciseCount") %></strong> ejercicios</span>
                             <span class="meta-pill"><%#: Eval("EquipmentText") %></span>
+                            <%# If(CInt(Eval("TeamExerciseCount")) > 0, "<span class=""meta-pill is-team""><strong>" & Eval("TeamExerciseCount").ToString() & "</strong> " & HttpUtility.HtmlEncode(CStr(Eval("PeopleLabel")).ToLowerInvariant()) & "</span>", "") %>
                         </div>
                         <p class="guest-card-blocks"><%#: Eval("BlockSummary") %></p>
                         <span class="btn btn-accent btn-sm guest-card-cta">Ver entrenamiento</span>
@@ -41,10 +80,11 @@
         </div>
     </asp:Panel>
 
+    <%-- Paso 3: el entrenamiento --%>
     <asp:Panel ID="pnlWorkout" runat="server" Visible="false">
-        <a class="back-link" href="<%: ResolveUrl("~/Guest.aspx") %>">
+        <a class="back-link" href="<%: BackUrl %>">
             <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 5-7 7 7 7"></path></svg>
-            Otros entrenamientos
+            <asp:Literal ID="litBack" runat="server" Text="Otros entrenamientos" />
         </a>
 
         <header class="day-hero">
@@ -56,6 +96,7 @@
                 <span class="meta-pill"><strong><asp:Literal ID="litDuration" runat="server" /></strong> min estimados</span>
                 <span class="meta-pill"><strong><asp:Literal ID="litBlocks" runat="server" /></strong> bloques</span>
                 <span class="meta-pill"><asp:Literal ID="litEquipment" runat="server" /></span>
+                <span class="meta-pill is-team"><asp:Literal ID="litPeople" runat="server" /></span>
             </div>
 
             <div class="day-actions">
@@ -66,6 +107,15 @@
                 <a class="btn btn-ghost" href="<%: ResolveUrl("~/Timer.aspx") %>">Solo temporizador</a>
             </div>
         </header>
+
+        <%= RenderConfig(True) %>
+
+        <asp:PlaceHolder ID="phTeamTip" runat="server" Visible="false">
+            <p class="guest-team-tip">
+                <strong><asp:Literal ID="litTeamTipTitle" runat="server" /></strong>
+                Los ejercicios marcados «<asp:Literal ID="litTeamTipLabel" runat="server" />» se hacen a la vez: uno marca el ritmo en voz alta y el resto le sigue. Una sola persona lleva el temporizador.
+            </p>
+        </asp:PlaceHolder>
 
         <div class="blocks">
             <asp:Repeater ID="rptBlocks" runat="server">
@@ -95,7 +145,7 @@
                                             <div class="ex-tags">
                                                 <span class="tag"><%#: Eval("Prescription") %></span>
                                                 <span class="tag ghost"><%#: Eval("RestText") %></span>
-                                                <span class="tag ghost"><%#: Eval("EquipmentLabel") %></span>
+                                                <span class="tag ghost<%# If(TESTOPENCLAUDE.GuestWorkouts.IsTeamExercise(CStr(Eval("Name"))), " is-team", "") %>"><%#: Eval("EquipmentLabel") %></span>
                                             </div>
                                         </div>
                                     </article>
@@ -113,6 +163,7 @@
     <script>
         <asp:Literal ID="litWorkoutJson" runat="server" />
     </script>
+    <script src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/guest-setup.js") %>"></script>
     <script src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/voice-coach.js") %>"></script>
     <script src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/workout-player.js") %>"></script>
 

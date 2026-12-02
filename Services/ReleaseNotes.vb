@@ -70,6 +70,10 @@ Public NotInheritable Class ReleaseNotes
 
     Private Shared Function Build() As List(Of ReleaseNote)
         Return New List(Of ReleaseNote) From {
+            Note("0.37.0-beta", 2026, 12, 2, "Entrenar sin cuenta, a tu medida",
+                 "En el modo invitado eliges cuánto tiempo tienes (de 10 a 60 minutos) y el entrenamiento se ajusta solo.",
+                 "Si entrenáis en pareja o en grupo, hay ejercicios sincronizados para hacerlos a la vez.",
+                 "Hay 20 entrenamientos en 7 grupos: cuerpo completo, piernas, core, tren superior, cardio, boxeo y surf."),
             Note("0.36.0-beta", 2026, 11, 28, "Una app con más vida",
                  "Las pantallas aparecen con animaciones suaves, las cifras de tus estadísticas cuentan hasta su valor y hay olas en la cabecera.",
                  "Al terminar un entrenamiento o el temporizador, ¡confeti!"),

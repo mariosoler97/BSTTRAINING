@@ -456,6 +456,10 @@ Public Class TrainingBlock
                     Return Svg("<path d=""M7.5 12.5V8.8c0-2 1.4-3.3 3.4-3.3h2c2 0 3.3 1.3 3.3 3.3v4.4c0 1.4-.6 2.4-1.9 2.9l-3.8 1.4c-1.7.6-3-.4-3-2.2z""/><path d=""M10.5 5.5v6M13.2 5.5v5.5""/><path d=""M7.5 13c-1.3.1-2.2 1-2.2 2.2 0 1.1.8 1.9 1.9 1.9""/>")
                 Case "core"
                     Return Svg("<circle cx=""12"" cy=""12"" r=""8""/><circle cx=""12"" cy=""12"" r=""3.5""/><circle cx=""12"" cy=""12"" r=""0.8"" fill=""currentColor"" stroke=""none""/>")
+                Case "pareja", "grupo"
+                    Return Svg("<circle cx=""9"" cy=""8"" r=""3""/><circle cx=""17"" cy=""9"" r=""2.5""/><path d=""M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5M14.5 14.3c.8-.5 1.6-.8 2.5-.8 2.2 0 3.9 1.5 4.4 4""/>")
+                Case "movilidad"
+                    Return Svg("<circle cx=""12"" cy=""5"" r=""2""/><path d=""M5 9l7 2 7-2M12 11v4l-4 6M12 15l4 6""/>")
                 Case Else
                     Return Svg("<circle cx=""12"" cy=""12"" r=""8""/><path d=""M12 8v4l2.5 2""/>")
             End Select

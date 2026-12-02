@@ -22,9 +22,14 @@ function offlinePageKey(url) {
     var path = url.pathname.toLowerCase();
     for (var i = 0; i < OFFLINE_PAGES.length; i += 1) {
         if (path === OFFLINE_PAGES[i].toLowerCase()) {
-            // Guest.aspx?w=clave guarda cada entrenamiento por separado; el resto de parámetros se ignora.
-            var w = url.searchParams.get("w");
-            return OFFLINE_PAGES[i] + (w ? "?w=" + encodeURIComponent(w) : "");
+            // Guest.aspx guarda por separado cada grupo (g) o entrenamiento (w) con su duración (min)
+            // y personas (p); el resto de parámetros se ignora y el orden es siempre el mismo.
+            var parts = [];
+            ["g", "w", "min", "p"].forEach(function (name) {
+                var value = url.searchParams.get(name);
+                if (value) { parts.push(name + "=" + encodeURIComponent(value)); }
+            });
+            return OFFLINE_PAGES[i] + (parts.length ? "?" + parts.join("&") : "");
         }
     }
     return null;
