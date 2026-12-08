@@ -13,7 +13,8 @@ Public NotInheritable Class RemoteControl
     ''' <summary>Botones del reproductor que el móvil puede pulsar (el proyector solo pulsa los que tiene visibles).</summary>
     Public Shared ReadOnly AllowedCommands As New HashSet(Of String)(StringComparer.Ordinal) From {
         "startWorkout", "wpPause", "wpSkip", "wpSkipExercise", "wpSkipBlock", "wpStop", "wpDone",
-        "itStart", "itPause", "itSkip", "itStop", "itRestart"
+        "itStart", "itPause", "itSkip", "itStop", "itRestart",
+        "logout"
     }
 
     Private Const MaxStateLength As Integer = 4000
@@ -22,6 +23,8 @@ Public NotInheritable Class RemoteControl
     Private Shared ReadOnly SessionLifetime As TimeSpan = TimeSpan.FromMinutes(30)
     Private Shared ReadOnly ProjectorOnlineWindow As TimeSpan = TimeSpan.FromSeconds(8)
     Private Shared ReadOnly RemoteOnlineWindow As TimeSpan = TimeSpan.FromSeconds(6)
+    ''' <summary>Tiempo que tiene el proyector para recoger un inicio de sesión pedido desde el móvil.</summary>
+    Private Shared ReadOnly LoginGrantWindow As TimeSpan = TimeSpan.FromSeconds(60)
 
     ' Intentos fallidos de código por dirección: solo en memoria y solo para frenar a quien pruebe códigos al azar.
     Private Const MaxFailedAttempts As Integer = 15
@@ -34,6 +37,9 @@ Public NotInheritable Class RemoteControl
         Public ReadOnly Commands As New Queue(Of String)
         Public LastProjectorUtc As DateTime
         Public LastRemoteUtc As DateTime = DateTime.MinValue
+        ''' <summary>Usuario que ha pedido desde el móvil iniciar sesión en el proyector (0 = ninguno).</summary>
+        Public PendingLoginUserId As Integer
+        Public PendingLoginUtc As DateTime
     End Class
 
     Private NotInheritable Class Attempts
@@ -54,6 +60,8 @@ Public NotInheritable Class RemoteControl
         Public Property Ok As Boolean
         Public Property Commands As New List(Of String)
         Public Property RemoteConnected As Boolean
+        ''' <summary>Hay un inicio de sesión pendiente: el proyector debe recogerlo con ClaimLogin.</summary>
+        Public Property Login As Boolean
     End Class
 
     Public Class RemoteState
@@ -113,6 +121,7 @@ Public NotInheritable Class RemoteControl
                 result.Commands.Add(session.Commands.Dequeue())
             End While
             result.RemoteConnected = DateTime.UtcNow - session.LastRemoteUtc < RemoteOnlineWindow
+            result.Login = HasFreshLogin(session)
         End SyncLock
         Return result
     End Function
@@ -125,6 +134,27 @@ Public NotInheritable Class RemoteControl
             Sessions.TryRemove(code, session)
         End If
     End Sub
+
+    ''' <summary>
+    ''' El proyector recoge el inicio de sesión pedido desde el móvil: devuelve el UserId (una sola vez y solo
+    ''' durante LoginGrantWindow) o 0. Solo lo puede recoger quien tiene la clave secreta del proyector.
+    ''' </summary>
+    Public Shared Function ClaimLogin(code As String, token As String) As Integer
+        Dim session As Session = Nothing
+        If Not IsValidCode(code) OrElse Not Sessions.TryGetValue(code, session) OrElse
+           Not String.Equals(session.Token, token, StringComparison.Ordinal) Then
+            Return 0
+        End If
+        SyncLock session
+            Dim userId = If(HasFreshLogin(session), session.PendingLoginUserId, 0)
+            session.PendingLoginUserId = 0
+            Return userId
+        End SyncLock
+    End Function
+
+    Private Shared Function HasFreshLogin(session As Session) As Boolean
+        Return session.PendingLoginUserId > 0 AndAlso DateTime.UtcNow - session.PendingLoginUtc < LoginGrantWindow
+    End Function
 
     ' ---------------------------------------------------------------- Móvil
 
@@ -160,6 +190,26 @@ Public NotInheritable Class RemoteControl
         SyncLock session
             session.LastRemoteUtc = DateTime.UtcNow
             If session.Commands.Count < MaxQueuedCommands Then session.Commands.Enqueue(command)
+            Return New RemoteState With {.Ok = True, .Online = DateTime.UtcNow - session.LastProjectorUtc < ProjectorOnlineWindow, .State = session.State}
+        End SyncLock
+    End Function
+
+    ''' <summary>
+    ''' El móvil, con la sesión iniciada, pide iniciar la misma sesión en el proyector. El UserId sale siempre
+    ''' de la sesión autenticada del móvil (nunca de lo que envía el navegador).
+    ''' </summary>
+    Public Shared Function RequestLogin(code As String, userId As Integer, clientKey As String) As RemoteState
+        If IsBlocked(clientKey) Then Return New RemoteState With {.Ok = False, .Error = "limit"}
+        Dim session As Session = Nothing
+        If Not IsValidCode(code) OrElse Not Sessions.TryGetValue(code, session) Then
+            RegisterFailure(clientKey)
+            Return New RemoteState With {.Ok = False, .Error = "code"}
+        End If
+        If userId <= 0 Then Return New RemoteState With {.Ok = False, .Error = "auth"}
+        SyncLock session
+            session.LastRemoteUtc = DateTime.UtcNow
+            session.PendingLoginUserId = userId
+            session.PendingLoginUtc = DateTime.UtcNow
             Return New RemoteState With {.Ok = True, .Online = DateTime.UtcNow - session.LastProjectorUtc < ProjectorOnlineWindow, .State = session.State}
         End SyncLock
     End Function

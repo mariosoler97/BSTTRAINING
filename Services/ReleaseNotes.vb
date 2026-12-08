@@ -70,6 +70,10 @@ Public NotInheritable Class ReleaseNotes
 
     Private Shared Function Build() As List(Of ReleaseNote)
         Return New List(Of ReleaseNote) From {
+            Note("0.41.0-beta", 2026, 12, 8, "Entra en el proyector desde el móvil",
+                 "En modo proyector, la pantalla de inicio de sesión muestra el código en grande.",
+                 "Escríbelo en el «Mando del proyector» del móvil e inicia sesión: tu cuenta se abrirá también en el proyector, sin teclear la contraseña en él.",
+                 "Al terminar, cierra la sesión del proyector desde el móvil."),
             Note("0.40.0-beta", 2026, 12, 8, "Controla el proyector desde el móvil",
                  "En modo proyector, la pantalla muestra un código de 4 cifras.",
                  "En el móvil, abre «Mando del proyector» (desde el inicio de sesión o el pie de página, sin necesidad de cuenta), escribe el código y podrás empezar, pausar, saltar o parar desde tu mano."),

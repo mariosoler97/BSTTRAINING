@@ -4,6 +4,10 @@
  * - Cada segundo publica el estado del reproductor abierto (o el botón de empezar) y recoge las órdenes
  *   del móvil (Remote.aspx/SyncLink), que ejecuta pulsando el botón correspondiente si está visible.
  * - El código y su clave se guardan en sessionStorage: al cambiar de página en esta pestaña se conserva.
+ * - El código se ve siempre (también sin móvil conectado): en la cabecera del reproductor, abajo a la
+ *   izquierda o, en el inicio de sesión, en la tarjeta [data-remote-code].
+ * - Inicio de sesión desde el móvil: si el móvil lo pide (SyncLink devuelve login), el proyector lo recoge
+ *   con ClaimLogin (necesita su clave secreta) y abre la app con esa cuenta. La orden «logout» la cierra.
  * Nada se guarda en la base de datos.
  */
 (function () {
@@ -22,6 +26,7 @@
     var running = false;
     var badge = null;
     var remoteConnected = false;
+    var leaving = false;   // cambiando de cuenta: no se hace nada más en esta página
 
     function isProjector() {
         return root.classList.contains("is-projector");
@@ -69,6 +74,10 @@
         };
     }
 
+    function isSignedIn() {
+        return !!document.body && document.body.hasAttribute("data-uid");
+    }
+
     function openPlayer() {
         return document.querySelector(".workout-player:not([hidden])");
     }
@@ -84,6 +93,7 @@
             var buttons = Array.prototype.filter.call(player.querySelectorAll(".wp-controls button[id]"), visible);
             return {
                 open: true,
+                signedIn: isSignedIn(),
                 kind: kind,
                 paused: player.classList.contains("is-paused"),
                 phase: text(player, ".wp-phase"),
@@ -100,6 +110,7 @@
         var heading = document.querySelector(".app-main h1");
         return {
             open: false,
+            signedIn: isSignedIn(),
             title: heading ? heading.textContent.replace(/\s+/g, " ").trim() : document.title,
             buttons: visible(start) ? [describe(start)] : []
         };
@@ -108,6 +119,14 @@
     // Pulsa el botón pedido por el móvil. La confirmación ya la ha pedido el móvil, así que aquí no se
     // muestra (nadie podría pulsarla en el proyector).
     function execute(command) {
+        if (command === "logout") {
+            if (!isSignedIn() || leaving) { return false; }
+            leaving = true;
+            call("SignOutProjector", {}).then(function (result) {
+                window.location.href = result.url;
+            }, function () { leaving = false; });
+            return true;
+        }
         var button = document.getElementById(command);
         var player = openPlayer();
         var allowed = player
@@ -137,8 +156,13 @@
 
     function placeBadge() {
         if (!link) { return; }
+        var spaced = link.code.split("").join(" ");
+        // Tarjeta del inicio de sesión (Login.aspx): ahí el código se ve en grande y sobra el flotante.
+        var cards = document.querySelectorAll("[data-remote-code]");
+        Array.prototype.forEach.call(cards, function (card) { card.textContent = spaced; });
         var el = ensureBadge();
-        el.querySelector(".remote-badge-code").textContent = link.code.split("").join(" ");
+        el.hidden = cards.length > 0 && !openPlayer();
+        el.querySelector(".remote-badge-code").textContent = spaced;
         el.querySelector(".remote-badge-label").textContent = remoteConnected ? "Móvil conectado · código" : "Mando desde el móvil · código";
         el.classList.toggle("is-linked", remoteConnected);
         var player = openPlayer();
@@ -169,8 +193,24 @@
         });
     }
 
+    // El móvil ha pedido iniciar sesión con su cuenta: se recoge y se abre la app con ella.
+    function claimLogin() {
+        leaving = true;
+        return call("ClaimLogin", { code: link.code, token: link.token }).then(function (result) {
+            if (result && result.ok) {
+                window.location.href = result.url;
+                return;
+            }
+            leaving = false;
+            schedule(SYNC_MS);
+        }, function () {
+            leaving = false;
+            schedule(4000);
+        });
+    }
+
     function tick() {
-        if (!running) { return; }
+        if (!running || leaving) { return; }
         if (!link) {
             open().then(function () { schedule(50); }, function () { schedule(5000); });
             return;
@@ -181,6 +221,7 @@
                 return open().then(function () { schedule(50); });
             }
             remoteConnected = !!result.remote;
+            if (result.login) { return claimLogin(); }
             var acted = false;
             (result.commands || []).forEach(function (command) { acted = execute(command) || acted; });
             placeBadge();

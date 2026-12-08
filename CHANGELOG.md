@@ -11,6 +11,15 @@ Mientras la aplicación esté en beta, las versiones son `0.MENOR.PARCHE-beta`:
 
 > Nota: las versiones 0.1.0 a 0.7.0 se numeraron después, al reconstruir el historial; las fechas salen de los archivos. Los commits `a302303` y `68d6af6` se registraron como "0.1.0-beta" y "0.2.0-beta" antes de renumerar: corresponden a **0.8.0-beta** y **0.9.0-beta**.
 
+## [0.41.0-beta] - 2026-12-08
+
+### Añadido
+- **Iniciar sesión en el proyector desde el móvil**: en el mando, si el móvil tiene la sesión iniciada, «Iniciar sesión en el proyector» abre esa cuenta en el proyector. Si no la tiene, «Iniciar sesión» lleva al inicio de sesión del móvil y, al entrar, la cuenta se abre sola también en el proyector (el código se recuerda). Desde el móvil también se puede **cerrar la sesión del proyector**.
+  - La sesión del proyector no se recuerda: se cierra al cerrar su navegador (pensado para ordenadores compartidos).
+  - El inicio de sesión solo lo puede recoger el propio proyector (clave secreta que nunca sale de él), una sola vez y durante 60 segundos. La cuenta sale siempre de la sesión del móvil, nunca de lo que envía el navegador.
+- **El código se ve siempre en el proyector**, aunque no haya ningún móvil conectado: en la pantalla de inicio de sesión aparece en grande junto al formulario, y en el resto de páginas en la cabecera del temporizador o abajo a la izquierda. Se mantiene al iniciar o cerrar sesión.
+- Sin cambios de base de datos.
+
 ## [0.40.0-beta] - 2026-12-08
 
 ### Añadido
