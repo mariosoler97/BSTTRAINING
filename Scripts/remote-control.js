@@ -1,7 +1,9 @@
 /*
  * Mando del proyector, lado del móvil (Remote.aspx). Se conecta con el código de 4 cifras que muestra el
  * proyector, consulta su estado cada segundo (GetRemoteState) y envía los botones pulsados (SendRemoteCommand).
- * El código se recuerda en esta pestaña (sessionStorage) para no perderlo al recargar.
+ * El código se recuerda en esta pestaña (sessionStorage) para no perderlo al recargar ni al iniciar sesión.
+ * Cuenta: con la sesión iniciada en el móvil se puede abrir la misma cuenta en el proyector (LoginProjector);
+ * sin ella, «Iniciar sesión» lleva al inicio de sesión y vuelve aquí con ?login=1 para hacerlo solo.
  */
 (function () {
     "use strict";
@@ -29,6 +31,14 @@
     var nextEl = document.getElementById("remoteNext");
     var buttonsEl = document.getElementById("remoteButtons");
     var hintEl = document.getElementById("remoteHint");
+    var accountText = document.getElementById("remoteAccountText");
+    var loginBtn = document.getElementById("remoteLoginBtn");
+    var loginLink = document.getElementById("remoteLoginLink");
+    var logoutBtn = document.getElementById("remoteLogoutBtn");
+
+    var userName = app.getAttribute("data-user") || "";
+    var autoLogin = /[?&]login=1(?:&|$)/.test(window.location.search) && !!userName;
+    var loggingIn = false;
 
     var code = null;
     var pollId = null;
@@ -93,6 +103,14 @@
             render(result);
             if (navigator.vibrate) { navigator.vibrate(30); }
             poll();
+            // Vuelta del inicio de sesión: se abre la cuenta en el proyector sin más pasos.
+            if (autoLogin) {
+                autoLogin = false;
+                if (window.history && window.history.replaceState) {
+                    window.history.replaceState(null, "", window.location.pathname);
+                }
+                loginProjector();
+            }
         }).catch(function () {
             connectBtn.disabled = false;
             showError(MESSAGES.network);
@@ -164,6 +182,52 @@
                 : "Abre en el proyector un entrenamiento o el temporizador.";
         }
         renderButtons(state.buttons || []);
+        renderAccount(state, !!result.online);
+    }
+
+    function renderAccount(state, online) {
+        loginBtn.hidden = true;
+        loginLink.hidden = true;
+        logoutBtn.hidden = true;
+        if (loggingIn) {
+            accountText.textContent = "Abriendo tu cuenta en el proyector…";
+        } else if (state.signedIn) {
+            accountText.textContent = "El proyector tiene una sesión iniciada.";
+            logoutBtn.hidden = false;
+        } else if (userName) {
+            accountText.textContent = "Abre tu cuenta (" + userName + ") en el proyector para hacer tus entrenamientos.";
+            loginBtn.hidden = false;
+        } else {
+            accountText.textContent = "Inicia sesión en el móvil y se abrirá también en el proyector.";
+            loginLink.hidden = false;
+        }
+        loginBtn.disabled = !online;
+    }
+
+    function loginProjector() {
+        if (!code || loggingIn) { return; }
+        loggingIn = true;
+        accountText.textContent = "Abriendo tu cuenta en el proyector…";
+        loginBtn.hidden = true;
+        call("LoginProjector", { code: code }).then(function (result) {
+            if (!result.ok) {
+                loggingIn = false;
+                if (result.reason === "auth") {
+                    // La sesión del móvil ha caducado: hay que volver a entrar.
+                    userName = "";
+                    window.location.href = app.getAttribute("data-login-url");
+                    return;
+                }
+                disconnect(result.reason === "limit" ? MESSAGES.limit : "El proyector ha cerrado la conexión.");
+                return;
+            }
+            if (navigator.vibrate) { navigator.vibrate(30); }
+            // El proyector la recoge en su siguiente sincronización y cambia de página.
+            window.setTimeout(function () { loggingIn = false; }, 4000);
+        }).catch(function () {
+            loggingIn = false;
+            setLink(false, "No se ha enviado. Revisa la conexión.");
+        });
     }
 
     function renderButtons(buttons) {
@@ -221,6 +285,10 @@
     });
 
     connectBtn.addEventListener("click", function () { connect(codeInput.value); });
+    loginBtn.addEventListener("click", loginProjector);
+    logoutBtn.addEventListener("click", function () {
+        if (window.confirm("¿Cerrar la sesión del proyector?")) { send({ id: "logout" }); }
+    });
     disconnectBtn.addEventListener("click", function () { disconnect(""); });
 
     document.addEventListener("visibilitychange", function () {

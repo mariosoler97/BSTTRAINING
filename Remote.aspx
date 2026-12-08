@@ -2,7 +2,8 @@
 
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
 
-    <div class="remote-page" id="remoteApp" data-endpoint="<%: ResolveUrl("~/Remote.aspx") %>">
+    <div class="remote-page" id="remoteApp" data-endpoint="<%: ResolveUrl("~/Remote.aspx") %>"
+         data-user="<%: SignedInName %>" data-login-url="<%: LoginUrl %>">
 
         <%-- Paso 1: código --%>
         <section class="remote-connect" id="remoteConnect">
@@ -45,6 +46,17 @@
 
             <div class="remote-buttons" id="remoteButtons"></div>
             <p class="remote-hint" id="remoteHint"></p>
+
+            <%-- Cuenta en el proyector --%>
+            <div class="remote-account" id="remoteAccount">
+                <div class="remote-account-copy">
+                    <strong id="remoteAccountTitle">Tu cuenta en el proyector</strong>
+                    <span id="remoteAccountText"></span>
+                </div>
+                <button type="button" class="btn btn-accent" id="remoteLoginBtn" hidden>Iniciar sesión en el proyector</button>
+                <a class="btn btn-accent" id="remoteLoginLink" href="<%: LoginUrl %>" hidden>Iniciar sesión</a>
+                <button type="button" class="btn btn-ghost" id="remoteLogoutBtn" hidden>Cerrar sesión en el proyector</button>
+            </div>
         </section>
     </div>
 

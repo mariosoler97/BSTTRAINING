@@ -17,6 +17,13 @@
         </section>
 
         <asp:Panel ID="pnlForm" runat="server" CssClass="panel auth-card" DefaultButton="btnLogin">
+            <%-- Solo en modo proyector: remote-link.js rellena el código. --%>
+            <div class="remote-login-card" aria-live="polite">
+                <span class="eyebrow">Desde el móvil</span>
+                <strong class="remote-login-code" data-remote-code>· · · ·</strong>
+                <p>En el móvil abre <strong>Mando del proyector</strong> (en esta misma pantalla de inicio), escribe este código e inicia sesión: se abrirá aquí tu cuenta.</p>
+            </div>
+
             <h2>Iniciar sesión</h2>
 
             <asp:Panel ID="pnlInfo" runat="server" Visible="false" CssClass="form-message is-visible is-info">
