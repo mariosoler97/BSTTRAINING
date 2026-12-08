@@ -132,6 +132,7 @@
     <Content Include="UserProgress.aspx" />
     <Content Include="Timer.aspx" />
     <Content Include="Guest.aspx" />
+    <Content Include="Remote.aspx" />
     <Content Include="News.aspx" />
     <Content Include="AdminChallenges.aspx" />
     <Content Include="AdminAnnouncements.aspx" />
@@ -145,6 +146,8 @@
     <Content Include="Scripts\voice-coach.js" />
     <Content Include="Scripts\day-swap.js" />
     <Content Include="Scripts\guest-setup.js" />
+    <Content Include="Scripts\remote-link.js" />
+    <Content Include="Scripts\remote-control.js" />
     <Content Include="Scripts\media-viewer.js" />
     <Content Include="manifest.webmanifest" />
     <Content Include="Offline.html" />
@@ -287,6 +290,7 @@
     <Compile Include="Services\ChartHtml.vb" />
     <Compile Include="Services\DeviceDetector.vb" />
     <Compile Include="Services\GuestWorkouts.vb" />
+    <Compile Include="Services\RemoteControl.vb" />
     <Compile Include="Services\ReleaseNotes.vb" />
     <Compile Include="Services\WeekAdaptation.vb" />
     <Compile Include="Services\ExerciseMedia.vb" />
@@ -353,6 +357,13 @@
     </Compile>
     <Compile Include="News.aspx.designer.vb">
       <DependentUpon>News.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Remote.aspx.vb">
+      <DependentUpon>Remote.aspx</DependentUpon>
+      <SubType>ASPXCodebehind</SubType>
+    </Compile>
+    <Compile Include="Remote.aspx.designer.vb">
+      <DependentUpon>Remote.aspx</DependentUpon>
     </Compile>
     <Compile Include="Guest.aspx.vb">
       <DependentUpon>Guest.aspx</DependentUpon>

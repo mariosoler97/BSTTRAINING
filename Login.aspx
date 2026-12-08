@@ -54,6 +54,10 @@
                 <div class="guest-entry-actions">
                     <a class="btn btn-ghost" id="lnkGuestWorkout" href="<%: ResolveUrl("~/Guest.aspx") %>">Entrenamiento de prueba</a>
                     <a class="btn btn-ghost" id="lnkGuestTimer" href="<%: ResolveUrl("~/Timer.aspx") %>">Temporizador</a>
+                    <a class="btn btn-ghost guest-entry-remote" id="lnkRemote" href="<%: ResolveUrl("~/Remote.aspx") %>">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"></rect><path d="M11 18h2"></path></svg>
+                        Mando del proyector (código de 4 cifras)
+                    </a>
                 </div>
                 <p class="guest-entry-note">Sin cuenta no se guarda nada.</p>
             </div>

@@ -1,0 +1,53 @@
+<%@ Page Title="Mando del proyector" Language="VB" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Remote.aspx.vb" Inherits="TESTOPENCLAUDE.RemotePage" %>
+
+<asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
+
+    <div class="remote-page" id="remoteApp" data-endpoint="<%: ResolveUrl("~/Remote.aspx") %>">
+
+        <%-- Paso 1: código --%>
+        <section class="remote-connect" id="remoteConnect">
+            <div class="page-head">
+                <div>
+                    <span class="eyebrow">Modo proyector</span>
+                    <h1>Mando del proyector</h1>
+                    <p>Controla desde el móvil el entrenamiento o el temporizador que se ve en el proyector.</p>
+                </div>
+            </div>
+
+            <div class="panel remote-code-panel">
+                <ol class="remote-steps">
+                    <li>En el ordenador del proyector, activa el <strong>modo proyector</strong> (icono del proyector o pie de página).</li>
+                    <li>Verás un <strong>código de 4 cifras</strong> en la pantalla.</li>
+                    <li>Escríbelo aquí.</li>
+                </ol>
+                <label class="remote-code-label" for="remoteCode">Código</label>
+                <input type="text" id="remoteCode" class="remote-code-input" inputmode="numeric" pattern="[0-9]*" maxlength="4"
+                       autocomplete="one-time-code" placeholder="····" aria-describedby="remoteError" />
+                <p class="remote-error" id="remoteError" role="alert" aria-live="polite"></p>
+                <button type="button" class="btn btn-accent btn-lg btn-block" id="remoteConnectBtn">Conectar</button>
+            </div>
+        </section>
+
+        <%-- Paso 2: mando --%>
+        <section class="remote-control" id="remoteControl" hidden>
+            <div class="remote-bar">
+                <span class="remote-link-state" id="remoteLinkState"><span class="remote-dot"></span><span id="remoteLinkText">Conectando…</span></span>
+                <button type="button" class="link-btn" id="remoteDisconnect">Cambiar código</button>
+            </div>
+
+            <div class="remote-screen" id="remoteScreen">
+                <span class="remote-phase" id="remotePhase">—</span>
+                <h1 class="remote-title" id="remoteTitle">Esperando al proyector…</h1>
+                <div class="remote-timer" id="remoteTimer"></div>
+                <div class="remote-round" id="remoteRound"></div>
+                <p class="remote-next" id="remoteNext"></p>
+            </div>
+
+            <div class="remote-buttons" id="remoteButtons"></div>
+            <p class="remote-hint" id="remoteHint"></p>
+        </section>
+    </div>
+
+    <script src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/remote-control.js") %>"></script>
+
+</asp:Content>
