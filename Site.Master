@@ -182,6 +182,7 @@
                         <a href="<%: ResolveUrl("~/Stats.aspx") %>">Estadísticas</a>
                         <a href="<%: ResolveUrl("~/CreatePlan.aspx") %>">Crear plan</a>
                         <a href="<%: ResolveUrl("~/News.aspx") %>">Novedades</a>
+                        <a href="<%: ResolveUrl("~/Remote.aspx") %>">Mando del proyector</a>
                         <% If IsAdmin Then %><a href="<%: ResolveUrl("~/AdminUsers.aspx") %>">Administración</a><% End If %>
                     </div>
                     </asp:PlaceHolder>
@@ -297,5 +298,6 @@
 
     <script src="<%: ResolveUrl("~/Scripts/bootstrap.bundle.min.js") %>"></script>
     <script src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/app.js") %>"></script>
+    <script src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/remote-link.js") %>"></script>
 </body>
 </html>

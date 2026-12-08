@@ -10,7 +10,7 @@ Public Class SiteMaster
     Private Shared ReadOnly PublicPages As New HashSet(Of String)(StringComparer.OrdinalIgnoreCase) From {"Login", "Register", "ForgotPassword"}
 
     ''' <summary>Páginas del modo invitado: abiertas con y sin sesión (también permitidas en Web.config). No usan la base de datos.</summary>
-    Private Shared ReadOnly GuestPages As New HashSet(Of String)(StringComparer.OrdinalIgnoreCase) From {"Guest", "Timer"}
+    Private Shared ReadOnly GuestPages As New HashSet(Of String)(StringComparer.OrdinalIgnoreCase) From {"Guest", "Timer", "Remote"}
 
     Private _user As AppUser
 
