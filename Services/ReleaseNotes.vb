@@ -70,6 +70,9 @@ Public NotInheritable Class ReleaseNotes
 
     Private Shared Function Build() As List(Of ReleaseNote)
         Return New List(Of ReleaseNote) From {
+            Note("0.50.0-beta", 2026, 12, 15, "Usa el mando del proyector",
+                 "En modo proyector, las flechas del mando del proyector saltan de botón en botón y OK lo pulsa: sin cursor.",
+                 "El botón elegido se ve resaltado en grande para verlo desde lejos."),
             Note("0.47.0-beta", 2026, 12, 15, "Apunta tus sesiones de surf",
                  "En el calendario hay un apartado nuevo, «Surf», para apuntar cada sesión: fecha, duración, intensidad y spot.",
                  "Verás cuánto tiempo pasas en el agua cada mes y las calorías aproximadas que quemas surfeando."),

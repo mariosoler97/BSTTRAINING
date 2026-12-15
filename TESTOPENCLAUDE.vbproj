@@ -151,6 +151,7 @@
     <Content Include="Scripts\day-actions.js" />
     <Content Include="Scripts\day-edit.js" />
     <Content Include="Scripts\calendar-add.js" />
+    <Content Include="Scripts\projector-keys.js" />
     <Content Include="Scripts\guest-setup.js" />
     <Content Include="Scripts\remote-link.js" />
     <Content Include="Scripts\remote-control.js" />
