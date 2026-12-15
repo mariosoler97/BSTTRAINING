@@ -23,6 +23,14 @@ Public Class Day
     End Property
 
     Private _dayTitle As String = ""
+    Private _canEdit As Boolean
+
+    ''' <summary>Se pueden editar los ejercicios: día de entrenamiento todavía sin hacer.</summary>
+    Public ReadOnly Property CanEditExercises As Boolean
+        Get
+            Return _canEdit
+        End Get
+    End Property
     Private _dayDateParam As String = ""
 
     ''' <summary>Título y fecha del día para los botones de mover y suspender (day-actions.js).</summary>
@@ -80,6 +88,7 @@ Public Class Day
         litParticipantOptions.Text = BuildParticipantOptions(day.Participants)
 
         _dayTitle = day.Title
+        _canEdit = Not day.IsRestDay AndAlso Not day.IsCompleted
         _dayDateParam = day.TrainingDateParam
         ' Suspendido: no se puede empezar hasta reactivarlo.
         pnlStart.Visible = Not day.IsRestDay AndAlso day.Blocks.Count > 0 AndAlso Not (day.IsSuspended AndAlso Not day.IsCompleted)
@@ -173,6 +182,54 @@ Public Class Day
         Dim metaJson = JsonConvert.SerializeObject(meta, Formatting.None).Replace("</", "<\/")
         Return "window.WORKOUT_DATA = " & dataJson & ";" & vbCrLf &
                "window.WORKOUT_META = " & metaJson & ";"
+    End Function
+
+    ' ---- Editar ejercicios (Scripts/day-edit.js). Todos devuelven { ok, message }.
+
+    <WebMethod(EnableSession:=False)>
+    <ScriptMethod(ResponseFormat:=ResponseFormat.Json)>
+    Public Shared Function UpdateExercise(trainingExerciseId As Integer, sets As Integer, amount As Integer, restSeconds As Integer) As Object
+        Return Result(TrainingService.UpdateExercise(CurrentUser.RequireId(), trainingExerciseId, sets, amount, restSeconds))
+    End Function
+
+    <WebMethod(EnableSession:=False)>
+    <ScriptMethod(ResponseFormat:=ResponseFormat.Json)>
+    Public Shared Function RemoveExercise(trainingExerciseId As Integer) As Object
+        Return Result(TrainingService.RemoveExercise(CurrentUser.RequireId(), trainingExerciseId))
+    End Function
+
+    <WebMethod(EnableSession:=False)>
+    <ScriptMethod(ResponseFormat:=ResponseFormat.Json)>
+    Public Shared Function MoveExercise(trainingExerciseId As Integer, direction As Integer) As Object
+        Return Result(TrainingService.MoveExercise(CurrentUser.RequireId(), trainingExerciseId, direction))
+    End Function
+
+    <WebMethod(EnableSession:=False)>
+    <ScriptMethod(ResponseFormat:=ResponseFormat.Json)>
+    Public Shared Function GetAdditions(blockId As Integer) As Object
+        Dim items = TrainingService.GetBlockAdditions(CurrentUser.RequireId(), blockId)
+        If items Is Nothing Then Return New With {.ok = False, .message = "No se puede editar este entrenamiento.", .items = New List(Of Object)()}
+        Return New With {
+            .ok = True,
+            .message = "",
+            .items = items.Select(Function(e) New With {
+                .id = e.ExerciseId,
+                .name = e.Name,
+                .focus = e.FocusArea,
+                .equipment = If(String.IsNullOrWhiteSpace(e.EquipmentText), "Peso corporal", e.EquipmentText),
+                .metric = If(String.Equals(e.MetricType, "time", StringComparison.OrdinalIgnoreCase), "Por tiempo", "Por repeticiones")
+            }).ToList()
+        }
+    End Function
+
+    <WebMethod(EnableSession:=False)>
+    <ScriptMethod(ResponseFormat:=ResponseFormat.Json)>
+    Public Shared Function AddExercise(blockId As Integer, exerciseId As Integer) As Object
+        Return Result(TrainingService.AddExercise(CurrentUser.RequireId(), blockId, exerciseId))
+    End Function
+
+    Private Shared Function Result(problem As String) As Object
+        Return New With {.ok = String.IsNullOrEmpty(problem), .message = If(problem, "")}
     End Function
 
     ''' <summary>Mueve el entrenamiento a otra fecha (yyyy-MM-dd). Devuelve { ok, message }.</summary>

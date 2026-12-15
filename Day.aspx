@@ -116,6 +116,15 @@
                                                     <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h11l-3-3M17 17H6l3 3"></path></svg>
                                                     Cambiar
                                                 </button>
+                                                <asp:PlaceHolder runat="server" Visible='<%# CanEditExercises %>'>
+                                                    <button type="button" class="ex-swap ex-edit" data-edit-ex="<%# Eval("TrainingExerciseId") %>" data-ex-name="<%#: Eval("Name") %>"
+                                                            data-ex-timed='<%# If(CBool(Eval("IsTimed")), "1", "0") %>' data-ex-sets="<%# Eval("Sets") %>"
+                                                            data-ex-amount="<%# If(CBool(Eval("IsTimed")), Eval("Seconds"), Eval("Reps")) %>" data-ex-rest="<%# Eval("RestSeconds") %>"
+                                                            title="Cambiar series, repeticiones, descanso u orden, o quitarlo">
+                                                        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-4-4L4 16v4z"></path><path d="m13.5 6.5 4 4"></path></svg>
+                                                        Editar
+                                                    </button>
+                                                </asp:PlaceHolder>
                                             </div>
                                             <p><%#: Eval("Instructions") %></p>
 
@@ -135,6 +144,12 @@
                                 </ItemTemplate>
                             </asp:Repeater>
                         </div>
+                        <asp:PlaceHolder runat="server" Visible='<%# CanEditExercises %>'>
+                            <button type="button" class="block-add" data-add-block="<%# Eval("BlockId") %>" data-block-title="<%#: Eval("Title") %>">
+                                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+                                Añadir ejercicio
+                            </button>
+                        </asp:PlaceHolder>
                     </section>
                 </ItemTemplate>
             </asp:Repeater>
@@ -167,6 +182,7 @@
     </script>
     <script src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/day-swap.js") %>"></script>
     <script src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/day-actions.js") %>"></script>
+    <script src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/day-edit.js") %>"></script>
     <script src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/media-viewer.js") %>"></script>
     <script src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/voice-coach.js") %>"></script>
     <script src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/workout-player.js") %>"></script>

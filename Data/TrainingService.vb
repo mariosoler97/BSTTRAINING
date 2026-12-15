@@ -380,6 +380,186 @@ Public NotInheritable Class TrainingService
         Return ""
     End Function
 
+    ' ---------------------------------------------------------------- Editar los ejercicios de un día
+
+    Public Const MaxEditSets As Integer = 10
+    Public Const MaxEditReps As Integer = 200
+    Public Const MinEditSeconds As Integer = 5
+    Public Const MaxEditSeconds As Integer = 900
+    Public Const MaxEditRest As Integer = 600
+
+    Private Class ExerciseContext
+        Public BlockId As Integer
+        Public DayId As Integer
+        Public IsTimed As Boolean
+    End Class
+
+    ''' <summary>Bloque y día del ejercicio si es del usuario y el día se puede editar; si no, el mensaje de error.</summary>
+    Private Shared Function GetEditableExercise(userId As Integer, trainingExerciseId As Integer, ByRef problem As String) As ExerciseContext
+        Dim table = Db.Query(
+            "SELECT te.BlockId, b.TrainingDayId, te.MetricType, " &
+            "(SELECT COUNT(*) FROM dbo.WorkoutSessions s WHERE s.TrainingDayId = b.TrainingDayId AND s.Status = N'Completed') AS Completed " &
+            "FROM dbo.TrainingExercises te " &
+            "INNER JOIN dbo.TrainingBlocks b ON b.BlockId = te.BlockId " &
+            "INNER JOIN dbo.TrainingDays d ON d.TrainingDayId = b.TrainingDayId " &
+            "INNER JOIN dbo.Trainings t ON t.TrainingId = d.TrainingId " &
+            "WHERE te.TrainingExerciseId = @Id AND t.UserId = @UserId",
+            Db.Param("@Id", trainingExerciseId), Db.Param("@UserId", userId))
+        If table.Rows.Count = 0 Then
+            problem = "No se ha encontrado ese ejercicio."
+            Return Nothing
+        End If
+        Dim row = table.Rows(0)
+        If Db.IntValue(row, "Completed") > 0 Then
+            problem = "Este entrenamiento ya está hecho y forma parte de tu historial: no se puede editar."
+            Return Nothing
+        End If
+        problem = ""
+        Return New ExerciseContext With {
+            .BlockId = Db.IntValue(row, "BlockId"),
+            .DayId = Db.IntValue(row, "TrainingDayId"),
+            .IsTimed = String.Equals(Db.StringValue(row, "MetricType"), "time", StringComparison.OrdinalIgnoreCase)
+        }
+    End Function
+
+    ''' <summary>Cambia series, repeticiones o segundos y descanso de un ejercicio. Devuelve el error o "".</summary>
+    Public Shared Function UpdateExercise(userId As Integer, trainingExerciseId As Integer, sets As Integer, amount As Integer, restSeconds As Integer) As String
+        Dim problem As String = ""
+        Dim context = GetEditableExercise(userId, trainingExerciseId, problem)
+        If context Is Nothing Then Return problem
+        If sets < 1 OrElse sets > MaxEditSets Then Return "Las series van de 1 a " & MaxEditSets.ToString(CultureInfo.InvariantCulture) & "."
+        If context.IsTimed Then
+            If amount < MinEditSeconds OrElse amount > MaxEditSeconds Then Return "El tiempo va de " & MinEditSeconds.ToString(CultureInfo.InvariantCulture) & " a " & MaxEditSeconds.ToString(CultureInfo.InvariantCulture) & " segundos."
+        ElseIf amount < 1 OrElse amount > MaxEditReps Then
+            Return "Las repeticiones van de 1 a " & MaxEditReps.ToString(CultureInfo.InvariantCulture) & "."
+        End If
+        If restSeconds < 0 OrElse restSeconds > MaxEditRest Then Return "El descanso va de 0 a " & MaxEditRest.ToString(CultureInfo.InvariantCulture) & " segundos."
+
+        Db.Execute(
+            "UPDATE dbo.TrainingExercises SET Sets = @Sets, Reps = @Reps, Seconds = @Seconds, RestSeconds = @Rest WHERE TrainingExerciseId = @Id",
+            Db.Param("@Sets", sets),
+            Db.Param("@Reps", If(context.IsTimed, CType(Nothing, Integer?), amount)),
+            Db.Param("@Seconds", If(context.IsTimed, amount, CType(Nothing, Integer?))),
+            Db.Param("@Rest", restSeconds),
+            Db.Param("@Id", trainingExerciseId))
+        RefreshDayTotals(userId, context.DayId)
+        Return ""
+    End Function
+
+    ''' <summary>Quita un ejercicio del día (no el último de su bloque). Devuelve el error o "".</summary>
+    Public Shared Function RemoveExercise(userId As Integer, trainingExerciseId As Integer) As String
+        Dim problem As String = ""
+        Dim context = GetEditableExercise(userId, trainingExerciseId, problem)
+        If context Is Nothing Then Return problem
+        Dim count = Db.Scalar(Of Integer)("SELECT COUNT(*) FROM dbo.TrainingExercises WHERE BlockId = @BlockId", Db.Param("@BlockId", context.BlockId))
+        If count <= 1 Then Return "Es el único ejercicio del bloque: cámbialo por otro en lugar de quitarlo."
+        Db.Execute(
+            "SET XACT_ABORT ON; BEGIN TRAN; " &
+            "DELETE FROM dbo.TrainingExercises WHERE TrainingExerciseId = @Id; " &
+            "WITH o AS (SELECT ExerciseOrder, ROW_NUMBER() OVER (ORDER BY ExerciseOrder, TrainingExerciseId) AS n FROM dbo.TrainingExercises WHERE BlockId = @BlockId) " &
+            "UPDATE o SET ExerciseOrder = n; " &
+            "COMMIT;",
+            Db.Param("@Id", trainingExerciseId),
+            Db.Param("@BlockId", context.BlockId))
+        RefreshDayTotals(userId, context.DayId)
+        Return ""
+    End Function
+
+    ''' <summary>Sube (-1) o baja (+1) un ejercicio dentro de su bloque. Devuelve el error o "".</summary>
+    Public Shared Function MoveExercise(userId As Integer, trainingExerciseId As Integer, direction As Integer) As String
+        Dim problem As String = ""
+        Dim context = GetEditableExercise(userId, trainingExerciseId, problem)
+        If context Is Nothing Then Return problem
+        If direction <> -1 AndAlso direction <> 1 Then Return "Dirección no válida."
+        ' Se renumera primero (1..n) y se intercambia con el vecino; si ya está en el extremo, no cambia nada.
+        Db.Execute(
+            "SET XACT_ABORT ON; BEGIN TRAN; " &
+            "WITH o AS (SELECT ExerciseOrder, ROW_NUMBER() OVER (ORDER BY ExerciseOrder, TrainingExerciseId) AS n FROM dbo.TrainingExercises WHERE BlockId = @BlockId) " &
+            "UPDATE o SET ExerciseOrder = n; " &
+            "DECLARE @Current INT = (SELECT ExerciseOrder FROM dbo.TrainingExercises WHERE TrainingExerciseId = @Id); " &
+            "DECLARE @Target INT = @Current + @Direction; " &
+            "IF EXISTS (SELECT 1 FROM dbo.TrainingExercises WHERE BlockId = @BlockId AND ExerciseOrder = @Target) " &
+            "BEGIN " &
+            "  UPDATE dbo.TrainingExercises SET ExerciseOrder = @Current WHERE BlockId = @BlockId AND ExerciseOrder = @Target; " &
+            "  UPDATE dbo.TrainingExercises SET ExerciseOrder = @Target WHERE TrainingExerciseId = @Id; " &
+            "END; " &
+            "COMMIT;",
+            Db.Param("@Id", trainingExerciseId),
+            Db.Param("@BlockId", context.BlockId),
+            Db.Param("@Direction", direction))
+        Return ""
+    End Function
+
+    ''' <summary>
+    ''' Ejercicios que se pueden añadir a un bloque: misma categoría, material de esa semana, activos y que no
+    ''' estén ya en el día. Nothing si el bloque no es del usuario o el día no se puede editar.
+    ''' </summary>
+    Public Shared Function GetBlockAdditions(userId As Integer, blockId As Integer) As List(Of ExerciseCatalogItem)
+        Dim info = Db.Query(
+            "SELECT b.BlockType, b.TrainingDayId, t.EquipmentMask, " &
+            "(SELECT COUNT(*) FROM dbo.WorkoutSessions s WHERE s.TrainingDayId = b.TrainingDayId AND s.Status = N'Completed') AS Completed " &
+            "FROM dbo.TrainingBlocks b " &
+            "INNER JOIN dbo.TrainingDays d ON d.TrainingDayId = b.TrainingDayId " &
+            "INNER JOIN dbo.Trainings t ON t.TrainingId = d.TrainingId " &
+            "WHERE b.BlockId = @BlockId AND t.UserId = @UserId",
+            Db.Param("@BlockId", blockId), Db.Param("@UserId", userId))
+        If info.Rows.Count = 0 OrElse Db.IntValue(info.Rows(0), "Completed") > 0 Then Return Nothing
+        Dim row = info.Rows(0)
+        Dim category = Db.StringValue(row, "BlockType")
+        Dim inDay = Db.Query(
+            "SELECT DISTINCT te.ExerciseId FROM dbo.TrainingExercises te INNER JOIN dbo.TrainingBlocks b ON b.BlockId = te.BlockId " &
+            "WHERE b.TrainingDayId = @DayId AND te.ExerciseId IS NOT NULL",
+            Db.Param("@DayId", Db.IntValue(row, "TrainingDayId")))
+        Dim used As New HashSet(Of Integer)
+        For Each r As DataRow In inDay.Rows
+            used.Add(Db.IntValue(r, "ExerciseId"))
+        Next
+        Return GetExercisesForEquipment(Db.IntValue(row, "EquipmentMask")) _
+            .Where(Function(e) String.Equals(e.Category, category, StringComparison.OrdinalIgnoreCase) AndAlso Not used.Contains(e.ExerciseId)) _
+            .OrderBy(Function(e) e.Name) _
+            .ToList()
+    End Function
+
+    ''' <summary>Añade al final del bloque un ejercicio del catálogo (de los permitidos). Devuelve el error o "".</summary>
+    Public Shared Function AddExercise(userId As Integer, blockId As Integer, exerciseId As Integer) As String
+        Dim additions = GetBlockAdditions(userId, blockId)
+        If additions Is Nothing Then Return "No se puede editar este entrenamiento."
+        Dim exercise = additions.FirstOrDefault(Function(e) e.ExerciseId = exerciseId)
+        If exercise Is Nothing Then Return "Ese ejercicio no se puede añadir a este bloque."
+        Dim isTime = String.Equals(exercise.MetricType, "time", StringComparison.OrdinalIgnoreCase)
+
+        ' Series y descanso como los del resto del bloque; repeticiones o segundos, los del catálogo.
+        Db.Execute(
+            "INSERT INTO dbo.TrainingExercises (BlockId, ExerciseOrder, ExerciseId, Name, MetricType, Sets, Reps, Seconds, RestSeconds, Instructions, EquipmentText) " &
+            "SELECT @BlockId, ISNULL(MAX(ExerciseOrder), 0) + 1, @ExerciseId, @Name, @MetricType, ISNULL(MAX(Sets), 3), @Reps, @Seconds, ISNULL(MAX(RestSeconds), 30), @Instructions, @EquipmentText " &
+            "FROM dbo.TrainingExercises WHERE BlockId = @BlockId",
+            Db.Param("@BlockId", blockId),
+            Db.Param("@ExerciseId", exercise.ExerciseId),
+            Db.Param("@Name", exercise.Name),
+            Db.Param("@MetricType", If(isTime, "time", "reps")),
+            Db.Param("@Reps", If(isTime, CType(Nothing, Integer?), If(exercise.DefaultReps, 10))),
+            Db.Param("@Seconds", If(isTime, If(exercise.DefaultSeconds, 30), CType(Nothing, Integer?))),
+            Db.Param("@Instructions", If(exercise.Instructions, "")),
+            Db.Param("@EquipmentText", If(exercise.EquipmentText, "")))
+        Dim dayId = Db.Scalar(Of Integer)("SELECT TrainingDayId FROM dbo.TrainingBlocks WHERE BlockId = @BlockId", Db.Param("@BlockId", blockId))
+        RefreshDayTotals(userId, dayId)
+        Return ""
+    End Function
+
+    ''' <summary>Tras editar: rondas (solo bloques por rondas) y descanso de cada bloque (los mayores de sus ejercicios) y minutos estimados del día.</summary>
+    Private Shared Sub RefreshDayTotals(userId As Integer, dayId As Integer)
+        Db.Execute(
+            "UPDATE b SET Rounds = CASE WHEN b.BlockType IN (N'Fuerza', N'Calentamiento') THEN b.Rounds ELSE x.MaxSets END, RestSeconds = x.MaxRest FROM dbo.TrainingBlocks b " &
+            "INNER JOIN (SELECT BlockId, MAX(Sets) AS MaxSets, MAX(RestSeconds) AS MaxRest FROM dbo.TrainingExercises GROUP BY BlockId) x ON x.BlockId = b.BlockId " &
+            "WHERE b.TrainingDayId = @DayId",
+            Db.Param("@DayId", dayId))
+        Dim day = GetTrainingDay(userId, dayId)
+        If day Is Nothing Then Return
+        Db.Execute("UPDATE dbo.TrainingDays SET EstimatedMinutes = @Minutes WHERE TrainingDayId = @DayId",
+                   Db.Param("@Minutes", WorkoutGenerator.EstimateMinutes(day.Blocks)),
+                   Db.Param("@DayId", dayId))
+    End Sub
+
     ''' <summary>Datos del día (sin bloques) solo si pertenece al usuario.</summary>
     Private Shared Function GetDayHeader(userId As Integer, dayId As Integer) As TrainingDay
         Dim table = Db.Query(DaySelectSql & "WHERE d.TrainingDayId = @DayId AND t.UserId = @UserId",

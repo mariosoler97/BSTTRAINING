@@ -146,6 +146,7 @@
     <Content Include="Scripts\voice-coach.js" />
     <Content Include="Scripts\day-swap.js" />
     <Content Include="Scripts\day-actions.js" />
+    <Content Include="Scripts\day-edit.js" />
     <Content Include="Scripts\guest-setup.js" />
     <Content Include="Scripts\remote-link.js" />
     <Content Include="Scripts\remote-control.js" />

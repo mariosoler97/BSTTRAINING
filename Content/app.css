@@ -7656,3 +7656,74 @@ html.is-projector .remote-login-card {
     justify-content: flex-end;
     gap: 8px;
 }
+
+/* ------------------------------------- Editar los ejercicios de un día (0.44.0) */
+.ex-edit-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 14px;
+}
+
+.ex-edit-field {
+    display: block;
+    margin: 0;
+}
+
+.ex-edit-error {
+    min-height: 1.2em;
+    margin: 8px 0 4px;
+    color: var(--ink-red);
+    font-size: .85rem;
+    font-weight: 600;
+}
+
+.ex-edit-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 18px;
+}
+
+.day-move-chip.is-danger {
+    border-color: color-mix(in srgb, var(--red) 45%, transparent);
+    color: var(--ink-red);
+}
+
+.day-move-chip.is-danger:hover {
+    border-color: var(--red);
+    color: var(--ink-red);
+}
+
+.ex-add-dialog .ex-add-list {
+    max-height: min(52vh, 420px);
+    margin: 10px 0 16px;
+    overflow-y: auto;
+}
+
+.block-add {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 4px 0 0;
+    padding: 8px 12px;
+    border: 1px dashed var(--border-strong);
+    border-radius: 10px;
+    color: var(--muted);
+    background: transparent;
+    font-size: .84rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.block-add:hover,
+.block-add:focus-visible {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+@media (max-width: 520px) {
+    .ex-edit-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+}

@@ -70,6 +70,10 @@ Public NotInheritable Class ReleaseNotes
 
     Private Shared Function Build() As List(Of ReleaseNote)
         Return New List(Of ReleaseNote) From {
+            Note("0.44.0-beta", 2026, 12, 15, "Ajusta tus ejercicios",
+                 "En el detalle de un entrenamiento, «Editar» te deja cambiar las series, repeticiones o segundos y el descanso de cada ejercicio.",
+                 "También puedes cambiar el orden, quitar un ejercicio o añadir otro a cualquier bloque.",
+                 "El tiempo estimado y el temporizador se actualizan solos."),
             Note("0.43.0-beta", 2026, 12, 15, "Mueve o suspende entrenamientos",
                  "¿No puedes entrenar ese día? Pulsa «Mover» en tu semana y elige otro día. Si era de descanso, se intercambian.",
                  "En el calendario puedes arrastrar el entrenamiento a otro día (en el móvil: «Mover», tocas el entrenamiento y luego el día).",
