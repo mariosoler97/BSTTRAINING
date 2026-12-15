@@ -8122,3 +8122,8 @@ html.is-projector .wp-gear svg {
     width: 2.6vh;
     height: 2.6vh;
 }
+
+/* «Siguiente» con repeticiones o duración (0.53.0) */
+.wp-next .wp-next-amount {
+    color: var(--accent);
+}

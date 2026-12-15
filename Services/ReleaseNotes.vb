@@ -70,6 +70,8 @@ Public NotInheritable Class ReleaseNotes
 
     Private Shared Function Build() As List(Of ReleaseNote)
         Return New List(Of ReleaseNote) From {
+            Note("0.53.0-beta", 2026, 12, 15, "Qué viene después",
+                 "Durante el entrenamiento, el siguiente ejercicio muestra también sus repeticiones o su duración."),
             Note("0.52.0-beta", 2026, 12, 15, "Descansos más cortos",
                  "Los descansos de los entrenamientos ya no pasan de 1 minuto, también en los planes que ya tenías."),
             Note("0.51.0-beta", 2026, 12, 15, "El material de cada bloque",
