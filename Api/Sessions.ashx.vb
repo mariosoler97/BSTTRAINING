@@ -3,9 +3,10 @@ Imports System.Web
 Imports System.Web.Script.Serialization
 
 ''' <summary>
-''' API de solo lectura: entrenamientos completados y sesiones de surf del usuario, con título, duración y
-''' calorías aproximadas. GET /Api/Sessions.ashx
-'''   Cabeceras: X-User-Email (o ?email=) y Authorization: Bearer &lt;token&gt; (o X-Api-Token).
+''' API de solo lectura (de momento solo para administradores): entrenamientos completados y sesiones de surf
+''' de un usuario, con título, duración y calorías aproximadas. GET /Api/Sessions.ashx
+'''   Cabeceras: Authorization: Bearer &lt;token del admin&gt; (o X-Api-Token) y X-User-Email (o ?email=)
+'''   con el correo del usuario que se consulta.
 '''   El token nunca va en la URL (quedaría en registros e historiales).
 '''   Opcional: ?from=yyyy-MM-dd&amp;to=yyyy-MM-dd (por defecto, los últimos 90 días; máximo 366) y
 '''   ?type=all|workout|surf.
@@ -56,18 +57,28 @@ Public Class SessionsApi
         Dim authorization = If(request.Headers("Authorization"), "")
         If authorization.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase) Then token = authorization.Substring(7).Trim()
 
-        If String.IsNullOrWhiteSpace(email) OrElse String.IsNullOrWhiteSpace(token) Then
-            Fail(context, 401, "missing_credentials", "Faltan el correo (X-User-Email) o el token (Authorization: Bearer <token>).")
+        If String.IsNullOrWhiteSpace(token) Then
+            Fail(context, 401, "missing_token", "Falta el token (Authorization: Bearer <token>).")
             Return
         End If
 
-        Dim userId = ApiTokenService.Validate(email, token)
-        If userId = 0 Then
+        Dim adminId = ApiTokenService.ValidateAdmin(token)
+        If adminId = 0 Then
             ApiTokenService.RegisterFailure(ip)
-            Fail(context, 401, "invalid_credentials", "Correo o token no válidos.")
+            Fail(context, 401, "invalid_token", "Token no válido.")
             Return
         End If
         ApiTokenService.ClearFailures(ip)
+
+        If String.IsNullOrWhiteSpace(email) Then
+            Fail(context, 400, "missing_email", "Falta el correo del usuario (X-User-Email).")
+            Return
+        End If
+        Dim userId = ApiTokenService.FindUserId(email)
+        If userId = 0 Then
+            Fail(context, 404, "user_not_found", "No hay ningún usuario con ese correo.")
+            Return
+        End If
 
         ' Fechas (incluidas las dos).
         Dim toDate = Date.Today
@@ -118,8 +129,10 @@ Public Class SessionsApi
         End If
         items = items.OrderByDescending(Function(i) CStr(i("date"))).ThenByDescending(Function(i) If(i.ContainsKey("completedAt"), CStr(i("completedAt")), "")).ToList()
 
+        Dim target = UserService.GetById(userId)
         Dim payload As New Dictionary(Of String, Object) From {
             {"email", UserService.NormalizeEmail(email)},
+            {"name", If(target IsNot Nothing, If(target.DisplayName, ""), "")},
             {"from", fromDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)},
             {"to", toDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)},
             {"caloriesNote", "Calorías aproximadas (MET × peso × horas). Sin peso en el perfil se usan 70 kg."},

@@ -11,6 +11,15 @@ Mientras la aplicación esté en beta, las versiones son `0.MENOR.PARCHE-beta`:
 
 > Nota: las versiones 0.1.0 a 0.7.0 se numeraron después, al reconstruir el historial; las fechas salen de los archivos. Los commits `a302303` y `68d6af6` se registraron como "0.1.0-beta" y "0.2.0-beta" antes de renumerar: corresponden a **0.8.0-beta** y **0.9.0-beta**.
 
+## [0.49.0-beta] - 2026-12-15
+
+### Cambiado
+- **La API pasa a ser solo para administradores** (de momento). El token ya no está en el perfil: cada admin lo genera en **Administración → API** (`AdminApi.aspx`).
+  - Con el token de un admin se consulta cualquier usuario indicando su correo (`X-User-Email`); la respuesta incluye también su nombre. Correo inexistente → 404.
+  - Si un admin deja de serlo, su token se revoca; si se desactiva, deja de valer.
+  - Se quita la novedad de la 0.48 para los usuarios (ya no les afecta).
+- Sin cambios en la base de datos.
+
 ## [0.48.0-beta] - 2026-12-15
 
 ### Añadido

@@ -70,9 +70,6 @@ Public NotInheritable Class ReleaseNotes
 
     Private Shared Function Build() As List(Of ReleaseNote)
         Return New List(Of ReleaseNote) From {
-            Note("0.48.0-beta", 2026, 12, 15, "Tus datos desde otras aplicaciones",
-                 "En tu perfil, «Acceso a la API» te da un token personal para consultar tus entrenamientos y sesiones de surf desde otra aplicación.",
-                 "Solo se ven tus datos (título, duración y calorías) y puedes revocar el token cuando quieras."),
             Note("0.47.0-beta", 2026, 12, 15, "Apunta tus sesiones de surf",
                  "En el calendario hay un apartado nuevo, «Surf», para apuntar cada sesión: fecha, duración, intensidad y spot.",
                  "Verás cuánto tiempo pasas en el agua cada mes y las calorías aproximadas que quemas surfeando."),
