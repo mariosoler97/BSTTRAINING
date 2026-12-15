@@ -67,7 +67,7 @@ Public Class WeekAdaptation
         Dim previous = AppDates.GetMondayOfWeek(weekStart).AddDays(-7)
         Dim table = Db.Query(
             "SELECT " &
-            "  (SELECT COUNT(*) FROM dbo.TrainingDays d WHERE d.TrainingId = t.TrainingId AND d.IsRestDay = 0) AS PlannedDays, " &
+            "  (SELECT COUNT(*) FROM dbo.TrainingDays d WHERE d.TrainingId = t.TrainingId AND d.IsRestDay = 0 AND d.IsSuspended = 0) AS PlannedDays, " &
             "  (SELECT COUNT(DISTINCT s.TrainingDayId) FROM dbo.WorkoutSessions s INNER JOIN dbo.TrainingDays d ON d.TrainingDayId = s.TrainingDayId " &
             "     WHERE d.TrainingId = t.TrainingId AND s.Status = N'Completed') AS CompletedDays, " &
             "  (SELECT AVG(CAST(s.Effort AS FLOAT)) FROM dbo.WorkoutSessions s INNER JOIN dbo.TrainingDays d ON d.TrainingDayId = s.TrainingDayId " &

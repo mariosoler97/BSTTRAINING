@@ -22,6 +22,9 @@ Partial Public Class Day
     Protected WithEvents litParticipantOptions As Global.System.Web.UI.WebControls.Literal
     Protected WithEvents pnlBoxingPill As Global.System.Web.UI.WebControls.Panel
     Protected WithEvents pnlStart As Global.System.Web.UI.WebControls.Panel
+    Protected WithEvents phReschedule As Global.System.Web.UI.WebControls.PlaceHolder
+    Protected WithEvents phSuspend As Global.System.Web.UI.WebControls.PlaceHolder
+    Protected WithEvents pnlSuspended As Global.System.Web.UI.WebControls.Panel
     Protected WithEvents pnlCompleted As Global.System.Web.UI.WebControls.Panel
     Protected WithEvents litCompletedText As Global.System.Web.UI.WebControls.Literal
     Protected WithEvents pnlRest As Global.System.Web.UI.WebControls.Panel

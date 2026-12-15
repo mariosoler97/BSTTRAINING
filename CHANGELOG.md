@@ -11,6 +11,15 @@ Mientras la aplicación esté en beta, las versiones son `0.MENOR.PARCHE-beta`:
 
 > Nota: las versiones 0.1.0 a 0.7.0 se numeraron después, al reconstruir el historial; las fechas salen de los archivos. Los commits `a302303` y `68d6af6` se registraron como "0.1.0-beta" y "0.2.0-beta" antes de renumerar: corresponden a **0.8.0-beta** y **0.9.0-beta**.
 
+## [0.43.0-beta] - 2026-12-15
+
+### Añadido
+- **Mover un entrenamiento a otro día**: en la semana («Mover» bajo cada entrenamiento) y en el detalle del día («Mover a otro día») se elige la nueva fecha (con atajos: un día antes, uno o dos días después, una semana después). Si ese día era de descanso de la misma semana, se intercambian.
+  - **Desde el calendario**: en el ordenador se arrastra el entrenamiento a otra casilla; en el móvil (o en cualquier pantalla), «Mover» → tocar el entrenamiento → tocar el día nuevo.
+  - Solo se mueven entrenamientos sin hacer (los completados son historial), y hasta dos meses antes o después de hoy.
+- **Suspender un entrenamiento**: sigue en la semana y en el calendario marcado como **Suspendido** (tachado), no cuenta como pendiente ni para el progreso de la semana, ni para el ajuste automático de la semana siguiente. No se puede empezar hasta **reactivarlo** (en la semana o en el día).
+- **Base de datos**: nueva columna `TrainingDays.IsSuspended`. La aplicación la crea sola al arrancar; en producción, aplicar **`Database/Scripts/013_suspender_entrenamientos.sql`** (o el `FORJA_completo.sql` regenerado).
+
 ## [0.42.0-beta] - 2026-12-15
 
 ### Añadido

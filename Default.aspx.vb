@@ -92,7 +92,7 @@ Public Class _Default
     End Sub
 
     Private Function FindContinueDay(plan As Training) As TrainingDay
-        Dim pending = plan.Days.Where(Function(d) Not d.IsRestDay AndAlso Not d.IsCompleted).ToList()
+        Dim pending = plan.Days.Where(Function(d) Not d.IsRestDay AndAlso Not d.IsSuspended AndAlso Not d.IsCompleted).ToList()
         If pending.Count = 0 Then
             Return plan.Days.FirstOrDefault(Function(d) Not d.IsRestDay)
         End If

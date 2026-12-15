@@ -22,6 +22,22 @@ Public Class Day
         End Get
     End Property
 
+    Private _dayTitle As String = ""
+    Private _dayDateParam As String = ""
+
+    ''' <summary>Título y fecha del día para los botones de mover y suspender (day-actions.js).</summary>
+    Public ReadOnly Property DayTitle As String
+        Get
+            Return _dayTitle
+        End Get
+    End Property
+
+    Public ReadOnly Property DayDateParam As String
+        Get
+            Return _dayDateParam
+        End Get
+    End Property
+
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As EventArgs) Handles Me.Load
         If IsPostBack Then Return
 
@@ -63,7 +79,13 @@ Public Class Day
         pnlBoxingPill.Visible = day.IncludeBoxing
         litParticipantOptions.Text = BuildParticipantOptions(day.Participants)
 
-        pnlStart.Visible = Not day.IsRestDay AndAlso day.Blocks.Count > 0
+        _dayTitle = day.Title
+        _dayDateParam = day.TrainingDateParam
+        ' Suspendido: no se puede empezar hasta reactivarlo.
+        pnlStart.Visible = Not day.IsRestDay AndAlso day.Blocks.Count > 0 AndAlso Not (day.IsSuspended AndAlso Not day.IsCompleted)
+        phReschedule.Visible = day.CanReschedule
+        phSuspend.Visible = Not day.IsSuspended
+        pnlSuspended.Visible = day.IsSuspended AndAlso Not day.IsCompleted
         pnlRest.Visible = day.IsRestDay
         pnlBlocks.Visible = day.Blocks.Count > 0
         litRestText.Text = HttpUtility.HtmlEncode(day.Focus)
@@ -151,6 +173,26 @@ Public Class Day
         Dim metaJson = JsonConvert.SerializeObject(meta, Formatting.None).Replace("</", "<\/")
         Return "window.WORKOUT_DATA = " & dataJson & ";" & vbCrLf &
                "window.WORKOUT_META = " & metaJson & ";"
+    End Function
+
+    ''' <summary>Mueve el entrenamiento a otra fecha (yyyy-MM-dd). Devuelve { ok, message }.</summary>
+    <WebMethod(EnableSession:=False)>
+    <ScriptMethod(ResponseFormat:=ResponseFormat.Json)>
+    Public Shared Function MoveDay(dayId As Integer, newDate As String) As Object
+        Dim parsed As Date
+        If Not Date.TryParseExact(newDate, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, parsed) Then
+            Return New With {.ok = False, .message = "Elige una fecha válida."}
+        End If
+        Dim problem = TrainingService.MoveDay(CurrentUser.RequireId(), dayId, parsed)
+        Return New With {.ok = problem.Length = 0, .message = problem}
+    End Function
+
+    ''' <summary>Suspende (true) o reactiva (false) el entrenamiento. Devuelve { ok, message }.</summary>
+    <WebMethod(EnableSession:=False)>
+    <ScriptMethod(ResponseFormat:=ResponseFormat.Json)>
+    Public Shared Function SetSuspended(dayId As Integer, suspended As Boolean) As Object
+        Dim problem = TrainingService.SetDaySuspended(CurrentUser.RequireId(), dayId, suspended)
+        Return New With {.ok = problem.Length = 0, .message = problem}
     End Function
 
     <WebMethod(EnableSession:=False)>

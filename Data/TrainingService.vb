@@ -7,7 +7,7 @@ Imports System.Linq
 Public NotInheritable Class TrainingService
 
     Private Const DaySelectSql As String =
-        "SELECT d.TrainingDayId, d.TrainingId, d.DayIndex, d.TrainingDate, d.Title, d.Focus, d.IsRestDay, d.EstimatedMinutes, d.Participants, d.ClubWorkoutId, " &
+        "SELECT d.TrainingDayId, d.TrainingId, d.DayIndex, d.TrainingDate, d.Title, d.Focus, d.IsRestDay, d.IsSuspended, d.EstimatedMinutes, d.Participants, d.ClubWorkoutId, " &
         "t.WeekStart, t.EquipmentText, t.IncludeBoxing, " &
         "(SELECT COUNT(*) FROM dbo.TrainingBlocks b WHERE b.TrainingDayId = d.TrainingDayId) AS BlockCount, " &
         "(SELECT COUNT(*) FROM dbo.TrainingBlocks b INNER JOIN dbo.TrainingExercises e ON e.BlockId = b.BlockId WHERE b.TrainingDayId = d.TrainingDayId) AS ExerciseCount, " &
@@ -111,7 +111,7 @@ Public NotInheritable Class TrainingService
 
     Public Shared Function GetTrainingDaysBetween(userId As Integer, fromDate As Date, toDate As Date) As List(Of TrainingDay)
         Dim table = Db.Query(
-            "SELECT d.TrainingDayId, d.TrainingId, d.DayIndex, d.TrainingDate, d.Title, d.Focus, d.IsRestDay, d.EstimatedMinutes, d.Participants, d.ClubWorkoutId, " &
+            "SELECT d.TrainingDayId, d.TrainingId, d.DayIndex, d.TrainingDate, d.Title, d.Focus, d.IsRestDay, d.IsSuspended, d.EstimatedMinutes, d.Participants, d.ClubWorkoutId, " &
             "t.WeekStart, t.EquipmentText, t.IncludeBoxing, " &
             "(SELECT COUNT(*) FROM dbo.WorkoutSessions s WHERE s.TrainingDayId = d.TrainingDayId AND s.Status = N'Completed') AS CompletedSessionCount " &
             "FROM dbo.TrainingDays d INNER JOIN dbo.Trainings t ON t.TrainingId = d.TrainingId " &
@@ -328,6 +328,65 @@ Public NotInheritable Class TrainingService
             Db.Param("@EquipmentText", If(replacement.EquipmentText, "")),
             Db.Param("@Id", trainingExerciseId))
     End Sub
+
+    ''' <summary>Margen para mover un entrenamiento: hasta 60 días antes o después de hoy.</summary>
+    Public Const MoveRangeDays As Integer = 60
+
+    ''' <summary>
+    ''' Mueve un entrenamiento del usuario (sin hacer) a otra fecha. Si esa fecha es un día de descanso de la
+    ''' misma semana, se intercambian (el descanso pasa a la fecha antigua). Devuelve el mensaje de error o "".
+    ''' </summary>
+    Public Shared Function MoveDay(userId As Integer, dayId As Integer, newDate As Date) As String
+        Dim day = GetDayHeader(userId, dayId)
+        If day Is Nothing Then Return "No se ha encontrado ese entrenamiento."
+        If day.IsRestDay Then Return "Los días de descanso no se mueven: mueve a ese día el entrenamiento que quieras."
+        If day.IsCompleted Then Return "Este entrenamiento ya está hecho y forma parte de tu historial: no se puede mover."
+        Dim target = newDate.Date
+        If Math.Abs((target - Date.Today).TotalDays) > MoveRangeDays Then
+            Return "Elige una fecha de los próximos dos meses (o de los dos últimos)."
+        End If
+        If target = day.TrainingDate.Date Then Return ""
+
+        Db.Execute(
+            "SET XACT_ABORT ON; BEGIN TRAN; " &
+            "UPDATE r SET TrainingDate = @OldDate FROM dbo.TrainingDays r " &
+            "  INNER JOIN dbo.Trainings t ON t.TrainingId = r.TrainingId " &
+            "  WHERE t.UserId = @UserId AND r.TrainingId = @TrainingId AND r.TrainingDate = @NewDate AND r.IsRestDay = 1 AND r.TrainingDayId <> @DayId; " &
+            "UPDATE d SET TrainingDate = @NewDate FROM dbo.TrainingDays d " &
+            "  INNER JOIN dbo.Trainings t ON t.TrainingId = d.TrainingId " &
+            "  WHERE t.UserId = @UserId AND d.TrainingDayId = @DayId; " &
+            "COMMIT;",
+            Db.Param("@UserId", userId),
+            Db.Param("@TrainingId", day.TrainingId),
+            Db.Param("@DayId", dayId),
+            Db.Param("@OldDate", day.TrainingDate.Date),
+            Db.Param("@NewDate", target))
+        Return ""
+    End Function
+
+    ''' <summary>Suspende o reactiva un entrenamiento del usuario (sin hacer). Devuelve el mensaje de error o "".</summary>
+    Public Shared Function SetDaySuspended(userId As Integer, dayId As Integer, suspended As Boolean) As String
+        Dim day = GetDayHeader(userId, dayId)
+        If day Is Nothing Then Return "No se ha encontrado ese entrenamiento."
+        If day.IsRestDay Then Return "Los días de descanso no se suspenden."
+        If suspended AndAlso day.IsCompleted Then Return "Este entrenamiento ya está hecho: no se puede suspender."
+        Db.Execute(
+            "UPDATE d SET IsSuspended = @Suspended FROM dbo.TrainingDays d " &
+            "INNER JOIN dbo.Trainings t ON t.TrainingId = d.TrainingId " &
+            "WHERE t.UserId = @UserId AND d.TrainingDayId = @DayId",
+            Db.Param("@Suspended", suspended),
+            Db.Param("@UserId", userId),
+            Db.Param("@DayId", dayId))
+        Return ""
+    End Function
+
+    ''' <summary>Datos del día (sin bloques) solo si pertenece al usuario.</summary>
+    Private Shared Function GetDayHeader(userId As Integer, dayId As Integer) As TrainingDay
+        Dim table = Db.Query(DaySelectSql & "WHERE d.TrainingDayId = @DayId AND t.UserId = @UserId",
+                             Db.Param("@DayId", dayId),
+                             Db.Param("@UserId", userId))
+        Return If(table.Rows.Count = 0, Nothing, MapDay(table.Rows(0)))
+    End Function
 
     ''' <summary>Día del plan del usuario en el que ya copió este entrenamiento del club, o 0.</summary>
     Public Shared Function GetClubWorkoutDayId(userId As Integer, clubWorkoutId As Integer) As Integer
@@ -641,6 +700,7 @@ Public NotInheritable Class TrainingService
             .Title = Db.StringValue(row, "Title"),
             .Focus = Db.StringValue(row, "Focus"),
             .IsRestDay = Db.BoolValue(row, "IsRestDay"),
+            .IsSuspended = Db.BoolValue(row, "IsSuspended"),
             .EstimatedMinutes = Db.IntValue(row, "EstimatedMinutes"),
             .Participants = Db.IntValue(row, "Participants", 1),
             .WeekStart = Db.DateValue(row, "WeekStart"),

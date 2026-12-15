@@ -54,7 +54,7 @@
                         <asp:ListItem Value="5" Text="Sábado" />
                         <asp:ListItem Value="6" Text="Domingo" />
                     </asp:CheckBoxList>
-                    <span class="field-hint" id="weekdaysHint">Los demás días serán de descanso.</span>
+                    <span class="field-hint" id="weekdaysHint">Los demás días serán de descanso. Puedes mover o suspender cualquier entrenamiento más tarde desde la semana o el calendario.</span>
                 </div>
 
                 <div class="create-options">

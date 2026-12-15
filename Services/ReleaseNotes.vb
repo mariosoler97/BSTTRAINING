@@ -70,6 +70,10 @@ Public NotInheritable Class ReleaseNotes
 
     Private Shared Function Build() As List(Of ReleaseNote)
         Return New List(Of ReleaseNote) From {
+            Note("0.43.0-beta", 2026, 12, 15, "Mueve o suspende entrenamientos",
+                 "¿No puedes entrenar ese día? Pulsa «Mover» en tu semana y elige otro día. Si era de descanso, se intercambian.",
+                 "En el calendario puedes arrastrar el entrenamiento a otro día (en el móvil: «Mover», tocas el entrenamiento y luego el día).",
+                 "Si no lo vas a hacer, «Suspender» lo deja marcado como suspendido y no cuenta como pendiente. Puedes reactivarlo cuando quieras."),
             Note("0.42.0-beta", 2026, 12, 15, "Tú eliges qué días entrenas",
                  "Al crear la semana, marca los días que quieres entrenar (también el domingo). Los demás serán de descanso."),
             Note("0.41.0-beta", 2026, 12, 8, "Entra en el proyector desde el móvil",

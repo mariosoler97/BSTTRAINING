@@ -248,15 +248,16 @@ Public Class Training
     Public Property TotalCompletedSessions As Integer
     Public Property Days As New List(Of TrainingDay)
 
+    ''' <summary>Entrenamientos que cuentan para el progreso (sin descansos ni suspendidos).</summary>
     Public ReadOnly Property TrainingDayCount As Integer
         Get
-            Return Days.Where(Function(d) Not d.IsRestDay).Count()
+            Return Days.Where(Function(d) Not d.IsRestDay AndAlso Not d.IsSuspended).Count()
         End Get
     End Property
 
     Public ReadOnly Property CompletedDayCount As Integer
         Get
-            Return Days.Where(Function(d) Not d.IsRestDay AndAlso d.IsCompleted).Count()
+            Return Days.Where(Function(d) Not d.IsRestDay AndAlso Not d.IsSuspended AndAlso d.IsCompleted).Count()
         End Get
     End Property
 
@@ -307,6 +308,8 @@ Public Class TrainingDay
     Public Property Title As String
     Public Property Focus As String
     Public Property IsRestDay As Boolean
+    ''' <summary>Suspendido por el usuario (TrainingDays.IsSuspended): se ve, pero no cuenta como pendiente.</summary>
+    Public Property IsSuspended As Boolean
     Public Property EstimatedMinutes As Integer
     Public Property Participants As Integer = 1
     Public Property WeekStart As Date
@@ -353,6 +356,7 @@ Public Class TrainingDay
         Get
             If IsRestDay Then Return "Descanso"
             If IsCompleted Then Return "Completado"
+            If IsSuspended Then Return "Suspendido"
             If IsToday Then Return "Hoy"
             If TrainingDate.Date > Date.Today Then Return "Planificado"
             Return "Pendiente"
@@ -388,9 +392,23 @@ Public Class TrainingDay
         Get
             Dim classes As New List(Of String) From {"day-card"}
             If IsRestDay Then classes.Add("is-rest")
+            If IsSuspended AndAlso Not IsCompleted Then classes.Add("is-suspended")
             If IsCompleted Then classes.Add("is-completed")
             If IsToday Then classes.Add("is-today")
             Return String.Join(" ", classes)
+        End Get
+    End Property
+
+    ''' <summary>Se puede mover de día o suspender: entrenamientos aún sin hacer.</summary>
+    Public ReadOnly Property CanReschedule As Boolean
+        Get
+            Return Not IsRestDay AndAlso Not IsCompleted
+        End Get
+    End Property
+
+    Public ReadOnly Property TrainingDateParam As String
+        Get
+            Return TrainingDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
         End Get
     End Property
 
@@ -398,6 +416,7 @@ Public Class TrainingDay
         Get
             Dim classes As New List(Of String) From {"week-strip-day"}
             If IsRestDay Then classes.Add("is-rest")
+            If IsSuspended AndAlso Not IsCompleted Then classes.Add("is-suspended")
             If IsCompleted Then classes.Add("is-completed")
             If IsToday Then classes.Add("is-today")
             Return String.Join(" ", classes)
@@ -692,6 +711,16 @@ Public Class CalendarCell
     Public Property Title As String
     Public Property StatusText As String
     Public Property Url As String
+    ''' <summary>Entrenamientos de ese día (puede haber varios), para arrastrarlos a otra fecha.</summary>
+    Public Property Workouts As New List(Of TrainingDay)
+    Public Property IsSuspended As Boolean
+
+    Public ReadOnly Property DateParam As String
+        Get
+            Return If(CellDate.HasValue, CellDate.Value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), "")
+        End Get
+    End Property
+
     ''' <summary>Evento del club ese día (ClubEvents), o vacío.</summary>
     Public Property EventText As String
     Public Property EventCss As String
@@ -720,6 +749,7 @@ Public Class CalendarCell
             If IsRestDay Then classes.Add("is-rest")
             If HasTraining Then classes.Add("has-training")
             If IsCompleted Then classes.Add("is-completed")
+            If IsSuspended Then classes.Add("is-suspended")
             Return String.Join(" ", classes)
         End Get
     End Property
