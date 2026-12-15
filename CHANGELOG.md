@@ -11,6 +11,14 @@ Mientras la aplicación esté en beta, las versiones son `0.MENOR.PARCHE-beta`:
 
 > Nota: las versiones 0.1.0 a 0.7.0 se numeraron después, al reconstruir el historial; las fechas salen de los archivos. Los commits `a302303` y `68d6af6` se registraron como "0.1.0-beta" y "0.2.0-beta" antes de renumerar: corresponden a **0.8.0-beta** y **0.9.0-beta**.
 
+## [0.56.0-beta] - 2026-12-15
+
+### Cambiado
+- **Duración de 20 a 75 min** (de 5 en 5) al crear la semana y al añadir un entrenamiento desde el calendario.
+- **Más minutos = más ejercicios**, no ejercicios más largos: las series y los descansos solo dependen de si la sesión es corta (20-35 min) o normal; el tiempo que falta se llena añadiendo ejercicios del material elegido a la fuerza, el circuito y el core (y a las combinaciones en los días de boxeo). Si sobra, se quitan ejercicios; solo con lo mínimo se baja alguna serie.
+- **En la revisión de la semana** (paso 2) se puede cambiar la duración, y al desmarcar ejercicios baja la duración máxima posible («Con los ejercicios marcados, cada sesión puede durar hasta X min»); si la elegida ya no cabe, se baja sola.
+- Sin cambios en la base de datos.
+
 ## [0.55.1-beta] - 2026-12-15
 
 ### Corregido

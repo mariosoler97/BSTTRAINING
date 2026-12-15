@@ -70,6 +70,9 @@ Public NotInheritable Class ReleaseNotes
 
     Private Shared Function Build() As List(Of ReleaseNote)
         Return New List(Of ReleaseNote) From {
+            Note("0.56.0-beta", 2026, 12, 15, "Sesiones de hasta 75 minutos",
+                 "Al crear la semana o añadir un entrenamiento puedes elegir de 20 a 75 minutos. Más minutos son más ejercicios, no ejercicios más largos.",
+                 "Si quitas ejercicios de la lista, te decimos cuánto pueden durar como mucho las sesiones."),
             Note("0.55.0-beta", 2026, 12, 15, "La hora en el proyector",
                  "En modo proyector, mientras entrenáis se ve la hora debajo del botón de cerrar."),
             Note("0.53.0-beta", 2026, 12, 15, "Qué viene después",

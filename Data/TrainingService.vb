@@ -741,7 +741,7 @@ Public NotInheritable Class TrainingService
 
     ' ---------------------------------------------------------------- Añadir un entrenamiento suelto (calendario)
 
-    Public Shared ReadOnly AllowedAddMinutes As Integer() = {20, 30, 45, 60}
+    Public Shared ReadOnly AllowedAddMinutes As Integer() = WorkoutGenerator.DurationOptions
 
     ''' <summary>
     ''' Genera un entrenamiento del tipo elegido y lo añade al plan de esa semana (lo crea si no hay plan).

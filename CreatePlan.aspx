@@ -69,12 +69,8 @@
                     </div>
                     <div class="field">
                         <label for="<%= ddlDuration.ClientID %>">Duración de cada sesión</label>
-                        <asp:DropDownList ID="ddlDuration" runat="server" CssClass="form-select">
-                            <asp:ListItem Value="20" Text="20 min · exprés" />
-                            <asp:ListItem Value="30" Text="30 min" />
-                            <asp:ListItem Value="45" Text="45 min" Selected="True" />
-                            <asp:ListItem Value="60" Text="60 min" />
-                        </asp:DropDownList>
+                        <asp:DropDownList ID="ddlDuration" runat="server" CssClass="form-select" />
+                        <span class="field-hint">Hasta 75 min: más minutos son más ejercicios, no ejercicios más largos.</span>
                     </div>
                 </div>
             </section>
@@ -179,7 +175,11 @@
                         <div class="summary-row"><span>Material</span><strong><asp:Literal ID="litReviewEquipment" runat="server" /></strong></div>
                         <div class="summary-row"><span>Días de entrenamiento</span><strong><asp:Literal ID="litReviewTrainingDays" runat="server" /></strong></div>
                         <div class="summary-row"><span>Boxeo</span><strong><asp:Literal ID="litReviewBoxing" runat="server" /></strong></div>
-                        <div class="summary-row"><span>Duración por sesión</span><strong><asp:Literal ID="litReviewDuration" runat="server" /></strong></div>
+                        <div class="summary-row review-duration" id="reviewDuration" data-mask="<%= ReviewMask %>" data-weekdays="<%= ReviewWeekdays %>" data-boxing="<%= ReviewBoxing %>" data-max="<%= ReviewMax %>">
+                            <label for="<%= ddlReviewDuration.ClientID %>">Duración por sesión</label>
+                            <asp:DropDownList ID="ddlReviewDuration" runat="server" CssClass="form-select form-select-sm" />
+                        </div>
+                        <p class="fine-print review-duration-hint" id="reviewDurationHint"><asp:Literal ID="litReviewDurationHint" runat="server" /></p>
                         <div class="summary-row"><span>Estructura</span><strong>3–4 bloques por sesión</strong></div>
                     </div>
 
@@ -267,6 +267,64 @@
                 }
                 if (boxingText) { boxingText.textContent = selectedText(boxing); }
                 if (durationText) { durationText.textContent = selectedText(duration); }
+            }
+
+            // Paso 2: al desmarcar ejercicios baja la duración máxima posible (CreatePlan.aspx/MaxMinutes).
+            var review = document.getElementById("reviewDuration");
+            var reviewSelect = document.getElementById("<%= ddlReviewDuration.ClientID %>");
+            var reviewHint = document.getElementById("reviewDurationHint");
+            var pending = null;
+            var requestId = 0;
+
+            function applyMax(max) {
+                if (!reviewSelect) { return; }
+                var current = parseInt(reviewSelect.value, 10);
+                var lowered = false;
+                for (var i = 0; i < reviewSelect.options.length; i += 1) {
+                    reviewSelect.options[i].disabled = parseInt(reviewSelect.options[i].value, 10) > max;
+                }
+                if (current > max) { reviewSelect.value = String(max); lowered = true; }
+                if (reviewHint) {
+                    reviewHint.textContent = "Con los ejercicios marcados, cada sesión puede durar hasta " + max + " min." +
+                        (lowered ? " Hemos bajado la duración a " + max + " min." : "");
+                    reviewHint.classList.toggle("is-warning", lowered);
+                }
+            }
+
+            function refreshMax() {
+                if (!review || !reviewSelect) { return; }
+                var ids = Array.prototype.filter.call(document.querySelectorAll(".check-list input[type=checkbox]"), function (c) { return c.checked; })
+                    .map(function (c) { var label = c.parentNode.querySelector("label"); return parseInt(c.value || (label && label.getAttribute("data-id")), 10); })
+                    .filter(function (v) { return !isNaN(v); });
+                var id = ++requestId;
+                fetch("CreatePlan.aspx/MaxMinutes", {
+                    method: "POST",
+                    credentials: "same-origin",
+                    headers: { "Content-Type": "application/json; charset=utf-8" },
+                    body: JSON.stringify({
+                        equipmentMask: parseInt(review.getAttribute("data-mask"), 10) || 0,
+                        weekdays: (review.getAttribute("data-weekdays") || "").split(",").filter(Boolean).map(Number),
+                        boxingDays: parseInt(review.getAttribute("data-boxing"), 10) || 0,
+                        exerciseIds: ids
+                    })
+                }).then(function (r) { return r.json(); }).then(function (json) {
+                    var data = json && json.d;
+                    if (id === requestId && data && data.ok) { applyMax(data.max); }
+                }).catch(function () { /* sin conexión: se comprueba al crear */ });
+            }
+
+            function scheduleMax() {
+                if (pending) { window.clearTimeout(pending); }
+                pending = window.setTimeout(refreshMax, 250);
+            }
+
+            if (review && reviewSelect) {
+                Array.prototype.forEach.call(document.querySelectorAll(".check-list input[type=checkbox]"), function (c) {
+                    c.addEventListener("change", scheduleMax);
+                });
+                document.addEventListener("bst:checkall", scheduleMax);
+                var initialMax = parseInt(review.getAttribute("data-max"), 10);
+                if (initialMax) { applyMax(initialMax); }
             }
 
             Array.prototype.forEach.call(weekdayChecks, function (c) { c.addEventListener("change", updateSummary); });

@@ -46,7 +46,9 @@ Partial Public Class CreatePlan
     Protected WithEvents litReviewEquipment As Global.System.Web.UI.WebControls.Literal
     Protected WithEvents litReviewTrainingDays As Global.System.Web.UI.WebControls.Literal
     Protected WithEvents litReviewBoxing As Global.System.Web.UI.WebControls.Literal
-    Protected WithEvents litReviewDuration As Global.System.Web.UI.WebControls.Literal
+    Protected WithEvents ddlReviewDuration As Global.System.Web.UI.WebControls.DropDownList
+
+    Protected WithEvents litReviewDurationHint As Global.System.Web.UI.WebControls.Literal
     Protected WithEvents pnlStep2Message As Global.System.Web.UI.WebControls.Panel
     Protected WithEvents litStep2Message As Global.System.Web.UI.WebControls.Literal
     Protected WithEvents btnCreate As Global.System.Web.UI.WebControls.Button

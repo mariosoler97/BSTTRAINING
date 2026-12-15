@@ -96,10 +96,7 @@
 
                 <label class="day-move-label" for="calAddMinutes">Duración</label>
                 <select class="form-select" id="calAddMinutes" name="minutes">
-                    <option value="20">20 min · exprés</option>
-                    <option value="30">30 min</option>
-                    <option value="45" selected>45 min</option>
-                    <option value="60">60 min</option>
+                    <%= DurationOptionsHtml %>
                 </select>
 
                 <span class="day-move-label">Material</span>

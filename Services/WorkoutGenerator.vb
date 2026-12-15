@@ -12,6 +12,56 @@ Public NotInheritable Class WorkoutGenerator
         Return Math.Max(0, Math.Min(MaxRestSeconds, seconds))
     End Function
 
+    ''' <summary>Duraciones que se pueden elegir al planificar (de 5 en 5, hasta 75 min).</summary>
+    Public Const MinSessionMinutes As Integer = 20
+    Public Const MaxSessionMinutes As Integer = 75
+    Public Const SessionMinutesStep As Integer = 5
+
+    Public Shared ReadOnly Property DurationOptions As Integer()
+        Get
+            Return Enumerable.Range(0, (MaxSessionMinutes - MinSessionMinutes) \ SessionMinutesStep + 1) _
+                .Select(Function(i) MinSessionMinutes + i * SessionMinutesStep).ToArray()
+        End Get
+    End Property
+
+    Public Shared Function DurationLabel(minutes As Integer) As String
+        Return minutes.ToString(CultureInfo.InvariantCulture) & " min" & If(minutes = MinSessionMinutes, " · exprés", "")
+    End Function
+
+    ''' <summary>Duración válida más cercana por debajo (múltiplo de 5 entre 20 y 75).</summary>
+    Public Shared Function NormalizeMinutes(minutes As Integer) As Integer
+        Dim clamped = Math.Max(MinSessionMinutes, Math.Min(MaxSessionMinutes, minutes))
+        Return MinSessionMinutes + ((clamped - MinSessionMinutes) \ SessionMinutesStep) * SessionMinutesStep
+    End Function
+
+    ''' <summary>
+    ''' Cuánto pueden durar como mucho las sesiones con esos ejercicios: se genera la semana a 75 min y se toma
+    ''' la sesión más corta (sin contar el boxeo, que tiene sus rondas). Con menos ejercicios marcados, menos minutos.
+    ''' </summary>
+    Public Shared Function MaxMinutesFor(equipmentMask As Integer, weekdays As IEnumerable(Of Integer), boxingDays As Integer,
+                                         exercises As List(Of ExerciseCatalogItem)) As Integer
+        If exercises Is Nothing OrElse exercises.Count = 0 Then Return MinSessionMinutes
+        Dim days = If(weekdays, Enumerable.Empty(Of Integer)()).ToList()
+        Dim training = Generate(AppDates.GetNextWeekStart(), equipmentMask, Math.Max(1, days.Count), boxingDays, MaxSessionMinutes, exercises, Nothing, days)
+        Dim sessions = training.Days.Where(Function(d) Not d.IsRestDay AndAlso d.EstimatedMinutes > 0).ToList()
+        Dim regular = sessions.Where(Function(d) Not d.Blocks.Any(Function(b) String.Equals(b.BlockType, "Boxeo", StringComparison.OrdinalIgnoreCase))).ToList()
+        If regular.Count = 0 Then regular = sessions
+        If regular.Count = 0 Then Return MinSessionMinutes
+        ' Se admite el margen de tolerancia: una sesión de 72 min «llega» a 75.
+        Return NormalizeMinutes(regular.Min(Function(d) d.EstimatedMinutes) + DurationToleranceMinutes)
+    End Function
+
+    ''' <summary>Bloque al que se pueden añadir (o quitar) ejercicios para ajustar la duración.</summary>
+    Private Class BlockFiller
+        Public Property Block As TrainingBlock
+        Public Property Pool As List(Of ExerciseCatalogItem)
+        Public Property Sets As Integer
+        Public Property Rest As Integer
+        Public Property MinCount As Integer = 1
+        Public Property MaxCount As Integer = 8
+        Public Property Closed As Boolean
+    End Class
+
     Private Const MinTrainingDays As Integer = 1
     Private Const MaxTrainingDays As Integer = 7
     Private Const MaxBoxingDays As Integer = 3
@@ -152,28 +202,33 @@ Public NotInheritable Class WorkoutGenerator
         Return BuildDay(training, definition, exercises, random, GetProfile(targetMinutes))
     End Function
 
+    ''' <summary>
+    ''' Punto de partida de una sesión. Las series y los descansos solo dependen de si es corta (20-30 min) o
+    ''' normal; los minutos de más se llenan con más ejercicios (FitToDuration), no alargando los que hay.
+    ''' </summary>
     Private Shared Function GetProfile(targetMinutes As Integer) As SessionProfile
-        If targetMinutes <= 20 Then
+        Dim minutes = NormalizeMinutes(targetMinutes)
+        If minutes <= 25 Then
             Return New SessionProfile With {
-                .TargetMinutes = 20,
+                .TargetMinutes = minutes,
                 .WarmupCount = 3,
-                .StrengthCount = 3,
+                .StrengthCount = 2,
                 .StrengthSets = 2,
                 .ConditioningCount = 2,
                 .ConditioningSets = 2,
-                .CoreCount = 2,
+                .CoreCount = 1,
                 .CoreSets = 1,
                 .RestScale = 0.55
             }
         End If
 
-        If targetMinutes <= 30 Then
+        If minutes <= 35 Then
             Return New SessionProfile With {
-                .TargetMinutes = 30,
+                .TargetMinutes = minutes,
                 .WarmupCount = 3,
-                .StrengthCount = 4,
+                .StrengthCount = 3,
                 .StrengthSets = 2,
-                .ConditioningCount = 3,
+                .ConditioningCount = 2,
                 .ConditioningSets = 2,
                 .CoreCount = 2,
                 .CoreSets = 2,
@@ -181,30 +236,16 @@ Public NotInheritable Class WorkoutGenerator
             }
         End If
 
-        If targetMinutes <= 45 Then
-            Return New SessionProfile With {
-                .TargetMinutes = 45,
-                .WarmupCount = 4,
-                .StrengthCount = 4,
-                .StrengthSets = 3,
-                .ConditioningCount = 4,
-                .ConditioningSets = 3,
-                .CoreCount = 3,
-                .CoreSets = 3,
-                .RestScale = 1.0
-            }
-        End If
-
         Return New SessionProfile With {
-            .TargetMinutes = 60,
+            .TargetMinutes = minutes,
             .WarmupCount = 4,
-            .StrengthCount = 5,
+            .StrengthCount = 3,
             .StrengthSets = 3,
-            .ConditioningCount = 6,
+            .ConditioningCount = 3,
             .ConditioningSets = 3,
-            .CoreCount = 4,
+            .CoreCount = 2,
             .CoreSets = 3,
-            .RestScale = 1.1
+            .RestScale = 1.0
         }
     End Function
 
@@ -404,6 +445,7 @@ Public NotInheritable Class WorkoutGenerator
 
         Dim used As New HashSet(Of Integer)
         Dim order = 1
+        Dim fillers As New List(Of BlockFiller)
 
         ' Calentamiento
         Dim warmupPool = BuildPool(exercises, "Calentamiento", "Calentamiento")
@@ -417,9 +459,9 @@ Public NotInheritable Class WorkoutGenerator
 
         ' Día completo de boxeo: técnica, combinaciones, comba y core.
         If definition.IsBoxingDay Then
-            BuildBoxingDayBlocks(day, definition, exercises, random, used, order, profile)
+            BuildBoxingDayBlocks(day, definition, exercises, random, used, order, profile, fillers)
             ApplyIntensity(day, profile)
-            FitToDuration(day, profile.TargetMinutes)
+            FitToDuration(day, profile, fillers, used, random)
             day.EstimatedMinutes = EstimateMinutes(day.Blocks)
             Return day
         End If
@@ -433,6 +475,7 @@ Public NotInheritable Class WorkoutGenerator
                 Dim block = NewBlock(order, "Fuerza · " & definition.StrengthFocus, "Fuerza", 1, rest)
                 AddExercises(block, strength, profile.StrengthSets, rest, Nothing, Nothing)
                 day.Blocks.Add(block)
+                fillers.Add(New BlockFiller With {.Block = block, .Pool = strengthPool, .Sets = profile.StrengthSets, .Rest = rest, .MinCount = 2, .MaxCount = 12})
                 order += 1
             End If
         End If
@@ -446,6 +489,8 @@ Public NotInheritable Class WorkoutGenerator
                 Dim block = NewBlock(order, "Circuito metabólico", "Metabolico", profile.ConditioningSets, rest)
                 AddExercises(block, conditioning, profile.ConditioningSets, rest, Nothing, Nothing)
                 day.Blocks.Add(block)
+                ' Para alargar el circuito sirve cualquier ejercicio metabólico (no solo los del foco del día).
+                fillers.Add(New BlockFiller With {.Block = block, .Pool = BuildPool(exercises, "Metabolico", "Full body"), .Sets = profile.ConditioningSets, .Rest = rest, .MinCount = 2, .MaxCount = 16})
                 order += 1
             End If
         End If
@@ -459,11 +504,12 @@ Public NotInheritable Class WorkoutGenerator
                 Dim block = NewBlock(order, "Core y estabilidad", "Core", profile.CoreSets, rest)
                 AddExercises(block, core, profile.CoreSets, rest, Nothing, Nothing)
                 day.Blocks.Add(block)
+                fillers.Add(New BlockFiller With {.Block = block, .Pool = corePool, .Sets = profile.CoreSets, .Rest = rest, .MinCount = 1, .MaxCount = 12})
             End If
         End If
 
         ApplyIntensity(day, profile)
-        FitToDuration(day, profile.TargetMinutes)
+        FitToDuration(day, profile, fillers, used, random)
         day.EstimatedMinutes = EstimateMinutes(day.Blocks)
         Return day
     End Function
@@ -474,15 +520,20 @@ Public NotInheritable Class WorkoutGenerator
         For Each block In day.Blocks
             If String.Equals(block.BlockType, "Calentamiento", StringComparison.OrdinalIgnoreCase) Then Continue For
             For Each exercise In block.Exercises
-                If exercise.IsTimed Then
-                    Dim seconds = exercise.Seconds.GetValueOrDefault(30) * profile.SecondsFactor
-                    exercise.Seconds = Math.Max(10, Math.Min(300, CInt(Math.Round(seconds / 5.0)) * 5))
-                Else
-                    Dim reps = exercise.Reps.GetValueOrDefault(10) * profile.RepsFactor
-                    exercise.Reps = Math.Max(3, Math.Min(50, CInt(Math.Round(reps))))
-                End If
+                ApplyIntensityTo(exercise, profile)
             Next
         Next
+    End Sub
+
+    Private Shared Sub ApplyIntensityTo(exercise As TrainingExercise, profile As SessionProfile)
+        If profile.RepsFactor = 1.0 AndAlso profile.SecondsFactor = 1.0 Then Return
+        If exercise.IsTimed Then
+            Dim seconds = exercise.Seconds.GetValueOrDefault(30) * profile.SecondsFactor
+            exercise.Seconds = Math.Max(10, Math.Min(300, CInt(Math.Round(seconds / 5.0)) * 5))
+        Else
+            Dim reps = exercise.Reps.GetValueOrDefault(10) * profile.RepsFactor
+            exercise.Reps = Math.Max(3, Math.Min(50, CInt(Math.Round(reps))))
+        End If
     End Sub
 
     Private Shared Sub BuildBoxingDayBlocks(day As TrainingDay,
@@ -491,7 +542,8 @@ Public NotInheritable Class WorkoutGenerator
                                             random As Random,
                                             used As HashSet(Of Integer),
                                             ByRef order As Integer,
-                                            profile As SessionProfile)
+                                            profile As SessionProfile,
+                                            fillers As List(Of BlockFiller))
         Dim isPowerDay = definition.BoxingSlot >= 1
         Dim boxingPool = BuildPool(exercises, "Boxeo", "Boxeo")
         Dim boxingSets = If(profile.TargetMinutes <= 30, 1, 2)
@@ -513,6 +565,7 @@ Public NotInheritable Class WorkoutGenerator
             Dim block = NewBlock(order, If(isPowerDay, "Boxeo · combinaciones y ángulos", "Boxeo · combinaciones básicas"), "Boxeo", boxingSets, rest)
             AddExercises(block, combinations, boxingSets, rest, Nothing, Nothing)
             day.Blocks.Add(block)
+            fillers.Add(New BlockFiller With {.Block = block, .Pool = boxingPool, .Sets = boxingSets, .Rest = rest, .MinCount = 1, .MaxCount = 4})
             order += 1
         End If
 
@@ -536,55 +589,68 @@ Public NotInheritable Class WorkoutGenerator
             Dim block = NewBlock(order, If(isPowerDay, "Core y estabilidad", "Core de boxeo"), "Core", profile.CoreSets, rest)
             AddExercises(block, core, profile.CoreSets, rest, Nothing, Nothing)
             day.Blocks.Add(block)
+            fillers.Add(New BlockFiller With {.Block = block, .Pool = corePool, .Sets = profile.CoreSets, .Rest = rest, .MinCount = 1, .MaxCount = 12})
             order += 1
         End If
     End Sub
 
-    ''' <summary>Ajusta las series de los bloques para acercar la sesión a la duración elegida.</summary>
-    Private Shared Sub FitToDuration(day As TrainingDay, targetMinutes As Integer)
-        If targetMinutes <= 0 Then Return
+    ''' <summary>
+    ''' Acerca la sesión a la duración elegida cambiando el NÚMERO de ejercicios, no su duración: si falta
+    ''' tiempo se añaden ejercicios del material elegido (sin repetir) a los bloques que tienen menos; si sobra,
+    ''' se quitan los últimos. Solo si ya no se puede quitar ninguno se baja alguna serie. Si no quedan más
+    ''' ejercicios, la sesión se queda más corta (CreatePlan avisa de cuánto puede durar como mucho).
+    ''' </summary>
+    Private Shared Sub FitToDuration(day As TrainingDay, profile As SessionProfile, fillers As List(Of BlockFiller),
+                                     used As HashSet(Of Integer), random As Random)
+        Dim target = profile.TargetMinutes
+        If target <= 0 OrElse fillers.Count = 0 Then Return
 
-        Dim adjustable = day.Blocks _
-            .Where(Function(b) Not String.Equals(b.BlockType, "Calentamiento", StringComparison.OrdinalIgnoreCase)) _
-            .SelectMany(Function(b) b.Exercises) _
-            .ToList()
-
-        If adjustable.Count = 0 Then Return
-
-        For attempt = 1 To 120
+        For attempt = 1 To 200
             Dim estimate = EstimateMinutes(day.Blocks)
-            Dim difference = estimate - targetMinutes
+            Dim difference = estimate - target
             If Math.Abs(difference) <= DurationToleranceMinutes Then Exit For
 
-            Dim changed = False
             If difference < 0 Then
-                Dim candidate = adjustable.OrderBy(Function(e) e.Sets).ThenBy(Function(e) e.ExerciseOrder).FirstOrDefault()
-                If candidate IsNot Nothing AndAlso candidate.Sets < 6 Then
-                    candidate.Sets += 1
-                    changed = True
-                Else
-                    ' Si ya no caben más series, alargamos ligeramente los descansos (sin pasar del máximo).
-                    Dim restCandidate = adjustable.OrderBy(Function(e) e.RestSeconds).ThenBy(Function(e) e.ExerciseOrder).FirstOrDefault()
-                    If restCandidate IsNot Nothing AndAlso restCandidate.RestSeconds < MaxRestSeconds Then
-                        restCandidate.RestSeconds = ClampRest(restCandidate.RestSeconds + 10)
-                        changed = True
-                    End If
+                Dim options = fillers.Where(Function(f) Not f.Closed AndAlso f.Block.Exercises.Count < f.MaxCount AndAlso
+                                                       f.Pool.Any(Function(e) Not used.Contains(e.ExerciseId))).ToList()
+                If options.Count = 0 Then Exit For
+                Dim filler = options.OrderBy(Function(f) f.Block.Exercises.Count).ThenBy(Function(f) f.Block.BlockOrder).First()
+                Dim candidates = filler.Pool.Where(Function(e) Not used.Contains(e.ExerciseId)).ToList()
+                Dim item = candidates(random.Next(candidates.Count))
+                used.Add(item.ExerciseId)
+                Dim exercise = MakeExercise(item, filler.Block.Exercises.Count + 1, filler.Sets, filler.Rest, Nothing, Nothing)
+                ApplyIntensityTo(exercise, profile)
+                filler.Block.Exercises.Add(exercise)
+                Dim after = EstimateMinutes(day.Blocks) - target
+                ' Si con él nos pasamos más de lo que faltaba, no se añade y ese bloque ya no crece.
+                If after > DurationToleranceMinutes AndAlso Math.Abs(after) > Math.Abs(difference) Then
+                    filler.Block.Exercises.Remove(exercise)
+                    filler.Closed = True
                 End If
             Else
-                Dim candidate = adjustable.OrderByDescending(Function(e) e.Sets).ThenBy(Function(e) e.ExerciseOrder).FirstOrDefault()
-                If candidate IsNot Nothing AndAlso candidate.Sets > 1 Then
-                    candidate.Sets -= 1
-                    changed = True
-                Else
-                    Dim restCandidate = adjustable.OrderByDescending(Function(e) e.RestSeconds).ThenBy(Function(e) e.ExerciseOrder).FirstOrDefault()
-                    If restCandidate IsNot Nothing AndAlso restCandidate.RestSeconds > 0 Then
-                        restCandidate.RestSeconds = Math.Max(0, restCandidate.RestSeconds - 10)
-                        changed = True
+                Dim removable = fillers.Where(Function(f) f.Block.Exercises.Count > f.MinCount) _
+                                       .OrderByDescending(Function(f) f.Block.Exercises.Count).ThenByDescending(Function(f) f.Block.BlockOrder).FirstOrDefault()
+                If removable IsNot Nothing Then
+                    Dim last = removable.Block.Exercises(removable.Block.Exercises.Count - 1)
+                    removable.Block.Exercises.Remove(last)
+                    Dim after = EstimateMinutes(day.Blocks) - target
+                    If after < -DurationToleranceMinutes AndAlso Math.Abs(after) > Math.Abs(difference) Then
+                        removable.Block.Exercises.Add(last)
+                        Exit For
                     End If
+                Else
+                    ' Sesión corta con lo mínimo: entonces sí se baja una serie.
+                    Dim candidate = day.Blocks.Where(Function(b) Not String.Equals(b.BlockType, "Calentamiento", StringComparison.OrdinalIgnoreCase)) _
+                                              .SelectMany(Function(b) b.Exercises).Where(Function(e) e.Sets > 1) _
+                                              .OrderByDescending(Function(e) e.Sets).ThenBy(Function(e) e.ExerciseOrder).FirstOrDefault()
+                    If candidate Is Nothing Then Exit For
+                    candidate.Sets -= 1
                 End If
             End If
+        Next
 
-            If Not changed Then Exit For
+        For Each block In day.Blocks
+            If block.Exercises.Count > 0 Then block.RestSeconds = block.Exercises.Max(Function(e) e.RestSeconds)
         Next
     End Sub
 
