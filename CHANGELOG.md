@@ -11,6 +11,15 @@ Mientras la aplicación esté en beta, las versiones son `0.MENOR.PARCHE-beta`:
 
 > Nota: las versiones 0.1.0 a 0.7.0 se numeraron después, al reconstruir el historial; las fechas salen de los archivos. Los commits `a302303` y `68d6af6` se registraron como "0.1.0-beta" y "0.2.0-beta" antes de renumerar: corresponden a **0.8.0-beta** y **0.9.0-beta**.
 
+## [0.46.0-beta] - 2026-12-15
+
+### Añadido
+- **Calorías aproximadas de cada sesión**, según tu peso del perfil y el tipo de entrenamiento (fórmula MET × peso × horas; cada bloque tiene su intensidad: calentamiento, fuerza, core, metabólico, boxeo). El esfuerzo que valoras al terminar lo ajusta un poco.
+  - Se ven al terminar la sesión, en el detalle del día completado y en el historial del calendario.
+  - Sin peso en el perfil se calcula con 70 kg (el historial lo avisa).
+  - Solo las ve cada usuario: no salen en la comunidad ni en las estadísticas del club.
+- Sin cambios en la base de datos.
+
 ## [0.45.0-beta] - 2026-12-15
 
 ### Añadido

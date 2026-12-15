@@ -833,8 +833,9 @@
         saving = false;
         saved = true;
         var parts = String(result || "").split("|");
-        var match = /^ok:(\d+)$/.exec(parts[0]);
+        var match = /^ok:(\d+)(?::(\d+))?$/.exec(parts[0]);
         showFeedback(match ? parseInt(match[1], 10) : 0);
+        var kcal = match && match[2] ? parseInt(match[2], 10) : 0;
         // Insignias conseguidas con esta sesión.
         parts.slice(1).forEach(function (title, index) {
             if (!title) { return; }
@@ -843,7 +844,7 @@
             }, 900 + index * 1200);
         });
         wpSaveState.classList.remove("is-error");
-        wpSaveState.textContent = "Sesión guardada en tu historial.";
+        wpSaveState.textContent = "Sesión guardada en tu historial." + (kcal > 0 ? " Has quemado unas " + kcal + " kcal." : "");
         wpInstructions.textContent = "Todo listo. Puedes cerrar y ver el resumen del día.";
         wpDone.textContent = "Cerrar y ver resumen";
         wpDone.disabled = false;

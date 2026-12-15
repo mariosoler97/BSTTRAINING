@@ -106,7 +106,66 @@ Public NotInheritable Class TrainingService
         For Each row As DataRow In table.Rows
             result.Add(MapSession(row))
         Next
+        ApplyCalories(userId, result)
         Return result
+    End Function
+
+    ' ---------------------------------------------------------------- Calorías (CalorieEstimator)
+
+    ''' <summary>MET medio de cada día (por la mezcla de sus bloques). Solo días del usuario.</summary>
+    Public Shared Function GetDayMets(userId As Integer, dayIds As IEnumerable(Of Integer)) As Dictionary(Of Integer, Double)
+        Dim ids = If(dayIds, Enumerable.Empty(Of Integer)()).Distinct().ToList()
+        Dim result As New Dictionary(Of Integer, Double)
+        If ids.Count = 0 Then Return result
+        Dim seconds As New Dictionary(Of Integer, Dictionary(Of String, Double))
+        ' Por tandas para no pasar del límite de parámetros de SQL Server.
+        For start = 0 To ids.Count - 1 Step 500
+            Dim chunk = ids.Skip(start).Take(500).ToList()
+            Dim parameters As New List(Of SqlParameter) From {Db.Param("@UserId", userId)}
+            Dim names As New List(Of String)
+            For i = 0 To chunk.Count - 1
+                names.Add("@D" & i.ToString(CultureInfo.InvariantCulture))
+                parameters.Add(Db.Param(names(i), chunk(i)))
+            Next
+            Dim table = Db.Query(
+                "SELECT b.TrainingDayId, b.BlockType, " &
+                "SUM(CAST(CASE WHEN te.Sets < 1 THEN 1 ELSE te.Sets END AS FLOAT) * (CASE WHEN te.MetricType = N'time' THEN ISNULL(te.Seconds, 30) ELSE 28 END + te.RestSeconds)) AS Secs " &
+                "FROM dbo.TrainingBlocks b " &
+                "INNER JOIN dbo.TrainingExercises te ON te.BlockId = b.BlockId " &
+                "INNER JOIN dbo.TrainingDays d ON d.TrainingDayId = b.TrainingDayId " &
+                "INNER JOIN dbo.Trainings t ON t.TrainingId = d.TrainingId " &
+                "WHERE t.UserId = @UserId AND b.TrainingDayId IN (" & String.Join(", ", names) & ") " &
+                "GROUP BY b.TrainingDayId, b.BlockType",
+                parameters.ToArray())
+            For Each row As DataRow In table.Rows
+                Dim dayId = Db.IntValue(row, "TrainingDayId")
+                If Not seconds.ContainsKey(dayId) Then seconds(dayId) = New Dictionary(Of String, Double)(StringComparer.OrdinalIgnoreCase)
+                seconds(dayId)(Db.StringValue(row, "BlockType")) = Convert.ToDouble(row("Secs"), CultureInfo.InvariantCulture)
+            Next
+        Next
+        For Each id In ids
+            result(id) = If(seconds.ContainsKey(id), CalorieEstimator.WeightedMet(seconds(id)), CalorieEstimator.DefaultWorkoutMet)
+        Next
+        Return result
+    End Function
+
+    ''' <summary>Rellena SessionSummary.Calories con el peso actual del usuario.</summary>
+    Public Shared Sub ApplyCalories(userId As Integer, sessions As List(Of SessionSummary))
+        If sessions Is Nothing OrElse sessions.Count = 0 Then Return
+        Dim user = UserService.GetById(userId)
+        Dim weight = If(user IsNot Nothing, user.WeightKg, Nothing)
+        Dim mets = GetDayMets(userId, sessions.Select(Function(s) s.TrainingDayId))
+        For Each session In sessions
+            Dim met = If(mets.ContainsKey(session.TrainingDayId), mets(session.TrainingDayId), CalorieEstimator.DefaultWorkoutMet)
+            session.Calories = CalorieEstimator.Estimate(met, weight, session.DurationSeconds, session.Effort)
+        Next
+    End Sub
+
+    ''' <summary>Calorías de una sesión recién guardada (sin esfuerzo todavía).</summary>
+    Public Shared Function EstimateSessionCalories(userId As Integer, dayId As Integer, durationSeconds As Integer) As Integer
+        Dim user = UserService.GetById(userId)
+        Dim mets = GetDayMets(userId, {dayId})
+        Return CalorieEstimator.Estimate(mets(dayId), If(user IsNot Nothing, user.WeightKg, Nothing), durationSeconds)
     End Function
 
     Public Shared Function GetTrainingDaysBetween(userId As Integer, fromDate As Date, toDate As Date) As List(Of TrainingDay)
