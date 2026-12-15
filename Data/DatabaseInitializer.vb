@@ -273,6 +273,23 @@ Public NotInheritable Class DatabaseInitializer
             "  ALTER TABLE dbo.TrainingDays ADD IsSuspended BIT NOT NULL CONSTRAINT DF_TrainingDays_Suspended DEFAULT (0); " &
             "END")
 
+        ' Token personal de la API (script 015): solo su hash SHA-256; el token en claro se muestra una vez.
+        ExecuteBatch(
+            "IF COL_LENGTH(N'dbo.Users', N'ApiTokenHash') IS NULL " &
+            "BEGIN " &
+            "  ALTER TABLE dbo.Users ADD ApiTokenHash VARBINARY(32) NULL; " &
+            "END")
+        ExecuteBatch(
+            "IF COL_LENGTH(N'dbo.Users', N'ApiTokenCreatedAt') IS NULL " &
+            "BEGIN " &
+            "  ALTER TABLE dbo.Users ADD ApiTokenCreatedAt DATETIME2 NULL; " &
+            "END")
+        ExecuteBatch(
+            "IF COL_LENGTH(N'dbo.Users', N'ApiTokenLastUsedAt') IS NULL " &
+            "BEGIN " &
+            "  ALTER TABLE dbo.Users ADD ApiTokenLastUsedAt DATETIME2 NULL; " &
+            "END")
+
         ' Sesiones de surf apuntadas por cada usuario (script 014).
         ExecuteBatch(
             "IF OBJECT_ID(N'dbo.SurfSessions', N'U') IS NULL " &

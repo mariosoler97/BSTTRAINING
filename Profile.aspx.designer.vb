@@ -42,4 +42,14 @@ Partial Public Class ProfilePage
     Protected WithEvents pnlBadges As Global.System.Web.UI.WebControls.Panel
     Protected WithEvents litBadgesSummary As Global.System.Web.UI.WebControls.Literal
     Protected WithEvents rptBadges As Global.System.Web.UI.WebControls.Repeater
+    Protected WithEvents pnlApi As Global.System.Web.UI.WebControls.Panel
+
+    Protected WithEvents litApiStatus As Global.System.Web.UI.WebControls.Literal
+
+    Protected WithEvents pnlApiToken As Global.System.Web.UI.WebControls.Panel
+
+    Protected WithEvents btnApiGenerate As Global.System.Web.UI.WebControls.Button
+
+    Protected WithEvents btnApiRevoke As Global.System.Web.UI.WebControls.Button
+
 End Class
