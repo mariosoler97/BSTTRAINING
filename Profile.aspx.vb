@@ -21,6 +21,53 @@ Public Class ProfilePage
         Return _user
     End Function
 
+    ' ---------------------------------------------------------------- Token de la API
+
+    ''' <summary>Token recién generado (solo en la respuesta de «Generar»; no se guarda en claro).</summary>
+    Protected Property NewToken As String = ""
+
+    Protected ReadOnly Property ApiUrl As String
+        Get
+            Return Request.Url.GetLeftPart(UriPartial.Authority) & ResolveUrl("~/Api/Sessions.ashx")
+        End Get
+    End Property
+
+    Private Sub LoadApiPanel(user As AppUser)
+        pnlApi.Visible = user IsNot Nothing AndAlso user.ProfileCompleted AndAlso Not IsWelcome AndAlso Not IsForcedPasswordChange
+        If Not pnlApi.Visible Then Return
+        Dim info = ApiTokenService.GetInfo(user.UserId)
+        Dim es = CultureInfo.GetCultureInfo("es-ES")
+        If info.HasToken Then
+            litApiStatus.Text = HttpUtility.HtmlEncode("Tienes un token activo, creado el " & info.CreatedAt.Value.ToString("d 'de' MMMM 'de' yyyy", es) &
+                If(info.LastUsedAt.HasValue, " · último uso: " & info.LastUsedAt.Value.ToString("d MMM yyyy, HH:mm", es), " · todavía sin usar") & ".")
+        Else
+            litApiStatus.Text = "Todavía no tienes ningún token."
+        End If
+        btnApiGenerate.Text = If(info.HasToken, "Generar uno nuevo", "Generar token")
+        btnApiGenerate.OnClientClick = If(info.HasToken, "return confirm('¿Generar un token nuevo? El actual dejará de funcionar.');", "")
+        btnApiRevoke.Visible = info.HasToken
+    End Sub
+
+    Protected Sub btnApiGenerate_Click(sender As Object, e As EventArgs)
+        Dim userId = CurrentUser.Id
+        If userId = 0 Then Return
+        NewToken = ApiTokenService.Generate(userId)
+        ' La respuesta con el token no se guarda en caché.
+        Response.Cache.SetCacheability(HttpCacheability.NoCache)
+        Response.Cache.SetNoStore()
+        pnlApiToken.Visible = True
+        LoadApiPanel(UserService.GetById(userId))
+    End Sub
+
+    Protected Sub btnApiRevoke_Click(sender As Object, e As EventArgs)
+        Dim userId = CurrentUser.Id
+        If userId = 0 Then Return
+        ApiTokenService.Revoke(userId)
+        pnlApiToken.Visible = False
+        LoadApiPanel(UserService.GetById(userId))
+        ClientScript.RegisterStartupScript(Me.GetType(), "apiRevoked", "document.addEventListener('DOMContentLoaded',function(){if(window.forjaToast){window.forjaToast('Token revocado.');}});", True)
+    End Sub
+
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As EventArgs) Handles Me.Load
         Dim user = LoadUser()
         If user Is Nothing Then Return ' El master ya redirige.
@@ -42,6 +89,7 @@ Public Class ProfilePage
         txtBirthDate.Attributes("max") = Date.Today.ToString("yyyy-MM-dd", Invariant)
 
         pnlSaved.Visible = Request.QueryString("saved") = "1"
+        LoadApiPanel(user)
 
         ' Insignias: no en el alta (todavía no hay sesiones) ni mientras haya que cambiar la contraseña.
         If Not IsWelcome AndAlso user.ProfileCompleted AndAlso Not IsForcedPasswordChange Then

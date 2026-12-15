@@ -110,6 +110,27 @@ Public NotInheritable Class TrainingService
         Return result
     End Function
 
+    ''' <summary>Sesiones completadas del usuario entre dos fechas (fin exclusivo), con calorías. Máximo 2000.</summary>
+    Public Shared Function GetSessionsBetween(userId As Integer, fromDate As Date, toDateExclusive As Date) As List(Of SessionSummary)
+        Dim table = Db.Query(
+            "SELECT TOP (2000) s.SessionId, s.TrainingDayId, s.CompletedAt, s.DurationSeconds, s.TotalSets, s.ExercisesCompleted, s.Participants, s.Effort, s.Notes, " &
+            "d.Title, d.Focus, d.TrainingDate, t.WeekStart " &
+            "FROM dbo.WorkoutSessions s " &
+            "INNER JOIN dbo.TrainingDays d ON d.TrainingDayId = s.TrainingDayId " &
+            "INNER JOIN dbo.Trainings t ON t.TrainingId = d.TrainingId " &
+            "WHERE t.UserId = @UserId AND s.Status = N'Completed' AND s.CompletedAt >= @From AND s.CompletedAt < @To " &
+            "ORDER BY s.CompletedAt DESC",
+            Db.Param("@UserId", userId),
+            New SqlParameter("@From", SqlDbType.DateTime2) With {.Value = fromDate.Date},
+            New SqlParameter("@To", SqlDbType.DateTime2) With {.Value = toDateExclusive.Date})
+        Dim result As New List(Of SessionSummary)
+        For Each row As DataRow In table.Rows
+            result.Add(MapSession(row))
+        Next
+        ApplyCalories(userId, result)
+        Return result
+    End Function
+
     ' ---------------------------------------------------------------- Calorías (CalorieEstimator)
 
     ''' <summary>MET medio de cada día (por la mezcla de sus bloques). Solo días del usuario.</summary>

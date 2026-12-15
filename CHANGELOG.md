@@ -11,6 +11,15 @@ Mientras la aplicación esté en beta, las versiones son `0.MENOR.PARCHE-beta`:
 
 > Nota: las versiones 0.1.0 a 0.7.0 se numeraron después, al reconstruir el historial; las fechas salen de los archivos. Los commits `a302303` y `68d6af6` se registraron como "0.1.0-beta" y "0.2.0-beta" antes de renumerar: corresponden a **0.8.0-beta** y **0.9.0-beta**.
 
+## [0.48.0-beta] - 2026-12-15
+
+### Añadido
+- **API de sesiones** (`GET /Api/Sessions.ashx`): devuelve en JSON los entrenamientos completados y las sesiones de surf del usuario, cada una con tipo, fecha, título, duración y calorías, y los totales.
+  - Acceso con el **correo** (`X-User-Email`) y un **token personal** (`Authorization: Bearer …`) que cada usuario genera en su perfil («Acceso a la API»). El token se muestra una sola vez; solo se guarda su hash. Se puede generar uno nuevo (el anterior deja de valer) o revocarlo.
+  - Parámetros opcionales: `from` y `to` (`yyyy-MM-dd`; por defecto, los últimos 90 días; máximo 366) y `type` (`all`, `workout` o `surf`). El token nunca va en la URL.
+  - Tras 10 intentos fallidos desde la misma IP, se bloquea 10 minutos.
+- **Base de datos**: columnas `Users.ApiTokenHash`, `ApiTokenCreatedAt` y `ApiTokenLastUsedAt`. La aplicación las crea sola al arrancar; en producción, aplicar **`Database/Scripts/015_token_api.sql`** (o el `FORJA_completo.sql` regenerado).
+
 ## [0.47.0-beta] - 2026-12-15
 
 ### Añadido

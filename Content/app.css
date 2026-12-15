@@ -7989,3 +7989,73 @@ body.view-mobile .surf-grid .cal-cell {
 body.view-mobile .surf-mark {
     font-size: .64rem;
 }
+
+/* ------------------------------------- Acceso a la API en el perfil (0.48.0) */
+.api-panel {
+    margin-top: 22px;
+}
+
+.api-status {
+    color: var(--muted);
+}
+
+.api-token-box {
+    margin: 0 0 14px;
+    padding: 14px;
+    border: 1px solid var(--accent);
+    border-radius: 12px;
+    background: var(--surface);
+}
+
+.api-token-box label {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--text);
+    font-size: .85rem;
+    font-weight: 700;
+}
+
+.api-token-row {
+    display: flex;
+    gap: 8px;
+}
+
+.api-token-row .form-control {
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: .85rem;
+}
+
+.api-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.api-help {
+    margin-top: 16px;
+    color: var(--muted);
+    font-size: .88rem;
+}
+
+.api-help summary {
+    color: var(--accent);
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.api-help code,
+.api-example {
+    color: var(--text);
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+
+.api-example {
+    margin: 8px 0 0;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+    font-size: .8rem;
+    white-space: pre-wrap;
+    word-break: break-all;
+}
