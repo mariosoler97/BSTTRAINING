@@ -70,6 +70,8 @@ Public NotInheritable Class ReleaseNotes
 
     Private Shared Function Build() As List(Of ReleaseNote)
         Return New List(Of ReleaseNote) From {
+            Note("0.55.0-beta", 2026, 12, 15, "La hora en el proyector",
+                 "En modo proyector, mientras entrenáis se ve la hora debajo del botón de cerrar."),
             Note("0.53.0-beta", 2026, 12, 15, "Qué viene después",
                  "Durante el entrenamiento, el siguiente ejercicio muestra también sus repeticiones o su duración."),
             Note("0.52.0-beta", 2026, 12, 15, "Descansos más cortos",

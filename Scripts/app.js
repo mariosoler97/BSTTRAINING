@@ -495,3 +495,24 @@
         sync();
     }
 })();
+
+// Hora en formato 24 h debajo de la X de los reproductores, solo en modo proyector (0.55.0).
+(function () {
+    "use strict";
+    function pad(value) { return (value < 10 ? "0" : "") + value; }
+    function tick() {
+        if (!document.documentElement.classList.contains("is-projector")) { return; }
+        var clocks = document.querySelectorAll("[data-player-clock]");
+        if (!clocks.length) { return; }
+        var now = new Date();
+        var text = pad(now.getHours()) + ":" + pad(now.getMinutes());
+        Array.prototype.forEach.call(clocks, function (clock) {
+            if (clock.textContent !== text) {
+                clock.textContent = text;
+                clock.setAttribute("datetime", text);
+            }
+        });
+    }
+    tick();
+    window.setInterval(tick, 1000);
+})();

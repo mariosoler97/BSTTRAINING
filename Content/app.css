@@ -8127,3 +8127,30 @@ html.is-projector .wp-gear svg {
 .wp-next .wp-next-amount {
     color: var(--accent);
 }
+
+/* ------------------------------------- Hora debajo de la X del reproductor, modo proyector (0.55.0) */
+.wp-close-col {
+    position: relative;
+    display: flex;
+    flex: 0 0 auto;
+}
+
+.wp-clock {
+    display: none;
+}
+
+html.is-projector .wp-clock {
+    display: block;
+    position: absolute;
+    top: calc(100% + 1vh);
+    left: 50%;
+    transform: translateX(-50%);
+    color: var(--text);
+    font-size: clamp(1.1rem, 3.4vh, 2.4rem);
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: .02em;
+    line-height: 1;
+    white-space: nowrap;
+    pointer-events: none;
+}

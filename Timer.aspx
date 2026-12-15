@@ -90,9 +90,13 @@
     <div id="intervalPlayer" class="workout-player interval-player" hidden aria-hidden="true">
         <div class="wp-shell">
             <header class="wp-header">
-                <button type="button" class="wp-close" id="itClose" aria-label="Cerrar temporizador">
-                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>
-                </button>
+                <div class="wp-close-col">
+                    <button type="button" class="wp-close" id="itClose" aria-label="Cerrar temporizador">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+                    </button>
+                    <%-- Hora (24 h), solo en modo proyector (app.js). --%>
+                    <time class="wp-clock" data-player-clock aria-label="Hora"></time>
+                </div>
                 <div class="wp-progress-wrap">
                     <div class="wp-progress-meta">
                         <span id="itElapsed">0:00 transcurrido</span>
