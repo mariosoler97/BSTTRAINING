@@ -16,6 +16,8 @@ Partial Public Class AdminClubWorkouts
     Protected WithEvents litFormTitle As Global.System.Web.UI.WebControls.Literal
     Protected WithEvents txtDate As Global.System.Web.UI.WebControls.TextBox
     Protected WithEvents ddlSets As Global.System.Web.UI.WebControls.DropDownList
+
+    Protected WithEvents ddlRest As Global.System.Web.UI.WebControls.DropDownList
     Protected WithEvents txtTitle As Global.System.Web.UI.WebControls.TextBox
     Protected WithEvents txtDescription As Global.System.Web.UI.WebControls.TextBox
     Protected WithEvents rptGroups As Global.System.Web.UI.WebControls.Repeater

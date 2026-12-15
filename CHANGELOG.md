@@ -11,6 +11,14 @@ Mientras la aplicación esté en beta, las versiones son `0.MENOR.PARCHE-beta`:
 
 > Nota: las versiones 0.1.0 a 0.7.0 se numeraron después, al reconstruir el historial; las fechas salen de los archivos. Los commits `a302303` y `68d6af6` se registraron como "0.1.0-beta" y "0.2.0-beta" antes de renumerar: corresponden a **0.8.0-beta** y **0.9.0-beta**.
 
+## [0.54.0-beta] - 2026-12-15
+
+### Añadido
+- **Descanso en los entrenamientos del club** (admin, `AdminClubWorkouts.aspx`): junto a «Series por ejercicio», «Descanso entre series» para todos sus ejercicios (sin descanso, 10 s… 1 min) o «el de cada ejercicio (catálogo)», como hasta ahora. Se ve en la lista de propuestos. Una vez que alguien lo añade a su semana, puede seguir ajustando el descanso de cada ejercicio con «Editar».
+
+### Base de datos
+- Script **016** (`Database/Scripts/016_descanso_entrenos_club.sql`): columna `ClubWorkouts.RestSeconds INT NULL` con `CK_ClubWorkouts_Rest` (0-60). Los entrenamientos existentes quedan con NULL (el descanso del catálogo, sin cambios). La app la crea sola al arrancar.
+
 ## [0.53.0-beta] - 2026-12-15
 
 ### Cambiado

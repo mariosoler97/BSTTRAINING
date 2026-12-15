@@ -51,6 +51,7 @@ sqlcmd -S SERVIDOR -d NOMBRE_BD -E -I -b -i "Database\FORJA_completo.sql"
 | 013 | `013_suspender_entrenamientos.sql` | Columna `TrainingDays.IsSuspended` (entrenamiento suspendido por el usuario; mover de día solo cambia `TrainingDate`). |
 | 014 | `014_sesiones_surf.sql` | Tabla `SurfSessions` (sesiones de surf de cada usuario: fecha, duración, intensidad 1-3, spot y nota). |
 | 015 | `015_token_api.sql` | Columnas `Users.ApiTokenHash`, `ApiTokenCreatedAt` y `ApiTokenLastUsedAt` (token personal de la API; solo se guarda su hash). |
+| 016 | `016_descanso_entrenos_club.sql` | Columna `ClubWorkouts.RestSeconds` (descanso entre series de un entrenamiento del club; NULL = el del catálogo; `CK_ClubWorkouts_Rest`, 0-60 s). |
 
 ## Datos que no van en los scripts
 
