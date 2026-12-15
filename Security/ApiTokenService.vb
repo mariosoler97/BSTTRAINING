@@ -16,10 +16,11 @@ Public Class ApiTokenInfo
 End Class
 
 ''' <summary>
-''' Tokens personales de la API (Api/Sessions.ashx). Cada usuario tiene como mucho uno: se genera en el
-''' perfil, se muestra una sola vez y solo se guarda su hash SHA-256 (Users.ApiTokenHash). Es aleatorio de
-''' 256 bits, así que basta un hash rápido (no es una contraseña elegida por una persona).
-''' La API exige correo + token; los intentos fallidos se limitan por IP (solo en memoria).
+''' Tokens de la API (Api/Sessions.ashx). De momento solo para administradores: cada admin tiene como mucho
+''' uno, lo genera en AdminApi.aspx, se muestra una sola vez y solo se guarda su hash SHA-256
+''' (Users.ApiTokenHash). Es aleatorio de 256 bits, así que basta un hash rápido (no es una contraseña).
+''' El token identifica al admin; el correo indica qué usuario se consulta. Si deja de ser admin o se
+''' desactiva, el token deja de valer. Los intentos fallidos se limitan por IP (solo en memoria).
 ''' </summary>
 Public NotInheritable Class ApiTokenService
 
@@ -33,6 +34,8 @@ Public NotInheritable Class ApiTokenService
 
     ''' <summary>Crea un token nuevo (el anterior deja de valer) y lo devuelve en claro: no se puede recuperar después.</summary>
     Public Shared Function Generate(userId As Integer) As String
+        Dim user = UserService.GetById(userId)
+        If user Is Nothing OrElse Not user.IsAdmin Then Throw New UnauthorizedAccessException("Solo los administradores pueden tener un token de la API.")
         Dim bytes(31) As Byte
         Using rng = RandomNumberGenerator.Create()
             rng.GetBytes(bytes)
@@ -61,24 +64,28 @@ Public NotInheritable Class ApiTokenService
         Return info
     End Function
 
-    ''' <summary>UserId si el correo y el token son de un usuario activo; 0 si no.</summary>
-    Public Shared Function Validate(email As String, token As String) As Integer
+    ''' <summary>UserId del administrador (activo) dueño del token; 0 si el token no vale.</summary>
+    Public Shared Function ValidateAdmin(token As String) As Integer
         Dim cleanToken = If(token, "").Trim()
-        Dim cleanEmail = UserService.NormalizeEmail(email)
-        If cleanEmail.Length = 0 OrElse Not cleanToken.StartsWith(Prefix, StringComparison.Ordinal) OrElse cleanToken.Length > 100 Then Return 0
-
-        Dim table = Db.Query("SELECT UserId, ApiTokenHash, IsDisabled FROM dbo.Users WHERE Email = @Email",
-                             Db.Param("@Email", cleanEmail))
-        ' Se calcula el hash aunque no exista el usuario, para no revelar por el tiempo de respuesta qué correos existen.
+        If Not cleanToken.StartsWith(Prefix, StringComparison.Ordinal) OrElse cleanToken.Length > 100 Then Return 0
         Dim given = Hash(cleanToken)
-        If table.Rows.Count = 0 Then Return 0
+        Dim table = Db.Query(
+            "SELECT UserId, ApiTokenHash FROM dbo.Users WHERE ApiTokenHash = @Hash AND IsAdmin = 1 AND IsDisabled = 0",
+            New SqlClient.SqlParameter("@Hash", SqlDbType.VarBinary, 32) With {.Value = given})
+        If table.Rows.Count <> 1 Then Return 0
         Dim row = table.Rows(0)
-        If Db.BoolValue(row, "IsDisabled") OrElse Convert.IsDBNull(row("ApiTokenHash")) Then Return 0
         If Not FixedTimeEquals(given, DirectCast(row("ApiTokenHash"), Byte())) Then Return 0
 
         Dim userId = Db.IntValue(row, "UserId")
         Db.Execute("UPDATE dbo.Users SET ApiTokenLastUsedAt = SYSDATETIME() WHERE UserId = @UserId", Db.Param("@UserId", userId))
         Return userId
+    End Function
+
+    ''' <summary>UserId del usuario con ese correo (cualquiera, también desactivado); 0 si no existe.</summary>
+    Public Shared Function FindUserId(email As String) As Integer
+        Dim cleanEmail = UserService.NormalizeEmail(email)
+        If cleanEmail.Length = 0 Then Return 0
+        Return Db.Scalar(Of Integer)("SELECT ISNULL(MAX(UserId), 0) FROM dbo.Users WHERE Email = @Email", Db.Param("@Email", cleanEmail))
     End Function
 
     ''' <summary>Demasiados intentos fallidos desde esta IP en los últimos 10 minutos.</summary>

@@ -23,6 +23,7 @@
         <a class="admin-tab" href="<%: ResolveUrl("~/AdminAnnouncements.aspx") %>">Avisos</a>
         <a class="admin-tab" href="<%: ResolveUrl("~/AdminEvents.aspx") %>">Eventos</a>
         <a class="admin-tab is-active" href="<%: ResolveUrl("~/AdminErrors.aspx") %>" aria-current="page">Errores</a>
+        <a class="admin-tab" href="<%: ResolveUrl("~/AdminApi.aspx") %>">API</a>
         <a class="admin-tab" href="<%: ResolveUrl("~/Stats.aspx") %>">Estadísticas</a>
     </nav>
 

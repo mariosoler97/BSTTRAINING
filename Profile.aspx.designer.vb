@@ -7,7 +7,6 @@
 Option Strict On
 Option Explicit On
 
-
 Partial Public Class ProfilePage
 
     Protected WithEvents litEyebrow As Global.System.Web.UI.WebControls.Literal
@@ -37,19 +36,9 @@ Partial Public Class ProfilePage
     Protected WithEvents txtConfirmPassword As Global.System.Web.UI.WebControls.TextBox
     Protected WithEvents btnChangePassword As Global.System.Web.UI.WebControls.Button
 
-
     Protected WithEvents litPasswordHint As Global.System.Web.UI.WebControls.Literal
     Protected WithEvents pnlBadges As Global.System.Web.UI.WebControls.Panel
     Protected WithEvents litBadgesSummary As Global.System.Web.UI.WebControls.Literal
     Protected WithEvents rptBadges As Global.System.Web.UI.WebControls.Repeater
-    Protected WithEvents pnlApi As Global.System.Web.UI.WebControls.Panel
-
-    Protected WithEvents litApiStatus As Global.System.Web.UI.WebControls.Literal
-
-    Protected WithEvents pnlApiToken As Global.System.Web.UI.WebControls.Panel
-
-    Protected WithEvents btnApiGenerate As Global.System.Web.UI.WebControls.Button
-
-    Protected WithEvents btnApiRevoke As Global.System.Web.UI.WebControls.Button
 
 End Class

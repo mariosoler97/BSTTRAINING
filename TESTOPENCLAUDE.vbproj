@@ -140,6 +140,7 @@
     <Content Include="AdminAnnouncements.aspx" />
     <Content Include="AdminEvents.aspx" />
     <Content Include="AdminErrors.aspx" />
+    <Content Include="AdminApi.aspx" />
     <Content Include="AdminClubWorkouts.aspx" />
     <Content Include="Error.aspx" />
     <Content Include="ForgotPassword.aspx" />
@@ -316,6 +317,13 @@
     </Compile>
     <Compile Include="AdminClubWorkouts.aspx.designer.vb">
       <DependentUpon>AdminClubWorkouts.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="AdminApi.aspx.vb">
+      <DependentUpon>AdminApi.aspx</DependentUpon>
+      <SubType>ASPXCodebehind</SubType>
+    </Compile>
+    <Compile Include="AdminApi.aspx.designer.vb">
+      <DependentUpon>AdminApi.aspx</DependentUpon>
     </Compile>
     <Compile Include="AdminErrors.aspx.vb">
       <DependentUpon>AdminErrors.aspx</DependentUpon>

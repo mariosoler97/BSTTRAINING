@@ -236,6 +236,8 @@ Public NotInheritable Class UserService
         If actorUserId = userId Then Throw New InvalidOperationException("No puedes cambiar tu propio rol de administrador.")
         Db.Execute("UPDATE dbo.Users SET IsAdmin = @IsAdmin WHERE UserId = @UserId",
                    Db.Param("@IsAdmin", isAdmin), Db.Param("@UserId", userId))
+        ' El token de la API es solo para administradores: al quitar el rol, se revoca.
+        If Not isAdmin Then ApiTokenService.Revoke(userId)
     End Sub
 
     ''' <summary>Desactiva (no puede entrar y se cierra su sesión) o reactiva una cuenta. Sus datos se conservan.</summary>
