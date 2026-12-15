@@ -276,6 +276,37 @@
         }
     }
 
+    // Cuánto es un ejercicio: «10 repeticiones», «45 s», «2 min»… (para el «Siguiente»).
+    function amountText(exercise) {
+        if (exercise.metric === "time") {
+            var s = Math.max(1, parseInt(exercise.seconds, 10) || 30);
+            if (s < 60) { return s + " s"; }
+            return s % 60 === 0 ? (s / 60) + " min" : formatTime(s) + " min";
+        }
+        var reps = Math.max(1, parseInt(exercise.reps, 10) || 10);
+        return reps + (reps === 1 ? " repetición" : " repeticiones");
+    }
+
+    function amountSpeech(exercise) {
+        if (exercise.metric === "time") {
+            var s = Math.max(1, parseInt(exercise.seconds, 10) || 30);
+            var m = Math.floor(s / 60);
+            var r = s % 60;
+            var parts = [];
+            if (m) { parts.push(m + (m === 1 ? " minuto" : " minutos")); }
+            if (r) { parts.push(r + " segundos"); }
+            return parts.join(" y ");
+        }
+        var reps = Math.max(1, parseInt(exercise.reps, 10) || 10);
+        return reps + (reps === 1 ? " repetición" : " repeticiones");
+    }
+
+    function nextHtml(next) {
+        var isBoxing = String(next.block.type || "").toLowerCase().indexOf("boxeo") >= 0;
+        return "Siguiente: <strong>" + escapeHtml(next.exercise.name) + "</strong> · <strong class=\"wp-next-amount\">" +
+            escapeHtml(amountText(next.exercise)) + "</strong> · " + (isBoxing ? "ronda " : "serie ") + next.set + " de " + next.sets;
+    }
+
     function formatTime(totalSeconds) {
         var seconds = Math.max(0, Math.floor(totalSeconds));
         var hours = Math.floor(seconds / 3600);
@@ -387,9 +418,7 @@
         setSide(exercise, "Cómo se hace");
 
         var next = findNextWork(currentIndex);
-        wpNext.innerHTML = next
-            ? "Siguiente: <strong>" + escapeHtml(next.exercise.name) + "</strong> · serie " + next.set + " de " + next.sets
-            : "Último bloque del entrenamiento.";
+        wpNext.innerHTML = next ? nextHtml(next) : "Último bloque del entrenamiento.";
 
         renderDots(step, step.set);
         setProgress();
@@ -510,9 +539,7 @@
         wpTimerUnit.textContent = "segundos";
         wpTimer.textContent = formatTime(step.seconds);
         wpInstructions.textContent = "Respira profundo. Mantén el movimiento suave si lo necesitas.";
-        wpNext.innerHTML = next
-            ? "Siguiente: <strong>" + escapeHtml(next.exercise.name) + "</strong> · serie " + next.set + " de " + next.sets
-            : "Última serie del entrenamiento.";
+        wpNext.innerHTML = next ? nextHtml(next) : "Última serie del entrenamiento.";
         if (next) { renderDots(next, next.set); } else { wpDots.innerHTML = ""; }
         setProgress();
         if (isBlockChangeRest(step)) {
@@ -522,10 +549,10 @@
             showGear(next.block, "Para «" + (next.block.title || "el siguiente bloque") + "»:");
             gearAnnouncedBlock = next.blockIndex;
             speak("Descanso, " + step.seconds + " segundos. Siguiente bloque: " + (next.block.title || "") + ". " +
-                gearSentence(blockGear(next.block)) + " Empieza con " + next.exercise.name + ".");
+                gearSentence(blockGear(next.block)) + " Empieza con " + next.exercise.name + ", " + amountSpeech(next.exercise) + ".");
         } else {
             showGear(step.block, "Material del bloque:");
-            speak("Descanso, " + step.seconds + " segundos." + (next ? " Siguiente: " + next.exercise.name + "." : ""));
+            speak("Descanso, " + step.seconds + " segundos." + (next ? " Siguiente: " + next.exercise.name + ", " + amountSpeech(next.exercise) + "." : ""));
         }
         setControls({ pause: true, skip: true, skipText: "Saltar descanso", skipExercise: false, skipBlock: canSkipBlock, skipBlockText: isWarmup ? "Saltar calentamiento" : "Saltar bloque", stop: true, done: false });
         startTimer(Math.max(1, step.seconds));

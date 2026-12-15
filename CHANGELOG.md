@@ -11,6 +11,11 @@ Mientras la aplicación esté en beta, las versiones son `0.MENOR.PARCHE-beta`:
 
 > Nota: las versiones 0.1.0 a 0.7.0 se numeraron después, al reconstruir el historial; las fechas salen de los archivos. Los commits `a302303` y `68d6af6` se registraron como "0.1.0-beta" y "0.2.0-beta" antes de renumerar: corresponden a **0.8.0-beta** y **0.9.0-beta**.
 
+## [0.53.0-beta] - 2026-12-15
+
+### Cambiado
+- En el reproductor, el **«Siguiente»** indica también cuánto es el próximo ejercicio: repeticiones o duración (p. ej. «Siguiente: Zancadas · 10 repeticiones · serie 1 de 4»). En el descanso también lo dice la voz. El mando del móvil lo ve igual.
+
 ## [0.52.0-beta] - 2026-12-15
 
 ### Cambiado
