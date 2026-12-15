@@ -146,7 +146,7 @@
     function showGear(block, label) {
         if (!wpGear) { return; }
         var names = blockGear(block);
-        wpGearText.textContent = (label ? label + " " : "") + (names.length ? names.join(" · ") : "sin material, peso corporal");
+        wpGearText.textContent = names.length ? (label ? label + " " : "") + names.join(" · ") : "Sin material";
         wpGear.classList.toggle("is-empty", !names.length);
         wpGear.hidden = false;
     }
