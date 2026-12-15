@@ -273,6 +273,23 @@ Public NotInheritable Class DatabaseInitializer
             "  ALTER TABLE dbo.TrainingDays ADD IsSuspended BIT NOT NULL CONSTRAINT DF_TrainingDays_Suspended DEFAULT (0); " &
             "END")
 
+        ' Sesiones de surf apuntadas por cada usuario (script 014).
+        ExecuteBatch(
+            "IF OBJECT_ID(N'dbo.SurfSessions', N'U') IS NULL " &
+            "BEGIN " &
+            "  CREATE TABLE dbo.SurfSessions ( " &
+            "    SurfSessionId INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_SurfSessions PRIMARY KEY, " &
+            "    UserId INT NOT NULL CONSTRAINT FK_SurfSessions_Users REFERENCES dbo.Users(UserId) ON DELETE CASCADE, " &
+            "    SessionDate DATE NOT NULL, " &
+            "    DurationMinutes INT NOT NULL CONSTRAINT CK_SurfSessions_Duration CHECK (DurationMinutes BETWEEN 5 AND 600), " &
+            "    Intensity TINYINT NOT NULL CONSTRAINT DF_SurfSessions_Intensity DEFAULT (2) CONSTRAINT CK_SurfSessions_Intensity CHECK (Intensity BETWEEN 1 AND 3), " &
+            "    Spot NVARCHAR(80) NULL, " &
+            "    Notes NVARCHAR(300) NULL, " &
+            "    CreatedAt DATETIME2 NOT NULL CONSTRAINT DF_SurfSessions_Created DEFAULT (SYSDATETIME()) " &
+            "  ); " &
+            "  CREATE INDEX IX_SurfSessions_User_Date ON dbo.SurfSessions(UserId, SessionDate); " &
+            "END")
+
         ' Registro de errores de la aplicación (AdminErrors.aspx). UserId sin FK: el registro se conserva.
         ExecuteBatch(
             "IF OBJECT_ID(N'dbo.ErrorLog', N'U') IS NULL " &

@@ -714,6 +714,69 @@ Public Class DashboardStats
     Public Property StreakDays As Integer
 End Class
 
+''' <summary>Sesión de surf apuntada por el usuario (dbo.SurfSessions).</summary>
+Public Class SurfSession
+    Public Property SurfSessionId As Integer
+    Public Property SessionDate As Date
+    Public Property DurationMinutes As Integer
+    ''' <summary>1 suave, 2 normal, 3 intensa.</summary>
+    Public Property Intensity As Integer = 2
+    Public Property Spot As String
+    Public Property Notes As String
+    Public Property CreatedAt As DateTime
+    Public Property Calories As Integer
+
+    Public Shared Function IntensityName(value As Integer) As String
+        Select Case value
+            Case 1 : Return "Suave"
+            Case 3 : Return "Intensa"
+            Case Else : Return "Normal"
+        End Select
+    End Function
+
+    Public ReadOnly Property IntensityText As String
+        Get
+            Return IntensityName(Intensity)
+        End Get
+    End Property
+
+    Public ReadOnly Property IntensityCss As String
+        Get
+            Return If(Intensity = 1, "is-easy", If(Intensity = 3, "is-hard", "is-medium"))
+        End Get
+    End Property
+
+    Public ReadOnly Property DurationText As String
+        Get
+            Return AppDates.FormatDuration(DurationMinutes * 60)
+        End Get
+    End Property
+
+    Public ReadOnly Property CaloriesText As String
+        Get
+            Return CalorieEstimator.Text(Calories)
+        End Get
+    End Property
+
+    Public ReadOnly Property Title As String
+        Get
+            Return If(String.IsNullOrWhiteSpace(Spot), "Surf", "Surf · " & Spot.Trim())
+        End Get
+    End Property
+
+    Public ReadOnly Property HasNotes As Boolean
+        Get
+            Return Not String.IsNullOrWhiteSpace(Notes)
+        End Get
+    End Property
+
+    Public ReadOnly Property DateText As String
+        Get
+            Return SessionDate.ToString("dddd, d 'de' MMMM", CultureInfo.GetCultureInfo("es-ES"))
+        End Get
+    End Property
+End Class
+
 Public Class CalendarCell
     Public Property CellDate As Date?
     Public Property DayNumber As Integer

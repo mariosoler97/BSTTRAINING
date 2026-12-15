@@ -7867,3 +7867,125 @@ body.view-mobile .cal-add {
     color: var(--muted);
     font-size: .82rem;
 }
+
+/* ------------------------------------- Surf (0.47.0) */
+.cal-tabs {
+    display: inline-flex;
+    gap: 4px;
+    margin: 0 0 16px;
+    padding: 4px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface);
+}
+
+.cal-tab {
+    padding: 7px 16px;
+    border-radius: 999px;
+    color: var(--muted);
+    font-size: .9rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.cal-tab:hover {
+    color: var(--text);
+}
+
+.cal-tab.is-active {
+    color: var(--on-accent);
+    background: var(--accent);
+}
+
+.surf-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 380px) minmax(0, 1fr);
+    gap: 22px;
+    align-items: start;
+}
+
+body.view-mobile .surf-layout {
+    grid-template-columns: 1fr;
+}
+
+.surf-fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.surf-form .field {
+    margin-bottom: 14px;
+}
+
+.surf-form .field .chip-checks label::before {
+    border-radius: 999px;
+}
+
+.surf-grid .cal-cell {
+    min-height: 74px;
+}
+
+.cal-cell.has-surf {
+    border-color: var(--ocean);
+    background: rgba(var(--ink-rgb), .03);
+}
+
+.surf-mark {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 6px;
+    color: var(--ocean);
+    font-size: .76rem;
+    font-weight: 700;
+}
+
+.surf-list-title {
+    margin: 22px 0 10px;
+    font-size: 1rem;
+}
+
+.surf-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.surf-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+}
+
+.surf-row h4 {
+    margin: 0 0 4px;
+    font-size: .98rem;
+}
+
+.surf-row p {
+    margin: 0;
+    color: var(--muted);
+    font-size: .85rem;
+}
+
+.surf-date::first-letter {
+    text-transform: uppercase;
+}
+
+.surf-empty {
+    margin: 0;
+}
+
+body.view-mobile .surf-grid .cal-cell {
+    min-height: 54px;
+}
+
+body.view-mobile .surf-mark {
+    font-size: .64rem;
+}

@@ -49,6 +49,7 @@ sqlcmd -S SERVIDOR -d NOMBRE_BD -E -I -b -i "Database\FORJA_completo.sql"
 | 011 | `011_registro_de_errores.sql` | Tabla `ErrorLog`: errores de la aplicación para revisarlos en Administración → Errores (90 días). |
 | 012 | `012_entrenamientos_del_club.sql` | Tablas `ClubWorkouts` y `ClubWorkoutExercises` (entrenamiento del día que propone el club) y `TrainingDays.ClubWorkoutId` (copia en el plan de cada usuario). |
 | 013 | `013_suspender_entrenamientos.sql` | Columna `TrainingDays.IsSuspended` (entrenamiento suspendido por el usuario; mover de día solo cambia `TrainingDate`). |
+| 014 | `014_sesiones_surf.sql` | Tabla `SurfSessions` (sesiones de surf de cada usuario: fecha, duración, intensidad 1-3, spot y nota). |
 
 ## Datos que no van en los scripts
 
