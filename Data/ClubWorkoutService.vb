@@ -9,6 +9,8 @@ Public Class ClubWorkout
     Public Property Description As String
     ''' <summary>Series de cada ejercicio (el calentamiento siempre 1).</summary>
     Public Property Sets As Integer = 3
+    ''' <summary>Descanso entre series de todos sus ejercicios (0-60 s); Nothing = el de cada ejercicio en el catálogo.</summary>
+    Public Property RestSeconds As Integer?
     Public Property IsActive As Boolean = True
     Public Property ExerciseIds As New List(Of Integer)
     Public Property DoneCount As Integer
@@ -30,7 +32,8 @@ Public Class ClubWorkout
     Public ReadOnly Property SummaryText As String
         Get
             Return ExerciseCount.ToString(CultureInfo.InvariantCulture) & If(ExerciseCount = 1, " ejercicio", " ejercicios") &
-                   " · " & Sets.ToString(CultureInfo.InvariantCulture) & If(Sets = 1, " serie", " series")
+                   " · " & Sets.ToString(CultureInfo.InvariantCulture) & If(Sets = 1, " serie", " series") &
+                   If(RestSeconds.HasValue, " · descanso " & AppDates.FormatSeconds(RestSeconds.Value), " · descanso del catálogo")
         End Get
     End Property
 
@@ -64,7 +67,7 @@ Public NotInheritable Class ClubWorkoutService
 
     Private Shared Function Load(whereAndOrder As String, ParamArray parameters As SqlParameter()) As List(Of ClubWorkout)
         Dim table = Db.Query(
-            "SELECT w.ClubWorkoutId, w.WorkoutDate, w.Title, w.Description, w.Sets, w.IsActive, " &
+            "SELECT w.ClubWorkoutId, w.WorkoutDate, w.Title, w.Description, w.Sets, w.RestSeconds, w.IsActive, " &
             "(SELECT COUNT(DISTINCT t.UserId) FROM dbo.TrainingDays d JOIN dbo.Trainings t ON t.TrainingId = d.TrainingId " &
             "  WHERE d.ClubWorkoutId = w.ClubWorkoutId AND EXISTS (SELECT 1 FROM dbo.WorkoutSessions s WHERE s.TrainingDayId = d.TrainingDayId AND s.Status = N'Completed')) AS DoneCount " &
             "FROM dbo.ClubWorkouts w " & whereAndOrder, parameters)
@@ -76,6 +79,7 @@ Public NotInheritable Class ClubWorkoutService
                 .Title = Db.StringValue(row, "Title"),
                 .Description = Db.StringValue(row, "Description"),
                 .Sets = Db.IntValue(row, "Sets", 3),
+                .RestSeconds = Db.NullableInt(row, "RestSeconds"),
                 .IsActive = Db.BoolValue(row, "IsActive", True),
                 .DoneCount = Db.IntValue(row, "DoneCount")
             })
@@ -99,6 +103,9 @@ Public NotInheritable Class ClubWorkoutService
         If item.Title.Length > 120 Then Throw New ArgumentException("El nombre es demasiado largo (máximo 120 caracteres).")
         If item.Description.Length > 500 Then Throw New ArgumentException("La descripción es demasiado larga (máximo 500 caracteres).")
         If item.Sets < 1 OrElse item.Sets > 6 Then Throw New ArgumentException("Las series deben estar entre 1 y 6.")
+        If item.RestSeconds.HasValue AndAlso (item.RestSeconds.Value < 0 OrElse item.RestSeconds.Value > WorkoutGenerator.MaxRestSeconds) Then
+            Throw New ArgumentException("El descanso debe estar entre 0 y " & WorkoutGenerator.MaxRestSeconds.ToString(CultureInfo.InvariantCulture) & " segundos.")
+        End If
         item.ExerciseIds = item.ExerciseIds.Distinct().ToList()
         If item.ExerciseIds.Count = 0 Then Throw New ArgumentException("Elige al menos un ejercicio.")
         If item.ExerciseIds.Count > 30 Then Throw New ArgumentException("Como mucho 30 ejercicios.")
@@ -109,15 +116,15 @@ Public NotInheritable Class ClubWorkoutService
                     Dim id = item.ClubWorkoutId
                     If id <= 0 Then
                         Using cmd As New SqlCommand(
-                            "INSERT INTO dbo.ClubWorkouts (WorkoutDate, Title, Description, Sets, IsActive, CreatedBy, CreatedAt) " &
-                            "VALUES (@Date, @Title, @Description, @Sets, 1, @CreatedBy, SYSDATETIME()); SELECT CAST(SCOPE_IDENTITY() AS INT);", connection, tx)
+                            "INSERT INTO dbo.ClubWorkouts (WorkoutDate, Title, Description, Sets, RestSeconds, IsActive, CreatedBy, CreatedAt) " &
+                            "VALUES (@Date, @Title, @Description, @Sets, @Rest, 1, @CreatedBy, SYSDATETIME()); SELECT CAST(SCOPE_IDENTITY() AS INT);", connection, tx)
                             AddCommon(cmd, item)
                             cmd.Parameters.AddWithValue("@CreatedBy", adminUserId)
                             id = Convert.ToInt32(cmd.ExecuteScalar(), CultureInfo.InvariantCulture)
                         End Using
                     Else
                         Using cmd As New SqlCommand(
-                            "UPDATE dbo.ClubWorkouts SET WorkoutDate = @Date, Title = @Title, Description = @Description, Sets = @Sets WHERE ClubWorkoutId = @Id; " &
+                            "UPDATE dbo.ClubWorkouts SET WorkoutDate = @Date, Title = @Title, Description = @Description, Sets = @Sets, RestSeconds = @Rest WHERE ClubWorkoutId = @Id; " &
                             "DELETE FROM dbo.ClubWorkoutExercises WHERE ClubWorkoutId = @Id;", connection, tx)
                             AddCommon(cmd, item)
                             cmd.Parameters.AddWithValue("@Id", id)
@@ -152,13 +159,14 @@ Public NotInheritable Class ClubWorkoutService
         cmd.Parameters.AddWithValue("@Title", item.Title)
         cmd.Parameters.AddWithValue("@Description", If(item.Description.Length = 0, CObj(DBNull.Value), item.Description))
         cmd.Parameters.AddWithValue("@Sets", item.Sets)
+        cmd.Parameters.Add("@Rest", SqlDbType.Int).Value = If(item.RestSeconds.HasValue, CObj(item.RestSeconds.Value), DBNull.Value)
     End Sub
 
     Public Shared Sub SetActive(id As Integer, active As Boolean)
         Db.Execute("UPDATE dbo.ClubWorkouts SET IsActive = @Active WHERE ClubWorkoutId = @Id", Db.Param("@Active", active), Db.Param("@Id", id))
     End Sub
 
-    ''' <summary>Bloques del entrenamiento (por tipo de ejercicio, con los valores del catálogo).</summary>
+    ''' <summary>Bloques del entrenamiento (por tipo de ejercicio, con los valores del catálogo y su descanso si lo tiene).</summary>
     Public Shared Function BuildBlocks(workout As ClubWorkout) As List(Of TrainingBlock)
         Dim blocks As New List(Of TrainingBlock)
         If workout.ExerciseIds.Count = 0 Then Return blocks
@@ -194,7 +202,7 @@ Public NotInheritable Class ClubWorkoutService
                     .Sets = sets,
                     .Reps = If(timed, Nothing, CType(Math.Max(1, Db.IntValue(r, "DefaultReps", 10)), Integer?)),
                     .Seconds = If(timed, CType(Math.Max(5, Db.IntValue(r, "DefaultSeconds", 30)), Integer?), Nothing),
-                    .RestSeconds = WorkoutGenerator.ClampRest(Db.IntValue(r, "DefaultRestSeconds", 30)),
+                    .RestSeconds = WorkoutGenerator.ClampRest(If(workout.RestSeconds.HasValue, workout.RestSeconds.Value, Db.IntValue(r, "DefaultRestSeconds", 30))),
                     .Instructions = Db.StringValue(r, "Instructions"),
                     .EquipmentText = EquipmentInfo.Text(Db.IntValue(r, "EquipmentMask"))
                 })

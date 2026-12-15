@@ -52,6 +52,20 @@
                     </asp:DropDownList>
                     <span class="field-hint">El calentamiento siempre 1.</span>
                 </div>
+                <div class="field">
+                    <label for="<%= ddlRest.ClientID %>">Descanso entre series</label>
+                    <asp:DropDownList ID="ddlRest" runat="server" CssClass="form-select">
+                        <asp:ListItem Value="" Text="El de cada ejercicio (catálogo)" Selected="True" />
+                        <asp:ListItem Value="0" Text="Sin descanso" />
+                        <asp:ListItem Value="10" Text="10 s" />
+                        <asp:ListItem Value="15" Text="15 s" />
+                        <asp:ListItem Value="20" Text="20 s" />
+                        <asp:ListItem Value="30" Text="30 s" />
+                        <asp:ListItem Value="45" Text="45 s" />
+                        <asp:ListItem Value="60" Text="1 min" />
+                    </asp:DropDownList>
+                    <span class="field-hint">Para todos sus ejercicios; máximo 1 minuto.</span>
+                </div>
             </div>
             <div class="field">
                 <label for="<%= txtTitle.ClientID %>">Nombre *</label>
@@ -64,7 +78,7 @@
 
             <div class="field">
                 <span class="field-label">Ejercicios *</span>
-                <span class="field-hint">Repeticiones, segundos y descansos salen del catálogo. Se agrupan por tipo en el orden de la sesión.</span>
+                <span class="field-hint">Repeticiones y segundos salen del catálogo (el descanso también, salvo que elijas uno arriba). Se agrupan por tipo en el orden de la sesión.</span>
             </div>
             <div class="club-exercise-picker">
                 <asp:Repeater ID="rptGroups" runat="server" OnItemDataBound="rptGroups_ItemDataBound">

@@ -77,12 +77,15 @@ Public Class AdminClubWorkouts
         End If
         Dim sets As Integer
         If Not Integer.TryParse(ddlSets.SelectedValue, NumberStyles.None, Invariant, sets) Then sets = 3
+        Dim rest As Integer
+        Dim restValue As Integer? = If(Integer.TryParse(ddlRest.SelectedValue, NumberStyles.None, Invariant, rest), CType(rest, Integer?), Nothing)
         Dim item As New ClubWorkout With {
             .ClubWorkoutId = EditingId,
             .WorkoutDate = day,
             .Title = txtTitle.Text,
             .Description = txtDescription.Text,
             .Sets = sets,
+            .RestSeconds = restValue,
             .ExerciseIds = SelectedIds()
         }
         Try
@@ -116,6 +119,7 @@ Public Class AdminClubWorkouts
                 txtTitle.Text = item.Title
                 txtDescription.Text = item.Description
                 ddlSets.SelectedValue = Math.Max(1, Math.Min(5, item.Sets)).ToString(Invariant)
+                SelectRest(item.RestSeconds)
                 _selected = New HashSet(Of Integer)(item.ExerciseIds)
                 BindPicker()
                 litFormTitle.Text = "Editar " & HttpUtility.HtmlEncode(item.Title)
@@ -147,11 +151,20 @@ Public Class AdminClubWorkouts
         txtTitle.Text = ""
         txtDescription.Text = ""
         ddlSets.SelectedValue = "3"
+        SelectRest(Nothing)
         _selected = New HashSet(Of Integer)
         BindPicker()
         litFormTitle.Text = "Nuevo entrenamiento"
         btnSave.Text = "Proponer entrenamiento"
         btnCancel.Visible = False
+    End Sub
+
+    ' Si el descanso guardado no está en la lista (p. ej. 25 s), se añade para no perderlo al guardar.
+    Private Sub SelectRest(value As Integer?)
+        Dim key = If(value.HasValue, value.Value.ToString(Invariant), "")
+        If ddlRest.Items.FindByValue(key) Is Nothing Then ddlRest.Items.Add(New ListItem(key & " s", key))
+        ddlRest.ClearSelection()
+        ddlRest.Items.FindByValue(key).Selected = True
     End Sub
 
     Private Sub ShowMessage(text As String, warning As Boolean)

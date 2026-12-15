@@ -290,6 +290,14 @@ Public NotInheritable Class DatabaseInitializer
             "  ALTER TABLE dbo.Users ADD ApiTokenLastUsedAt DATETIME2 NULL; " &
             "END")
 
+        ' Descanso entre series de un entrenamiento del club (script 016): NULL = el del catálogo; máximo 60 s.
+        ExecuteBatch(
+            "IF OBJECT_ID(N'dbo.ClubWorkouts', N'U') IS NOT NULL AND COL_LENGTH(N'dbo.ClubWorkouts', N'RestSeconds') IS NULL " &
+            "BEGIN " &
+            "  ALTER TABLE dbo.ClubWorkouts ADD RestSeconds INT NULL " &
+            "    CONSTRAINT CK_ClubWorkouts_Rest CHECK (RestSeconds IS NULL OR RestSeconds BETWEEN 0 AND 60); " &
+            "END")
+
         ' Sesiones de surf apuntadas por cada usuario (script 014).
         ExecuteBatch(
             "IF OBJECT_ID(N'dbo.SurfSessions', N'U') IS NULL " &
