@@ -453,6 +453,12 @@
             button.setAttribute("aria-pressed", isOn() ? "true" : "false");
             button.classList.toggle("is-active", isOn());
         });
+        // Selector del pie: «Normal» / «Proyector».
+        Array.prototype.forEach.call(document.querySelectorAll("[data-projector-set]"), function (button) {
+            var active = (button.getAttribute("data-projector-set") === "1") === isOn();
+            button.setAttribute("aria-pressed", active ? "true" : "false");
+            button.classList.toggle("is-active", active);
+        });
     }
 
     function set(on) {
@@ -469,7 +475,15 @@
     }
 
     document.addEventListener("click", function (event) {
-        var button = event.target.closest ? event.target.closest("[data-projector-toggle]") : null;
+        if (!event.target.closest) { return; }
+        var choice = event.target.closest("[data-projector-set]");
+        if (choice) {
+            event.preventDefault();
+            var on = choice.getAttribute("data-projector-set") === "1";
+            if (on !== isOn()) { set(on); }
+            return;
+        }
+        var button = event.target.closest("[data-projector-toggle]");
         if (!button) { return; }
         event.preventDefault();
         set(!isOn());

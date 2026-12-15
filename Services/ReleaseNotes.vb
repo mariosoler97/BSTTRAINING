@@ -70,6 +70,9 @@ Public NotInheritable Class ReleaseNotes
 
     Private Shared Function Build() As List(Of ReleaseNote)
         Return New List(Of ReleaseNote) From {
+            Note("0.44.1-beta", 2026, 12, 15, "Salir del modo proyector, más fácil",
+                 "Abajo del todo, en «Pantalla», eliges «Normal» o «Proyector».",
+                 "El enlace «Mando del proyector» solo aparece en el móvil, que es donde se usa."),
             Note("0.44.0-beta", 2026, 12, 15, "Ajusta tus ejercicios",
                  "En el detalle de un entrenamiento, «Editar» te deja cambiar las series, repeticiones o segundos y el descanso de cada ejercicio.",
                  "También puedes cambiar el orden, quitar un ejercicio o añadir otro a cualquier bloque.",
