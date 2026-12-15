@@ -26,6 +26,7 @@
             <div class="wp-phase" id="wpPhase">Trabajo</div>
             <h2 id="wpTitle">Prepárate</h2>
             <p class="wp-subtitle" id="wpSubtitle"></p>
+            <p class="wp-gear" id="wpGear" hidden><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"></path></svg><span id="wpGearText"></span></p>
             <div class="it-dial wp-dial" id="wpDial">
                 <!-- Anillo grueso: serie o descanso actual (o series hechas si es por repeticiones). Fino exterior: entrenamiento completo. -->
                 <svg class="it-ring" viewBox="0 0 220 220" aria-hidden="true" focusable="false">

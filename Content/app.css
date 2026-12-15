@@ -8074,3 +8074,51 @@ html.is-projector .cal-add-check input:focus-visible + span {
     outline-offset: 4px;
     box-shadow: 0 0 0 10px color-mix(in srgb, var(--accent) 28%, transparent);
 }
+
+/* ------------------------------------- Material de cada bloque (0.51.0) */
+.block-head .block-gear {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 6px;
+    color: var(--sand-ink);
+    font-weight: 600;
+    font-size: .85rem;
+}
+
+.wp-gear {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    max-width: 620px;
+    margin: -6px 0 14px;
+    padding: 6px 14px;
+    border: 1px solid color-mix(in srgb, var(--sand) 55%, transparent);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--sand) 16%, transparent);
+    color: var(--sand-ink);
+    font-weight: 700;
+    font-size: .9rem;
+}
+
+.wp-gear[hidden] {
+    display: none;
+}
+
+.wp-gear.is-empty {
+    border-color: var(--line);
+    background: transparent;
+    color: var(--muted);
+    font-weight: 600;
+}
+
+html.is-projector .wp-gear {
+    margin: 0 0 1.4vh;
+    padding: .6vh 1.6vh;
+    font-size: clamp(1rem, 2.6vh, 1.9rem);
+}
+
+html.is-projector .wp-gear svg {
+    width: 2.6vh;
+    height: 2.6vh;
+}

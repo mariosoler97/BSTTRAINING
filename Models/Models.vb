@@ -495,6 +495,28 @@ Public Class TrainingBlock
         End Get
     End Property
 
+    ''' <summary>Material que necesita el bloque: el de sus ejercicios, sin repetir (vacío = solo peso corporal).</summary>
+    Public ReadOnly Property EquipmentNeeded As List(Of String)
+        Get
+            Dim result As New List(Of String)
+            For Each exercise In Exercises
+                For Each name In If(exercise.EquipmentText, "").Split({"·", ","}, StringSplitOptions.RemoveEmptyEntries)
+                    Dim clean = name.Trim()
+                    If clean.Length > 0 AndAlso Not clean.Equals("Peso corporal", StringComparison.OrdinalIgnoreCase) AndAlso
+                       Not result.Contains(clean, StringComparer.OrdinalIgnoreCase) Then result.Add(clean)
+                Next
+            Next
+            Return result
+        End Get
+    End Property
+
+    Public ReadOnly Property EquipmentNeededText As String
+        Get
+            Dim items = EquipmentNeeded
+            Return If(items.Count = 0, "Sin material: peso corporal", "Material: " & String.Join(" · ", items))
+        End Get
+    End Property
+
     Public ReadOnly Property MetaText As String
         Get
             If Exercises.Count = 0 Then Return "Sin ejercicios"

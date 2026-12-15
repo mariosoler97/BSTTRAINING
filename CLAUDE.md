@@ -33,6 +33,7 @@ Idioma: interfaz y textos en **español**; código (clases, métodos, variables,
 * `AppDates.vb`: utilidades de fechas (semanas lunes-domingo).
 * `Controls/WorkoutPlayer.ascx`: marcado del reproductor de sesión (compartido por `Day.aspx` y `Guest.aspx`), con la valoración final (esfuerzo y nota).
 * `Services/CalorieEstimator.vb` (calorías: MET × peso × horas; MET por tipo de bloque ponderado por su tiempo, ±15 % por el esfuerzo; sin peso, 70 kg; **nunca** mostrar calorías de otros usuarios, revelarían su peso), `Services/ReleaseNotes.vb` (novedades), `Services/WeekAdaptation.vb` (ajuste de la semana según la anterior), `Services/BadgeService.vb` (insignias, calculadas al vuelo), `Services/ExerciseMedia.vb` (validación de vídeo/imagen), `Data/ChallengeService.vb` (retos), `Data/AnnouncementService.vb` (avisos).
+* Material de cada bloque (0.51): `TrainingBlock.EquipmentNeeded` en `Day`/`Guest`; en el reproductor (`blockGear` en `workout-player.js`, desde el `equipment` de cada ejercicio) se anuncia en el descanso antes de un bloque nuevo (o al empezarlo si no lo hay) y se ve en `#wpGear`.
 * `Scripts/voice-coach.js` (avisos por voz, `window.bstVoice`), `Scripts/day-swap.js` (cambiar ejercicio), `Scripts/day-actions.js` (mover/suspender días), `Scripts/day-edit.js` (editar ejercicios del día).
 * `Scripts/app.js`, `Scripts/workout-player.js` (temporizador de sesión), `Scripts/interval-timer.js` (temporizador independiente): JavaScript propio. El resto de `Scripts/` y `packages/` son librerías de terceros.
 
