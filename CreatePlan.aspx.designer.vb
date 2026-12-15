@@ -14,7 +14,7 @@ Partial Public Class CreatePlan
     Protected WithEvents pnlStep1 As Global.System.Web.UI.WebControls.Panel
     Protected WithEvents pnlMessage As Global.System.Web.UI.WebControls.Panel
     Protected WithEvents litMessage As Global.System.Web.UI.WebControls.Literal
-    Protected WithEvents ddlTrainingDays As Global.System.Web.UI.WebControls.DropDownList
+    Protected WithEvents cblWeekdays As Global.System.Web.UI.WebControls.CheckBoxList
     Protected WithEvents ddlBoxingDays As Global.System.Web.UI.WebControls.DropDownList
     Protected WithEvents ddlDuration As Global.System.Web.UI.WebControls.DropDownList
     Protected WithEvents txtWeekStart As Global.System.Web.UI.WebControls.TextBox
