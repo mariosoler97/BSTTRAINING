@@ -291,6 +291,7 @@
     <Compile Include="Data\StatsService.vb" />
     <Compile Include="Models\AdminModels.vb" />
     <Compile Include="Security\AdminPage.vb" />
+    <Compile Include="Services\CalorieEstimator.vb" />
     <Compile Include="Services\ChartHtml.vb" />
     <Compile Include="Services\DeviceDetector.vb" />
     <Compile Include="Services\GuestWorkouts.vb" />

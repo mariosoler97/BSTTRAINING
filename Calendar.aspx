@@ -131,7 +131,10 @@
         <div class="panel-head">
             <div>
                 <h2>Historial de sesiones</h2>
-                <p>Tus últimos entrenamientos completados.</p>
+                <p>Tus últimos entrenamientos completados. Las calorías son una estimación según tu peso y el tipo de sesión.</p>
+                <asp:PlaceHolder ID="phWeightHint" runat="server" Visible="false">
+                    <p class="kcal-hint">Sin peso en tu perfil se calcula con 70 kg. <a href="<%: ResolveUrl("~/Profile.aspx") %>">Añadir mi peso</a></p>
+                </asp:PlaceHolder>
             </div>
         </div>
 
@@ -145,7 +148,7 @@
                     </span>
                     <span class="history-main">
                         <h3><%#: Eval("Title") %></h3>
-                        <p><%#: Eval("Focus") %> · <%#: Eval("DurationText") %> · <%#: Eval("SetsText") %></p>
+                        <p><%#: Eval("Focus") %> · <%#: Eval("DurationText") %> · <%#: Eval("SetsText") %><%# If(CBool(Eval("HasCalories")), " · <span class=""kcal-text"">" & HttpUtility.HtmlEncode(CStr(Eval("CaloriesText"))) & "</span>", "") %></p>
                         <asp:PlaceHolder runat="server" Visible='<%# CBool(Eval("HasEffort")) OrElse CBool(Eval("HasNotes")) %>'>
                             <p class="history-feedback">
                                 <asp:PlaceHolder runat="server" Visible='<%# CBool(Eval("HasEffort")) %>'><span class="effort-pill <%#: Eval("EffortCss") %>"><%#: Eval("EffortText") %></span></asp:PlaceHolder>

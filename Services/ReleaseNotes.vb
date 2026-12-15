@@ -70,6 +70,9 @@ Public NotInheritable Class ReleaseNotes
 
     Private Shared Function Build() As List(Of ReleaseNote)
         Return New List(Of ReleaseNote) From {
+            Note("0.46.0-beta", 2026, 12, 15, "Calorías de cada sesión",
+                 "Al terminar un entrenamiento verás las calorías aproximadas que has quemado, calculadas con tu peso y el tipo de sesión.",
+                 "También aparecen en el historial del calendario. Añade tu peso en el perfil para que el cálculo sea más preciso."),
             Note("0.45.0-beta", 2026, 12, 15, "Añade entrenamientos desde el calendario",
                  "Pulsa el + de un día libre del calendario, elige el tipo de sesión, la duración y el material, y listo.",
                  "Si ese día era de descanso, pasa a ser de entrenamiento. Luego puedes editar sus ejercicios como cualquier otro."),

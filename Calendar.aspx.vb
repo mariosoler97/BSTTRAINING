@@ -127,6 +127,8 @@ Public Class Calendar
     Private Sub LoadHistory()
         Dim sessions = TrainingService.GetRecentSessions(CurrentUser.Id, 20)
         rptHistory.Visible = sessions.Count > 0
+        Dim user = UserService.GetById(CurrentUser.Id)
+        phWeightHint.Visible = sessions.Count > 0 AndAlso (user Is Nothing OrElse Not user.WeightKg.HasValue)
         pnlNoHistory.Visible = sessions.Count = 0
         If sessions.Count > 0 Then
             rptHistory.DataSource = sessions

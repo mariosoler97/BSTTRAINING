@@ -104,7 +104,10 @@ Public Class Day
             pnlCompleted.Visible = True
             Dim times = If(day.CompletedSessionCount = 1, "1 vez", day.CompletedSessionCount.ToString() & " veces")
             Dim last = If(day.LastCompletedAt.HasValue, day.LastCompletedAt.Value.ToString("d MMM · HH:mm", System.Globalization.CultureInfo.GetCultureInfo("es-ES")), "")
-            litCompletedText.Text = HttpUtility.HtmlEncode("Completado " & times & " · última sesión " & last & " (" & day.DurationText & ")")
+            Dim weight = UserService.GetById(CurrentUser.Id)?.WeightKg
+            Dim kcal = CalorieEstimator.Estimate(CalorieEstimator.DayMet(day.Blocks), weight, day.LastDurationSeconds)
+            litCompletedText.Text = HttpUtility.HtmlEncode("Completado " & times & " · última sesión " & last & " (" & day.DurationText &
+                                                           If(kcal > 0, " · " & CalorieEstimator.Text(kcal), "") & ")")
         Else
             pnlCompleted.Visible = False
         End If
@@ -299,7 +302,8 @@ Public Class Day
             Dim sessionId = TrainingService.SaveWorkoutSession(userId, dayId, startedAt, durationSeconds, totalSets, exercisesCompleted)
             ' Insignias nuevas con esta sesión: "ok:<id>|Título|Título".
             Dim newBadges = BadgeService.GetBadges(userId).Where(Function(b) b.Earned AndAlso Not before.Contains(b.Key)).Select(Function(b) b.Title.Replace("|", " "))
-            Return "ok:" & sessionId.ToString() & String.Concat(newBadges.Select(Function(t) "|" & t))
+            Dim kcal = TrainingService.EstimateSessionCalories(userId, dayId, durationSeconds)
+            Return "ok:" & sessionId.ToString() & ":" & kcal.ToString(System.Globalization.CultureInfo.InvariantCulture) & String.Concat(newBadges.Select(Function(t) "|" & t))
         Catch ex As Exception
             If Not TypeOf ex Is ArgumentException AndAlso Not TypeOf ex Is UnauthorizedAccessException Then
                 ErrorLogService.Log(ex, source:="Day.aspx/CompleteWorkout")

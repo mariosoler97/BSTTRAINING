@@ -616,6 +616,20 @@ Public Class SessionSummary
     ''' <summary>Esfuerzo percibido 1-10 (Nothing si no se valoró).</summary>
     Public Property Effort As Integer?
     Public Property Notes As String
+    ''' <summary>Kilocalorías aproximadas (CalorieEstimator); 0 si no se han calculado.</summary>
+    Public Property Calories As Integer
+
+    Public ReadOnly Property CaloriesText As String
+        Get
+            Return CalorieEstimator.Text(Calories)
+        End Get
+    End Property
+
+    Public ReadOnly Property HasCalories As Boolean
+        Get
+            Return Calories > 0
+        End Get
+    End Property
 
     Public ReadOnly Property HasEffort As Boolean
         Get
