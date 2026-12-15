@@ -32,7 +32,7 @@ Idioma: interfaz y textos en **español**; código (clases, métodos, variables,
 * `AppDates.vb`: utilidades de fechas (semanas lunes-domingo).
 * `Controls/WorkoutPlayer.ascx`: marcado del reproductor de sesión (compartido por `Day.aspx` y `Guest.aspx`), con la valoración final (esfuerzo y nota).
 * `Services/ReleaseNotes.vb` (novedades), `Services/WeekAdaptation.vb` (ajuste de la semana según la anterior), `Services/BadgeService.vb` (insignias, calculadas al vuelo), `Services/ExerciseMedia.vb` (validación de vídeo/imagen), `Data/ChallengeService.vb` (retos), `Data/AnnouncementService.vb` (avisos).
-* `Scripts/voice-coach.js` (avisos por voz, `window.bstVoice`), `Scripts/day-swap.js` (cambiar ejercicio).
+* `Scripts/voice-coach.js` (avisos por voz, `window.bstVoice`), `Scripts/day-swap.js` (cambiar ejercicio), `Scripts/day-actions.js` (mover/suspender días), `Scripts/day-edit.js` (editar ejercicios del día).
 * `Scripts/app.js`, `Scripts/workout-player.js` (temporizador de sesión), `Scripts/interval-timer.js` (temporizador independiente): JavaScript propio. El resto de `Scripts/` y `packages/` son librerías de terceros.
 
 ## Base de datos y configuración
@@ -92,6 +92,7 @@ Antes de entregar, probar en bases de datos de prueba con autenticación de Wind
 3. **Semana** (`Week.aspx`): acceso a cada día con su calentamiento y bloques.
 4. **Detalle de día** (`Day.aspx`): secciones del entrenamiento y botón "Comenzar".
    * **Mover y suspender** (`Scripts/day-actions.js` en `Week`, `Day` y `Calendar`; PageMethods `Day.aspx/MoveDay` y `SetSuspended` → `TrainingService.MoveDay` / `SetDaySuspended`, devuelven `{ ok, message }`): solo días sin hacer (`TrainingDay.CanReschedule`) y a ±60 días de hoy. Mover solo cambia `TrainingDate`; si la fecha nueva es un descanso del mismo plan, se intercambian. En el calendario se arrastra (`[data-cal-day]` → `[data-cal-date]`) o se usa el modo «Mover» (tocar entrenamiento y día). `TrainingDays.IsSuspended`: se ve tachado como «Suspendido», no se puede empezar y no cuenta en `TrainingDayCount`, `CompletedDayCount`, el inicio ni `WeekAdaptation` (sí en la insignia de semana completa).
+   * **Editar ejercicios** (`Scripts/day-edit.js`, `Day.CanEditExercises` = día de entreno sin hacer; PageMethods `UpdateExercise`, `MoveExercise`, `RemoveExercise`, `GetAdditions`, `AddExercise` → `TrainingService`, todos con `{ ok, message }` y filtrando por `t.UserId`): series/reps/segundos/descanso con límites (`MaxEdit*`), orden dentro del bloque, quitar (nunca el último del bloque) y añadir del catálogo (misma categoría y material de la semana). Tras cada cambio `RefreshDayTotals` recalcula descanso del bloque, `Rounds` (solo bloques por rondas) y `EstimatedMinutes` (`WorkoutGenerator.EstimateMinutes`).
 5. **Sesión con temporizador** (JavaScript en cliente, `Scripts/workout-player.js`):
 
    * Bloques por series: mostrar **series restantes** y marcar cada una como hecha.

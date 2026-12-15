@@ -620,7 +620,8 @@ Public NotInheritable Class WorkoutGenerator
         Return result
     End Function
 
-    Private Shared Function EstimateMinutes(blocks As List(Of TrainingBlock)) As Integer
+    ''' <summary>Minutos estimados de un día (también al editar sus ejercicios).</summary>
+    Public Shared Function EstimateMinutes(blocks As List(Of TrainingBlock)) As Integer
         Dim totalSeconds As Double = 0
         For Each block In blocks
             For Each exercise In block.Exercises

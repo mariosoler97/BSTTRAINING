@@ -11,6 +11,15 @@ Mientras la aplicación esté en beta, las versiones son `0.MENOR.PARCHE-beta`:
 
 > Nota: las versiones 0.1.0 a 0.7.0 se numeraron después, al reconstruir el historial; las fechas salen de los archivos. Los commits `a302303` y `68d6af6` se registraron como "0.1.0-beta" y "0.2.0-beta" antes de renumerar: corresponden a **0.8.0-beta** y **0.9.0-beta**.
 
+## [0.44.0-beta] - 2026-12-15
+
+### Añadido
+- **Editar los ejercicios de un entrenamiento** (detalle del día, mientras no esté hecho):
+  - «Editar» en cada ejercicio: cambiar series (1-10), repeticiones (1-200) o segundos (5-900) y descanso (0-600 s); subirlo o bajarlo dentro de su bloque; o quitarlo (no el último del bloque: ese se cambia con «Cambiar»).
+  - «Añadir ejercicio» al final de cada bloque: ejercicios del mismo tipo, con el material de esa semana y que no estén ya en el día.
+  - Los minutos estimados del día se recalculan, y el temporizador usa los valores nuevos.
+- Sin cambios en la base de datos.
+
 ## [0.43.0-beta] - 2026-12-15
 
 ### Añadido

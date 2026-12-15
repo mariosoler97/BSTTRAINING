@@ -1,0 +1,201 @@
+/*
+ * Editar los ejercicios de un día (Day.aspx), solo si todavía no está hecho.
+ * - [data-edit-ex]   abre una ventana para cambiar series, repeticiones o segundos y descanso, subirlo,
+ *                    bajarlo o quitarlo (UpdateExercise, MoveExercise, RemoveExercise).
+ * - [data-add-block] lista los ejercicios que se pueden añadir a ese bloque (GetAdditions, AddExercise).
+ * Tras cada cambio se recarga la página; el aviso lo muestra day-actions.js (sessionStorage bst_day_action).
+ */
+(function () {
+    "use strict";
+
+    var script = document.currentScript;
+    var endpoint = script && script.src ? script.src.replace(/\/Scripts\/day-edit\.js.*$/i, "/Day.aspx") : "Day.aspx";
+    var busy = false;
+
+    function call(method, data) {
+        return fetch(endpoint + "/" + method, {
+            method: "POST",
+            headers: { "Content-Type": "application/json; charset=utf-8" },
+            body: JSON.stringify(data),
+            credentials: "same-origin",
+            cache: "no-store"
+        }).then(function (response) {
+            if (!response.ok) { throw new Error("HTTP " + response.status); }
+            return response.json();
+        }).then(function (json) { return json.d || {}; });
+    }
+
+    function toast(message, isError) {
+        if (window.forjaToast) { window.forjaToast(message, isError ? "error" : ""); } else { window.alert(message); }
+    }
+
+    function run(method, data, success, onError) {
+        if (busy) { return; }
+        busy = true;
+        call(method, data).then(function (result) {
+            if (result.ok) {
+                try { window.sessionStorage.setItem("bst_day_action", success); } catch (e) { /* sin almacenamiento */ }
+                window.location.reload();
+                return;
+            }
+            busy = false;
+            if (onError) { onError(result.message); } else { toast(result.message || "No se ha podido guardar.", true); }
+        }).catch(function () {
+            busy = false;
+            toast("No se ha podido guardar. Revisa la conexión.", true);
+        });
+    }
+
+    function makeDialog(className, html) {
+        var dialog = document.createElement("dialog");
+        dialog.className = "day-move-dialog " + className;
+        dialog.innerHTML = html;
+        document.body.appendChild(dialog);
+        dialog.addEventListener("click", function (event) { if (event.target === dialog) { dialog.close(); } });
+        Array.prototype.forEach.call(dialog.querySelectorAll("[data-close]"), function (b) {
+            b.addEventListener("click", function () { dialog.close(); });
+        });
+        return dialog;
+    }
+
+    function show(dialog) {
+        if (typeof dialog.showModal === "function") { dialog.showModal(); } else { dialog.setAttribute("open", ""); }
+    }
+
+    // ---------------------------------------------------------------- Editar un ejercicio
+
+    var editDialog = null;
+    var current = null;
+
+    function buildEdit() {
+        editDialog = makeDialog("ex-edit-dialog",
+            '<form method="dialog" class="day-move-form">' +
+            '  <span class="eyebrow">Editar ejercicio</span>' +
+            '  <h2 class="day-move-title" data-ex-title></h2>' +
+            '  <div class="ex-edit-grid">' +
+            '    <label class="ex-edit-field"><span class="day-move-label">Series</span>' +
+            '      <input type="number" class="form-control" name="sets" min="1" max="10" step="1" required /></label>' +
+            '    <label class="ex-edit-field"><span class="day-move-label" data-amount-label>Repeticiones</span>' +
+            '      <input type="number" class="form-control" name="amount" min="1" step="1" required /></label>' +
+            '    <label class="ex-edit-field"><span class="day-move-label">Descanso (s)</span>' +
+            '      <input type="number" class="form-control" name="rest" min="0" max="600" step="5" required /></label>' +
+            '  </div>' +
+            '  <p class="ex-edit-error" role="alert"></p>' +
+            '  <div class="ex-edit-tools">' +
+            '    <button type="button" class="day-move-chip" data-move="-1" title="Subir en el bloque">↑ Subir</button>' +
+            '    <button type="button" class="day-move-chip" data-move="1" title="Bajar en el bloque">↓ Bajar</button>' +
+            '    <button type="button" class="day-move-chip is-danger" data-remove>Quitar del entrenamiento</button>' +
+            '  </div>' +
+            '  <div class="day-move-actions">' +
+            '    <button type="button" class="btn btn-ghost" data-close>Cancelar</button>' +
+            '    <button type="submit" class="btn btn-accent">Guardar</button>' +
+            '  </div>' +
+            '</form>');
+
+        var form = editDialog.querySelector("form");
+        var error = editDialog.querySelector(".ex-edit-error");
+        form.addEventListener("submit", function (event) {
+            event.preventDefault();
+            if (!form.reportValidity()) { return; }
+            error.textContent = "";
+            run("UpdateExercise", {
+                trainingExerciseId: current.id,
+                sets: parseInt(form.elements.sets.value, 10),
+                amount: parseInt(form.elements.amount.value, 10),
+                restSeconds: parseInt(form.elements.rest.value, 10)
+            }, "«" + current.name + "» actualizado.", function (message) { error.textContent = message; });
+        });
+        Array.prototype.forEach.call(editDialog.querySelectorAll("[data-move]"), function (button) {
+            button.addEventListener("click", function () {
+                var direction = parseInt(button.getAttribute("data-move"), 10);
+                run("MoveExercise", { trainingExerciseId: current.id, direction: direction },
+                    "«" + current.name + "» " + (direction < 0 ? "sube" : "baja") + " un puesto.",
+                    function (message) { error.textContent = message; });
+            });
+        });
+        editDialog.querySelector("[data-remove]").addEventListener("click", function () {
+            if (!window.confirm("¿Quitar «" + current.name + "» de este entrenamiento?")) { return; }
+            run("RemoveExercise", { trainingExerciseId: current.id }, "«" + current.name + "» quitado.",
+                function (message) { error.textContent = message; });
+        });
+        return editDialog;
+    }
+
+    function openEdit(trigger) {
+        var d = editDialog || buildEdit();
+        var timed = trigger.getAttribute("data-ex-timed") === "1";
+        current = { id: parseInt(trigger.getAttribute("data-edit-ex"), 10), name: trigger.getAttribute("data-ex-name") || "Ejercicio" };
+        var form = d.querySelector("form");
+        d.querySelector("[data-ex-title]").textContent = current.name;
+        d.querySelector("[data-amount-label]").textContent = timed ? "Segundos" : "Repeticiones";
+        form.elements.amount.min = timed ? "5" : "1";
+        form.elements.amount.max = timed ? "900" : "200";
+        form.elements.amount.step = timed ? "5" : "1";
+        form.elements.sets.value = trigger.getAttribute("data-ex-sets") || "3";
+        form.elements.amount.value = trigger.getAttribute("data-ex-amount") || (timed ? "30" : "10");
+        form.elements.rest.value = trigger.getAttribute("data-ex-rest") || "30";
+        d.querySelector(".ex-edit-error").textContent = "";
+        show(d);
+        form.elements.sets.focus();
+    }
+
+    // ---------------------------------------------------------------- Añadir a un bloque
+
+    var addDialog = null;
+    var addBlockId = 0;
+
+    function buildAdd() {
+        addDialog = makeDialog("ex-add-dialog",
+            '<div class="day-move-form">' +
+            '  <span class="eyebrow">Añadir ejercicio</span>' +
+            '  <h2 class="day-move-title" data-add-title></h2>' +
+            '  <p class="swap-state" data-add-state aria-live="polite">Cargando ejercicios…</p>' +
+            '  <div class="swap-list ex-add-list" data-add-list></div>' +
+            '  <div class="day-move-actions"><button type="button" class="btn btn-ghost" data-close>Cerrar</button></div>' +
+            '</div>');
+        return addDialog;
+    }
+
+    function openAdd(trigger) {
+        var d = addDialog || buildAdd();
+        addBlockId = parseInt(trigger.getAttribute("data-add-block"), 10);
+        var blockTitle = trigger.getAttribute("data-block-title") || "el bloque";
+        d.querySelector("[data-add-title]").textContent = "A «" + blockTitle + "»";
+        var state = d.querySelector("[data-add-state]");
+        var list = d.querySelector("[data-add-list]");
+        state.textContent = "Cargando ejercicios…";
+        state.hidden = false;
+        list.textContent = "";
+        show(d);
+
+        call("GetAdditions", { blockId: addBlockId }).then(function (result) {
+            if (!result.ok) { state.textContent = result.message; return; }
+            if (!result.items.length) { state.textContent = "No quedan más ejercicios de este tipo con tu material."; return; }
+            state.hidden = true;
+            result.items.forEach(function (item) {
+                var option = document.createElement("button");
+                option.type = "button";
+                option.className = "swap-option";
+                var name = document.createElement("strong");
+                name.textContent = item.name;
+                var meta = document.createElement("span");
+                meta.textContent = [item.focus, item.equipment, item.metric].filter(Boolean).join(" · ");
+                option.appendChild(name);
+                option.appendChild(meta);
+                option.addEventListener("click", function () {
+                    run("AddExercise", { blockId: addBlockId, exerciseId: item.id }, "«" + item.name + "» añadido a «" + blockTitle + "».");
+                });
+                list.appendChild(option);
+            });
+        }).catch(function () {
+            state.textContent = "No se han podido cargar. Revisa la conexión.";
+        });
+    }
+
+    document.addEventListener("click", function (event) {
+        var edit = event.target.closest("[data-edit-ex]");
+        if (edit) { event.preventDefault(); openEdit(edit); return; }
+        var add = event.target.closest("[data-add-block]");
+        if (add) { event.preventDefault(); openAdd(add); }
+    });
+})();
