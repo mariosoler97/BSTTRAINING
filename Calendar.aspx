@@ -14,6 +14,11 @@
         </div>
     </div>
 
+    <nav class="cal-tabs" aria-label="Apartados del calendario">
+        <a class="cal-tab is-active" href="<%: ResolveUrl("~/Calendar.aspx") %>" aria-current="page">Entrenamientos</a>
+        <a class="cal-tab" href="<%: ResolveUrl("~/Surf.aspx") %>">Surf</a>
+    </nav>
+
     <section class="calendar-shell">
         <div class="calendar-head">
             <div>

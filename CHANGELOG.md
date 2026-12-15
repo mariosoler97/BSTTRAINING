@@ -11,6 +11,14 @@ Mientras la aplicación esté en beta, las versiones son `0.MENOR.PARCHE-beta`:
 
 > Nota: las versiones 0.1.0 a 0.7.0 se numeraron después, al reconstruir el historial; las fechas salen de los archivos. Los commits `a302303` y `68d6af6` se registraron como "0.1.0-beta" y "0.2.0-beta" antes de renumerar: corresponden a **0.8.0-beta** y **0.9.0-beta**.
 
+## [0.47.0-beta] - 2026-12-15
+
+### Añadido
+- **Sesiones de surf** (nuevo apartado «Surf» del calendario, con pestañas Entrenamientos / Surf): apunta la fecha, la duración, la intensidad (suave, normal o intensa), el spot y una nota. Se ven en su propio calendario mensual, con el tiempo en el agua y las calorías aproximadas del mes, y se pueden borrar.
+  - Calorías según tu peso: 3 MET suave, 4 normal y 5 intensa.
+  - Solo sesiones ya hechas, hasta un año atrás.
+- **Base de datos**: nueva tabla `SurfSessions`. La aplicación la crea sola al arrancar; en producción, aplicar **`Database/Scripts/014_sesiones_surf.sql`** (o el `FORJA_completo.sql` regenerado).
+
 ## [0.46.0-beta] - 2026-12-15
 
 ### Añadido

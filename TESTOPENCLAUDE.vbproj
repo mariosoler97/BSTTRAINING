@@ -125,6 +125,7 @@
   </ItemGroup>
   <ItemGroup>
     <Content Include="Calendar.aspx" />
+    <Content Include="Surf.aspx" />
     <Content Include="Login.aspx" />
     <Content Include="Register.aspx" />
     <Content Include="Profile.aspx" />
@@ -243,6 +244,7 @@
     <None Include="Database\Scripts\011_registro_de_errores.sql" />
     <None Include="Database\Scripts\012_entrenamientos_del_club.sql" />
     <None Include="Database\Scripts\013_suspender_entrenamientos.sql" />
+    <None Include="Database\Scripts\014_sesiones_surf.sql" />
     <None Include="My Project\PublishProfiles\site106870-WebDeploy.pubxml" />
     <None Include="Scripts\jquery-3.7.0.intellisense.js" />
     <Content Include="Scripts\jquery-3.7.0.js" />
@@ -301,6 +303,7 @@
     <Compile Include="Services\ExerciseMedia.vb" />
     <Compile Include="Services\BadgeService.vb" />
     <Compile Include="Data\ChallengeService.vb" />
+    <Compile Include="Data\SurfService.vb" />
     <Compile Include="Data\AnnouncementService.vb" />
     <Compile Include="Data\ClubEventService.vb" />
     <Compile Include="Data\ErrorLogService.vb" />
@@ -472,6 +475,13 @@
     </Compile>
     <Compile Include="Calendar.aspx.designer.vb">
       <DependentUpon>Calendar.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Surf.aspx.vb">
+      <DependentUpon>Surf.aspx</DependentUpon>
+      <SubType>ASPXCodebehind</SubType>
+    </Compile>
+    <Compile Include="Surf.aspx.designer.vb">
+      <DependentUpon>Surf.aspx</DependentUpon>
     </Compile>
     <Compile Include="CreatePlan.aspx.vb">
       <DependentUpon>CreatePlan.aspx</DependentUpon>

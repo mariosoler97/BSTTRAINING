@@ -70,6 +70,9 @@ Public NotInheritable Class ReleaseNotes
 
     Private Shared Function Build() As List(Of ReleaseNote)
         Return New List(Of ReleaseNote) From {
+            Note("0.47.0-beta", 2026, 12, 15, "Apunta tus sesiones de surf",
+                 "En el calendario hay un apartado nuevo, «Surf», para apuntar cada sesión: fecha, duración, intensidad y spot.",
+                 "Verás cuánto tiempo pasas en el agua cada mes y las calorías aproximadas que quemas surfeando."),
             Note("0.46.0-beta", 2026, 12, 15, "Calorías de cada sesión",
                  "Al terminar un entrenamiento verás las calorías aproximadas que has quemado, calculadas con tu peso y el tipo de sesión.",
                  "También aparecen en el historial del calendario. Añade tu peso en el perfil para que el cálculo sea más preciso."),
