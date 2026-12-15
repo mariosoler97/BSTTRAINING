@@ -21,12 +21,18 @@
                 <p class="small muted" style="margin:4px 0 0;"><asp:Literal ID="litMonthSummary" runat="server" /></p>
             </div>
             <div class="calendar-nav">
+                <button type="button" class="btn btn-ghost btn-sm cal-move-btn" data-cal-move-mode aria-pressed="false" title="Toca un entrenamiento y después el día nuevo. En el ordenador también puedes arrastrarlo.">Mover</button>
                 <asp:HyperLink ID="lnkPrevMonth" runat="server" CssClass="btn btn-ghost btn-sm" Text="←" ToolTip="Mes anterior" />
                 <asp:HyperLink ID="lnkNextMonth" runat="server" CssClass="btn btn-ghost btn-sm" Text="→" ToolTip="Mes siguiente" />
             </div>
         </div>
 
-        <div class="calendar-grid">
+        <div class="cal-move-banner" data-cal-move-banner hidden role="status">
+            <span data-cal-move-text>Toca el entrenamiento que quieres mover.</span>
+            <button type="button" class="link-btn" data-cal-move-cancel>Cancelar</button>
+        </div>
+
+        <div class="calendar-grid" data-cal-grid>
             <div class="cal-dow">Lun</div>
             <div class="cal-dow">Mar</div>
             <div class="cal-dow">Mié</div>
@@ -37,14 +43,18 @@
 
             <asp:Repeater ID="rptCells" runat="server">
                 <ItemTemplate>
-                    <div class="<%#: Eval("CssClass") %>">
+                    <div class="<%#: Eval("CssClass") %>"<%# If(CBool(Eval("IsBlank")), "", " data-cal-date=""" & CStr(Eval("DateParam")) & """") %>>
                         <asp:PlaceHolder runat="server" Visible='<%# Not CBool(Eval("IsBlank")) %>'>
                             <span class="cal-day"><%# Eval("DayNumber") %></span>
                             <asp:PlaceHolder runat="server" Visible='<%# CBool(Eval("HasEvent")) %>'>
                                 <span class="cal-club-event <%#: Eval("EventCss") %>" title="<%#: Eval("EventText") %>"><%#: Eval("EventText") %></span>
                             </asp:PlaceHolder>
                             <asp:PlaceHolder runat="server" Visible='<%# CBool(Eval("HasTraining")) %>'>
-                                <a class="cal-event" href="<%# Eval("Url") %>"><%#: Eval("Title") %></a>
+                                <asp:Repeater runat="server" DataSource='<%# Eval("Workouts") %>'>
+                                    <ItemTemplate>
+                                        <a class="cal-event<%# If(CBool(Eval("IsSuspended")) AndAlso Not CBool(Eval("IsCompleted")), " is-suspended", "") %>" href="<%# Eval("DayUrl") %>" data-day-title="<%#: Eval("Title") %>" data-day-date="<%#: Eval("TrainingDateParam") %>"<%# If(CBool(Eval("CanReschedule")), " draggable=""true"" data-cal-day=""" & CStr(Eval("TrainingDayId")) & """", "") %>><%#: Eval("Title") %></a>
+                                    </ItemTemplate>
+                                </asp:Repeater>
                                 <span class="cal-status"><%#: Eval("StatusText") %></span>
                             </asp:PlaceHolder>
                             <asp:PlaceHolder runat="server" Visible='<%# CBool(Eval("IsRestDay")) %>'>
@@ -61,6 +71,7 @@
             <span class="legend-item"><span class="legend-dot planned"></span> Planificado</span>
             <span class="legend-item"><span class="legend-dot today"></span> Hoy</span>
             <span class="legend-item"><span class="legend-dot club"></span> Evento del club</span>
+            <span class="legend-item"><span class="legend-dot suspended"></span> Suspendido</span>
         </div>
     </section>
 
@@ -108,5 +119,7 @@
             </div>
         </asp:Panel>
     </section>
+
+    <script src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/day-actions.js") %>"></script>
 
 </asp:Content>

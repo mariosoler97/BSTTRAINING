@@ -43,7 +43,7 @@ Idioma: interfaz y textos en **español**; código (clases, métodos, variables,
 * Las contraseñas están en `Web.config` y `Web.Release.config` (el usuario decidió subirlas así a GitHub). No copiarlas en otros archivos ni logs.
 * **Producción es real y compartida** con tablas de otra aplicación (`Tableros`, `Tarjetas`, `Usuarios`, `Listas`…): no tocarlas. Nunca usar producción para pruebas ni ejecutar en ella nada que no sea de solo lectura sin que el usuario lo pida.
 * Los cambios de esquema llegan a las dos BD: la app los aplica al arrancar (`DatabaseInitializer`) tanto en local como en producción, y además se entregan los scripts de `Database/`.
-* Tablas nuevas desde la 0.18: `Challenges`, `Announcements` + `AnnouncementReads`; columnas `WorkoutSessions.Effort` (1-10) y `Notes`, `Exercises.MediaUrl`.
+* Tablas nuevas desde la 0.18: `Challenges`, `Announcements` + `AnnouncementReads`; columnas `WorkoutSessions.Effort` (1-10) y `Notes`, `Exercises.MediaUrl`, `TrainingDays.IsSuspended` (0.43, script 013).
 * Tablas: `SchemaVersions` (solo la crean los scripts de `Database/`), `Users` (con `IsAdmin`, `IsDisabled` y `LastSeenVersion`), `Equipment` (tipos de material; `Mask` es un bit, máx. 31 tipos), `Exercises` (con `SeedKey` y `UpdatedAt`), `Trainings` (con `UserId`; único por `UserId` + `WeekStart`), `TrainingDays`, `TrainingBlocks`, `TrainingExercises`, `WorkoutSessions`. Días y sesiones pertenecen al usuario a través de `Trainings.UserId`.
 * El esquema lo crea `DatabaseInitializer.EnsureCreated()` en `Application_Start` (`Global.asax.vb`) con scripts **idempotentes** (`IF OBJECT_ID(...) IS NULL`). Los cambios de esquema se hacen ahí, de forma idempotente y compatible con bases de datos ya existentes. No modificar tablas a mano.
 
@@ -91,6 +91,7 @@ Antes de entregar, probar en bases de datos de prueba con autenticación de Wind
    * Paso 3: generar y guardar el plan de la semana siguiente (lunes a domingo).
 3. **Semana** (`Week.aspx`): acceso a cada día con su calentamiento y bloques.
 4. **Detalle de día** (`Day.aspx`): secciones del entrenamiento y botón "Comenzar".
+   * **Mover y suspender** (`Scripts/day-actions.js` en `Week`, `Day` y `Calendar`; PageMethods `Day.aspx/MoveDay` y `SetSuspended` → `TrainingService.MoveDay` / `SetDaySuspended`, devuelven `{ ok, message }`): solo días sin hacer (`TrainingDay.CanReschedule`) y a ±60 días de hoy. Mover solo cambia `TrainingDate`; si la fecha nueva es un descanso del mismo plan, se intercambian. En el calendario se arrastra (`[data-cal-day]` → `[data-cal-date]`) o se usa el modo «Mover» (tocar entrenamiento y día). `TrainingDays.IsSuspended`: se ve tachado como «Suspendido», no se puede empezar y no cuenta en `TrainingDayCount`, `CompletedDayCount`, el inicio ni `WeekAdaptation` (sí en la insignia de semana completa).
 5. **Sesión con temporizador** (JavaScript en cliente, `Scripts/workout-player.js`):
 
    * Bloques por series: mostrar **series restantes** y marcar cada una como hecha.

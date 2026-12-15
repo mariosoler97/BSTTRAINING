@@ -266,6 +266,13 @@ Public NotInheritable Class DatabaseInitializer
             "IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_TrainingDays_ClubWorkout' AND object_id = OBJECT_ID(N'dbo.TrainingDays')) " &
             "  CREATE INDEX IX_TrainingDays_ClubWorkout ON dbo.TrainingDays(ClubWorkoutId);")
 
+        ' Entrenamientos suspendidos por el usuario (script 013): se siguen viendo, pero no cuentan como pendientes.
+        ExecuteBatch(
+            "IF COL_LENGTH(N'dbo.TrainingDays', N'IsSuspended') IS NULL " &
+            "BEGIN " &
+            "  ALTER TABLE dbo.TrainingDays ADD IsSuspended BIT NOT NULL CONSTRAINT DF_TrainingDays_Suspended DEFAULT (0); " &
+            "END")
+
         ' Registro de errores de la aplicación (AdminErrors.aspx). UserId sin FK: el registro se conserva.
         ExecuteBatch(
             "IF OBJECT_ID(N'dbo.ErrorLog', N'U') IS NULL " &

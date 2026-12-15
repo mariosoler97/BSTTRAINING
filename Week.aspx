@@ -56,6 +56,7 @@
         <div class="week-days">
             <asp:Repeater ID="rptDays" runat="server">
                 <ItemTemplate>
+                    <div class="day-card-wrap<%# If(CBool(Eval("CanReschedule")), " has-tools", "") %>">
                     <a class="<%#: Eval("CardCss") %>" id="day-<%# Eval("TrainingDayId") %>" href="<%# Eval("DayUrl") %>">
                         <div class="day-date">
                             <span class="dow"><%#: Eval("DayShort") %></span>
@@ -80,9 +81,23 @@
                             <span class="btn btn-ghost btn-sm">Ver día</span>
                         </div>
                     </a>
+                    <asp:PlaceHolder runat="server" Visible='<%# CBool(Eval("CanReschedule")) %>'>
+                        <div class="day-card-tools">
+                            <button type="button" class="day-tool" data-day-move data-day-id="<%# Eval("TrainingDayId") %>" data-day-date="<%#: Eval("TrainingDateParam") %>" data-day-title="<%#: Eval("Title") %>">
+                                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"></rect><path d="M3.5 9.5h17M8 3v4M16 3v4"></path></svg>
+                                Mover
+                            </button>
+                            <button type="button" class="day-tool" data-day-suspend='<%# If(CBool(Eval("IsSuspended")), "0", "1") %>' data-day-id="<%# Eval("TrainingDayId") %>" data-day-title="<%#: Eval("Title") %>">
+                                <%# If(CBool(Eval("IsSuspended")), "Reactivar", "Suspender") %>
+                            </button>
+                        </div>
+                    </asp:PlaceHolder>
+                    </div>
                 </ItemTemplate>
             </asp:Repeater>
         </div>
     </asp:Panel>
+
+    <script src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/day-actions.js") %>"></script>
 
 </asp:Content>

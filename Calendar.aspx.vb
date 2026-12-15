@@ -44,7 +44,13 @@ Public Class Calendar
                 cell.IsCompleted = workouts.Count > 0 AndAlso workouts.Any(Function(d) d.IsCompleted)
                 cell.Title = If(workouts.Count > 1, String.Join(" + ", workouts.Select(Function(d) d.Title)), day.Title)
                 cell.Url = "Day.aspx?id=" & day.TrainingDayId.ToString(CultureInfo.InvariantCulture)
-                cell.StatusText = If(cell.IsRestDay, "Descanso", If(workouts.All(Function(d) d.IsCompleted), "Completado", If(cell.IsCompleted, "En parte", "Planificado")))
+                cell.Workouts = workouts
+                ' Suspendido solo si no queda ninguno activo ni hecho ese día.
+                cell.IsSuspended = workouts.Count > 0 AndAlso workouts.All(Function(d) d.IsSuspended AndAlso Not d.IsCompleted)
+                cell.StatusText = If(cell.IsRestDay, "Descanso",
+                                  If(workouts.All(Function(d) d.IsCompleted), "Completado",
+                                  If(cell.IsCompleted, "En parte",
+                                  If(cell.IsSuspended, "Suspendido", "Planificado"))))
             End If
 
             Dim dayEvents = events.Where(Function(ev) ev.Covers(dateValue)).ToList()
@@ -60,7 +66,7 @@ Public Class Calendar
         rptCells.DataBind()
 
         litMonthTitle.Text = HttpUtility.HtmlEncode(AppDates.MonthName(monthStart.Month) & " " & monthStart.Year.ToString(CultureInfo.InvariantCulture))
-        Dim monthDays = days.Where(Function(d) d.TrainingDate.Month = monthStart.Month AndAlso d.TrainingDate.Year = monthStart.Year AndAlso Not d.IsRestDay).ToList()
+        Dim monthDays = days.Where(Function(d) d.TrainingDate.Month = monthStart.Month AndAlso d.TrainingDate.Year = monthStart.Year AndAlso Not d.IsRestDay AndAlso (d.IsCompleted OrElse Not d.IsSuspended)).ToList()
         litMonthSummary.Text = monthDays.Count.ToString(CultureInfo.InvariantCulture) & " entrenamientos · " &
             monthDays.Where(Function(d) d.IsCompleted).Count().ToString(CultureInfo.InvariantCulture) & " completados"
 

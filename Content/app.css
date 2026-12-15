@@ -7421,3 +7421,238 @@ html.is-projector .remote-login-card {
     color: var(--ink-red);
     font-weight: 700;
 }
+
+/* ------------------------------------- Mover y suspender entrenamientos (0.43.0) */
+/* Semana: la tarjeta y su barra de acciones forman una sola pieza. */
+.day-card-wrap {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.day-card-wrap > .day-card {
+    flex: 1;
+}
+
+.week-days .day-card-wrap:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+}
+
+.day-card-wrap.has-tools > .day-card {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+}
+
+.day-card-wrap.has-tools > .day-card:hover {
+    transform: none;
+}
+
+.day-card-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 6px 12px;
+    border: 1px solid var(--border);
+    border-top: 0;
+    border-radius: 0 0 var(--radius) var(--radius);
+    background: rgba(var(--ink-rgb), .02);
+}
+
+.day-tool {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border: 0;
+    border-radius: 8px;
+    color: var(--muted);
+    background: transparent;
+    font-size: .8rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.day-tool:hover,
+.day-tool:focus-visible {
+    color: var(--accent);
+    background: var(--accent-soft);
+}
+
+/* Suspendido: tachado suave y atenuado. */
+.day-card.is-suspended {
+    opacity: .7;
+    border-style: dashed;
+}
+
+.day-card.is-suspended h2 {
+    text-decoration: line-through;
+    text-decoration-color: var(--muted-2);
+}
+
+.day-card.is-suspended .badge {
+    color: var(--muted);
+    background: rgba(var(--ink-rgb), .06);
+}
+
+.week-strip-day.is-suspended {
+    opacity: .55;
+}
+
+.suspended-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 18px;
+    padding: 12px 14px;
+    border: 1px dashed var(--border-strong);
+    border-radius: 12px;
+    color: var(--text);
+    background: rgba(var(--ink-rgb), .03);
+    font-size: .9rem;
+}
+
+/* Calendario */
+.cal-event.is-suspended {
+    color: var(--muted-2);
+    text-decoration: line-through;
+}
+
+.cal-cell.is-suspended {
+    border-style: dashed;
+}
+
+.legend-dot.suspended {
+    border: 1px dashed var(--muted);
+    background: transparent;
+}
+
+.cal-event[draggable="true"] {
+    cursor: grab;
+}
+
+.cal-event.is-dragging {
+    opacity: .45;
+}
+
+.calendar-grid.is-dropping .cal-cell:not(.is-blank),
+.calendar-grid.is-move-mode .cal-cell:not(.is-blank) {
+    cursor: pointer;
+}
+
+.cal-cell.is-drop-target {
+    border-color: var(--accent);
+    box-shadow: inset 0 0 0 2px var(--accent-soft);
+}
+
+.calendar-grid.is-move-mode .cal-event[data-cal-day] {
+    padding: 1px 4px;
+    border-radius: 6px;
+    outline: 1px dashed var(--accent);
+}
+
+.cal-event.is-selected {
+    color: var(--on-accent);
+    background: var(--accent);
+}
+
+.cal-move-btn[aria-pressed="true"] {
+    border-color: var(--accent);
+    color: var(--on-accent);
+    background: var(--accent);
+}
+
+.cal-move-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+    padding: 10px 14px;
+    border: 1px solid var(--accent);
+    border-radius: 12px;
+    color: var(--text);
+    background: var(--accent-soft);
+    font-size: .88rem;
+    font-weight: 600;
+}
+
+.cal-move-banner[hidden] {
+    display: none;
+}
+
+/* Ventana para elegir la nueva fecha */
+.day-move-dialog {
+    width: min(420px, calc(100vw - 32px));
+    padding: 0;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    color: var(--text);
+    background: var(--surface);
+    box-shadow: 0 24px 60px rgba(var(--shadow-rgb), .3);
+}
+
+.day-move-dialog::backdrop {
+    background: rgba(var(--shadow-rgb), .45);
+}
+
+.day-move-form {
+    padding: 22px;
+}
+
+.day-move-title {
+    margin: 0 0 4px;
+    font-size: 1.2rem;
+}
+
+.day-move-current {
+    margin: 0 0 16px;
+    color: var(--muted);
+    font-size: .88rem;
+}
+
+.day-move-label {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--muted);
+    font-size: .72rem;
+    font-weight: 800;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+}
+
+.day-move-quick {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+}
+
+.day-move-chip {
+    padding: 6px 10px;
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    color: var(--text);
+    background: transparent;
+    font-size: .78rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.day-move-chip:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.day-move-hint {
+    margin: 12px 0 18px;
+    color: var(--muted-2);
+    font-size: .8rem;
+}
+
+.day-move-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+}

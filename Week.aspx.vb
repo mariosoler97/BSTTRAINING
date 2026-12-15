@@ -85,7 +85,7 @@ Public Class Week
         litWeekSubtitle.Text = HttpUtility.HtmlEncode(plan.EquipmentText & " · Plan generado automáticamente")
         litTrainingDays.Text = plan.TrainingDayCount.ToString()
         litCompletedDays.Text = plan.CompletedDayCount.ToString()
-        litTotalMinutes.Text = plan.Days.Where(Function(d) Not d.IsRestDay).Sum(Function(d) d.EstimatedMinutes).ToString()
+        litTotalMinutes.Text = plan.Days.Where(Function(d) Not d.IsRestDay AndAlso Not d.IsSuspended).Sum(Function(d) d.EstimatedMinutes).ToString()
         litWeekEquipment.Text = HttpUtility.HtmlEncode(plan.EquipmentText)
         pnlBoxingPill.Visible = plan.IncludeBoxing
         Dim boxingDays = plan.BoxingDays

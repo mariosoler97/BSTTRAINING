@@ -48,8 +48,22 @@
                         <%: StartText %>
                     </button>
                 </asp:Panel>
+                <asp:PlaceHolder ID="phReschedule" runat="server" Visible="false">
+                    <button type="button" class="btn btn-ghost" data-day-move data-day-id="<%= DayId %>" data-day-date="<%: DayDateParam %>" data-day-title="<%: DayTitle %>">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"></rect><path d="M3.5 9.5h17M8 3v4M16 3v4M10 15h6m-2-2 2 2-2 2"></path></svg>
+                        Mover a otro día
+                    </button>
+                    <asp:PlaceHolder ID="phSuspend" runat="server">
+                        <button type="button" class="btn btn-ghost" data-day-suspend="1" data-day-id="<%= DayId %>" data-day-title="<%: DayTitle %>">Suspender</button>
+                    </asp:PlaceHolder>
+                </asp:PlaceHolder>
                 <a class="btn btn-ghost" href="<%: ResolveUrl("~/Calendar.aspx") %>">Ver calendario</a>
             </div>
+
+            <asp:Panel ID="pnlSuspended" runat="server" Visible="false" CssClass="suspended-banner">
+                <span><strong>Entrenamiento suspendido.</strong> No cuenta como pendiente. Si al final lo haces, reactívalo.</span>
+                <button type="button" class="btn btn-accent btn-sm" data-day-suspend="0" data-day-id="<%= DayId %>" data-day-title="<%: DayTitle %>">Reactivar</button>
+            </asp:Panel>
 
             <asp:Panel ID="pnlClubEvent" runat="server" Visible="false" CssClass="form-message is-visible is-warning club-event-warning">
                 <asp:Literal ID="litClubEvent" runat="server" />
@@ -152,6 +166,7 @@
         <asp:Literal ID="litWorkoutJson" runat="server" />
     </script>
     <script src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/day-swap.js") %>"></script>
+    <script src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/day-actions.js") %>"></script>
     <script src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/media-viewer.js") %>"></script>
     <script src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/voice-coach.js") %>"></script>
     <script src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/workout-player.js") %>"></script>
