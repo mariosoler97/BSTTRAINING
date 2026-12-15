@@ -7400,3 +7400,24 @@ html.is-projector .remote-login-card {
 .remote-account .btn {
     flex: 1 1 100%;
 }
+
+/* ------------------------------------- Días de entrenamiento al crear la semana (0.42.0) */
+.weekday-field {
+    margin-top: 22px;
+}
+
+.weekday-field .weekday-checks {
+    margin-top: 6px;
+}
+
+.weekday-field .field-hint {
+    display: block;
+    margin-top: 8px;
+    color: var(--muted);
+    font-size: .82rem;
+}
+
+.weekday-field .field-hint.is-warning {
+    color: var(--ink-red);
+    font-weight: 700;
+}

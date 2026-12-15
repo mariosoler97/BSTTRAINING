@@ -43,17 +43,21 @@
                     <FooterTemplate></div></FooterTemplate>
                 </asp:Repeater>
 
+                <div class="field weekday-field">
+                    <span class="field-label" id="weekdaysLabel">¿Qué días quieres entrenar?</span>
+                    <asp:CheckBoxList ID="cblWeekdays" runat="server" RepeatLayout="Flow" RepeatDirection="Horizontal" CssClass="chip-checks weekday-checks" aria-labelledby="weekdaysLabel">
+                        <asp:ListItem Value="0" Text="Lunes" />
+                        <asp:ListItem Value="1" Text="Martes" />
+                        <asp:ListItem Value="2" Text="Miércoles" />
+                        <asp:ListItem Value="3" Text="Jueves" />
+                        <asp:ListItem Value="4" Text="Viernes" />
+                        <asp:ListItem Value="5" Text="Sábado" />
+                        <asp:ListItem Value="6" Text="Domingo" />
+                    </asp:CheckBoxList>
+                    <span class="field-hint" id="weekdaysHint">Los demás días serán de descanso.</span>
+                </div>
+
                 <div class="create-options">
-                    <div class="field">
-                        <label for="<%= ddlTrainingDays.ClientID %>">Días de entrenamiento</label>
-                        <asp:DropDownList ID="ddlTrainingDays" runat="server" CssClass="form-select">
-                            <asp:ListItem Value="2" Text="2 días" />
-                            <asp:ListItem Value="3" Text="3 días" />
-                            <asp:ListItem Value="4" Text="4 días" />
-                            <asp:ListItem Value="5" Text="5 días" Selected="True" />
-                            <asp:ListItem Value="6" Text="6 días" />
-                        </asp:DropDownList>
-                    </div>
                     <div class="field">
                         <label for="<%= ddlBoxingDays.ClientID %>">Días de boxeo</label>
                         <asp:DropDownList ID="ddlBoxingDays" runat="server" CssClass="form-select">
@@ -214,7 +218,10 @@
 
     <script>
         (function () {
-            var days = document.getElementById("<%= ddlTrainingDays.ClientID %>");
+            var weekdayBox = document.getElementById("<%= cblWeekdays.ClientID %>");
+            var weekdayChecks = weekdayBox ? weekdayBox.querySelectorAll("input[type=checkbox]") : [];
+            var weekdayHint = document.getElementById("weekdaysHint");
+            var weekdayHintText = weekdayHint ? weekdayHint.textContent : "";
             var boxing = document.getElementById("<%= ddlBoxingDays.ClientID %>");
             var duration = document.getElementById("<%= ddlDuration.ClientID %>");
             var daysText = document.getElementById("summaryTrainingDays");
@@ -225,10 +232,23 @@
                 return select && select.selectedIndex >= 0 ? select.options[select.selectedIndex].text : "";
             }
 
+            function checkedDays() {
+                return Array.prototype.filter.call(weekdayChecks, function (c) { return c.checked; });
+            }
+
+            function daysSummary() {
+                var list = checkedDays();
+                if (!list.length) { return "Ninguno"; }
+                var names = list.map(function (c) {
+                    var label = weekdayBox.querySelector("label[for='" + c.id + "']");
+                    return label ? label.textContent.slice(0, 3) : "";
+                });
+                return list.length + (list.length === 1 ? " día · " : " días · ") + names.join(", ");
+            }
+
             function syncBoxingLimit() {
-                if (!days || !boxing) { return; }
-                var max = parseInt(days.value, 10);
-                if (isNaN(max)) { max = 5; }
+                if (!boxing) { return; }
+                var max = Math.min(3, checkedDays().length);
                 for (var i = 0; i < boxing.options.length; i += 1) {
                     boxing.options[i].disabled = parseInt(boxing.options[i].value, 10) > max;
                 }
@@ -239,12 +259,17 @@
 
             function updateSummary() {
                 syncBoxingLimit();
-                if (daysText) { daysText.textContent = selectedText(days); }
+                if (daysText) { daysText.textContent = daysSummary(); }
+                if (weekdayHint) {
+                    var none = checkedDays().length === 0;
+                    weekdayHint.textContent = none ? "Marca al menos un día." : weekdayHintText;
+                    weekdayHint.classList.toggle("is-warning", none);
+                }
                 if (boxingText) { boxingText.textContent = selectedText(boxing); }
                 if (durationText) { durationText.textContent = selectedText(duration); }
             }
 
-            if (days) { days.addEventListener("change", updateSummary); }
+            Array.prototype.forEach.call(weekdayChecks, function (c) { c.addEventListener("change", updateSummary); });
             if (boxing) { boxing.addEventListener("change", updateSummary); }
             if (duration) { duration.addEventListener("change", updateSummary); }
             updateSummary();

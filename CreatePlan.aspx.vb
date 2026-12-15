@@ -13,6 +13,7 @@ Public Class CreatePlan
             txtWeekStart.Text = AppDates.GetNextWeekStart().ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
             txtWeekStart.Attributes("min") = Date.Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
             UpdateWeekRangeLabel()
+            PreselectWeekdays()
         End If
         UpdateSummaryLabels()
         UpdateStep()
@@ -22,6 +23,11 @@ Public Class CreatePlan
         HideMessages()
         Dim weekStart = ReadWeekStart()
         If Not weekStart.HasValue Then Return
+
+        If SelectedWeekdays().Count = 0 Then
+            ShowMessage("Marca al menos un día para entrenar.", True)
+            Return
+        End If
 
         Dim mask = SelectedEquipmentMask()
         Dim trainingDays = SelectedTrainingDays()
@@ -80,6 +86,13 @@ Public Class CreatePlan
             Return
         End If
 
+        Dim weekdays = SelectedWeekdays()
+        If weekdays.Count = 0 Then
+            SetStep(1)
+            ShowMessage("Marca al menos un día para entrenar.", True)
+            Return
+        End If
+
         Dim mask = SelectedEquipmentMask()
         Dim trainingDays = SelectedTrainingDays()
         Dim boxingDays = SelectedBoxingDays()
@@ -111,7 +124,7 @@ Public Class CreatePlan
         Try
             Dim adaptation As WeekAdaptation = Nothing
             If chkAdapt.Checked Then adaptation = WeekAdaptation.ForWeek(CurrentUser.Id, weekStart.Value)
-            Dim training = WorkoutGenerator.Generate(weekStart.Value, mask, trainingDays, boxingDays, duration, selected, adaptation)
+            Dim training = WorkoutGenerator.Generate(weekStart.Value, mask, trainingDays, boxingDays, duration, selected, adaptation, weekdays)
             TrainingService.SaveTraining(CurrentUser.Id, training)
             Dim adaptParam = If(adaptation IsNot Nothing AndAlso adaptation.Level <> 0, "&adapt=" & adaptation.Code, "")
             Response.Redirect("~/Week.aspx?week=" & AppDates.WeekStartParam(weekStart.Value) & "&created=1" & adaptParam, False)
@@ -162,7 +175,7 @@ Public Class CreatePlan
     Private Sub UpdateReviewSummary(weekStart As Date, mask As Integer, trainingDays As Integer, boxingDays As Integer, durationMinutes As Integer)
         litReviewWeek.Text = HttpUtility.HtmlEncode(AppDates.FormatWeekRange(weekStart))
         litReviewEquipment.Text = HttpUtility.HtmlEncode(EquipmentInfo.Text(mask))
-        litReviewTrainingDays.Text = HttpUtility.HtmlEncode(DaysLabel(trainingDays))
+        litReviewTrainingDays.Text = HttpUtility.HtmlEncode(WeekdaysLabel())
         litReviewBoxing.Text = HttpUtility.HtmlEncode(BoxingDaysLabel(boxingDays))
         litReviewDuration.Text = durationMinutes.ToString(CultureInfo.InvariantCulture) & " min"
 
@@ -186,7 +199,7 @@ Public Class CreatePlan
     End Sub
 
     Private Sub UpdateSummaryLabels()
-        litSummaryTrainingDays.Text = HttpUtility.HtmlEncode(DaysLabel(SelectedTrainingDays()))
+        litSummaryTrainingDays.Text = HttpUtility.HtmlEncode(WeekdaysLabel())
         litSummaryBoxing.Text = HttpUtility.HtmlEncode(BoxingDaysLabel(SelectedBoxingDays()))
         litSummaryDuration.Text = SelectedDuration().ToString(CultureInfo.InvariantCulture) & " min"
     End Sub
@@ -200,13 +213,47 @@ Public Class CreatePlan
         Return DaysLabel(days)
     End Function
 
-    Private Function SelectedTrainingDays() As Integer
-        Dim days As Integer
-        If Integer.TryParse(ddlTrainingDays.SelectedValue, days) Then
-            Return Math.Max(2, Math.Min(6, days))
-        End If
-        Return 5
+    ''' <summary>Días marcados (0 = lunes … 6 = domingo), ordenados.</summary>
+    Private Function SelectedWeekdays() As List(Of Integer)
+        Dim result As New List(Of Integer)
+        For Each item As ListItem In cblWeekdays.Items
+            Dim value As Integer
+            If item.Selected AndAlso Integer.TryParse(item.Value, NumberStyles.None, CultureInfo.InvariantCulture, value) AndAlso
+               value >= 0 AndAlso value <= 6 Then
+                result.Add(value)
+            End If
+        Next
+        Return result
     End Function
+
+    Private Function SelectedTrainingDays() As Integer
+        Return SelectedWeekdays().Count
+    End Function
+
+    ''' <summary>«3 días · Lun, Mié, Vie».</summary>
+    Private Function WeekdaysLabel() As String
+        Dim names = cblWeekdays.Items.Cast(Of ListItem)().Where(Function(i) i.Selected).Select(Function(i) i.Text.Substring(0, 3)).ToList()
+        If names.Count = 0 Then Return "Ninguno"
+        Return DaysLabel(names.Count) & " · " & String.Join(", ", names)
+    End Function
+
+    ''' <summary>
+    ''' Marca los días de la última semana del usuario (los que no eran de descanso, sin contar entrenamientos
+    ''' del club añadidos); si no tiene ninguna, lunes, martes, jueves, viernes y sábado.
+    ''' </summary>
+    Private Sub PreselectWeekdays()
+        Dim days As New HashSet(Of Integer)(WorkoutGenerator.DefaultWeekdays(5))
+        Dim latest = TrainingService.GetLatestTraining(CurrentUser.Id)
+        If latest IsNot Nothing Then
+            Dim used = latest.Days.Where(Function(d) Not d.IsRestDay AndAlso d.DayIndex >= 0 AndAlso d.DayIndex <= 6 AndAlso d.ClubWorkoutId Is Nothing) _
+                                  .Select(Function(d) d.DayIndex).ToList()
+            If used.Count > 0 Then days = New HashSet(Of Integer)(used)
+        End If
+        For Each item As ListItem In cblWeekdays.Items
+            Dim value As Integer
+            item.Selected = Integer.TryParse(item.Value, value) AndAlso days.Contains(value)
+        Next
+    End Sub
 
     Private Function SelectedBoxingDays() As Integer
         Dim maxBoxing = Math.Min(3, SelectedTrainingDays())

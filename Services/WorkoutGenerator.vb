@@ -4,8 +4,8 @@ Imports System.Linq
 ''' <summary>Construye un plan semanal coherente a partir del equipamiento y del catálogo seleccionado.</summary>
 Public NotInheritable Class WorkoutGenerator
 
-    Private Const MinTrainingDays As Integer = 2
-    Private Const MaxTrainingDays As Integer = 6
+    Private Const MinTrainingDays As Integer = 1
+    Private Const MaxTrainingDays As Integer = 7
     Private Const MaxBoxingDays As Integer = 3
     Private Const DurationToleranceMinutes As Integer = 3
 
@@ -42,12 +42,17 @@ Public NotInheritable Class WorkoutGenerator
                                     boxingDays As Integer,
                                     targetMinutes As Integer,
                                     exercises As List(Of ExerciseCatalogItem),
-                                    Optional adaptation As WeekAdaptation = Nothing) As Training
+                                    Optional adaptation As WeekAdaptation = Nothing,
+                                    Optional weekdays As IEnumerable(Of Integer) = Nothing) As Training
         If exercises Is Nothing OrElse exercises.Count = 0 Then
             Throw New InvalidOperationException("No hay ejercicios seleccionados para generar el plan.")
         End If
 
+        ' Días elegidos (0 = lunes … 6 = domingo). Sin elección se usa el reparto por número de días.
+        Dim chosen = If(weekdays, Enumerable.Empty(Of Integer)()).Where(Function(d) d >= 0 AndAlso d <= 6).Distinct().OrderBy(Function(d) d).ToList()
+        If chosen.Count > 0 Then trainingDays = chosen.Count
         Dim safeTrainingDays = Math.Max(MinTrainingDays, Math.Min(MaxTrainingDays, trainingDays))
+        If chosen.Count = 0 Then chosen = DefaultWeekdays(safeTrainingDays)
         Dim safeBoxingDays = Math.Max(0, Math.Min(Math.Min(MaxBoxingDays, safeTrainingDays), boxingDays))
         Dim profile = GetProfile(targetMinutes)
         If adaptation IsNot Nothing AndAlso adaptation.Level <> 0 Then
@@ -72,7 +77,7 @@ Public NotInheritable Class WorkoutGenerator
             .CreatedAt = Date.Now
         }
 
-        Dim definitions = BuildDefinitions(safeTrainingDays, safeBoxingDays)
+        Dim definitions = BuildDefinitions(chosen, safeBoxingDays)
         For Each definition In definitions
             training.Days.Add(BuildDay(training, definition, exercises, random, profile))
         Next
@@ -136,9 +141,22 @@ Public NotInheritable Class WorkoutGenerator
         }
     End Function
 
-    Private Shared Function BuildDefinitions(trainingDays As Integer, boxingDays As Integer) As List(Of DayDefinition)
-        Dim weekdays = TrainingWeekdays(trainingDays)
+    ''' <summary>Días de entrenamiento por defecto según cuántos se quieren (0 = lunes).</summary>
+    Public Shared Function DefaultWeekdays(trainingDays As Integer) As List(Of Integer)
+        If trainingDays >= 7 Then Return Enumerable.Range(0, 7).ToList()
+        Return TrainingTemplates(trainingDays).ToList()
+    End Function
+
+    Private Shared Function BuildDefinitions(chosen As List(Of Integer), boxingDays As Integer) As List(Of DayDefinition)
+        Dim weekdays As New HashSet(Of Integer)(chosen)
         Dim boxingSlotByDay = ChooseBoxingDays(weekdays, boxingDays)
+        ' Cada día elegido recibe, en orden, el tipo de sesión del reparto estándar para ese número de días
+        ' (así se mantiene la variedad: piernas, tren superior, full body…), sea cual sea el día de la semana.
+        Dim templates = TrainingTemplates(chosen.Count)
+        Dim templateByDay As New Dictionary(Of Integer, Integer)
+        For i = 0 To chosen.Count - 1
+            templateByDay(chosen(i)) = templates(i)
+        Next
 
         Dim definitions As New List(Of DayDefinition)
         For dayIndex = 0 To 6
@@ -156,7 +174,9 @@ Public NotInheritable Class WorkoutGenerator
             End If
 
             If weekdays.Contains(dayIndex) Then
-                definitions.Add(TrainingDayDefinition(dayIndex))
+                Dim definition = TrainingDayDefinition(templateByDay(dayIndex))
+                definition.DayIndex = dayIndex
+                definitions.Add(definition)
                 Continue For
             End If
 
@@ -180,25 +200,32 @@ Public NotInheritable Class WorkoutGenerator
         Return definitions
     End Function
 
-    ''' <summary>Días de la semana que se entrenan según el número elegido.</summary>
-    Private Shared Function TrainingWeekdays(trainingDays As Integer) As HashSet(Of Integer)
+    ''' <summary>
+    ''' Tipos de sesión (plantillas de TrainingDayDefinition, 0-5) en orden para un número de días; también son
+    ''' los días de la semana por defecto. Con 7 días se repite el full body el domingo.
+    ''' </summary>
+    Private Shared Function TrainingTemplates(trainingDays As Integer) As Integer()
         Select Case trainingDays
+            Case Is <= 1
+                Return {2}
             Case 2
-                Return New HashSet(Of Integer) From {0, 3}
+                Return {0, 3}
             Case 3
-                Return New HashSet(Of Integer) From {0, 2, 4}
+                Return {0, 2, 4}
             Case 4
-                Return New HashSet(Of Integer) From {0, 1, 3, 5}
+                Return {0, 1, 3, 5}
             Case 5
-                Return New HashSet(Of Integer) From {0, 1, 3, 4, 5}
+                Return {0, 1, 3, 4, 5}
+            Case 6
+                Return {0, 1, 2, 3, 4, 5}
             Case Else
-                Return New HashSet(Of Integer) From {0, 1, 2, 3, 4, 5}
+                Return {0, 1, 2, 3, 4, 5, 2}
         End Select
     End Function
 
     ''' <summary>Reparte los días de boxeo entre los días de entrenamiento disponibles.</summary>
     Private Shared Function ChooseBoxingDays(weekdays As HashSet(Of Integer), boxingDays As Integer) As Dictionary(Of Integer, Integer)
-        Dim preference = New Integer() {1, 4, 5, 3, 0, 2}
+        Dim preference = New Integer() {1, 4, 5, 3, 0, 2, 6}
         Dim result As New Dictionary(Of Integer, Integer)
         For Each dayIndex In preference
             If result.Count >= boxingDays Then Exit For

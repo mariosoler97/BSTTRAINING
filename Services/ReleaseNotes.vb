@@ -70,6 +70,8 @@ Public NotInheritable Class ReleaseNotes
 
     Private Shared Function Build() As List(Of ReleaseNote)
         Return New List(Of ReleaseNote) From {
+            Note("0.42.0-beta", 2026, 12, 15, "Tú eliges qué días entrenas",
+                 "Al crear la semana, marca los días que quieres entrenar (también el domingo). Los demás serán de descanso."),
             Note("0.41.0-beta", 2026, 12, 8, "Entra en el proyector desde el móvil",
                  "En modo proyector, la pantalla de inicio de sesión muestra el código en grande.",
                  "Escríbelo en el «Mando del proyector» del móvil e inicia sesión: tu cuenta se abrirá también en el proyector, sin teclear la contraseña en él.",

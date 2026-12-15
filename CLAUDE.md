@@ -86,7 +86,7 @@ Antes de entregar, probar en bases de datos de prueba con autenticación de Wind
 1. **Inicio** (`Default.aspx`): botón principal "Crear entrenamientos de la próxima semana".
 2. **Asistente de creación** (`CreatePlan.aspx`):
 
-   * Paso 1: material disponible (mancuernas, banca, cajón pliométrico, compa, barra) + incluir boxeo sí/no.
+   * Paso 1: material disponible (mancuernas, banca, cajón pliométrico, compa, barra), **días concretos de entrenamiento** (`cblWeekdays`, 0 = lunes … 6 = domingo, de 1 a 7; se proponen los de la última semana) y días de boxeo. `WorkoutGenerator.Generate(…, weekdays)` asigna a cada día elegido, en orden, las plantillas de sesión del reparto estándar para ese número de días.
    * Paso 2: lista de **todos los ejercicios disponibles**; el usuario puede **quitar** los que no quiera.
    * Paso 3: generar y guardar el plan de la semana siguiente (lunes a domingo).
 3. **Semana** (`Week.aspx`): acceso a cada día con su calentamiento y bloques.
