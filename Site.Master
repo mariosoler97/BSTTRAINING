@@ -303,5 +303,6 @@
     <script src="<%: ResolveUrl("~/Scripts/bootstrap.bundle.min.js") %>"></script>
     <script src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/app.js") %>"></script>
     <script src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/remote-link.js") %>"></script>
+    <script src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/projector-keys.js") %>"></script>
 </body>
 </html>

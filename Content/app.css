@@ -8059,3 +8059,18 @@ body.view-mobile .surf-mark {
     white-space: pre-wrap;
     word-break: break-all;
 }
+
+/* ------------------------------------- Mando físico del proyector: foco grande y sin puntero (0.50.0) */
+html.is-projector.is-key-nav,
+html.is-projector.is-key-nav * {
+    cursor: none !important;
+}
+
+html.is-projector :focus-visible,
+html.is-projector .chip-checks input:focus-visible + label,
+html.is-projector .cal-add-type input:focus-visible + span,
+html.is-projector .cal-add-check input:focus-visible + span {
+    outline: 4px solid var(--accent) !important;
+    outline-offset: 4px;
+    box-shadow: 0 0 0 10px color-mix(in srgb, var(--accent) 28%, transparent);
+}

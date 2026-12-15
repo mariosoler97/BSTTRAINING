@@ -11,6 +11,14 @@ Mientras la aplicación esté en beta, las versiones son `0.MENOR.PARCHE-beta`:
 
 > Nota: las versiones 0.1.0 a 0.7.0 se numeraron después, al reconstruir el historial; las fechas salen de los archivos. Los commits `a302303` y `68d6af6` se registraron como "0.1.0-beta" y "0.2.0-beta" antes de renumerar: corresponden a **0.8.0-beta** y **0.9.0-beta**.
 
+## [0.50.0-beta] - 2026-12-15
+
+### Añadido
+- **Mando del propio proyector** (en modo proyector): las flechas del mando ya no mueven un cursor; saltan de botón en botón al más cercano en esa dirección (como en una tele), que se resalta en grande, y **OK** lo pulsa. Funciona en cualquier página, en las ventanas (solo dentro de la que está abierta) y en los reproductores.
+  - Mientras se usa el mando se oculta el puntero del ratón; vuelve al mover el ratón.
+  - En los campos de texto, izquierda/derecha siguen moviendo el cursor del texto, y en las listas desplegables las flechas cambian la opción.
+  - El mando desde el móvil no cambia.
+
 ## [0.49.0-beta] - 2026-12-15
 
 ### Cambiado
