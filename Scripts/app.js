@@ -4,6 +4,7 @@
     window.forjaCheckAll = function (checked) {
         var boxes = document.querySelectorAll(".check-list input[type='checkbox']");
         for (var i = 0; i < boxes.length; i += 1) { boxes[i].checked = checked; }
+        document.dispatchEvent(new CustomEvent("bst:checkall"));
     };
 
     window.forjaToast = function (message, type) {

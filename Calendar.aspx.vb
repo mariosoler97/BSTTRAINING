@@ -4,6 +4,16 @@ Imports System.Web
 Public Class Calendar
     Inherits Page
 
+    ''' <summary>Opciones de duración (20 a 75 min) del «Añadir entrenamiento».</summary>
+    Protected ReadOnly Property DurationOptionsHtml As String
+        Get
+            Return String.Concat(WorkoutGenerator.DurationOptions.Select(Function(m)
+                                     Return "<option value=""" & m.ToString(CultureInfo.InvariantCulture) & """" & If(m = 45, " selected", "") & ">" &
+                                            HttpUtility.HtmlEncode(WorkoutGenerator.DurationLabel(m)) & "</option>"
+                                 End Function))
+        End Get
+    End Property
+
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As EventArgs) Handles Me.Load
         If Not IsPostBack Then
             LoadCalendar()

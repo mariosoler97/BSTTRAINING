@@ -1,13 +1,70 @@
 ﻿Imports System.Globalization
 Imports System.Web
+Imports System.Web.Script.Services
+Imports System.Web.Services
 Imports System.Web.UI.WebControls
 
 Public Class CreatePlan
     Inherits Page
 
+    ' Datos del paso 1 que necesita el paso 2 para recalcular la duración máxima (data-* de #reviewDuration).
+    Protected ReadOnly Property ReviewMask As String
+        Get
+            Return Convert.ToString(ViewState("ReviewMask"), CultureInfo.InvariantCulture)
+        End Get
+    End Property
+
+    Protected ReadOnly Property ReviewWeekdays As String
+        Get
+            Return Convert.ToString(ViewState("ReviewWeekdays"), CultureInfo.InvariantCulture)
+        End Get
+    End Property
+
+    Protected ReadOnly Property ReviewBoxing As String
+        Get
+            Return Convert.ToString(ViewState("ReviewBoxing"), CultureInfo.InvariantCulture)
+        End Get
+    End Property
+
+    Protected ReadOnly Property ReviewMax As String
+        Get
+            Return Convert.ToString(ViewState("ReviewMax"), CultureInfo.InvariantCulture)
+        End Get
+    End Property
+
+    ''' <summary>Duración máxima posible con los ejercicios marcados (paso 2). Solo lee el catálogo.</summary>
+    <WebMethod(EnableSession:=False)>
+    <ScriptMethod(ResponseFormat:=ResponseFormat.Json)>
+    Public Shared Function MaxMinutes(equipmentMask As Integer, weekdays As Integer(), boxingDays As Integer, exerciseIds As Integer()) As Object
+        CurrentUser.RequireId()
+        Dim days = If(weekdays, New Integer() {}).Where(Function(d) d >= 0 AndAlso d <= 6).Distinct().ToList()
+        If days.Count = 0 Then Return New With {.ok = False, .max = WorkoutGenerator.MinSessionMinutes}
+        Dim ids = New HashSet(Of Integer)(If(exerciseIds, New Integer() {}))
+        Dim mask = equipmentMask And ActiveEquipmentMask()
+        Dim selected = TrainingService.GetExercisesForEquipment(mask).Where(Function(x) ids.Contains(x.ExerciseId)).ToList()
+        Return New With {.ok = True, .max = WorkoutGenerator.MaxMinutesFor(mask, days, Math.Max(0, Math.Min(3, boxingDays)), selected)}
+    End Function
+
+    Private Shared Function ActiveEquipmentMask() As Integer
+        Dim activeMask = 0
+        For Each equipment In EquipmentInfo.Active()
+            activeMask = activeMask Or equipment.Mask
+        Next
+        Return activeMask
+    End Function
+
+    Private Shared Sub BindDurations(list As DropDownList, selected As Integer)
+        list.Items.Clear()
+        For Each minutes In WorkoutGenerator.DurationOptions
+            list.Items.Add(New ListItem(WorkoutGenerator.DurationLabel(minutes), minutes.ToString(CultureInfo.InvariantCulture)) With {.Selected = minutes = selected})
+        Next
+    End Sub
+
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As EventArgs) Handles Me.Load
         If Not IsPostBack Then
             ViewState("CreateStep") = 1
+            BindDurations(ddlDuration, 45)
+            BindDurations(ddlReviewDuration, 45)
             rptEquipment.DataSource = EquipmentInfo.Active()
             rptEquipment.DataBind()
             txtWeekStart.Text = AppDates.GetNextWeekStart().ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
@@ -44,6 +101,17 @@ Public Class CreatePlan
 
         BuildExerciseLists(available, includeBoxing)
         UpdateReviewSummary(weekStart.Value, mask, trainingDays, boxingDays, duration)
+
+        ' Duración en el paso 2: se puede cambiar y su máximo baja si se desmarcan ejercicios.
+        Dim weekdays = SelectedWeekdays()
+        Dim maxMinutes = WorkoutGenerator.MaxMinutesFor(mask, weekdays, boxingDays, available)
+        ViewState("ReviewMask") = mask.ToString(CultureInfo.InvariantCulture)
+        ViewState("ReviewWeekdays") = String.Join(",", weekdays.Select(Function(d) d.ToString(CultureInfo.InvariantCulture)))
+        ViewState("ReviewBoxing") = boxingDays.ToString(CultureInfo.InvariantCulture)
+        ViewState("ReviewMax") = maxMinutes.ToString(CultureInfo.InvariantCulture)
+        BindDurations(ddlReviewDuration, Math.Min(duration, maxMinutes))
+        litReviewDurationHint.Text = HttpUtility.HtmlEncode("Con los ejercicios marcados, cada sesión puede durar hasta " & maxMinutes.ToString(CultureInfo.InvariantCulture) & " min." &
+            If(duration > maxMinutes, " Hemos bajado la duración a " & maxMinutes.ToString(CultureInfo.InvariantCulture) & " min.", ""))
 
         Dim existing = TrainingService.GetTrainingByWeekStart(CurrentUser.Id, weekStart.Value)
         pnlExisting.Visible = existing IsNot Nothing
@@ -97,7 +165,7 @@ Public Class CreatePlan
         Dim trainingDays = SelectedTrainingDays()
         Dim boxingDays = SelectedBoxingDays()
         Dim includeBoxing = boxingDays > 0
-        Dim duration = SelectedDuration()
+        Dim duration = SelectedReviewDuration()
         Dim selectedIds = CollectSelectedIds()
 
         Dim allEligible = TrainingService.GetExercisesForEquipment(mask)
@@ -120,6 +188,9 @@ Public Class CreatePlan
             ShowStep2Message("Para crear un plan equilibrado necesitas " & String.Join(", ", problems) & ". Vuelve a marcar algún ejercicio.", True)
             Return
         End If
+
+        ' Nunca más de lo que dan los ejercicios marcados (por si el navegador no lo actualizó).
+        duration = Math.Min(duration, WorkoutGenerator.MaxMinutesFor(mask, weekdays, boxingDays, selected))
 
         Try
             Dim adaptation As WeekAdaptation = Nothing
@@ -177,7 +248,6 @@ Public Class CreatePlan
         litReviewEquipment.Text = HttpUtility.HtmlEncode(EquipmentInfo.Text(mask))
         litReviewTrainingDays.Text = HttpUtility.HtmlEncode(WeekdaysLabel())
         litReviewBoxing.Text = HttpUtility.HtmlEncode(BoxingDaysLabel(boxingDays))
-        litReviewDuration.Text = durationMinutes.ToString(CultureInfo.InvariantCulture) & " min"
 
         ' Eventos del club esa semana (p. ej. local reservado): se avisa antes de crearla.
         Dim events = ClubEventService.GetBetween(weekStart, weekStart.AddDays(6))
@@ -266,10 +336,14 @@ Public Class CreatePlan
 
     Private Function SelectedDuration() As Integer
         Dim minutes As Integer
-        If Integer.TryParse(ddlDuration.SelectedValue, minutes) Then
-            Return Math.Max(15, Math.Min(90, minutes))
-        End If
+        If Integer.TryParse(ddlDuration.SelectedValue, minutes) Then Return WorkoutGenerator.NormalizeMinutes(minutes)
         Return 45
+    End Function
+
+    Private Function SelectedReviewDuration() As Integer
+        Dim minutes As Integer
+        If Integer.TryParse(ddlReviewDuration.SelectedValue, minutes) Then Return WorkoutGenerator.NormalizeMinutes(minutes)
+        Return SelectedDuration()
     End Function
 
     Private Function ReadWeekStart() As Date?
