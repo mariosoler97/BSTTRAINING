@@ -85,6 +85,65 @@ Public NotInheritable Class WorkoutGenerator
         Return training
     End Function
 
+    ''' <summary>Tipos de sesión que se pueden añadir sueltos desde el calendario (clave → título).</summary>
+    Public Shared Function SessionTypes() As List(Of KeyValuePair(Of String, String))
+        Return New List(Of KeyValuePair(Of String, String)) From {
+            New KeyValuePair(Of String, String)("legs", TrainingDayDefinition(0).Title),
+            New KeyValuePair(Of String, String)("upper", TrainingDayDefinition(1).Title),
+            New KeyValuePair(Of String, String)("upper-core", TrainingDayDefinition(4).Title),
+            New KeyValuePair(Of String, String)("fullbody", TrainingDayDefinition(2).Title),
+            New KeyValuePair(Of String, String)("fullbody-metabolic", TrainingDayDefinition(3).Title),
+            New KeyValuePair(Of String, String)("conditioning", TrainingDayDefinition(5).Title),
+            New KeyValuePair(Of String, String)("boxing", BoxingTitle(0))
+        }
+    End Function
+
+    ''' <summary>
+    ''' Genera un solo día de entrenamiento (para añadirlo al calendario) del tipo indicado.
+    ''' Nothing si el tipo no existe.
+    ''' </summary>
+    Public Shared Function GenerateSingleDay(dateValue As Date,
+                                             sessionType As String,
+                                             equipmentMask As Integer,
+                                             targetMinutes As Integer,
+                                             exercises As List(Of ExerciseCatalogItem)) As TrainingDay
+        If exercises Is Nothing OrElse exercises.Count = 0 Then
+            Throw New InvalidOperationException("No hay ejercicios para ese material.")
+        End If
+        Dim definition As DayDefinition
+        Select Case If(sessionType, "")
+            Case "legs" : definition = TrainingDayDefinition(0)
+            Case "upper" : definition = TrainingDayDefinition(1)
+            Case "fullbody" : definition = TrainingDayDefinition(2)
+            Case "fullbody-metabolic" : definition = TrainingDayDefinition(3)
+            Case "upper-core" : definition = TrainingDayDefinition(4)
+            Case "conditioning" : definition = TrainingDayDefinition(5)
+            Case "boxing"
+                definition = New DayDefinition With {
+                    .Title = BoxingTitle(0),
+                    .Focus = BoxingFocus(0),
+                    .IsBoxingDay = True,
+                    .BoxingSlot = 0,
+                    .IncludeCore = True
+                }
+            Case Else
+                Return Nothing
+        End Select
+
+        Dim monday = AppDates.GetMondayOfWeek(dateValue)
+        definition.DayIndex = (dateValue.Date - monday).Days
+        Dim training As New Training With {
+            .WeekStart = monday,
+            .WeekEnd = monday.AddDays(6),
+            .IncludeBoxing = definition.IsBoxingDay,
+            .EquipmentMask = equipmentMask,
+            .EquipmentText = EquipmentInfo.Text(equipmentMask)
+        }
+        ' Semilla variable: añadir dos veces el mismo tipo no da siempre los mismos ejercicios.
+        Dim random As New Random(Environment.TickCount Xor (dateValue.DayOfYear * 7919) Xor equipmentMask)
+        Return BuildDay(training, definition, exercises, random, GetProfile(targetMinutes))
+    End Function
+
     Private Shared Function GetProfile(targetMinutes As Integer) As SessionProfile
         If targetMinutes <= 20 Then
             Return New SessionProfile With {

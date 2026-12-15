@@ -60,11 +60,63 @@
                             <asp:PlaceHolder runat="server" Visible='<%# CBool(Eval("IsRestDay")) %>'>
                                 <span class="cal-status">Descanso</span>
                             </asp:PlaceHolder>
+                            <asp:PlaceHolder runat="server" Visible='<%# CBool(Eval("CanAdd")) %>'>
+                                <button type="button" class="cal-add" data-cal-add="<%#: Eval("DateParam") %>" title="Añadir un entrenamiento este día" aria-label="Añadir un entrenamiento el día <%# Eval("DayNumber") %>">
+                                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+                                </button>
+                            </asp:PlaceHolder>
                         </asp:PlaceHolder>
                     </div>
                 </ItemTemplate>
             </asp:Repeater>
         </div>
+
+        <dialog class="day-move-dialog cal-add-dialog" data-cal-add-dialog>
+            <div class="day-move-form" data-cal-add-form>
+                <span class="eyebrow">Añadir entrenamiento</span>
+                <h2 class="day-move-title" data-cal-add-title>Nuevo entrenamiento</h2>
+                <p class="day-move-current">Se genera con ejercicios de tu catálogo y después puedes editarlo.</p>
+
+                <span class="day-move-label">Tipo de sesión</span>
+                <div class="cal-add-types">
+                    <asp:Repeater ID="rptAddTypes" runat="server">
+                        <ItemTemplate>
+                            <label class="cal-add-type">
+                                <input type="radio" name="calAddType" value="<%#: Eval("Key") %>"<%# If(Container.ItemIndex = 0, " checked", "") %> />
+                                <span><%#: Eval("Value") %></span>
+                            </label>
+                        </ItemTemplate>
+                    </asp:Repeater>
+                </div>
+
+                <label class="day-move-label" for="calAddMinutes">Duración</label>
+                <select class="form-select" id="calAddMinutes" name="minutes">
+                    <option value="20">20 min · exprés</option>
+                    <option value="30">30 min</option>
+                    <option value="45" selected>45 min</option>
+                    <option value="60">60 min</option>
+                </select>
+
+                <span class="day-move-label">Material</span>
+                <div class="cal-add-equipment">
+                    <asp:Repeater ID="rptAddEquipment" runat="server">
+                        <ItemTemplate>
+                            <label class="cal-add-check">
+                                <input type="checkbox" name="calAddEquipment" value="<%# Eval("Mask") %>"<%# If(IsDefaultEquipment(Eval("Mask")), " checked", "") %> />
+                                <span><%#: Eval("Name") %></span>
+                            </label>
+                        </ItemTemplate>
+                    </asp:Repeater>
+                </div>
+                <p class="day-move-hint">Sin material marcado, solo ejercicios con el peso corporal.</p>
+                <p class="ex-edit-error" role="alert" data-cal-add-error></p>
+
+                <div class="day-move-actions">
+                    <button type="button" class="btn btn-ghost" data-cal-add-cancel>Cancelar</button>
+                    <button type="button" class="btn btn-accent" data-cal-add-submit>Añadir</button>
+                </div>
+            </div>
+        </dialog>
 
         <div class="calendar-legend">
             <span class="legend-item"><span class="legend-dot"></span> Completado</span>
@@ -121,5 +173,6 @@
     </section>
 
     <script src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/day-actions.js") %>"></script>
+    <script src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/calendar-add.js") %>"></script>
 
 </asp:Content>

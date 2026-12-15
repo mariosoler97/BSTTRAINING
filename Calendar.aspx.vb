@@ -53,6 +53,8 @@ Public Class Calendar
                                   If(cell.IsSuspended, "Suspendido", "Planificado"))))
             End If
 
+            cell.CanAdd = Not cell.HasTraining AndAlso Math.Abs((dateValue.Date - Date.Today).TotalDays) <= TrainingService.MoveRangeDays
+
             Dim dayEvents = events.Where(Function(ev) ev.Covers(dateValue)).ToList()
             If dayEvents.Count > 0 Then
                 cell.EventText = String.Join(" · ", dayEvents.Select(Function(ev) ev.ShortText))
@@ -74,7 +76,42 @@ Public Class Calendar
         lnkNextMonth.NavigateUrl = "~/Calendar.aspx?month=" & monthStart.AddMonths(1).ToString("yyyy-MM", CultureInfo.InvariantCulture)
 
         LoadHistory()
+        LoadAddOptions()
     End Sub
+
+    ''' <summary>Opciones de la ventana «Añadir entrenamiento»: tipos de sesión y material (el del último plan, marcado).</summary>
+    Private Sub LoadAddOptions()
+        rptAddTypes.DataSource = WorkoutGenerator.SessionTypes()
+        rptAddTypes.DataBind()
+        Dim latest = TrainingService.GetLatestTraining(CurrentUser.Id)
+        _defaultMask = If(latest IsNot Nothing, latest.EquipmentMask, 0)
+        rptAddEquipment.DataSource = EquipmentInfo.Active()
+        rptAddEquipment.DataBind()
+    End Sub
+
+    Private _defaultMask As Integer
+
+    Protected Function IsDefaultEquipment(mask As Object) As Boolean
+        Dim value = Convert.ToInt32(mask, CultureInfo.InvariantCulture)
+        Return value <> 0 AndAlso (_defaultMask And value) = value
+    End Function
+
+    ''' <summary>Añade un entrenamiento generado en un día vacío. Devuelve { ok, message, url }.</summary>
+    <System.Web.Services.WebMethod(EnableSession:=False)>
+    <System.Web.Script.Services.ScriptMethod(ResponseFormat:=System.Web.Script.Services.ResponseFormat.Json)>
+    Public Shared Function AddWorkout(newDate As String, sessionType As String, minutes As Integer, equipmentMask As Integer) As Object
+        Dim parsed As Date
+        If Not Date.TryParseExact(If(newDate, ""), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, parsed) Then
+            Return New With {.ok = False, .message = "Fecha no válida.", .url = ""}
+        End If
+        Dim dayId As Integer
+        Dim problem = TrainingService.AddCustomDay(CurrentUser.RequireId(), parsed, sessionType, minutes, equipmentMask, dayId)
+        Return New With {
+            .ok = problem.Length = 0,
+            .message = problem,
+            .url = If(problem.Length = 0, VirtualPathUtility.ToAbsolute("~/Day.aspx") & "?id=" & dayId.ToString(CultureInfo.InvariantCulture), "")
+        }
+    End Function
 
     Private Function ReadMonth() As Date
         Dim value = Request.QueryString("month")
