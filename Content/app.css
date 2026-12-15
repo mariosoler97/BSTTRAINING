@@ -7739,3 +7739,25 @@ body.view-desktop .remote-entry,
 html.is-projector .remote-entry {
     display: none !important;
 }
+
+/* ------------------------------------- Cambiar / Editar en el móvil: solo el icono (0.44.2) */
+body.view-mobile .ex-title-row .ex-swap {
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+}
+
+body.view-mobile .ex-title-row .ex-swap svg {
+    width: 16px;
+    height: 16px;
+}
+
+body.view-mobile .ex-btn-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}

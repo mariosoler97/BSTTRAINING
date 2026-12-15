@@ -114,7 +114,7 @@
                                                 </asp:PlaceHolder>
                                                 <button type="button" class="ex-swap" data-swap="<%# Eval("TrainingExerciseId") %>" data-swap-name="<%#: Eval("Name") %>" title="Cambiar por otro ejercicio equivalente">
                                                     <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h11l-3-3M17 17H6l3 3"></path></svg>
-                                                    Cambiar
+                                                    <span class="ex-btn-text">Cambiar</span>
                                                 </button>
                                                 <asp:PlaceHolder runat="server" Visible='<%# CanEditExercises %>'>
                                                     <button type="button" class="ex-swap ex-edit" data-edit-ex="<%# Eval("TrainingExerciseId") %>" data-ex-name="<%#: Eval("Name") %>"
@@ -122,7 +122,7 @@
                                                             data-ex-amount="<%# If(CBool(Eval("IsTimed")), Eval("Seconds"), Eval("Reps")) %>" data-ex-rest="<%# Eval("RestSeconds") %>"
                                                             title="Cambiar series, repeticiones, descanso u orden, o quitarlo">
                                                         <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-4-4L4 16v4z"></path><path d="m13.5 6.5 4 4"></path></svg>
-                                                        Editar
+                                                        <span class="ex-btn-text">Editar</span>
                                                     </button>
                                                 </asp:PlaceHolder>
                                             </div>
