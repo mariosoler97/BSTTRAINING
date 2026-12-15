@@ -78,7 +78,7 @@
             '    <label class="ex-edit-field"><span class="day-move-label" data-amount-label>Repeticiones</span>' +
             '      <input type="number" class="form-control" name="amount" min="1" step="1" required /></label>' +
             '    <label class="ex-edit-field"><span class="day-move-label">Descanso (s)</span>' +
-            '      <input type="number" class="form-control" name="rest" min="0" max="600" step="5" required /></label>' +
+            '      <input type="number" class="form-control" name="rest" min="0" max="60" step="5" required /></label>' +
             '  </div>' +
             '  <p class="ex-edit-error" role="alert"></p>' +
             '  <div class="ex-edit-tools">' +

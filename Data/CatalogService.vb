@@ -152,7 +152,7 @@ Public NotInheritable Class CatalogService
         End If
 
         If item.DefaultSets < 1 OrElse item.DefaultSets > 10 Then Throw New ArgumentException("Las series deben estar entre 1 y 10.")
-        If item.DefaultRestSeconds < 0 OrElse item.DefaultRestSeconds > 600 Then Throw New ArgumentException("El descanso debe estar entre 0 y 600 segundos.")
+        If item.DefaultRestSeconds < 0 OrElse item.DefaultRestSeconds > WorkoutGenerator.MaxRestSeconds Then Throw New ArgumentException("El descanso debe estar entre 0 y " & WorkoutGenerator.MaxRestSeconds.ToString(Globalization.CultureInfo.InvariantCulture) & " segundos.")
         If item.Difficulty < 1 OrElse item.Difficulty > 3 Then item.Difficulty = 2
 
         item.Instructions = If(item.Instructions, "").Trim()

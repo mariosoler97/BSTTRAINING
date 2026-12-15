@@ -194,7 +194,7 @@ Public NotInheritable Class ClubWorkoutService
                     .Sets = sets,
                     .Reps = If(timed, Nothing, CType(Math.Max(1, Db.IntValue(r, "DefaultReps", 10)), Integer?)),
                     .Seconds = If(timed, CType(Math.Max(5, Db.IntValue(r, "DefaultSeconds", 30)), Integer?), Nothing),
-                    .RestSeconds = Math.Max(0, Db.IntValue(r, "DefaultRestSeconds", 30)),
+                    .RestSeconds = WorkoutGenerator.ClampRest(Db.IntValue(r, "DefaultRestSeconds", 30)),
                     .Instructions = Db.StringValue(r, "Instructions"),
                     .EquipmentText = EquipmentInfo.Text(Db.IntValue(r, "EquipmentMask"))
                 })

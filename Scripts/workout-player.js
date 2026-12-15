@@ -109,7 +109,8 @@
         for (var i = 0; i < workSteps.length; i += 1) {
             result.push(workSteps[i]);
             if (i < workSteps.length - 1) {
-                var restSeconds = Math.max(0, parseInt(workSteps[i].exercise.restSeconds, 10) || 0);
+                // Nunca más de 1 minuto de descanso (WorkoutGenerator.MaxRestSeconds).
+                var restSeconds = Math.min(60, Math.max(0, parseInt(workSteps[i].exercise.restSeconds, 10) || 0));
                 if (restSeconds > 0) {
                     result.push({
                         kind: "rest",

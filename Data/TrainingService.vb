@@ -150,7 +150,7 @@ Public NotInheritable Class TrainingService
             Next
             Dim table = Db.Query(
                 "SELECT b.TrainingDayId, b.BlockType, " &
-                "SUM(CAST(CASE WHEN te.Sets < 1 THEN 1 ELSE te.Sets END AS FLOAT) * (CASE WHEN te.MetricType = N'time' THEN ISNULL(te.Seconds, 30) ELSE 28 END + te.RestSeconds)) AS Secs " &
+                "SUM(CAST(CASE WHEN te.Sets < 1 THEN 1 ELSE te.Sets END AS FLOAT) * (CASE WHEN te.MetricType = N'time' THEN ISNULL(te.Seconds, 30) ELSE 28 END + CASE WHEN te.RestSeconds > 60 THEN 60 ELSE te.RestSeconds END)) AS Secs " &
                 "FROM dbo.TrainingBlocks b " &
                 "INNER JOIN dbo.TrainingExercises te ON te.BlockId = b.BlockId " &
                 "INNER JOIN dbo.TrainingDays d ON d.TrainingDayId = b.TrainingDayId " &
@@ -466,7 +466,7 @@ Public NotInheritable Class TrainingService
     Public Const MaxEditReps As Integer = 200
     Public Const MinEditSeconds As Integer = 5
     Public Const MaxEditSeconds As Integer = 900
-    Public Const MaxEditRest As Integer = 600
+    Public Const MaxEditRest As Integer = WorkoutGenerator.MaxRestSeconds
 
     Private Class ExerciseContext
         Public BlockId As Integer
@@ -950,7 +950,7 @@ Public NotInheritable Class TrainingService
             command.Parameters.AddWithValue("@Title", If(block.Title, ""))
             command.Parameters.AddWithValue("@BlockType", If(block.BlockType, ""))
             command.Parameters.AddWithValue("@Rounds", Math.Max(1, block.Rounds))
-            command.Parameters.AddWithValue("@RestSeconds", Math.Max(0, block.RestSeconds))
+            command.Parameters.AddWithValue("@RestSeconds", WorkoutGenerator.ClampRest(block.RestSeconds))
             command.Parameters.AddWithValue("@Notes", If(block.Notes, CObj(DBNull.Value)))
             Return Convert.ToInt32(command.ExecuteScalar(), CultureInfo.InvariantCulture)
         End Using
@@ -969,7 +969,7 @@ Public NotInheritable Class TrainingService
             command.Parameters.AddWithValue("@Sets", Math.Max(1, exercise.Sets))
             command.Parameters.AddWithValue("@Reps", If(exercise.Reps.HasValue, CObj(exercise.Reps.Value), CObj(DBNull.Value)))
             command.Parameters.AddWithValue("@Seconds", If(exercise.Seconds.HasValue, CObj(exercise.Seconds.Value), CObj(DBNull.Value)))
-            command.Parameters.AddWithValue("@RestSeconds", Math.Max(0, exercise.RestSeconds))
+            command.Parameters.AddWithValue("@RestSeconds", WorkoutGenerator.ClampRest(exercise.RestSeconds))
             command.Parameters.AddWithValue("@Instructions", If(exercise.Instructions, ""))
             command.Parameters.AddWithValue("@EquipmentText", If(exercise.EquipmentText, ""))
             Return Convert.ToInt32(command.ExecuteScalar(), CultureInfo.InvariantCulture)
@@ -1105,7 +1105,7 @@ Public NotInheritable Class TrainingService
             .Title = Db.StringValue(row, "Title"),
             .BlockType = Db.StringValue(row, "BlockType"),
             .Rounds = Db.IntValue(row, "Rounds", 1),
-            .RestSeconds = Db.IntValue(row, "RestSeconds"),
+            .RestSeconds = WorkoutGenerator.ClampRest(Db.IntValue(row, "RestSeconds")),
             .Notes = Db.StringValue(row, "Notes")
         }
     End Function
@@ -1121,7 +1121,7 @@ Public NotInheritable Class TrainingService
             .Sets = Db.IntValue(row, "Sets", 1),
             .Reps = Db.NullableInt(row, "Reps"),
             .Seconds = Db.NullableInt(row, "Seconds"),
-            .RestSeconds = Db.IntValue(row, "RestSeconds"),
+            .RestSeconds = WorkoutGenerator.ClampRest(Db.IntValue(row, "RestSeconds")),
             .Instructions = Db.StringValue(row, "Instructions"),
             .EquipmentText = Db.StringValue(row, "EquipmentText"),
             .MediaUrl = Db.StringValue(row, "MediaUrl")

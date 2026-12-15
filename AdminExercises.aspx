@@ -81,7 +81,7 @@
             </div>
             <div class="field">
                 <label for="<%= txtRest.ClientID %>">Descanso (s) *</label>
-                <asp:TextBox ID="txtRest" runat="server" CssClass="form-control" TextMode="Number" min="0" max="600" step="5" inputmode="numeric" />
+                <asp:TextBox ID="txtRest" runat="server" CssClass="form-control" TextMode="Number" min="0" max="60" step="5" inputmode="numeric" />
             </div>
             <div class="field">
                 <label for="<%= ddlDifficulty.ClientID %>">Dificultad</label>
