@@ -782,7 +782,7 @@ Public NotInheritable Class GuestWorkouts
     Private Shared Function TeamRef(name As String, category As String, sets As Integer, rest As Integer) As ExerciseRef
         Dim source = Lookup(name, category)
         Return New ExerciseRef With {
-            .Name = name, .Category = category, .Sets = Math.Max(1, sets), .Rest = rest,
+            .Name = name, .Category = category, .Sets = Math.Max(1, sets), .Rest = WorkoutGenerator.ClampRest(rest),
             .Reps = If(source.MetricType = "time", Nothing, source.DefaultReps),
             .Seconds = If(source.MetricType = "time", source.DefaultSeconds, Nothing)
         }

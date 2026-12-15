@@ -109,7 +109,7 @@ Public Class AdminExercises
         txtSets.Text = item.DefaultSets.ToString(CultureInfo.InvariantCulture)
         txtReps.Text = If(item.DefaultReps.HasValue, item.DefaultReps.Value.ToString(CultureInfo.InvariantCulture), "10")
         txtSeconds.Text = If(item.DefaultSeconds.HasValue, item.DefaultSeconds.Value.ToString(CultureInfo.InvariantCulture), "30")
-        txtRest.Text = item.DefaultRestSeconds.ToString(CultureInfo.InvariantCulture)
+        txtRest.Text = WorkoutGenerator.ClampRest(item.DefaultRestSeconds).ToString(CultureInfo.InvariantCulture)
         ddlDifficulty.SelectedValue = Math.Max(1, Math.Min(3, item.Difficulty)).ToString(CultureInfo.InvariantCulture)
         txtInstructions.Text = item.Instructions
         txtMediaUrl.Text = If(item.MediaUrl, "")

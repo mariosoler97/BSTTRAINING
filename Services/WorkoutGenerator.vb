@@ -4,6 +4,14 @@ Imports System.Linq
 ''' <summary>Construye un plan semanal coherente a partir del equipamiento y del catálogo seleccionado.</summary>
 Public NotInheritable Class WorkoutGenerator
 
+    ''' <summary>Descanso máximo entre series o ejercicios (decisión del club: nunca más de 1 minuto).</summary>
+    Public Const MaxRestSeconds As Integer = 60
+
+    ''' <summary>Descanso dentro del máximo permitido.</summary>
+    Public Shared Function ClampRest(seconds As Integer) As Integer
+        Return Math.Max(0, Math.Min(MaxRestSeconds, seconds))
+    End Function
+
     Private Const MinTrainingDays As Integer = 1
     Private Const MaxTrainingDays As Integer = 7
     Private Const MaxBoxingDays As Integer = 3
@@ -555,10 +563,10 @@ Public NotInheritable Class WorkoutGenerator
                     candidate.Sets += 1
                     changed = True
                 Else
-                    ' Si ya no caben más series, alargamos ligeramente los descansos.
+                    ' Si ya no caben más series, alargamos ligeramente los descansos (sin pasar del máximo).
                     Dim restCandidate = adjustable.OrderBy(Function(e) e.RestSeconds).ThenBy(Function(e) e.ExerciseOrder).FirstOrDefault()
-                    If restCandidate IsNot Nothing AndAlso restCandidate.RestSeconds < 180 Then
-                        restCandidate.RestSeconds = Math.Min(180, restCandidate.RestSeconds + 10)
+                    If restCandidate IsNot Nothing AndAlso restCandidate.RestSeconds < MaxRestSeconds Then
+                        restCandidate.RestSeconds = ClampRest(restCandidate.RestSeconds + 10)
                         changed = True
                     End If
                 End If
@@ -581,7 +589,7 @@ Public NotInheritable Class WorkoutGenerator
     End Sub
 
     Private Shared Function ScaledRest(seconds As Integer, factor As Double) As Integer
-        Return Math.Max(0, Math.Min(180, CInt(Math.Round(seconds * factor))))
+        Return ClampRest(CInt(Math.Round(seconds * factor)))
     End Function
 
     Private Shared Function NewBlock(order As Integer, title As String, blockType As String, rounds As Integer, restSeconds As Integer) As TrainingBlock
@@ -590,7 +598,7 @@ Public NotInheritable Class WorkoutGenerator
             .Title = title,
             .BlockType = blockType,
             .Rounds = Math.Max(1, rounds),
-            .RestSeconds = Math.Max(0, restSeconds)
+            .RestSeconds = ClampRest(restSeconds)
         }
     End Function
 
@@ -640,7 +648,7 @@ Public NotInheritable Class WorkoutGenerator
             .Sets = Math.Max(1, sets),
             .Reps = reps,
             .Seconds = seconds,
-            .RestSeconds = Math.Max(0, restSeconds),
+            .RestSeconds = ClampRest(restSeconds),
             .Instructions = exercise.Instructions,
             .EquipmentText = exercise.EquipmentText
         }

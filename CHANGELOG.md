@@ -11,6 +11,15 @@ Mientras la aplicación esté en beta, las versiones son `0.MENOR.PARCHE-beta`:
 
 > Nota: las versiones 0.1.0 a 0.7.0 se numeraron después, al reconstruir el historial; las fechas salen de los archivos. Los commits `a302303` y `68d6af6` se registraron como "0.1.0-beta" y "0.2.0-beta" antes de renumerar: corresponden a **0.8.0-beta** y **0.9.0-beta**.
 
+## [0.52.0-beta] - 2026-12-15
+
+### Cambiado
+- **Descansos de 1 minuto como máximo** en todos los entrenamientos (`WorkoutGenerator.MaxRestSeconds` = 60): al generar la semana (antes la fuerza descansaba 90-120 s), con el ajuste según la semana anterior, al añadir un entrenamiento, en el modo invitado y en los entrenamientos del club.
+  - Los planes ya guardados se muestran y se hacen con el descanso recortado a 60 s (los datos de la base de datos no se modifican).
+  - Al editar un ejercicio, el descanso va de 0 a 60 s; en el catálogo de ejercicios (admin), también.
+  - El temporizador independiente (`Timer.aspx`) no cambia: su descanso lo elige cada uno.
+- Sin cambios en la base de datos.
+
 ## [0.51.0-beta] - 2026-12-15
 
 ### Añadido

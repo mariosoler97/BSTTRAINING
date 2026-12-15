@@ -247,7 +247,7 @@ Public NotInheritable Class SeedExercises
             .DefaultSets = sets,
             .DefaultReps = reps,
             .DefaultSeconds = seconds,
-            .DefaultRestSeconds = rest,
+            .DefaultRestSeconds = WorkoutGenerator.ClampRest(rest),
             .IsWarmup = isWarmup,
             .IsBoxing = isBoxing,
             .Difficulty = 2,
