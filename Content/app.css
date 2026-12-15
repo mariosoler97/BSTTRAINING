@@ -7727,3 +7727,15 @@ html.is-projector .remote-login-card {
         grid-template-columns: 1fr 1fr;
     }
 }
+
+/* ------------------------------------- Mando del proyector: solo en el móvil (0.44.1) */
+.footer-remote {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+body.view-desktop .remote-entry,
+html.is-projector .remote-entry {
+    display: none !important;
+}

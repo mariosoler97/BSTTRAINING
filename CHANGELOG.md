@@ -11,6 +11,12 @@ Mientras la aplicación esté en beta, las versiones son `0.MENOR.PARCHE-beta`:
 
 > Nota: las versiones 0.1.0 a 0.7.0 se numeraron después, al reconstruir el historial; las fechas salen de los archivos. Los commits `a302303` y `68d6af6` se registraron como "0.1.0-beta" y "0.2.0-beta" antes de renumerar: corresponden a **0.8.0-beta** y **0.9.0-beta**.
 
+## [0.44.1-beta] - 2026-12-15
+
+### Corregido
+- **Volver de modo proyector a pantalla normal**: en el pie, «Pantalla» era solo una etiqueta y el único botón decía «Modo proyector» aunque ya estuviera activo, así que no había una opción clara para volver. Ahora hay dos opciones, **Normal** y **Proyector**, como en el selector de tema.
+- **«Mando del proyector» solo en el móvil**: el enlace del inicio de sesión y el del pie ya no salen en el ordenador ni en modo proyector. En el móvil, con la sesión iniciada, ahora sí se ve en el pie (antes quedaba oculto con el resto de enlaces del pie).
+
 ## [0.44.0-beta] - 2026-12-15
 
 ### Añadido

@@ -182,7 +182,6 @@
                         <a href="<%: ResolveUrl("~/Stats.aspx") %>">Estadísticas</a>
                         <a href="<%: ResolveUrl("~/CreatePlan.aspx") %>">Crear plan</a>
                         <a href="<%: ResolveUrl("~/News.aspx") %>">Novedades</a>
-                        <a href="<%: ResolveUrl("~/Remote.aspx") %>">Mando del proyector</a>
                         <% If IsAdmin Then %><a href="<%: ResolveUrl("~/AdminUsers.aspx") %>">Administración</a><% End If %>
                     </div>
                     </asp:PlaceHolder>
@@ -195,8 +194,13 @@
                     </div>
                     <div class="theme-switch" role="group" aria-label="Pantalla">
                         <span class="theme-switch-label">Pantalla</span>
-                        <button type="button" class="theme-choice" data-projector-toggle aria-pressed="false" title="Temporizadores y botones más grandes para verlos desde lejos. Se recuerda en este dispositivo.">Modo proyector</button>
+                        <button type="button" class="theme-choice" data-projector-set="0" aria-pressed="true" title="Tamaño normal de la pantalla.">Normal</button>
+                        <button type="button" class="theme-choice" data-projector-set="1" aria-pressed="false" title="Temporizadores y botones más grandes para verlos desde lejos. Se recuerda en este dispositivo.">Proyector</button>
                     </div>
+                    <a class="btn btn-ghost btn-sm footer-remote remote-entry" href="<%: ResolveUrl("~/Remote.aspx") %>">
+                        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"></rect><path d="M11 18h2"></path></svg>
+                        Mando del proyector
+                    </a>
                     <div class="pwa-install" id="pwaInstall" hidden>
                         <button type="button" class="btn btn-ghost btn-sm" id="pwaInstallButton">
                             <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"></path></svg>
