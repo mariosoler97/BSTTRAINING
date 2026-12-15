@@ -714,6 +714,8 @@ Public Class CalendarCell
     ''' <summary>Entrenamientos de ese día (puede haber varios), para arrastrarlos a otra fecha.</summary>
     Public Property Workouts As New List(Of TrainingDay)
     Public Property IsSuspended As Boolean
+    ''' <summary>Se puede añadir un entrenamiento: día sin entrenamientos (vacío o de descanso) a ±60 días de hoy.</summary>
+    Public Property CanAdd As Boolean
 
     Public ReadOnly Property DateParam As String
         Get

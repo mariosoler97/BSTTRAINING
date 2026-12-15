@@ -70,6 +70,9 @@ Public NotInheritable Class ReleaseNotes
 
     Private Shared Function Build() As List(Of ReleaseNote)
         Return New List(Of ReleaseNote) From {
+            Note("0.45.0-beta", 2026, 12, 15, "Añade entrenamientos desde el calendario",
+                 "Pulsa el + de un día libre del calendario, elige el tipo de sesión, la duración y el material, y listo.",
+                 "Si ese día era de descanso, pasa a ser de entrenamiento. Luego puedes editar sus ejercicios como cualquier otro."),
             Note("0.44.2-beta", 2026, 12, 15, "Ejercicios más limpios en el móvil",
                  "En el móvil, los botones para cambiar y editar cada ejercicio son ahora solo un icono y ya no se cortan."),
             Note("0.44.1-beta", 2026, 12, 15, "Salir del modo proyector, más fácil",

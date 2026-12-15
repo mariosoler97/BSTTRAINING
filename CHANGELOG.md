@@ -11,6 +11,13 @@ Mientras la aplicación esté en beta, las versiones son `0.MENOR.PARCHE-beta`:
 
 > Nota: las versiones 0.1.0 a 0.7.0 se numeraron después, al reconstruir el historial; las fechas salen de los archivos. Los commits `a302303` y `68d6af6` se registraron como "0.1.0-beta" y "0.2.0-beta" antes de renumerar: corresponden a **0.8.0-beta** y **0.9.0-beta**.
 
+## [0.45.0-beta] - 2026-12-15
+
+### Añadido
+- **Añadir un entrenamiento desde el calendario**: cada día sin entrenamiento (vacío o de descanso, hasta dos meses antes o después de hoy) tiene un botón **+**. Se elige el tipo de sesión (piernas, tren superior, full body, acondicionamiento, boxeo…), la duración y el material, y se genera con ejercicios del catálogo. Después se abre su detalle, donde se puede editar como cualquier otro.
+  - Si ese día era de descanso del plan, el descanso pasa a ser el entrenamiento. Si esa semana no tenía plan, se crea uno solo con ese entrenamiento.
+- Sin cambios en la base de datos.
+
 ## [0.44.2-beta] - 2026-12-15
 
 ### Corregido

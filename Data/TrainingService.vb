@@ -659,6 +659,128 @@ Public NotInheritable Class TrainingService
         End Using
     End Function
 
+    ' ---------------------------------------------------------------- Añadir un entrenamiento suelto (calendario)
+
+    Public Shared ReadOnly AllowedAddMinutes As Integer() = {20, 30, 45, 60}
+
+    ''' <summary>
+    ''' Genera un entrenamiento del tipo elegido y lo añade al plan de esa semana (lo crea si no hay plan).
+    ''' Si ese día era de descanso del plan, el descanso pasa a ser el entrenamiento. Solo en días sin
+    ''' entrenamiento y a ±MoveRangeDays de hoy. Devuelve el error o "" (y el id del día en dayId).
+    ''' </summary>
+    Public Shared Function AddCustomDay(userId As Integer, dateValue As Date, sessionType As String, minutes As Integer, equipmentMask As Integer, ByRef dayId As Integer) As String
+        dayId = 0
+        Dim target = dateValue.Date
+        If Math.Abs((target - Date.Today).TotalDays) > MoveRangeDays Then Return "Elige una fecha de los próximos dos meses (o de los dos últimos)."
+        If Not AllowedAddMinutes.Contains(minutes) Then Return "Elige una duración de la lista."
+        ' Solo material activo.
+        Dim activeMask = EquipmentInfo.Active().Aggregate(0, Function(acc, e) acc Or e.Mask)
+        Dim mask = equipmentMask And activeMask
+
+        If CountWorkoutsOn(userId, target) > 0 Then Return "Ese día ya tiene un entrenamiento."
+        Dim day = WorkoutGenerator.GenerateSingleDay(target, sessionType, mask, minutes, GetExercisesForEquipment(mask))
+        If day Is Nothing Then Return "Elige un tipo de entrenamiento de la lista."
+        If day.Blocks.Where(Function(b) Not String.Equals(b.BlockType, "Calentamiento", StringComparison.OrdinalIgnoreCase)).Sum(Function(b) b.Exercises.Count) = 0 Then
+            Return "No hay ejercicios de ese tipo con el material elegido. Prueba con otro tipo o añade material."
+        End If
+        day.TrainingDate = target
+        day.Participants = 1
+        day.ClubWorkoutId = Nothing
+        Dim weekStart = AppDates.GetMondayOfWeek(target)
+
+        Using connection = Db.OpenConnection()
+            Using transaction = connection.BeginTransaction(IsolationLevel.Serializable)
+                Try
+                    ' Otra petición simultánea pudo llenar ese día.
+                    Using check As New SqlCommand(
+                        "SELECT COUNT(*) FROM dbo.TrainingDays d WITH (UPDLOCK, HOLDLOCK) JOIN dbo.Trainings t ON t.TrainingId = d.TrainingId " &
+                        "WHERE t.UserId = @UserId AND d.TrainingDate = @Date AND d.IsRestDay = 0", connection, transaction)
+                        check.Parameters.AddWithValue("@UserId", userId)
+                        check.Parameters.Add("@Date", SqlDbType.Date).Value = target
+                        If Convert.ToInt32(check.ExecuteScalar(), CultureInfo.InvariantCulture) > 0 Then
+                            transaction.Rollback()
+                            Return "Ese día ya tiene un entrenamiento."
+                        End If
+                    End Using
+
+                    Dim trainingId As Integer
+                    Using find As New SqlCommand("SELECT ISNULL(MAX(TrainingId), 0) FROM dbo.Trainings WITH (UPDLOCK, HOLDLOCK) WHERE UserId = @UserId AND WeekStart = @WeekStart", connection, transaction)
+                        find.Parameters.AddWithValue("@UserId", userId)
+                        find.Parameters.AddWithValue("@WeekStart", weekStart)
+                        trainingId = Convert.ToInt32(find.ExecuteScalar(), CultureInfo.InvariantCulture)
+                    End Using
+                    If trainingId = 0 Then
+                        Using insert As New SqlCommand(
+                            "INSERT INTO dbo.Trainings (UserId, WeekStart, WeekEnd, Title, IncludeBoxing, TrainingDays, BoxingDays, TargetMinutes, EquipmentMask, EquipmentText, CreatedAt) " &
+                            "VALUES (@UserId, @WeekStart, @WeekEnd, @Title, @IncludeBoxing, 1, @BoxingDays, @Minutes, @Mask, @MaskText, SYSDATETIME()); SELECT CAST(SCOPE_IDENTITY() AS INT);", connection, transaction)
+                            insert.Parameters.AddWithValue("@UserId", userId)
+                            insert.Parameters.AddWithValue("@WeekStart", weekStart)
+                            insert.Parameters.AddWithValue("@WeekEnd", weekStart.AddDays(6))
+                            insert.Parameters.AddWithValue("@Title", "Entrenamientos añadidos · " & AppDates.FormatWeekRange(weekStart))
+                            insert.Parameters.AddWithValue("@IncludeBoxing", day.IncludeBoxing)
+                            insert.Parameters.AddWithValue("@BoxingDays", If(day.IncludeBoxing, 1, 0))
+                            insert.Parameters.AddWithValue("@Minutes", minutes)
+                            insert.Parameters.AddWithValue("@Mask", mask)
+                            insert.Parameters.AddWithValue("@MaskText", EquipmentInfo.Text(mask))
+                            trainingId = Convert.ToInt32(insert.ExecuteScalar(), CultureInfo.InvariantCulture)
+                        End Using
+                    End If
+
+                    ' ¿Era un día de descanso de ese plan? Entonces se convierte (mismo DayIndex).
+                    Dim restDayId As Integer
+                    Using rest As New SqlCommand(
+                        "SELECT ISNULL(MIN(d.TrainingDayId), 0) FROM dbo.TrainingDays d WHERE d.TrainingId = @TrainingId AND d.TrainingDate = @Date AND d.IsRestDay = 1 " &
+                        "AND NOT EXISTS (SELECT 1 FROM dbo.TrainingBlocks b WHERE b.TrainingDayId = d.TrainingDayId)", connection, transaction)
+                        rest.Parameters.AddWithValue("@TrainingId", trainingId)
+                        rest.Parameters.Add("@Date", SqlDbType.Date).Value = target
+                        restDayId = Convert.ToInt32(rest.ExecuteScalar(), CultureInfo.InvariantCulture)
+                    End Using
+
+                    If day.Title.Length > 120 Then day.Title = day.Title.Substring(0, 120)
+                    If day.Focus.Length > 120 Then day.Focus = day.Focus.Substring(0, 120)
+                    If restDayId > 0 Then
+                        Using update As New SqlCommand(
+                            "UPDATE dbo.TrainingDays SET Title = @Title, Focus = @Focus, IsRestDay = 0, IsSuspended = 0, EstimatedMinutes = @Minutes, Participants = 1 WHERE TrainingDayId = @Id", connection, transaction)
+                            update.Parameters.AddWithValue("@Title", day.Title)
+                            update.Parameters.AddWithValue("@Focus", day.Focus)
+                            update.Parameters.AddWithValue("@Minutes", Math.Max(0, day.EstimatedMinutes))
+                            update.Parameters.AddWithValue("@Id", restDayId)
+                            update.ExecuteNonQuery()
+                        End Using
+                        dayId = restDayId
+                    Else
+                        Using maxIndex As New SqlCommand("SELECT ISNULL(MAX(DayIndex), 6) FROM dbo.TrainingDays WHERE TrainingId = @TrainingId", connection, transaction)
+                            maxIndex.Parameters.AddWithValue("@TrainingId", trainingId)
+                            ' Los días del plan usan 0-6; los añadidos van a continuación (la fecha real está en TrainingDate).
+                            day.DayIndex = Math.Max(7, Convert.ToInt32(maxIndex.ExecuteScalar(), CultureInfo.InvariantCulture) + 1)
+                        End Using
+                        dayId = InsertDay(connection, transaction, trainingId, day)
+                    End If
+
+                    For Each block In day.Blocks
+                        Dim blockId = InsertBlock(connection, transaction, dayId, block)
+                        For Each exercise In block.Exercises
+                            InsertExercise(connection, transaction, blockId, exercise)
+                        Next
+                    Next
+                    transaction.Commit()
+                    Return ""
+                Catch
+                    transaction.Rollback()
+                    dayId = 0
+                    Throw
+                End Try
+            End Using
+        End Using
+    End Function
+
+    Private Shared Function CountWorkoutsOn(userId As Integer, dateValue As Date) As Integer
+        Return Db.Scalar(Of Integer)(
+            "SELECT COUNT(*) FROM dbo.TrainingDays d INNER JOIN dbo.Trainings t ON t.TrainingId = d.TrainingId " &
+            "WHERE t.UserId = @UserId AND d.TrainingDate = @Date AND d.IsRestDay = 0",
+            Db.Param("@UserId", userId), New SqlParameter("@Date", SqlDbType.Date) With {.Value = dateValue.Date})
+    End Function
+
     Private Shared Function UserOwnsDay(userId As Integer, dayId As Integer) As Boolean
         Return Db.Scalar(Of Integer)(
             "SELECT COUNT(*) FROM dbo.TrainingDays d INNER JOIN dbo.Trainings t ON t.TrainingId = d.TrainingId " &
