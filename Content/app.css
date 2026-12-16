@@ -7557,6 +7557,66 @@ html.is-projector .remote-login-card {
     background: var(--accent);
 }
 
+/* Una mancuerna por entrenamiento en la casilla (0.64.0): el nombre va en el title. */
+.cal-events {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px;
+    margin-top: 6px;
+}
+
+.cal-event.cal-event-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    color: var(--accent);
+    background: var(--surface);
+    text-decoration: none;
+}
+
+.cal-event.cal-event-icon:hover,
+.cal-event.cal-event-icon:focus-visible {
+    border-color: var(--accent);
+}
+
+.cal-event.cal-event-icon.is-done {
+    border-color: transparent;
+    color: var(--on-accent);
+    background: var(--green);
+}
+
+.cal-event.cal-event-icon.is-suspended {
+    border-style: dashed;
+    color: var(--muted-2);
+    background: transparent;
+    text-decoration: none;
+    opacity: .75;
+}
+
+.calendar-grid.is-move-mode .cal-event.cal-event-icon[data-cal-day] {
+    padding: 0;
+    border-radius: 50%;
+}
+
+body.view-mobile .cal-events {
+    gap: 2px;
+    margin-top: 4px;
+}
+
+body.view-mobile .cal-event.cal-event-icon {
+    width: 20px;
+    height: 20px;
+}
+
+body.view-mobile .cal-event.cal-event-icon svg {
+    width: 13px;
+    height: 13px;
+}
+
 .cal-move-btn[aria-pressed="true"] {
     border-color: var(--accent);
     color: var(--on-accent);
