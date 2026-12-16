@@ -116,6 +116,7 @@
                         <div class="surf-row-main">
                             <h4><%#: Eval("Title") %></h4>
                             <p><span class="surf-date"><%#: Eval("DateText") %></span> · <%#: Eval("DurationText") %> · <span class="effort-pill <%#: Eval("IntensityCss") %>"><%#: Eval("IntensityText") %></span> · <span class="kcal-text"><%#: Eval("CaloriesText") %></span></p>
+                            <asp:PlaceHolder runat="server" Visible='<%# CBool(Eval("HasConditions")) %>'><p class="surf-cond"><%#: Eval("ConditionsText") %></p></asp:PlaceHolder>
                             <asp:PlaceHolder runat="server" Visible='<%# CBool(Eval("HasNotes")) %>'><p class="history-note">«<%#: Eval("Notes") %>»</p></asp:PlaceHolder>
                         </div>
                         <asp:LinkButton runat="server" CssClass="btn btn-ghost btn-sm surf-delete" CommandName="Delete" CommandArgument='<%# Eval("SurfSessionId") %>'
@@ -126,6 +127,9 @@
             </asp:Repeater>
             <asp:PlaceHolder ID="phEmpty" runat="server" Visible="false">
                 <p class="muted surf-empty">Este mes todavía no has apuntado ninguna sesión de surf.</p>
+            </asp:PlaceHolder>
+            <asp:PlaceHolder ID="phConditionsCredit" runat="server" Visible="false">
+                <p class="kcal-hint">Condiciones del día (7-20 h) en el spot: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0). Mareas aproximadas.</p>
             </asp:PlaceHolder>
             <asp:PlaceHolder ID="phWeightHint" runat="server" Visible="false">
                 <p class="kcal-hint">Sin peso en tu perfil, las calorías se calculan con 70 kg. <a href="<%: ResolveUrl("~/Profile.aspx") %>">Añadir mi peso</a></p>

@@ -329,6 +329,46 @@ Public NotInheritable Class DatabaseInitializer
             "     (SpotLatitude BETWEEN -90 AND 90 AND SpotLongitude BETWEEN -180 AND 180)); " &
             "END")
 
+        ' Condiciones del día en el spot (Open-Meteo, resumen diurno) y mareas del día (script 018).
+        ExecuteBatch(
+            "IF OBJECT_ID(N'dbo.SurfSessions', N'U') IS NOT NULL AND OBJECT_ID(N'dbo.SurfConditions', N'U') IS NULL " &
+            "BEGIN " &
+            "  CREATE TABLE dbo.SurfConditions ( " &
+            "    SurfSessionId INT NOT NULL CONSTRAINT PK_SurfConditions PRIMARY KEY " &
+            "      CONSTRAINT FK_SurfConditions_Sessions REFERENCES dbo.SurfSessions(SurfSessionId) ON DELETE CASCADE, " &
+            "    WaveHeight DECIMAL(4,2) NULL, " &
+            "    WaveHeightMax DECIMAL(4,2) NULL, " &
+            "    WavePeriod DECIMAL(4,1) NULL, " &
+            "    WaveDirection SMALLINT NULL, " &
+            "    SwellHeight DECIMAL(4,2) NULL, " &
+            "    SwellPeriod DECIMAL(4,1) NULL, " &
+            "    SwellDirection SMALLINT NULL, " &
+            "    WindSpeed DECIMAL(5,1) NULL, " &
+            "    WindGusts DECIMAL(5,1) NULL, " &
+            "    WindDirection SMALLINT NULL, " &
+            "    WindDirectionText NVARCHAR(3) NULL, " &
+            "    WaterTemperature DECIMAL(4,1) NULL, " &
+            "    Source NVARCHAR(40) NOT NULL CONSTRAINT DF_SurfConditions_Source DEFAULT (N'Open-Meteo'), " &
+            "    FetchedAt DATETIME2 NOT NULL CONSTRAINT DF_SurfConditions_Fetched DEFAULT (SYSDATETIME()), " &
+            "    CONSTRAINT CK_SurfConditions_Directions CHECK ( " &
+            "      (WaveDirection IS NULL OR WaveDirection BETWEEN 0 AND 359) AND " &
+            "      (SwellDirection IS NULL OR SwellDirection BETWEEN 0 AND 359) AND " &
+            "      (WindDirection IS NULL OR WindDirection BETWEEN 0 AND 359)) " &
+            "  ); " &
+            "END")
+        ExecuteBatch(
+            "IF OBJECT_ID(N'dbo.SurfConditions', N'U') IS NOT NULL AND OBJECT_ID(N'dbo.SurfTides', N'U') IS NULL " &
+            "BEGIN " &
+            "  CREATE TABLE dbo.SurfTides ( " &
+            "    SurfTideId INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_SurfTides PRIMARY KEY, " &
+            "    SurfSessionId INT NOT NULL CONSTRAINT FK_SurfTides_Conditions REFERENCES dbo.SurfConditions(SurfSessionId) ON DELETE CASCADE, " &
+            "    TideTime DATETIME2(0) NOT NULL, " &
+            "    HeightMeters DECIMAL(4,2) NOT NULL, " &
+            "    IsHigh BIT NOT NULL " &
+            "  ); " &
+            "  CREATE INDEX IX_SurfTides_Session ON dbo.SurfTides(SurfSessionId, TideTime); " &
+            "END")
+
         ' Registro de errores de la aplicación (AdminErrors.aspx). UserId sin FK: el registro se conserva.
         ExecuteBatch(
             "IF OBJECT_ID(N'dbo.ErrorLog', N'U') IS NULL " &

@@ -748,6 +748,41 @@ Public Class SurfSession
     Public Property SpotKey As String
     Public Property SpotLatitude As Double?
     Public Property SpotLongitude As Double?
+    ''' <summary>Condiciones del día en el spot (Open-Meteo); Nothing si aún no se tienen.</summary>
+    Public Property Conditions As SurfConditions
+
+    Public ReadOnly Property HasConditions As Boolean
+        Get
+            Return Conditions IsNot Nothing AndAlso Conditions.HasData
+        End Get
+    End Property
+
+    ''' <summary>Resumen de una línea de las condiciones (provisional, hasta decidir cómo mostrarlas).</summary>
+    Public ReadOnly Property ConditionsText As String
+        Get
+            If Not HasConditions Then Return ""
+            Dim es = System.Globalization.CultureInfo.GetCultureInfo("es-ES")
+            Dim c = Conditions
+            Dim parts As New List(Of String)
+            If c.WaveHeight.HasValue Then
+                Dim wave = "Olas " & c.WaveHeight.Value.ToString("0.0", es) & " m"
+                If c.WavePeriod.HasValue Then wave &= " · " & c.WavePeriod.Value.ToString("0", es) & " s"
+                If c.WaveDirection.HasValue Then wave &= " del " & SurfConditionsService.CardinalOf(c.WaveDirection.Value)
+                parts.Add(wave)
+            End If
+            If c.WindSpeed.HasValue Then
+                Dim wind = "Viento " & c.WindSpeed.Value.ToString("0", es) & " km/h"
+                If Not String.IsNullOrEmpty(c.WindDirectionText) Then wind &= " " & c.WindDirectionText & " (" & c.WindDirection.Value.ToString(es) & "°)"
+                If c.WindGusts.HasValue Then wind &= ", rachas " & c.WindGusts.Value.ToString("0", es)
+                parts.Add(wind)
+            End If
+            If c.Tides.Count > 0 Then
+                parts.Add("Mareas: " & String.Join(", ", c.Tides.Select(Function(t) If(t.IsHigh, "pleamar ", "bajamar ") & t.TideTime.ToString("HH:mm", es))))
+            End If
+            Return String.Join(" · ", parts)
+        End Get
+    End Property
+
     Public Property Notes As String
     Public Property CreatedAt As DateTime
     Public Property Calories As Integer

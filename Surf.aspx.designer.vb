@@ -21,6 +21,8 @@ Partial Public Class Surf
 
     Protected WithEvents litSpotOptions As Global.System.Web.UI.WebControls.Literal
 
+    Protected WithEvents phConditionsCredit As Global.System.Web.UI.WebControls.PlaceHolder
+
     Protected WithEvents txtSpot As Global.System.Web.UI.WebControls.TextBox
 
     Protected WithEvents txtNotes As Global.System.Web.UI.WebControls.TextBox

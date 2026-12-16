@@ -11,6 +11,21 @@ Mientras la aplicación esté en beta, las versiones son `0.MENOR.PARCHE-beta`:
 
 > Nota: las versiones 0.1.0 a 0.7.0 se numeraron después, al reconstruir el historial; las fechas salen de los archivos. Los commits `a302303` y `68d6af6` se registraron como "0.1.0-beta" y "0.2.0-beta" antes de renumerar: corresponden a **0.8.0-beta** y **0.9.0-beta**.
 
+## [0.58.0-beta] - 2026-12-16
+
+### Añadido
+- **Condiciones de cada sesión de surf**: al apuntarla se guardan las del día en ese spot (resumen de 7 a 20 h, hora local del spot):
+  - **Olas**: altura media y máxima, periodo y dirección; también el mar de fondo.
+  - **Viento**: fuerza media (km/h), rachas máximas y dirección en texto (N, NO, ONO…) y en grados.
+  - **Mareas del día**: horas y alturas de las pleamares y bajamares (aproximadas).
+  - Temperatura del agua.
+- Fuente: [Open-Meteo](https://open-meteo.com) (gratis, sin clave; uso no comercial con atribución CC BY 4.0). Windguru no tiene una API para leer sus datos ni guarda el histórico, y Surfline solo da la previsión de hoy en adelante.
+- Si Open-Meteo no responde, la sesión se guarda igual y las condiciones se completan solas al volver a Surf. Las sesiones con «Otro sitio» sin punto en el mapa no tienen condiciones.
+- De momento se ven en una línea debajo de cada sesión del mes; cómo y dónde mostrarlas se decidirá más adelante.
+
+### Base de datos
+- Script **`018_condiciones_surf.sql`**: tablas `SurfConditions` (una fila por sesión) y `SurfTides` (pleamares y bajamares), borradas en cascada con la sesión. **Aplicar en producción** (después del 017).
+
 ## [0.57.0-beta] - 2026-12-16
 
 ### Añadido

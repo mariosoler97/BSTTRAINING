@@ -28,6 +28,8 @@ Public NotInheritable Class SurfService
         Dim user = UserService.GetById(userId)
         Dim weight = If(user IsNot Nothing, user.WeightKg, Nothing)
         Dim result As New List(Of SurfSession)
+        Dim conditions = If(table.Rows.Count > 0, SurfConditionsService.GetForUser(userId, fromDate, toDate),
+                            New Dictionary(Of Integer, SurfConditions))
         For Each row As DataRow In table.Rows
             Dim session As New SurfSession With {
                 .SurfSessionId = Db.IntValue(row, "SurfSessionId"),
@@ -41,6 +43,8 @@ Public NotInheritable Class SurfService
                 .Notes = Db.StringValue(row, "Notes"),
                 .CreatedAt = Db.DateValue(row, "CreatedAt")
             }
+            Dim found As SurfConditions = Nothing
+            If conditions.TryGetValue(session.SurfSessionId, found) Then session.Conditions = found
             session.Calories = CalorieEstimator.Estimate(CalorieEstimator.SurfMet(session.Intensity), weight, session.DurationMinutes * 60)
             result.Add(session)
         Next
@@ -86,8 +90,9 @@ Public NotInheritable Class SurfService
         If cleanSpot.Length > MaxSpotLength Then cleanSpot = cleanSpot.Substring(0, MaxSpotLength)
         If cleanNotes.Length > MaxNotesLength Then cleanNotes = cleanNotes.Substring(0, MaxNotesLength)
 
-        Db.Execute(
+        Dim newId = Db.Scalar(Of Integer)(
             "INSERT INTO dbo.SurfSessions (UserId, SessionDate, DurationMinutes, Intensity, Spot, SpotKey, SpotLatitude, SpotLongitude, Notes) " &
+            "OUTPUT INSERTED.SurfSessionId " &
             "VALUES (@UserId, @Date, @Minutes, @Intensity, @Spot, @SpotKey, @Lat, @Lon, @Notes)",
             Db.Param("@UserId", userId),
             New SqlClient.SqlParameter("@Date", SqlDbType.Date) With {.Value = target},
@@ -98,6 +103,8 @@ Public NotInheritable Class SurfService
             CoordParam("@Lat", lat),
             CoordParam("@Lon", lon),
             Db.Param("@Notes", If(cleanNotes.Length = 0, Nothing, cleanNotes)))
+        ' Condiciones del día en el spot (Open-Meteo). Si no responde, se completan al volver a Surf.aspx.
+        If lat.HasValue AndAlso newId > 0 Then SurfConditionsService.FetchAndSave(userId, newId)
         Return ""
     End Function
 
