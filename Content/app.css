@@ -7990,6 +7990,74 @@ body.view-mobile .surf-mark {
     font-size: .64rem;
 }
 
+/* ------------------------------------- Selector de spot con mapa (0.57.0) */
+.surf-map {
+    height: 240px;
+    margin-top: 10px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--surface-2);
+    z-index: 0;
+}
+
+body.view-mobile .surf-map {
+    height: 210px;
+}
+
+.surf-map-hint {
+    margin: 6px 0 0;
+}
+
+.surf-custom {
+    margin-top: 10px;
+}
+
+.surf-custom p {
+    margin: 4px 0 0;
+}
+
+.surf-map .leaflet-control-attribution {
+    font-size: .62rem;
+}
+
+/* Puntos de los spots (divIcon: sin imágenes de Leaflet). */
+.surf-pin {
+    display: block;
+    box-sizing: border-box;
+    margin: 3px;
+    width: 12px;
+    height: 12px;
+    border: 2px solid var(--surface);
+    border-radius: 50%;
+    background: var(--ocean);
+    box-shadow: 0 1px 4px rgba(var(--shadow-rgb), .35);
+    cursor: pointer;
+}
+
+.surf-pin.is-selected {
+    margin: 0;
+    width: 18px;
+    height: 18px;
+    background: var(--sand);
+    border-color: var(--text);
+}
+
+.surf-pin.is-custom {
+    background: var(--orange);
+}
+
+.leaflet-marker-icon:focus-visible .surf-pin,
+.leaflet-marker-icon:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 50%;
+}
+
+:root[data-theme="dark"] .surf-map .leaflet-tile-pane {
+    filter: brightness(.78) contrast(1.05);
+}
+
 /* ------------------------------------- Acceso a la API en el perfil (0.48.0) */
 .api-panel {
     margin-top: 22px;

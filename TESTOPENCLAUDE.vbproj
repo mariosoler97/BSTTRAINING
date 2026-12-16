@@ -144,13 +144,16 @@
     <Content Include="AdminClubWorkouts.aspx" />
     <Content Include="Error.aspx" />
     <Content Include="ForgotPassword.aspx" />
-
     <Content Include="sw.js" />
     <Content Include="Scripts\voice-coach.js" />
     <Content Include="Scripts\day-swap.js" />
     <Content Include="Scripts\day-actions.js" />
     <Content Include="Scripts\day-edit.js" />
     <Content Include="Scripts\calendar-add.js" />
+    <Content Include="Scripts\surf-spots.js" />
+    <Content Include="Scripts\leaflet\leaflet.js" />
+    <Content Include="Scripts\leaflet\leaflet.css" />
+    <Content Include="Scripts\leaflet\LICENSE" />
     <Content Include="Scripts\projector-keys.js" />
     <Content Include="Scripts\guest-setup.js" />
     <Content Include="Scripts\remote-link.js" />
@@ -250,6 +253,7 @@
     <None Include="Database\Scripts\014_sesiones_surf.sql" />
     <None Include="Database\Scripts\015_token_api.sql" />
     <None Include="Database\Scripts\016_descanso_entrenos_club.sql" />
+    <None Include="Database\Scripts\017_spot_surf.sql" />
     <None Include="My Project\PublishProfiles\site106870-WebDeploy.pubxml" />
     <None Include="Scripts\jquery-3.7.0.intellisense.js" />
     <Content Include="Scripts\jquery-3.7.0.js" />
@@ -297,11 +301,14 @@
     <Compile Include="Data\CatalogService.vb" />
     <Compile Include="Data\StatsService.vb" />
     <Compile Include="Models\AdminModels.vb" />
-    <Compile Include="Security\AdminPage.vb" />
+    <Compile Include="Security\AdminPage.vb">
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
     <Compile Include="Services\CalorieEstimator.vb" />
     <Compile Include="Services\ChartHtml.vb" />
     <Compile Include="Services\DeviceDetector.vb" />
     <Compile Include="Services\GuestWorkouts.vb" />
+    <Compile Include="Services\SurfSpots.vb" />
     <Compile Include="Services\RemoteControl.vb" />
     <Compile Include="Services\ReleaseNotes.vb" />
     <Compile Include="Services\WeekAdaptation.vb" />
@@ -362,7 +369,6 @@
     <Compile Include="AdminChallenges.aspx.designer.vb">
       <DependentUpon>AdminChallenges.aspx</DependentUpon>
     </Compile>
-
     <Compile Include="ForgotPassword.aspx.vb">
       <DependentUpon>ForgotPassword.aspx</DependentUpon>
       <SubType>ASPXCodebehind</SubType>
@@ -370,7 +376,6 @@
     <Compile Include="ForgotPassword.aspx.designer.vb">
       <DependentUpon>ForgotPassword.aspx</DependentUpon>
     </Compile>
-
     <Compile Include="News.aspx.vb">
       <DependentUpon>News.aspx</DependentUpon>
       <SubType>ASPXCodebehind</SubType>

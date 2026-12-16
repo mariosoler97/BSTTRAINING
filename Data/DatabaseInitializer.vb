@@ -315,6 +315,20 @@ Public NotInheritable Class DatabaseInitializer
             "  CREATE INDEX IX_SurfSessions_User_Date ON dbo.SurfSessions(UserId, SessionDate); " &
             "END")
 
+        ' Spot elegido en el mapa: clave de la lista propia (SurfSpots) y coordenadas (script 017).
+        ExecuteBatch(
+            "IF OBJECT_ID(N'dbo.SurfSessions', N'U') IS NOT NULL AND COL_LENGTH(N'dbo.SurfSessions', N'SpotKey') IS NULL " &
+            "BEGIN " &
+            "  ALTER TABLE dbo.SurfSessions ADD SpotKey NVARCHAR(40) NULL, SpotLatitude DECIMAL(8,5) NULL, SpotLongitude DECIMAL(8,5) NULL; " &
+            "END")
+        ExecuteBatch(
+            "IF OBJECT_ID(N'dbo.SurfSessions', N'U') IS NOT NULL AND OBJECT_ID(N'dbo.CK_SurfSessions_Coords', N'C') IS NULL " &
+            "BEGIN " &
+            "  ALTER TABLE dbo.SurfSessions ADD CONSTRAINT CK_SurfSessions_Coords CHECK " &
+            "    ((SpotLatitude IS NULL AND SpotLongitude IS NULL) OR " &
+            "     (SpotLatitude BETWEEN -90 AND 90 AND SpotLongitude BETWEEN -180 AND 180)); " &
+            "END")
+
         ' Registro de errores de la aplicación (AdminErrors.aspx). UserId sin FK: el registro se conserva.
         ExecuteBatch(
             "IF OBJECT_ID(N'dbo.ErrorLog', N'U') IS NULL " &

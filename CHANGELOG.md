@@ -11,6 +11,17 @@ Mientras la aplicación esté en beta, las versiones son `0.MENOR.PARCHE-beta`:
 
 > Nota: las versiones 0.1.0 a 0.7.0 se numeraron después, al reconstruir el historial; las fechas salen de los archivos. Los commits `a302303` y `68d6af6` se registraron como "0.1.0-beta" y "0.2.0-beta" antes de renumerar: corresponden a **0.8.0-beta** y **0.9.0-beta**.
 
+## [0.57.0-beta] - 2026-12-16
+
+### Añadido
+- **Spot de surf en un mapa**: al apuntar una sesión de surf, el sitio se elige en un selector (agrupado por país y región) o tocando su punto en el mapa. Por defecto sale **Bakio**.
+- **Lista mundial de spots propia** (unos 140: costa vasca, Cantábrico, Galicia, Canarias, Francia, Portugal, Europa, África, América, Asia y Oceanía). No se descarga de Surfline: Surfline no tiene una API pública, y los nombres y las coordenadas son datos geográficos públicos.
+- **«Otro sitio»**: para un spot que no está en la lista, se escribe su nombre y, si se quiere, se toca en el mapa dónde fue.
+- Mapa con [Leaflet](https://leafletjs.com) 1.9.4 (licencia BSD-2, copiado en `Scripts/leaflet/`, sin NuGet) y teselas de © OpenStreetMap. Las sesiones antiguas conservan el nombre que se escribió.
+
+### Base de datos
+- Script **`017_spot_surf.sql`**: columnas `SurfSessions.SpotKey`, `SpotLatitude` y `SpotLongitude` y restricción `CK_SurfSessions_Coords`. **Aplicar en producción.**
+
 ## [0.56.0-beta] - 2026-12-15
 
 ### Cambiado
