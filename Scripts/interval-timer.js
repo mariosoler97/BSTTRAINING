@@ -5,7 +5,9 @@
     // No hay descanso después de la última ronda. Todo ocurre en el cliente.
 
     var STORAGE_KEY = "forja_interval_timer";
-    var DEFAULTS = { prep: 10, work: 40, rounds: 8, rest: 20 };
+    // Ciclos, descanso entre ciclos y enfriamiento (0.73.0): por defecto 1, 0 y 0 (como antes).
+    var DEFAULTS = { prep: 10, work: 40, rounds: 8, rest: 20, cycles: 1, cycleRest: 0, cooldown: 0 };
+    var KEYS = Object.keys(DEFAULTS);
     var MAX_DOTS = 20;
 
     var page = document.querySelector(".timer-settings");
@@ -43,7 +45,8 @@
     // ------------------------------------------------------------ Configuración
 
     function loadConfig() {
-        var result = { prep: DEFAULTS.prep, work: DEFAULTS.work, rounds: DEFAULTS.rounds, rest: DEFAULTS.rest };
+        var result = {};
+        KEYS.forEach(function (key) { result[key] = DEFAULTS[key]; });
         try {
             var raw = window.localStorage.getItem(STORAGE_KEY);
             if (raw) {
@@ -99,14 +102,16 @@
             var el = settingEls[key];
             var value = config[key];
             el.querySelector(".timer-value").textContent = el.getAttribute("data-format") === "count" ? String(value) : formatClock(value);
-            var l = limits(key);
-            el.querySelector('[data-dir="-1"]').disabled = value <= l.min;
-            el.querySelector('[data-dir="1"]').disabled = value >= l.max;
+            el.setAttribute("aria-label", el.querySelector(".timer-setting-label").textContent + ": " + el.querySelector(".timer-value").textContent + ". Cambiar");
         });
+        var cyclesHelp = document.querySelector("[data-cycles-help]");
+        if (cyclesHelp) { cyclesHelp.textContent = "Un ciclo son " + config.rounds + (config.rounds === 1 ? " ronda" : " rondas"); }
+        // El descanso entre ciclos solo cuenta con más de un ciclo.
+        settingEls.cycleRest.classList.toggle("is-muted", config.cycles <= 1);
 
         Array.prototype.forEach.call(document.querySelectorAll(".timer-preset"), function (btn) {
-            var match = ["prep", "work", "rounds", "rest"].every(function (key) {
-                return parseInt(btn.getAttribute("data-" + key), 10) === config[key];
+            var match = KEYS.every(function (key) {
+                return presetValue(btn, key) === config[key];
             });
             btn.classList.toggle("is-active", match);
         });
@@ -115,15 +120,27 @@
         var rows = [
             ["Preparación", config.prep > 0 ? formatClock(config.prep) : "Sin preparación"],
             ["Trabajo", config.rounds + " × " + formatClock(config.work)],
-            ["Descanso", config.rest > 0 && config.rounds > 1 ? (config.rounds - 1) + " × " + formatClock(config.rest) : "Sin descanso"]
+            ["Descanso", config.rest > 0 && config.rounds > 1 ? (config.rounds - 1) * config.cycles + " × " + formatClock(config.rest) : "Sin descanso"]
         ];
+        if (config.cycles > 1) {
+            rows[1][1] = config.cycles + " ciclos × " + rows[1][1];
+            rows.push(["Entre ciclos", config.cycleRest > 0 ? (config.cycles - 1) + " × " + formatClock(config.cycleRest) : "Sin descanso"]);
+        }
+        if (config.cooldown > 0) { rows.push(["Enfriamiento", formatClock(config.cooldown)]); }
         summaryEl.innerHTML = rows.map(function (row) {
             return '<li class="summary-row"><span>' + row[0] + "</span><strong>" + row[1] + "</strong></li>";
         }).join("");
     }
 
     function totalSeconds(c) {
-        return c.prep + c.work * c.rounds + c.rest * Math.max(0, c.rounds - 1);
+        var cycle = c.work * c.rounds + c.rest * Math.max(0, c.rounds - 1);
+        return c.prep + cycle * c.cycles + c.cycleRest * Math.max(0, c.cycles - 1) + c.cooldown;
+    }
+
+    // Los presets no traen ciclos ni enfriamiento: valen lo de por defecto.
+    function presetValue(btn, key) {
+        var raw = btn.getAttribute("data-" + key.replace(/[A-Z]/g, function (m) { return "-" + m.toLowerCase(); }));
+        return raw === null ? DEFAULTS[key] : parseInt(raw, 10);
     }
 
     // Mantener pulsado para repetir.
@@ -162,45 +179,117 @@
 
     Array.prototype.forEach.call(document.querySelectorAll(".timer-preset"), function (btn) {
         btn.addEventListener("click", function () {
-            ["prep", "work", "rounds", "rest"].forEach(function (key) {
-                config[key] = clamp(key, parseInt(btn.getAttribute("data-" + key), 10));
+            KEYS.forEach(function (key) {
+                config[key] = clamp(key, presetValue(btn, key));
             });
             renderConfig();
             saveConfig();
         });
     });
 
-    // ------------------------------------------------------------ Selector de valor (0.72.0)
-    // Al pulsar un número se abre una ventana con desplegables de minutos y segundos (o de rondas).
+    // ------------------------------------------------------------ Selector de ruedas (0.73.0)
+    // Al tocar un ajuste se abre una hoja con ruedas que se deslizan (minutos y segundos, o un número).
+    // Cada rueda es una lista con scroll-snap; el valor es el elemento centrado. Con teclado: flechas.
 
+    var WHEEL_ITEM = 44;
     var pickDialog = document.querySelector("[data-timer-pick-dialog]");
+    var wheelsEl = pickDialog ? pickDialog.querySelector("[data-timer-pick-wheels]") : null;
     var pickKey = null;
+    var wheels = [];
 
-    function fillSelect(select, values, selected, label) {
-        select.innerHTML = "";
-        values.forEach(function (v) {
-            var option = document.createElement("option");
-            option.value = String(v);
-            option.textContent = label(v);
-            if (v === selected) { option.selected = true; }
-            select.appendChild(option);
-        });
-    }
-
-    function range(from, to, step) {
+    function range(from, to) {
         var list = [];
-        for (var v = from; v <= to; v += step) { list.push(v); }
+        for (var v = from; v <= to; v++) { list.push(v); }
         return list;
     }
 
-    function pickHint(key) {
-        var l = limits(key);
-        if (key === "rounds") { return "Entre " + l.min + " y " + l.max + " rondas."; }
-        var friendly = function (sec) {
-            if (sec >= 60 && sec % 60 === 0) { return (sec / 60) + " min"; }
-            return sec < 60 ? sec + " s" : formatClock(sec);
+    function friendly(sec) {
+        if (sec >= 60 && sec % 60 === 0) { return (sec / 60) + " min"; }
+        return sec < 60 ? sec + " s" : formatClock(sec);
+    }
+
+    function createWheel(values, selected, unit, format, label) {
+        var col = document.createElement("div");
+        col.className = "timer-wheel-col";
+        var wheel = document.createElement("div");
+        wheel.className = "timer-wheel";
+        wheel.tabIndex = 0;
+        wheel.setAttribute("role", "spinbutton");
+        wheel.setAttribute("aria-label", label);
+        wheel.setAttribute("aria-valuemin", String(values[0]));
+        wheel.setAttribute("aria-valuemax", String(values[values.length - 1]));
+        var list = document.createElement("div");
+        list.className = "timer-wheel-list";
+        values.forEach(function (v, i) {
+            var item = document.createElement("div");
+            item.className = "timer-wheel-item";
+            item.textContent = format(v);
+            item.addEventListener("click", function () { state.go(i, true); });
+            list.appendChild(item);
+        });
+        wheel.appendChild(list);
+        col.appendChild(wheel);
+        if (unit) {
+            var u = document.createElement("span");
+            u.className = "timer-wheel-unit";
+            u.textContent = unit;
+            col.appendChild(u);
+        }
+
+        var state = {
+            el: wheel,
+            index: Math.max(0, values.indexOf(selected)),
+            value: function () { return values[state.index]; },
+            mark: function () {
+                Array.prototype.forEach.call(list.children, function (item, i) { item.classList.toggle("is-selected", i === state.index); });
+                wheel.setAttribute("aria-valuenow", String(values[state.index]));
+                wheel.setAttribute("aria-valuetext", format(values[state.index]) + (unit ? " " + unit : ""));
+            },
+            go: function (i, smooth) {
+                state.index = Math.max(0, Math.min(values.length - 1, i));
+                state.mark();
+                if (wheel.scrollTo) { wheel.scrollTo({ top: state.index * WHEEL_ITEM, behavior: smooth ? "smooth" : "auto" }); }
+                else { wheel.scrollTop = state.index * WHEEL_ITEM; }
+                updatePickHint();
+            }
         };
-        return "Entre " + friendly(l.min) + " y " + friendly(l.max) + ".";
+
+        var settle = null;
+        wheel.addEventListener("scroll", function () {
+            var i = Math.round(wheel.scrollTop / WHEEL_ITEM);
+            if (i !== state.index && i >= 0 && i < values.length) { state.index = i; state.mark(); updatePickHint(); }
+            window.clearTimeout(settle);
+            settle = window.setTimeout(function () { state.go(state.index, true); }, 140);
+        }, { passive: true });
+        wheel.addEventListener("keydown", function (e) {
+            var delta = { ArrowUp: -1, ArrowDown: 1, PageUp: -5, PageDown: 5 }[e.key];
+            if (e.key === "Home") { delta = -values.length; }
+            if (e.key === "End") { delta = values.length; }
+            if (delta === undefined) { return; }
+            e.preventDefault();
+            e.stopPropagation();
+            state.go(state.index + delta, true);
+        });
+
+        wheelsEl.appendChild(col);
+        wheels.push(state);
+        return state;
+    }
+
+    function pickedValue() {
+        if (!pickKey) { return 0; }
+        if (settingEls[pickKey].getAttribute("data-format") === "count") { return wheels[0].value(); }
+        return wheels[0].value() * 60 + wheels[1].value();
+    }
+
+    function updatePickHint() {
+        if (!pickKey || wheels.length === 0) { return; }
+        var l = limits(pickKey);
+        var isCount = settingEls[pickKey].getAttribute("data-format") === "count";
+        var raw = pickedValue();
+        var text = isCount ? "Entre " + l.min + " y " + l.max + "." : "Entre " + friendly(l.min) + " y " + friendly(l.max) + ".";
+        if (!isCount && raw !== clamp(pickKey, raw)) { text += " Se guardará " + formatClock(clamp(pickKey, raw)) + "."; }
+        pickDialog.querySelector("[data-timer-pick-hint]").textContent = text;
     }
 
     function openPicker(key) {
@@ -209,32 +298,26 @@
         var el = settingEls[key];
         var l = limits(key);
         var value = config[key];
-        var isCount = el.getAttribute("data-format") === "count";
-        pickDialog.querySelector("[data-timer-pick-title]").textContent = el.querySelector(".timer-setting-label").textContent;
-        pickDialog.querySelector("[data-timer-pick-time]").hidden = isCount;
-        pickDialog.querySelector("[data-timer-pick-count]").hidden = !isCount;
-        pickDialog.querySelector("[data-timer-pick-hint]").textContent = pickHint(key);
-        if (isCount) {
-            fillSelect(pickDialog.querySelector("[data-timer-pick-rounds]"), range(l.min, l.max, 1), value, String);
+        var label = el.querySelector(".timer-setting-label").textContent;
+        pickDialog.querySelector("[data-timer-pick-title]").textContent = label;
+        pickDialog.setAttribute("data-color", el.className.replace(/.*\b(is-[a-z-]+)\b.*/, "$1"));
+        pickDialog.style.setProperty("--setting-color", window.getComputedStyle(el).getPropertyValue("--setting-color"));
+        wheelsEl.innerHTML = "";
+        wheels = [];
+        if (el.getAttribute("data-format") === "count") {
+            createWheel(range(l.min, l.max), value, key === "rounds" ? "rondas" : "ciclos", String, label);
         } else {
-            // Solo números (0.72.1): minutos 0…máx y segundos 00…59 de uno en uno.
-            fillSelect(pickDialog.querySelector("[data-timer-pick-min]"), range(0, Math.floor(l.max / 60), 1), Math.floor(value / 60), String);
-            fillSelect(pickDialog.querySelector("[data-timer-pick-sec]"), range(0, 59, 1), value % 60, function (s) { return (s < 10 ? "0" : "") + s; });
+            createWheel(range(0, Math.floor(l.max / 60)), Math.floor(value / 60), "min", pad, "Minutos");
+            createWheel(range(0, 59), value % 60, "s", pad, "Segundos");
         }
         pickDialog.showModal();
-        var first = pickDialog.querySelector(isCount ? "[data-timer-pick-rounds]" : "[data-timer-pick-min]");
-        if (first) { first.focus(); }
+        wheels.forEach(function (w) { w.go(w.index, false); });
+        wheels[0].el.focus();
     }
 
     function applyPicker() {
         if (!pickKey) { return; }
-        var value;
-        if (settingEls[pickKey].getAttribute("data-format") === "count") {
-            value = parseInt(pickDialog.querySelector("[data-timer-pick-rounds]").value, 10);
-        } else {
-            value = parseInt(pickDialog.querySelector("[data-timer-pick-min]").value, 10) * 60 +
-                parseInt(pickDialog.querySelector("[data-timer-pick-sec]").value, 10);
-        }
+        var value = pickedValue();
         if (isFinite(value)) {
             config[pickKey] = clamp(pickKey, value);
             renderConfig();
@@ -244,8 +327,8 @@
     }
 
     if (pickDialog) {
-        Array.prototype.forEach.call(document.querySelectorAll(".timer-setting .timer-value"), function (btn) {
-            btn.addEventListener("click", function () { openPicker(btn.closest(".timer-setting").getAttribute("data-setting")); });
+        Array.prototype.forEach.call(document.querySelectorAll(".timer-row"), function (row) {
+            row.addEventListener("click", function () { openPicker(row.getAttribute("data-setting")); });
         });
         pickDialog.querySelector("[data-timer-pick-ok]").addEventListener("click", applyPicker);
         pickDialog.querySelector("[data-timer-pick-cancel]").addEventListener("click", function () { pickDialog.close(); });
@@ -253,8 +336,7 @@
         pickDialog.addEventListener("close", function () {
             var key = pickKey;
             pickKey = null;
-            var btn = key && settingEls[key].querySelector(".timer-value");
-            if (btn) { btn.focus(); }
+            if (key) { settingEls[key].focus(); }
         });
     }
 
@@ -331,16 +413,22 @@
     var PHASE_INFO = {
         prep: { label: "Preparación", css: "is-prep" },
         work: { label: "Trabajo", css: "is-work" },
-        rest: { label: "Descanso", css: "is-rest" }
+        rest: { label: "Descanso", css: "is-rest" },
+        cycleRest: { label: "Entre ciclos", css: "is-rest" },
+        cooldown: { label: "Enfriamiento", css: "is-cool" }
     };
 
     function buildPhases(c) {
         var list = [];
         if (c.prep > 0) { list.push({ type: "prep", seconds: c.prep, round: 0 }); }
-        for (var round = 1; round <= c.rounds; round++) {
-            list.push({ type: "work", seconds: c.work, round: round });
-            if (round < c.rounds && c.rest > 0) { list.push({ type: "rest", seconds: c.rest, round: round }); }
+        for (var cycle = 1; cycle <= c.cycles; cycle++) {
+            for (var round = 1; round <= c.rounds; round++) {
+                list.push({ type: "work", seconds: c.work, round: round, cycle: cycle });
+                if (round < c.rounds && c.rest > 0) { list.push({ type: "rest", seconds: c.rest, round: round, cycle: cycle }); }
+            }
+            if (cycle < c.cycles && c.cycleRest > 0) { list.push({ type: "cycleRest", seconds: c.cycleRest, round: c.rounds, cycle: cycle }); }
         }
+        if (c.cooldown > 0) { list.push({ type: "cooldown", seconds: c.cooldown, round: c.rounds, cycle: c.cycles }); }
         return list;
     }
 
@@ -351,7 +439,8 @@
     function start() {
         initAudio();
         if (window.bstVoice) { window.bstVoice.prime(); }
-        run = { prep: config.prep, work: config.work, rounds: config.rounds, rest: config.rest };
+        run = {};
+        KEYS.forEach(function (key) { run[key] = config[key]; });
         phases = buildPhases(run);
         totalMs = totalSeconds(run) * 1000;
         phaseIndex = 0;
@@ -411,13 +500,21 @@
         ringPhase.setAttribute("class", "it-ring-phase " + info.css);
         player.setAttribute("data-phase", phase.type);
 
+        var cycleText = run.cycles > 1 ? " · ciclo " + phase.cycle + " de " + run.cycles : "";
         if (phase.type === "prep") {
-            roundEl.textContent = run.rounds + (run.rounds === 1 ? " ronda" : " rondas") + " · prepárate";
+            roundEl.textContent = run.rounds + (run.rounds === 1 ? " ronda" : " rondas") +
+                (run.cycles > 1 ? " × " + run.cycles + " ciclos" : "") + " · prepárate";
             speak("Prepárate.");
+        } else if (phase.type === "cycleRest") {
+            roundEl.textContent = "Ciclo " + phase.cycle + " de " + run.cycles + " completado";
+            speak("Descanso entre ciclos.");
+        } else if (phase.type === "cooldown") {
+            roundEl.textContent = "Entrenamiento completado · enfría";
+            speak("Enfriamiento.");
         } else {
-            roundEl.textContent = "Ronda " + phase.round + " de " + run.rounds;
+            roundEl.textContent = "Ronda " + phase.round + " de " + run.rounds + cycleText;
             speak(phase.type === "work"
-                ? "Trabajo. Ronda " + phase.round + " de " + run.rounds + "."
+                ? "Trabajo. Ronda " + phase.round + " de " + run.rounds + (run.cycles > 1 ? ", ciclo " + phase.cycle : "") + "."
                 : "Descanso.");
         }
 
@@ -436,7 +533,7 @@
         if (type === "work") {
             beep(880, 420, 0.1);
             vibrate([180]);
-        } else if (type === "rest") {
+        } else if (type === "rest" || type === "cycleRest" || type === "cooldown") {
             beep(440, 420, 0.09);
             vibrate([90, 60, 90]);
         }
@@ -507,7 +604,8 @@
         var phase = phases[phaseIndex];
         Array.prototype.forEach.call(dotsEl.children, function (dot, index) {
             var round = index + 1;
-            var done = round < phase.round || (phase.type === "rest" && round === phase.round);
+            var allDone = phase.type === "cycleRest" || phase.type === "cooldown";
+            var done = allDone || round < phase.round || (phase.type === "rest" && round === phase.round);
             dot.classList.toggle("is-done", done);
             dot.classList.toggle("is-current", phase.type === "work" && round === phase.round);
         });
@@ -559,7 +657,9 @@
         setRing(ringPhase, 100);
         mainEl.classList.add("is-done");
         if (window.bstConfetti) { window.bstConfetti(); }
-        roundEl.textContent = run.rounds + (run.rounds === 1 ? " ronda completada" : " rondas completadas");
+        roundEl.textContent = run.cycles > 1
+            ? run.cycles + " ciclos de " + run.rounds + (run.rounds === 1 ? " ronda" : " rondas") + " completados"
+            : run.rounds + (run.rounds === 1 ? " ronda completada" : " rondas completadas");
         nextEl.textContent = "Buen trabajo.";
         Array.prototype.forEach.call(dotsEl.children, function (dot) {
             dot.classList.add("is-done");

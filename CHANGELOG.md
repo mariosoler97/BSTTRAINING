@@ -11,6 +11,19 @@ Mientras la aplicación esté en beta, las versiones son `0.MENOR.PARCHE-beta`:
 
 > Nota: las versiones 0.1.0 a 0.7.0 se numeraron después, al reconstruir el historial; las fechas salen de los archivos. Los commits `a302303` y `68d6af6` se registraron como "0.1.0-beta" y "0.2.0-beta" antes de renumerar: corresponden a **0.8.0-beta** y **0.9.0-beta**.
 
+## [0.73.0-beta] - 2026-12-16
+
+### Cambiado
+- **Temporizador rediseñado**: la configuración es una **lista** (punto de color, nombre, explicación y valor con «›»). Al tocar una fila se abre un **selector de ruedas** que se deslizan: minutos y segundos (de uno en uno) o el número de rondas/ciclos, con «Cancelar» y «Hecho». En el móvil sale desde abajo; con teclado se usan las flechas. Desaparecen los botones «−» y «+».
+
+### Añadido
+- **Ciclos**: repite todas las rondas varias veces.
+- **Entre ciclos**: descanso al acabar cada ciclo (solo cuenta con más de un ciclo).
+- **Enfriamiento**: tiempo al final del entrenamiento.
+- Por defecto valen 1 ciclo, 0 y 0, así que lo de antes funciona igual. El reproductor muestra «Ronda X de Y · ciclo N de M», avisa por voz y la duración total los incluye.
+- En móviles bajos se ocultan las explicaciones de cada fila para que quepa todo sin desplazar.
+- Sin cambios en la base de datos.
+
 ## [0.72.1-beta] - 2026-12-16
 
 ### Corregido
