@@ -129,6 +129,18 @@
 
         // El mapa se crea antes de que el panel tenga su tamaño final en algunos móviles.
         setTimeout(function () { map.invalidateSize(); }, 200);
+
+        // Ventana de nueva sesión (surf-calendar.js): al abrirse, el mapa ya tiene tamaño.
+        document.addEventListener("bst:surf-dialog-shown", function () {
+            setTimeout(function () {
+                map.invalidateSize();
+                if (isCustom()) {
+                    if (customMarker) { map.setView(customMarker.getLatLng(), closeZoom()); }
+                } else if (markers[select.value]) {
+                    map.setView(markers[select.value].getLatLng(), 11);
+                }
+            }, 60);
+        });
     }
 
     if (document.readyState === "loading") { document.addEventListener("DOMContentLoaded", init); }
