@@ -70,6 +70,8 @@ Public NotInheritable Class ReleaseNotes
 
     Private Shared Function Build() As List(Of ReleaseNote)
         Return New List(Of ReleaseNote) From {
+            Note("0.75.0-beta", 2026, 12, 16, "La voz te dice cada ejercicio",
+                 "Durante el entrenamiento, la voz dice el nombre de cada ejercicio al empezarlo y avisa de cada descanso. Ahora se oye siempre, también después de la cuenta atrás."),
             Note("0.74.0-beta", 2026, 12, 16, "Temporizador más sencillo y con voz",
                  "El temporizador vuelve a tener solo preparación, trabajo, descanso y rondas. La voz avisa de «Trabajo», «Descanso» y «Tiempo finalizado». En modo proyector tienes otra vez los botones − y +."),
             Note("0.73.0-beta", 2026, 12, 16, "Temporizador nuevo: ruedas, ciclos y enfriamiento",

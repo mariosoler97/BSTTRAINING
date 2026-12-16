@@ -30,23 +30,50 @@
         else { synth.onvoiceschanged = pickVoice; }
     }
 
-    function say(text, options) {
-        if (!enabled || !supported || !text) { return; }
-        var opts = options || {};
+    // Chrome y Safari (iOS) descartan a veces lo que se pide justo después de cancel() en el mismo
+    // instante: pasaba al cortar la cuenta atrás «3, 2, 1» para decir el ejercicio siguiente (0.75.0).
+    // Si había algo sonando, se corta y se habla un momento después; si llegan varios avisos seguidos,
+    // solo suena el último. La última frase se guarda para que el navegador no la libere antes de tiempo.
+    var CANCEL_GAP_MS = 120;
+    var pendingTimer = null;
+    var lastUtterance = null;
+
+    function speakNow(text, opts) {
         try {
-            if (opts.interrupt !== false) { synth.cancel(); }
+            if (synth.paused) { synth.resume(); }
             var utterance = new window.SpeechSynthesisUtterance(String(text));
             utterance.lang = voice ? voice.lang : "es-ES";
             if (voice) { utterance.voice = voice; }
             utterance.rate = opts.rate || 1.05;
             utterance.pitch = 1;
             utterance.volume = 1;
+            lastUtterance = utterance;
             synth.speak(utterance);
         } catch (ignore) { /* la voz es opcional */ }
     }
 
+    function say(text, options) {
+        if (!enabled || !supported || !text) { return; }
+        var opts = options || {};
+        window.clearTimeout(pendingTimer);
+        pendingTimer = null;
+        var busy = false;
+        try { busy = synth.speaking || synth.pending; } catch (ignore) { busy = false; }
+        if (opts.interrupt !== false && busy) {
+            try { synth.cancel(); } catch (ignore) { /* opcional */ }
+            pendingTimer = window.setTimeout(function () {
+                pendingTimer = null;
+                if (enabled) { speakNow(text, opts); }
+            }, CANCEL_GAP_MS);
+            return;
+        }
+        speakNow(text, opts);
+    }
+
     function cancel() {
         if (!supported) { return; }
+        window.clearTimeout(pendingTimer);
+        pendingTimer = null;
         try { synth.cancel(); } catch (ignore) { /* opcional */ }
     }
 

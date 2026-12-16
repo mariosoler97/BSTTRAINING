@@ -431,8 +431,10 @@
         var intro = announce ? (step.block.title ? step.block.title + ". " : "") + gearSentence(blockGear(step.block)) + " " : "";
 
         updateRings();
-        speak(intro + exercise.name + ". " + (isBoxing ? "Ronda " : "Serie ") + step.set + " de " + step.sets + ". " +
-            (isTimed ? Math.max(1, parseInt(exercise.seconds, 10) || 30) + " segundos." : Math.max(1, parseInt(exercise.reps, 10) || 10) + " repeticiones."));
+        // Lo primero que se oye es el nombre del ejercicio (0.75.0); después la serie, la cantidad
+        // y, si empieza un bloque, su material.
+        speak(exercise.name + ". " + (isBoxing ? "Ronda " : "Serie ") + step.set + " de " + step.sets + ". " +
+            amountSpeech(exercise) + "." + (intro ? " " + intro : ""));
 
         if (isTimed) {
             wpTimerUnit.textContent = "segundos";
