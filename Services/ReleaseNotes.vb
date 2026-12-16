@@ -70,6 +70,8 @@ Public NotInheritable Class ReleaseNotes
 
     Private Shared Function Build() As List(Of ReleaseNote)
         Return New List(Of ReleaseNote) From {
+            Note("0.67.0-beta", 2026, 12, 16, "Inicio más limpio en el móvil",
+                 "En el móvil, el inicio empieza con el logo de BST Training y vas directo a tus botones."),
             Note("0.66.0-beta", 2026, 12, 16, "El mes, de un vistazo",
                  "Los calendarios empiezan directamente por el mes, que en el móvil se ve entero sin desplazar. En surf, pulsa + junto al selector para apuntar una sesión."),
             Note("0.65.0-beta", 2026, 12, 16, "Olas y viento de un vistazo",
