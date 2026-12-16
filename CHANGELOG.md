@@ -11,6 +11,15 @@ Mientras la aplicación esté en beta, las versiones son `0.MENOR.PARCHE-beta`:
 
 > Nota: las versiones 0.1.0 a 0.7.0 se numeraron después, al reconstruir el historial; las fechas salen de los archivos. Los commits `a302303` y `68d6af6` se registraron como "0.1.0-beta" y "0.2.0-beta" antes de renumerar: corresponden a **0.8.0-beta** y **0.9.0-beta**.
 
+## [0.65.0-beta] - 2026-12-16
+
+### Cambiado
+- **Lista de sesiones del mes de surf**: cada sesión muestra
+  - la **ola**: icono de ola, altura, periodo y una flecha con la dirección del mar;
+  - el **viento**: icono de viento, flecha con su dirección, la dirección en letras (p. ej. «NO») y la velocidad en km/h.
+- Desaparece la etiqueta suelta «Mar del …» (ahora es la flecha de la ola). Al pasar por encima se lee todo en texto.
+- Sin cambios en la base de datos.
+
 ## [0.64.2-beta] - 2026-12-16
 
 ### Corregido

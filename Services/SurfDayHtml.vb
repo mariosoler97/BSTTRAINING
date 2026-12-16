@@ -73,18 +73,46 @@ Public NotInheritable Class SurfDayHtml
         If Not session.HasConditions Then Return ""
         Dim c = session.Conditions
         Dim html As New StringBuilder("<span class=""surf-chips"">")
+        ' Ola: icono, altura, periodo y flecha de dirección del mar (0.65.0).
         If c.WaveHeight.HasValue Then
-            html.Append("<span class=""surf-chip is-wave"">").Append(Enc(M(c.WaveHeight.Value) & " m"))
-            If c.WavePeriod.HasValue Then html.Append(Enc(" · " & c.WavePeriod.Value.ToString("0", Es) & " s"))
+            Dim seaDir = If(c.WaveDirection, c.SwellDirection)
+            Dim label = "Olas " & M(c.WaveHeight.Value) & " m" &
+                        If(c.WavePeriod.HasValue, ", periodo " & c.WavePeriod.Value.ToString("0", Es) & " s", "") &
+                        If(seaDir.HasValue, ", del " & SurfConditionsService.CardinalOf(seaDir.Value), "")
+            html.Append("<span class=""surf-chip is-wave"" title=""").Append(HttpUtility.HtmlAttributeEncode(label)).Append(""" aria-label=""").Append(HttpUtility.HtmlAttributeEncode(label)).Append(""">")
+            html.Append(WaveIcon)
+            html.Append("<span>").Append(Enc(M(c.WaveHeight.Value) & " m")).Append("</span>")
+            If c.WavePeriod.HasValue Then html.Append("<span class=""surf-chip-soft"">").Append(Enc(c.WavePeriod.Value.ToString("0", Es) & " s")).Append("</span>")
+            If seaDir.HasValue Then html.Append(MiniArrow(seaDir.Value))
             html.Append("</span>")
         End If
-        Dim seaDir = If(c.SwellDirection, c.WaveDirection)
-        If seaDir.HasValue Then html.Append("<span class=""surf-chip"">").Append(Enc("Mar del " & SurfConditionsService.CardinalOf(seaDir.Value))).Append("</span>")
+        ' Viento: icono, flecha de dirección, dirección en letras y velocidad.
         If c.WindSpeed.HasValue Then
-            html.Append("<span class=""surf-chip"">").Append(Enc("Viento " & c.WindSpeed.Value.ToString("0", Es) & " km/h" &
-                If(String.IsNullOrEmpty(c.WindDirectionText), "", " " & c.WindDirectionText))).Append("</span>")
+            Dim label = "Viento " & c.WindSpeed.Value.ToString("0", Es) & " km/h" &
+                        If(String.IsNullOrEmpty(c.WindDirectionText), "", " del " & c.WindDirectionText)
+            html.Append("<span class=""surf-chip is-wind"" title=""").Append(HttpUtility.HtmlAttributeEncode(label)).Append(""" aria-label=""").Append(HttpUtility.HtmlAttributeEncode(label)).Append(""">")
+            html.Append(WindIcon)
+            If c.WindDirection.HasValue Then html.Append(MiniArrow(c.WindDirection.Value))
+            If Not String.IsNullOrEmpty(c.WindDirectionText) Then html.Append("<strong>").Append(Enc(c.WindDirectionText)).Append("</strong>")
+            html.Append("<span>").Append(Enc(c.WindSpeed.Value.ToString("0", Es) & " km/h")).Append("</span>")
+            html.Append("</span>")
         End If
         Return html.Append("</span>").ToString()
+    End Function
+
+    Private Const WaveIcon As String =
+        "<svg class=""surf-chip-icon"" viewBox=""0 0 24 24"" width=""15"" height=""15"" fill=""none"" stroke=""currentColor"" stroke-width=""2"" stroke-linecap=""round"" aria-hidden=""true"">" &
+        "<path d=""M2 16c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2""></path><path d=""M7 12c0-3.5 2.5-6 6-6 2 0 3.5 1 4 2.5-1.5-.5-4 0-4 3""></path></svg>"
+
+    Private Const WindIcon As String =
+        "<svg class=""surf-chip-icon"" viewBox=""0 0 24 24"" width=""15"" height=""15"" fill=""none"" stroke=""currentColor"" stroke-width=""2"" stroke-linecap=""round"" aria-hidden=""true"">" &
+        "<path d=""M3 8h10a2.5 2.5 0 1 0-2.5-2.5""></path><path d=""M3 12h15a3 3 0 1 1-3 3""></path><path d=""M3 16h7""></path></svg>"
+
+    ''' <summary>Flecha pequeña hacia donde va el mar o el viento (viene de <paramref name="fromDegrees"/>).</summary>
+    Private Shared Function MiniArrow(fromDegrees As Integer) As String
+        Dim towards = (fromDegrees + 180) Mod 360
+        Return "<svg class=""surf-chip-arrow"" viewBox=""0 0 24 24"" width=""13"" height=""13"" style=""transform:rotate(" &
+               towards.ToString(CultureInfo.InvariantCulture) & "deg)"" aria-hidden=""true""><path d=""M12 3l6 15-6-3.5L6 18z"" fill=""currentColor""></path></svg>"
     End Function
 
     ' ------------------------------------------------------------------ Tarjeta de sesión
