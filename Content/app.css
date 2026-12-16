@@ -8171,7 +8171,10 @@ body.view-mobile .surf-drop svg {
 }
 
 .surf-chip {
-    padding: 2px 9px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
     border: 1px solid var(--border);
     border-radius: 999px;
     color: var(--muted);
@@ -8184,6 +8187,29 @@ body.view-mobile .surf-drop svg {
     border-color: transparent;
     color: var(--on-accent);
     background: var(--ocean);
+}
+
+.surf-chip.is-wind {
+    color: var(--text);
+}
+
+.surf-chip.is-wind .surf-chip-icon,
+.surf-chip.is-wind .surf-chip-arrow {
+    color: var(--ocean);
+}
+
+.surf-chip-icon,
+.surf-chip-arrow {
+    flex: 0 0 auto;
+}
+
+.surf-chip-soft {
+    opacity: .85;
+    font-weight: 600;
+}
+
+.surf-chip strong {
+    font-weight: 900;
 }
 
 .surf-day-dialog {
