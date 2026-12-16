@@ -19,7 +19,7 @@ Public NotInheritable Class SurfService
 
     Public Shared Function GetBetween(userId As Integer, fromDate As Date, toDate As Date) As List(Of SurfSession)
         Dim table = Db.Query(
-            "SELECT SurfSessionId, SessionDate, DurationMinutes, Intensity, Spot, SpotKey, SpotLatitude, SpotLongitude, Notes, CreatedAt FROM dbo.SurfSessions " &
+            "SELECT SurfSessionId, SessionDate, DurationMinutes, Spot, SpotKey, SpotLatitude, SpotLongitude, Notes, CreatedAt FROM dbo.SurfSessions " &
             "WHERE UserId = @UserId AND SessionDate >= @From AND SessionDate < @To " &
             "ORDER BY SessionDate DESC, SurfSessionId DESC",
             Db.Param("@UserId", userId),
@@ -35,7 +35,6 @@ Public NotInheritable Class SurfService
                 .SurfSessionId = Db.IntValue(row, "SurfSessionId"),
                 .SessionDate = Db.DateValue(row, "SessionDate"),
                 .DurationMinutes = Db.IntValue(row, "DurationMinutes"),
-                .Intensity = Db.IntValue(row, "Intensity", 2),
                 .Spot = Db.StringValue(row, "Spot"),
                 .SpotKey = If(row.IsNull("SpotKey"), Nothing, CStr(row("SpotKey"))),
                 .SpotLatitude = If(row.IsNull("SpotLatitude"), CType(Nothing, Double?), Convert.ToDouble(row("SpotLatitude"), CultureInfo.InvariantCulture)),
@@ -45,7 +44,7 @@ Public NotInheritable Class SurfService
             }
             Dim found As SurfConditions = Nothing
             If conditions.TryGetValue(session.SurfSessionId, found) Then session.Conditions = found
-            session.Calories = CalorieEstimator.Estimate(CalorieEstimator.SurfMet(session.Intensity), weight, session.DurationMinutes * 60)
+            session.Calories = CalorieEstimator.Estimate(CalorieEstimator.SurfMet, weight, session.DurationMinutes * 60)
             result.Add(session)
         Next
         Return result
@@ -55,14 +54,13 @@ Public NotInheritable Class SurfService
     ''' Apunta una sesión de surf. Devuelve el error o "". El spot es una clave de SurfSpots (se guardan su
     ''' nombre y coordenadas) o SurfSpots.CustomKey con el nombre escrito y, si se marcó en el mapa, el punto.
     ''' </summary>
-    Public Shared Function Add(userId As Integer, sessionDate As Date, minutes As Integer, intensity As Integer,
+    Public Shared Function Add(userId As Integer, sessionDate As Date, minutes As Integer,
                                spotKey As String, customName As String, customLat As Double?, customLon As Double?,
                                notes As String) As String
         Dim target = sessionDate.Date
         If target > Date.Today Then Return "Solo se apuntan sesiones ya hechas: la fecha no puede ser futura."
         If target < Date.Today.AddDays(-MaxDaysBack) Then Return "La fecha no puede ser de hace más de un año."
         If minutes < MinMinutes OrElse minutes > MaxMinutes Then Return "La duración va de " & MinMinutes.ToString(CultureInfo.InvariantCulture) & " a " & MaxMinutes.ToString(CultureInfo.InvariantCulture) & " minutos."
-        If intensity < 1 OrElse intensity > 3 Then Return "Elige la intensidad."
         Dim cleanSpot As String
         Dim savedKey As String = Nothing
         Dim lat As Double? = Nothing
@@ -91,13 +89,12 @@ Public NotInheritable Class SurfService
         If cleanNotes.Length > MaxNotesLength Then cleanNotes = cleanNotes.Substring(0, MaxNotesLength)
 
         Dim newId = Db.Scalar(Of Integer)(
-            "INSERT INTO dbo.SurfSessions (UserId, SessionDate, DurationMinutes, Intensity, Spot, SpotKey, SpotLatitude, SpotLongitude, Notes) " &
+            "INSERT INTO dbo.SurfSessions (UserId, SessionDate, DurationMinutes, Spot, SpotKey, SpotLatitude, SpotLongitude, Notes) " &
             "OUTPUT INSERTED.SurfSessionId " &
-            "VALUES (@UserId, @Date, @Minutes, @Intensity, @Spot, @SpotKey, @Lat, @Lon, @Notes)",
+            "VALUES (@UserId, @Date, @Minutes, @Spot, @SpotKey, @Lat, @Lon, @Notes)",
             Db.Param("@UserId", userId),
             New SqlClient.SqlParameter("@Date", SqlDbType.Date) With {.Value = target},
             Db.Param("@Minutes", minutes),
-            Db.Param("@Intensity", intensity),
             Db.Param("@Spot", If(cleanSpot.Length = 0, Nothing, cleanSpot)),
             Db.Param("@SpotKey", savedKey),
             CoordParam("@Lat", lat),

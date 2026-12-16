@@ -11,6 +11,13 @@ Mientras la aplicación esté en beta, las versiones son `0.MENOR.PARCHE-beta`:
 
 > Nota: las versiones 0.1.0 a 0.7.0 se numeraron después, al reconstruir el historial; las fechas salen de los archivos. Los commits `a302303` y `68d6af6` se registraron como "0.1.0-beta" y "0.2.0-beta" antes de renumerar: corresponden a **0.8.0-beta** y **0.9.0-beta**.
 
+## [0.61.0-beta] - 2026-12-16
+
+### Quitado
+- **Intensidad de las sesiones de surf**: ya no se pide al apuntar una sesión ni se muestra en el calendario, la lista ni el detalle del día. Las calorías se calculan siempre como una sesión normal (MET 4), también en las sesiones antiguas.
+- La API (`Api/Sessions.ashx`) ya no devuelve `intensity` en las sesiones de surf.
+- Sin cambios en la base de datos: la columna `SurfSessions.Intensity` se conserva (valor por defecto 2) y la app ya no la usa.
+
 ## [0.60.0-beta] - 2026-12-16
 
 ### Añadido

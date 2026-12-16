@@ -67,7 +67,7 @@
                 <article class="surf-row" data-surf-day="<%#: Eval("DateIso") %>">
                     <div class="surf-row-main">
                         <h4><%#: Eval("Title") %></h4>
-                        <p><span class="surf-date"><%#: Eval("DateText") %></span> · <%#: Eval("DurationText") %> · <span class="effort-pill <%#: Eval("IntensityCss") %>"><%#: Eval("IntensityText") %></span> · <span class="kcal-text"><%#: Eval("CaloriesText") %></span></p>
+                        <p><span class="surf-date"><%#: Eval("DateText") %></span> · <%#: Eval("DurationText") %> · <span class="kcal-text"><%#: Eval("CaloriesText") %></span></p>
                         <%# TESTOPENCLAUDE.SurfDayHtml.Chips(CType(Container.DataItem, TESTOPENCLAUDE.SurfSession)) %>
                         <asp:PlaceHolder runat="server" Visible='<%# CBool(Eval("HasNotes")) %>'><p class="history-note">«<%#: Eval("Notes") %>»</p></asp:PlaceHolder>
                     </div>
@@ -112,15 +112,6 @@
                     <label for="<%= txtMinutes.ClientID %>">Duración (minutos)</label>
                     <asp:TextBox ID="txtMinutes" runat="server" TextMode="Number" CssClass="form-control" Text="90" min="5" max="600" step="5" />
                 </div>
-            </div>
-
-            <div class="field">
-                <label>Intensidad</label>
-                <asp:RadioButtonList ID="rblIntensity" runat="server" RepeatLayout="Flow" RepeatDirection="Horizontal" CssClass="chip-checks surf-intensity">
-                    <asp:ListItem Value="1" Text="Suave (pocas olas, remada tranquila)" />
-                    <asp:ListItem Value="2" Text="Normal" Selected="True" />
-                    <asp:ListItem Value="3" Text="Intensa (mucha remada, corriente)" />
-                </asp:RadioButtonList>
             </div>
 
             <div class="field surf-spot-field" data-surf-spot>

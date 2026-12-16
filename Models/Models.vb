@@ -741,8 +741,6 @@ Public Class SurfSession
     Public Property SurfSessionId As Integer
     Public Property SessionDate As Date
     Public Property DurationMinutes As Integer
-    ''' <summary>1 suave, 2 normal, 3 intensa.</summary>
-    Public Property Intensity As Integer = 2
     Public Property Spot As String
     ''' <summary>Clave del spot en SurfSpots (Nothing = otro sitio o sesión antigua).</summary>
     Public Property SpotKey As String
@@ -764,26 +762,6 @@ Public Class SurfSession
     Public ReadOnly Property DateIso As String
         Get
             Return SessionDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
-        End Get
-    End Property
-
-    Public Shared Function IntensityName(value As Integer) As String
-        Select Case value
-            Case 1 : Return "Suave"
-            Case 3 : Return "Intensa"
-            Case Else : Return "Normal"
-        End Select
-    End Function
-
-    Public ReadOnly Property IntensityText As String
-        Get
-            Return IntensityName(Intensity)
-        End Get
-    End Property
-
-    Public ReadOnly Property IntensityCss As String
-        Get
-            Return If(Intensity = 1, "is-easy", If(Intensity = 3, "is-hard", "is-medium"))
         End Get
     End Property
 

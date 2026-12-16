@@ -100,7 +100,6 @@ Public NotInheritable Class SurfDayHtml
         If spot IsNot Nothing Then html.Append("<p class=""surf-card-place"">").Append(Enc(spot.Group)).Append("</p>")
         html.Append("</div><div class=""surf-card-meta"">")
         html.Append("<span>").Append(Enc(session.DurationText)).Append("</span>")
-        html.Append("<span class=""effort-pill ").Append(Enc(session.IntensityCss)).Append(""">").Append(Enc(session.IntensityText)).Append("</span>")
         html.Append("<span class=""kcal-text"">").Append(Enc(session.CaloriesText)).Append("</span>")
         html.Append("</div></header>")
 

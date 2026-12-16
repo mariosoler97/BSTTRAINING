@@ -17,8 +17,6 @@ Partial Public Class Surf
 
     Protected WithEvents txtMinutes As Global.System.Web.UI.WebControls.TextBox
 
-    Protected WithEvents rblIntensity As Global.System.Web.UI.WebControls.RadioButtonList
-
     Protected WithEvents litSpotOptions As Global.System.Web.UI.WebControls.Literal
 
     Protected WithEvents phConditionsCredit As Global.System.Web.UI.WebControls.PlaceHolder

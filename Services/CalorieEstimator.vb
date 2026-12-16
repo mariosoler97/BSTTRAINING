@@ -26,14 +26,8 @@ Public NotInheritable Class CalorieEstimator
         End Select
     End Function
 
-    ''' <summary>MET del surf por intensidad: 1 suave, 2 normal, 3 intensa.</summary>
-    Public Shared Function SurfMet(intensity As Integer) As Double
-        Select Case intensity
-            Case 1 : Return 3.0
-            Case 3 : Return 5.0
-            Case Else : Return 4.0
-        End Select
-    End Function
+    ''' <summary>MET del surf (sesión normal; desde la 0.61 no se pide la intensidad).</summary>
+    Public Const SurfMet As Double = 4.0
 
     ''' <summary>MET medio de un día a partir de los segundos estimados de cada tipo de bloque.</summary>
     Public Shared Function WeightedMet(secondsByBlockType As IDictionary(Of String, Double)) As Double

@@ -122,8 +122,7 @@ Public Class SessionsApi
                     {"date", surf.SessionDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)},
                     {"title", surf.Title},
                     {"durationMinutes", surf.DurationMinutes},
-                    {"calories", surf.Calories},
-                    {"intensity", surf.IntensityText}
+                    {"calories", surf.Calories}
                 })
             Next
         End If

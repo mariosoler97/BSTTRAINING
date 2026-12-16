@@ -71,16 +71,13 @@ Public Class Surf
     Protected Sub btnSave_Click(sender As Object, e As EventArgs)
         Dim parsedDate As Date
         Dim minutes As Integer
-        Dim intensity As Integer
         Dim problem As String = ""
         If Not Date.TryParseExact(txtDate.Text, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, parsedDate) Then
             problem = "Elige la fecha de la sesión."
         ElseIf Not Integer.TryParse(txtMinutes.Text, NumberStyles.Integer, CultureInfo.InvariantCulture, minutes) Then
             problem = "Escribe la duración en minutos."
-        ElseIf Not Integer.TryParse(rblIntensity.SelectedValue, intensity) Then
-            problem = "Elige la intensidad."
         Else
-            problem = SurfService.Add(CurrentUser.Id, parsedDate, minutes, intensity,
+            problem = SurfService.Add(CurrentUser.Id, parsedDate, minutes,
                                       Request.Form("surfSpot"), txtSpot.Text,
                                       ParseCoordinate(PostedLat), ParseCoordinate(PostedLon), txtNotes.Text)
         End If
