@@ -3457,6 +3457,53 @@ body.view-mobile .app-shell {
     text-align: center;
 }
 
+/* El número es un botón que abre el selector de minutos y segundos (0.72.0). */
+button.timer-value {
+    display: block;
+    width: 100%;
+    padding: 2px 0;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    background: transparent;
+    font-family: inherit;
+    line-height: 1.1;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: border-color .15s ease, background .15s ease;
+}
+
+button.timer-value:hover,
+button.timer-value:focus-visible {
+    border-color: var(--setting-color, var(--accent));
+    background: rgba(var(--ink-rgb), .036);
+    outline: none;
+}
+
+.timer-pick-fields {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    margin-top: 6px;
+}
+
+.timer-pick-field {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.timer-pick-field .form-select {
+    font-size: 1.15rem;
+    font-weight: 750;
+    font-variant-numeric: tabular-nums;
+}
+
+.timer-pick-sep {
+    padding-bottom: 8px;
+    color: var(--muted);
+    font-size: 1.5rem;
+    font-weight: 800;
+}
+
 .timer-summary {
     position: sticky;
     top: 96px;
