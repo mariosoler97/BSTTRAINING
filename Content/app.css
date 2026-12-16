@@ -3645,6 +3645,27 @@ body.view-mobile .app-shell {
     }
 }
 
+/* Inicio de sesión en el móvil (0.70.0): solo el logo arriba, para entrar sin desplazar. */
+body.view-mobile .auth-login .auth-intro > .eyebrow,
+body.view-mobile .auth-login .auth-intro > h1,
+body.view-mobile .auth-login .auth-intro > p,
+body.view-mobile .auth-login .auth-intro > .auth-points {
+    display: none;
+}
+
+body.view-mobile .auth-login .auth-intro .auth-logo {
+    width: min(200px, 56%);
+    margin: 0 auto;
+}
+
+body.view-mobile .auth-login {
+    gap: 12px;
+}
+
+body.view-mobile .auth-login .auth-remember .switch-copy > span {
+    display: none;
+}
+
 /* Comunidad en tema claro */
 .member-card {
     background: var(--surface);

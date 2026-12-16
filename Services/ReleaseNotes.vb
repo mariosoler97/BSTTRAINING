@@ -70,6 +70,8 @@ Public NotInheritable Class ReleaseNotes
 
     Private Shared Function Build() As List(Of ReleaseNote)
         Return New List(Of ReleaseNote) From {
+            Note("0.70.0-beta", 2026, 12, 16, "Entrar más rápido desde el móvil",
+                 "La pantalla de inicio de sesión del móvil va al grano: logo, email, contraseña y «Entrar», sin tener que desplazar."),
             Note("0.69.0-beta", 2026, 12, 16, "Entra en tu semana desde la tarjeta",
                  "En el inicio, pulsa la tarjeta de tu semana para verla entera. Los días y «Continuar» siguen llevando a cada entrenamiento."),
             Note("0.68.0-beta", 2026, 12, 16, "Calendario de surf más simple",
