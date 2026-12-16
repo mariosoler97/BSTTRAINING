@@ -116,15 +116,18 @@
 
             <div class="field surf-spot-field" data-surf-spot>
                 <label for="surfSpot">Spot</label>
-                <select id="surfSpot" name="surfSpot" class="form-select" data-surf-spot-select>
-                    <asp:Literal ID="litSpotOptions" runat="server" />
-                </select>
-                <div class="surf-map" id="surfMap" data-surf-map role="application" aria-label="Mapa de spots de surf: toca un punto para elegirlo"></div>
-                <p class="small muted surf-map-hint" data-surf-map-hint>Toca un punto del mapa para elegir el spot.</p>
+                <div class="surf-spot-row">
+                    <select id="surfSpot" name="surfSpot" class="form-select" data-surf-spot-select>
+                        <asp:Literal ID="litSpotOptions" runat="server" />
+                    </select>
+                    <button type="button" class="btn btn-ghost surf-map-btn" data-surf-map-open title="Elegir en el mapa" aria-label="Elegir el spot en el mapa">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"></path><path d="M9 4v14M15 6v14"></path></svg>
+                    </button>
+                </div>
                 <div class="surf-custom" data-surf-custom hidden>
                     <label for="<%= txtSpot.ClientID %>">Nombre del sitio</label>
                     <asp:TextBox ID="txtSpot" runat="server" CssClass="form-control" MaxLength="80" placeholder="Nombre de la playa o el pico" />
-                    <p class="small muted">Si no está en la lista, toca en el mapa dónde surfeaste (opcional).</p>
+                    <p class="small muted" data-surf-custom-status>Si quieres, márcalo en el mapa con el botón del mapa (opcional).</p>
                 </div>
                 <input type="hidden" name="surfSpotLat" id="surfSpotLat" value="<%: PostedLat %>" data-surf-lat />
                 <input type="hidden" name="surfSpotLon" id="surfSpotLon" value="<%: PostedLon %>" data-surf-lon />
@@ -139,6 +142,25 @@
             <div class="day-move-actions">
                 <button type="button" class="btn btn-ghost" data-surf-add-cancel>Cancelar</button>
                 <asp:Button ID="btnSave" runat="server" Text="Guardar sesión" CssClass="btn btn-accent" OnClick="btnSave_Click" />
+            </div>
+        </div>
+    </dialog>
+
+    <%-- Mapa de spots en una ventana aparte (se abre con el botón del mapa del formulario). --%>
+    <dialog class="day-move-dialog surf-map-dialog" data-surf-map-dialog aria-labelledby="surfMapTitle">
+        <div class="surf-map-inner">
+            <div class="surf-add-head">
+                <div>
+                    <span class="eyebrow">Spot</span>
+                    <h2 class="day-move-title" id="surfMapTitle">Elige el spot en el mapa</h2>
+                </div>
+                <button type="button" class="btn btn-ghost btn-sm surf-add-close" data-surf-map-close aria-label="Cerrar">✕</button>
+            </div>
+            <div class="surf-map" id="surfMap" data-surf-map role="application" aria-label="Mapa de spots de surf: toca un punto para elegirlo"></div>
+            <p class="small muted surf-map-hint">Toca un punto para elegir el spot. Si el tuyo no está, toca donde surfeaste.</p>
+            <div class="surf-map-foot">
+                <p class="surf-map-selected" data-surf-map-selected aria-live="polite"></p>
+                <button type="button" class="btn btn-accent" data-surf-map-done>Listo</button>
             </div>
         </div>
     </dialog>
