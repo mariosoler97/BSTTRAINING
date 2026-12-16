@@ -23,7 +23,7 @@
             <div class="panel-head">
                 <div>
                     <h2>Configuración</h2>
-                    <p>Mantén pulsado + o − para cambiar el valor más rápido.</p>
+                    <p>Toca un ajuste para cambiarlo.</p>
                 </div>
             </div>
 
@@ -34,46 +34,71 @@
                 <button type="button" class="timer-preset" data-prep="10" data-work="60" data-rounds="6" data-rest="30">Circuito <span>60/30 × 6</span></button>
             </div>
 
-            <div class="timer-settings">
-                <div class="timer-setting is-prep" data-setting="prep" data-min="0" data-max="120" data-format="time">
-                    <span class="timer-setting-label">Preparación</span>
-                    <span class="timer-setting-help">Cuenta atrás antes de empezar</span>
-                    <div class="timer-stepper">
-                        <button type="button" class="timer-step" data-dir="-1" aria-label="Menos tiempo de preparación">−</button>
-                        <button type="button" class="timer-value" aria-live="polite" title="Pulsa para elegir el valor">0:10</button>
-                        <button type="button" class="timer-step" data-dir="1" aria-label="Más tiempo de preparación">+</button>
-                    </div>
-                </div>
-
-                <div class="timer-setting is-work" data-setting="work" data-min="5" data-max="3600" data-format="time">
-                    <span class="timer-setting-label">Trabajo</span>
-                    <span class="timer-setting-help">Tiempo de ejercicio por ronda</span>
-                    <div class="timer-stepper">
-                        <button type="button" class="timer-step" data-dir="-1" aria-label="Menos tiempo de trabajo">−</button>
-                        <button type="button" class="timer-value" aria-live="polite" title="Pulsa para elegir el valor">0:40</button>
-                        <button type="button" class="timer-step" data-dir="1" aria-label="Más tiempo de trabajo">+</button>
-                    </div>
-                </div>
-
-                <div class="timer-setting is-rounds" data-setting="rounds" data-min="1" data-max="99" data-format="count">
-                    <span class="timer-setting-label">Rondas</span>
-                    <span class="timer-setting-help">Número de rondas de trabajo</span>
-                    <div class="timer-stepper">
-                        <button type="button" class="timer-step" data-dir="-1" aria-label="Menos rondas">−</button>
-                        <button type="button" class="timer-value" aria-live="polite" title="Pulsa para elegir el valor">8</button>
-                        <button type="button" class="timer-step" data-dir="1" aria-label="Más rondas">+</button>
-                    </div>
-                </div>
-
-                <div class="timer-setting is-rest" data-setting="rest" data-min="0" data-max="1800" data-format="time">
-                    <span class="timer-setting-label">Descanso</span>
-                    <span class="timer-setting-help">Entre rondas (0 = sin descanso)</span>
-                    <div class="timer-stepper">
-                        <button type="button" class="timer-step" data-dir="-1" aria-label="Menos descanso">−</button>
-                        <button type="button" class="timer-value" aria-live="polite" title="Pulsa para elegir el valor">0:20</button>
-                        <button type="button" class="timer-step" data-dir="1" aria-label="Más descanso">+</button>
-                    </div>
-                </div>
+            <%-- Lista de ajustes (0.73.0): cada fila abre el selector de ruedas (interval-timer.js). --%>
+            <div class="timer-settings timer-list">
+                <button type="button" class="timer-setting timer-row is-prep" data-setting="prep" data-min="0" data-max="120" data-format="time">
+                    <span class="timer-row-dot" aria-hidden="true"></span>
+                    <span class="timer-row-copy">
+                        <span class="timer-setting-label">Preparación</span>
+                        <span class="timer-setting-help">Cuenta atrás antes de empezar</span>
+                    </span>
+                    <span class="timer-value" aria-live="polite">0:10</span>
+                    <svg class="timer-row-chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg>
+                </button>
+                <button type="button" class="timer-setting timer-row is-work" data-setting="work" data-min="5" data-max="3600" data-format="time">
+                    <span class="timer-row-dot" aria-hidden="true"></span>
+                    <span class="timer-row-copy">
+                        <span class="timer-setting-label">Trabajo</span>
+                        <span class="timer-setting-help">Ejercicio en cada ronda</span>
+                    </span>
+                    <span class="timer-value" aria-live="polite">0:40</span>
+                    <svg class="timer-row-chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg>
+                </button>
+                <button type="button" class="timer-setting timer-row is-rest" data-setting="rest" data-min="0" data-max="1800" data-format="time">
+                    <span class="timer-row-dot" aria-hidden="true"></span>
+                    <span class="timer-row-copy">
+                        <span class="timer-setting-label">Descanso</span>
+                        <span class="timer-setting-help">Entre rondas</span>
+                    </span>
+                    <span class="timer-value" aria-live="polite">0:20</span>
+                    <svg class="timer-row-chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg>
+                </button>
+                <button type="button" class="timer-setting timer-row is-rounds" data-setting="rounds" data-min="1" data-max="99" data-format="count">
+                    <span class="timer-row-dot" aria-hidden="true"></span>
+                    <span class="timer-row-copy">
+                        <span class="timer-setting-label">Rondas</span>
+                        <span class="timer-setting-help">Una ronda es trabajo + descanso</span>
+                    </span>
+                    <span class="timer-value" aria-live="polite">8</span>
+                    <svg class="timer-row-chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg>
+                </button>
+                <button type="button" class="timer-setting timer-row is-cycles" data-setting="cycles" data-min="1" data-max="20" data-format="count">
+                    <span class="timer-row-dot" aria-hidden="true"></span>
+                    <span class="timer-row-copy">
+                        <span class="timer-setting-label">Ciclos</span>
+                        <span class="timer-setting-help" data-cycles-help>Repite todas las rondas</span>
+                    </span>
+                    <span class="timer-value" aria-live="polite">1</span>
+                    <svg class="timer-row-chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg>
+                </button>
+                <button type="button" class="timer-setting timer-row is-cycle-rest" data-setting="cycleRest" data-min="0" data-max="600" data-format="time">
+                    <span class="timer-row-dot" aria-hidden="true"></span>
+                    <span class="timer-row-copy">
+                        <span class="timer-setting-label">Entre ciclos</span>
+                        <span class="timer-setting-help">Descanso al acabar cada ciclo</span>
+                    </span>
+                    <span class="timer-value" aria-live="polite">0:00</span>
+                    <svg class="timer-row-chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg>
+                </button>
+                <button type="button" class="timer-setting timer-row is-cool" data-setting="cooldown" data-min="0" data-max="600" data-format="time">
+                    <span class="timer-row-dot" aria-hidden="true"></span>
+                    <span class="timer-row-copy">
+                        <span class="timer-setting-label">Enfriamiento</span>
+                        <span class="timer-setting-help">Al terminar el entrenamiento</span>
+                    </span>
+                    <span class="timer-value" aria-live="polite">0:00</span>
+                    <svg class="timer-row-chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg>
+                </button>
             </div>
         </section>
 
@@ -89,37 +114,18 @@
         </aside>
     </div>
 
-    <%-- Selector de valor (0.72.0): se abre al pulsar un número de la configuración (interval-timer.js). --%>
-    <dialog class="day-move-dialog timer-pick-dialog" data-timer-pick-dialog aria-labelledby="itPickTitle">
-        <div class="day-move-form">
-            <span class="eyebrow">Temporizador</span>
-            <h2 class="day-move-title" id="itPickTitle" data-timer-pick-title>Trabajo</h2>
+    <%-- Selector de ruedas (0.73.0): minutos y segundos, o un número (interval-timer.js). --%>
+    <dialog class="timer-pick-dialog" data-timer-pick-dialog aria-labelledby="itPickTitle">
+        <div class="timer-pick-sheet">
+            <header class="timer-pick-head">
+                <button type="button" class="timer-pick-action" data-timer-pick-cancel>Cancelar</button>
+                <h2 class="timer-pick-title" id="itPickTitle"><span class="timer-row-dot" data-timer-pick-dot aria-hidden="true"></span><span data-timer-pick-title>Trabajo</span></h2>
+                <button type="button" class="timer-pick-action is-primary" data-timer-pick-ok>Hecho</button>
+            </header>
 
-            <div class="timer-pick-fields" data-timer-pick-time>
-                <div class="timer-pick-field">
-                    <label class="day-move-label" for="itPickMin">Minutos</label>
-                    <select class="form-select" id="itPickMin" data-timer-pick-min></select>
-                </div>
-                <span class="timer-pick-sep" aria-hidden="true">:</span>
-                <div class="timer-pick-field">
-                    <label class="day-move-label" for="itPickSec">Segundos</label>
-                    <select class="form-select" id="itPickSec" data-timer-pick-sec></select>
-                </div>
-            </div>
+            <div class="timer-wheels" data-timer-pick-wheels></div>
 
-            <div class="timer-pick-fields" data-timer-pick-count hidden>
-                <div class="timer-pick-field">
-                    <label class="day-move-label" for="itPickCount">Rondas</label>
-                    <select class="form-select" id="itPickCount" data-timer-pick-rounds></select>
-                </div>
-            </div>
-
-            <p class="day-move-hint" data-timer-pick-hint></p>
-
-            <div class="day-move-actions">
-                <button type="button" class="btn btn-ghost" data-timer-pick-cancel>Cancelar</button>
-                <button type="button" class="btn btn-accent" data-timer-pick-ok>Aceptar</button>
-            </div>
+            <p class="timer-pick-hint" data-timer-pick-hint></p>
         </div>
     </dialog>
 

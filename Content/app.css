@@ -3457,52 +3457,269 @@ body.view-mobile .app-shell {
     text-align: center;
 }
 
-/* El número es un botón que abre el selector de minutos y segundos (0.72.0). */
-button.timer-value {
-    display: block;
-    width: 100%;
-    padding: 2px 0;
-    border: 1px solid transparent;
-    border-radius: 10px;
-    background: transparent;
-    font-family: inherit;
-    line-height: 1.1;
-    cursor: pointer;
-    touch-action: manipulation;
-    transition: border-color .15s ease, background .15s ease;
+/* Lista de ajustes del temporizador (0.73.0): una fila por ajuste con su color, el valor y «›».
+   Al tocarla se abre el selector de ruedas. */
+.timer-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
 }
 
-button.timer-value:hover,
-button.timer-value:focus-visible {
-    border-color: var(--setting-color, var(--accent));
-    background: rgba(var(--ink-rgb), .036);
+.timer-list .timer-row {
+    container-type: normal;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 12px 14px;
+    border: 0;
+    border-bottom: 1px solid var(--border);
+    border-radius: 0;
+    color: var(--text);
+    background: transparent;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: background .15s ease;
+}
+
+.timer-list .timer-row:last-child {
+    border-bottom: 0;
+}
+
+.timer-list .timer-row:hover,
+.timer-list .timer-row:focus-visible {
+    background: rgba(var(--ink-rgb), .045);
     outline: none;
 }
 
-.timer-pick-fields {
-    display: flex;
-    align-items: flex-end;
-    gap: 10px;
-    margin-top: 6px;
+.timer-list .timer-row:focus-visible {
+    box-shadow: inset 3px 0 0 var(--setting-color, var(--accent));
 }
 
-.timer-pick-field {
-    flex: 1 1 0;
+.timer-row.is-cycles { --setting-color: var(--ocean); }
+.timer-row.is-cycle-rest { --setting-color: var(--sand); }
+.timer-row.is-cool { --setting-color: var(--green); }
+
+.timer-row-dot {
+    display: inline-block;
+    flex: 0 0 auto;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--setting-color, var(--accent));
+}
+
+.timer-row-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
     min-width: 0;
 }
 
-.timer-pick-field .form-select {
-    font-size: 1.15rem;
-    font-weight: 750;
-    font-variant-numeric: tabular-nums;
+.timer-list .timer-setting-label {
+    color: var(--text);
+    font-size: .86rem;
 }
 
-.timer-pick-sep {
-    padding-bottom: 8px;
-    color: var(--muted);
-    font-size: 1.5rem;
-    font-weight: 800;
+.timer-list .timer-setting-help {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
+
+.timer-list .timer-value {
+    font-size: 1.7rem;
+    line-height: 1;
+    letter-spacing: -.03em;
+}
+
+.timer-row-chevron {
+    color: var(--muted);
+}
+
+.timer-row.is-muted .timer-value,
+.timer-row.is-muted .timer-row-copy {
+    opacity: .5;
+}
+
+/* Selector de ruedas: hoja con «Cancelar · ajuste · Hecho» y ruedas de minutos y segundos. */
+.timer-pick-dialog {
+    width: min(420px, calc(100vw - 24px));
+    max-width: none;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    color: var(--text);
+    background: var(--surface);
+    box-shadow: 0 24px 60px rgba(var(--shadow-rgb), .35);
+}
+
+.timer-pick-dialog::backdrop {
+    background: rgba(var(--shadow-rgb), .55);
+}
+
+body.view-mobile .timer-pick-dialog {
+    width: 100vw;
+    margin: auto 0 0;
+    border-width: 1px 0 0;
+    border-radius: 22px 22px 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
+}
+
+.timer-pick-head {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border);
+}
+
+.timer-pick-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 850;
+    text-align: center;
+}
+
+.timer-pick-title .timer-row-dot {
+    background: var(--setting-color, var(--accent));
+}
+
+.timer-pick-action {
+    justify-self: start;
+    padding: 8px 10px;
+    border: 0;
+    border-radius: 999px;
+    color: var(--muted);
+    background: transparent;
+    font: inherit;
+    font-weight: 750;
+    cursor: pointer;
+}
+
+.timer-pick-action.is-primary {
+    justify-self: end;
+    color: var(--accent);
+    font-weight: 850;
+}
+
+.timer-pick-action:hover,
+.timer-pick-action:focus-visible {
+    background: rgba(var(--ink-rgb), .06);
+    outline: none;
+}
+
+.timer-wheels {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    gap: 18px;
+    padding: 18px 16px 6px;
+}
+
+/* Banda que marca el valor elegido, detrás de las ruedas. */
+.timer-wheels::before {
+    content: "";
+    position: absolute;
+    top: calc(18px + 88px);
+    left: 16px;
+    right: 16px;
+    height: 44px;
+    border-radius: 14px;
+    background: rgba(var(--ink-rgb), .07);
+    pointer-events: none;
+}
+
+.timer-wheel-col {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.timer-wheel {
+    position: relative;
+    width: 84px;
+    height: 220px;
+    overflow-y: auto;
+    scroll-snap-type: y mandatory;
+    scrollbar-width: none;
+    overscroll-behavior: contain;
+    border-radius: 14px;
+    -webkit-mask-image: linear-gradient(transparent, #000 32%, #000 68%, transparent);
+    mask-image: linear-gradient(transparent, #000 32%, #000 68%, transparent);
+}
+
+.timer-wheel::-webkit-scrollbar {
+    display: none;
+}
+
+.timer-wheel:focus-visible {
+    outline: 2px solid var(--setting-color, var(--accent));
+    outline-offset: 2px;
+}
+
+.timer-wheel-list {
+    padding: 88px 0;
+}
+
+.timer-wheel-item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 44px;
+    color: var(--muted);
+    font-size: 1.6rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    scroll-snap-align: center;
+    cursor: pointer;
+    transition: color .12s ease, transform .12s ease;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+.timer-wheel-item.is-selected {
+    color: var(--text);
+    font-size: 2rem;
+}
+
+.timer-wheel-unit {
+    min-width: 2.6em;
+    color: var(--muted);
+    font-size: .74rem;
+    font-weight: 800;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+}
+
+.timer-pick-hint {
+    margin: 0;
+    padding: 4px 16px 18px;
+    color: var(--muted);
+    font-size: .8rem;
+    text-align: center;
+}
+
+.wp-phase.is-cool {
+    color: var(--green);
+    border-color: var(--green);
+}
+
+.wp-timer.is-cool {
+    color: var(--green);
+}
+
+.it-ring-phase.is-cool { stroke: var(--green); }
 
 .timer-summary {
     position: sticky;
@@ -3680,7 +3897,6 @@ button.timer-value:focus-visible {
    Configuraciones rápidas en una fila, ajustes en 2 × 2 y la duración total junto a «Empezar». */
 body.view-mobile .timer-page-head,
 body.view-mobile .timer-config > .panel-head,
-body.view-mobile .timer-setting-help,
 body.view-mobile .timer-summary > .eyebrow,
 body.view-mobile .timer-summary .summary-list,
 body.view-mobile .timer-summary .fine-print {
@@ -3720,46 +3936,30 @@ body.view-mobile .timer-preset span {
     white-space: nowrap;
 }
 
-body.view-mobile .timer-settings {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
+/* Móvil (0.73.0): filas más compactas para que la lista quepa sin desplazar. */
+body.view-mobile .timer-list .timer-row {
+    gap: 10px;
+    padding: 8px 10px 8px 12px;
 }
 
-body.view-mobile .timer-setting {
-    padding: 10px 10px 12px;
+body.view-mobile .timer-list .timer-value {
+    font-size: 1.45rem;
 }
 
-/* El número a todo lo ancho y «−» / «+» debajo, para que no lo tapen (0.72.1). */
-body.view-mobile .timer-stepper {
-    grid-template-columns: 1fr 1fr;
-    grid-template-areas:
-        "value value"
-        "minus plus";
-    gap: 6px;
-    margin-top: 4px;
+body.view-mobile .timer-list .timer-setting-help {
+    font-size: .7rem;
 }
 
-body.view-mobile .timer-stepper .timer-value {
-    grid-area: value;
-}
+/* Móviles bajos (iPhone SE…): sin la explicación de cada fila, para que quepa todo. */
+@media (max-height: 800px) {
+    body.view-mobile .timer-list .timer-setting-help {
+        display: none;
+    }
 
-body.view-mobile .timer-stepper [data-dir="-1"] {
-    grid-area: minus;
-}
-
-body.view-mobile .timer-stepper [data-dir="1"] {
-    grid-area: plus;
-}
-
-body.view-mobile .timer-step {
-    width: 100%;
-    height: 36px;
-    border-radius: 999px;
-    font-size: 1.3rem;
-}
-
-body.view-mobile .timer-value {
-    font-size: clamp(1.3rem, 17cqi, 2rem);
+    body.view-mobile .timer-list .timer-row {
+        padding-top: 7px;
+        padding-bottom: 7px;
+    }
 }
 
 body.view-mobile .timer-summary {
