@@ -3470,6 +3470,18 @@ body.view-mobile .app-shell {
 
 .timer-list .timer-row {
     container-type: normal;
+    padding: 0;
+    border: 0;
+    border-bottom: 1px solid var(--border);
+    border-radius: 0;
+    background: transparent;
+}
+
+.timer-list .timer-row:last-child {
+    border-bottom: 0;
+}
+
+.timer-row-open {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto auto;
     align-items: center;
@@ -3477,8 +3489,6 @@ body.view-mobile .app-shell {
     width: 100%;
     padding: 12px 14px;
     border: 0;
-    border-bottom: 1px solid var(--border);
-    border-radius: 0;
     color: var(--text);
     background: transparent;
     font: inherit;
@@ -3487,23 +3497,70 @@ body.view-mobile .app-shell {
     transition: background .15s ease;
 }
 
-.timer-list .timer-row:last-child {
-    border-bottom: 0;
-}
-
-.timer-list .timer-row:hover,
-.timer-list .timer-row:focus-visible {
+.timer-row-open:hover,
+.timer-row-open:focus-visible {
     background: rgba(var(--ink-rgb), .045);
     outline: none;
 }
 
-.timer-list .timer-row:focus-visible {
+.timer-row-open:focus-visible {
     box-shadow: inset 3px 0 0 var(--setting-color, var(--accent));
 }
 
-.timer-row.is-cycles { --setting-color: var(--ocean); }
-.timer-row.is-cycle-rest { --setting-color: var(--sand); }
-.timer-row.is-cool { --setting-color: var(--green); }
+/* «−» y «+» solo en modo proyector (0.74.0). */
+.timer-list .timer-stepper {
+    display: none;
+}
+
+/* Modo proyector: tarjetas como antes, con «−» y «+» (se manejan con el mando). */
+html.is-projector .timer-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+    gap: 14px;
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+}
+
+html.is-projector .timer-list .timer-row {
+    container-type: inline-size;
+    padding: 18px;
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--setting-color, var(--accent));
+    border-radius: var(--radius-sm);
+    background: rgba(var(--ink-rgb), .023);
+}
+
+html.is-projector .timer-list .timer-row:last-child {
+    border-bottom: 1px solid var(--border);
+}
+
+html.is-projector .timer-row-open {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+    padding: 0;
+}
+
+html.is-projector .timer-row-open .timer-row-dot,
+html.is-projector .timer-row-open .timer-row-value,
+html.is-projector .timer-row-open .timer-row-chevron {
+    display: none;
+}
+
+html.is-projector .timer-list .timer-setting-label {
+    color: var(--setting-color);
+}
+
+html.is-projector .timer-list .timer-stepper {
+    display: grid;
+}
+
+html.is-projector .timer-list .timer-stepper .timer-value {
+    font-size: clamp(1.5rem, 15cqi, 2.6rem);
+    line-height: normal;
+}
 
 .timer-row-dot {
     display: inline-block;
@@ -3540,11 +3597,6 @@ body.view-mobile .app-shell {
 
 .timer-row-chevron {
     color: var(--muted);
-}
-
-.timer-row.is-muted .timer-value,
-.timer-row.is-muted .timer-row-copy {
-    opacity: .5;
 }
 
 /* Selector de ruedas: hoja con «Cancelar · ajuste · Hecho» y ruedas de minutos y segundos. */
@@ -3709,17 +3761,6 @@ body.view-mobile .timer-pick-dialog {
     font-size: .8rem;
     text-align: center;
 }
-
-.wp-phase.is-cool {
-    color: var(--green);
-    border-color: var(--green);
-}
-
-.wp-timer.is-cool {
-    color: var(--green);
-}
-
-.it-ring-phase.is-cool { stroke: var(--green); }
 
 .timer-summary {
     position: sticky;
@@ -3937,7 +3978,7 @@ body.view-mobile .timer-preset span {
 }
 
 /* Móvil (0.73.0): filas más compactas para que la lista quepa sin desplazar. */
-body.view-mobile .timer-list .timer-row {
+body.view-mobile .timer-row-open {
     gap: 10px;
     padding: 8px 10px 8px 12px;
 }
@@ -3956,7 +3997,7 @@ body.view-mobile .timer-list .timer-setting-help {
         display: none;
     }
 
-    body.view-mobile .timer-list .timer-row {
+    body.view-mobile .timer-row-open {
         padding-top: 7px;
         padding-bottom: 7px;
     }

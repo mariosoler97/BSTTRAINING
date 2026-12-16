@@ -70,6 +70,8 @@ Public NotInheritable Class ReleaseNotes
 
     Private Shared Function Build() As List(Of ReleaseNote)
         Return New List(Of ReleaseNote) From {
+            Note("0.74.0-beta", 2026, 12, 16, "Temporizador más sencillo y con voz",
+                 "El temporizador vuelve a tener solo preparación, trabajo, descanso y rondas. La voz avisa de «Trabajo», «Descanso» y «Tiempo finalizado». En modo proyector tienes otra vez los botones − y +."),
             Note("0.73.0-beta", 2026, 12, 16, "Temporizador nuevo: ruedas, ciclos y enfriamiento",
                  "Toca un ajuste y elige el tiempo deslizando las ruedas de minutos y segundos. Ahora también puedes repetir las rondas en ciclos, descansar entre ciclos y añadir un enfriamiento al final."),
             Note("0.72.0-beta", 2026, 12, 16, "Elige el tiempo de un toque",
