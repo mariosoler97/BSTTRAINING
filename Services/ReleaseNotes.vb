@@ -70,6 +70,8 @@ Public NotInheritable Class ReleaseNotes
 
     Private Shared Function Build() As List(Of ReleaseNote)
         Return New List(Of ReleaseNote) From {
+            Note("0.66.0-beta", 2026, 12, 16, "El mes, de un vistazo",
+                 "Los calendarios empiezan directamente por el mes, que en el móvil se ve entero sin desplazar. En surf, pulsa + junto al selector para apuntar una sesión."),
             Note("0.65.0-beta", 2026, 12, 16, "Olas y viento de un vistazo",
                  "En la lista de sesiones de surf del mes ves la ola (altura, periodo y dirección) y el viento (dirección y velocidad) con iconos y flechas."),
             Note("0.64.0-beta", 2026, 12, 16, "Calendarios más claros",

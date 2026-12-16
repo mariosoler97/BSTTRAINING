@@ -2,22 +2,16 @@
 
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
 
-    <div class="page-head">
-        <div>
-            <span class="eyebrow">Historial</span>
-            <h1>Calendario</h1>
-            <p>Todo lo que has entrenado, lo que tienes planificado y los días de descanso. Tu progreso, de un vistazo.</p>
-        </div>
-        <div class="head-actions">
-            <a class="btn btn-ghost" href="<%: ResolveUrl("~/Calendar.aspx") %>">Hoy</a>
-            <a class="btn btn-accent" href="<%: ResolveUrl("~/CreatePlan.aspx") %>">Nueva semana</a>
+    <div class="cal-toolbar">
+        <nav class="cal-tabs" aria-label="Apartados del calendario">
+            <a class="cal-tab is-active" href="<%: ResolveUrl("~/Calendar.aspx") %>" aria-current="page">Entrenamientos</a>
+            <a class="cal-tab" href="<%: ResolveUrl("~/Surf.aspx") %>">Surf</a>
+        </nav>
+        <div class="cal-toolbar-actions">
+            <button type="button" class="btn btn-ghost btn-sm cal-move-btn" data-cal-move-mode aria-pressed="false" title="Toca un entrenamiento y después el día nuevo. En el ordenador también puedes arrastrarlo.">Mover</button>
+            <a class="btn btn-ghost btn-sm cal-toolbar-btn" href="<%: ResolveUrl("~/Calendar.aspx") %>">Hoy</a>
         </div>
     </div>
-
-    <nav class="cal-tabs" aria-label="Apartados del calendario">
-        <a class="cal-tab is-active" href="<%: ResolveUrl("~/Calendar.aspx") %>" aria-current="page">Entrenamientos</a>
-        <a class="cal-tab" href="<%: ResolveUrl("~/Surf.aspx") %>">Surf</a>
-    </nav>
 
     <section class="calendar-shell">
         <div class="calendar-head">
@@ -26,7 +20,6 @@
                 <p class="small muted" style="margin:4px 0 0;"><asp:Literal ID="litMonthSummary" runat="server" /></p>
             </div>
             <div class="calendar-nav">
-                <button type="button" class="btn btn-ghost btn-sm cal-move-btn" data-cal-move-mode aria-pressed="false" title="Toca un entrenamiento y después el día nuevo. En el ordenador también puedes arrastrarlo.">Mover</button>
                 <asp:HyperLink ID="lnkPrevMonth" runat="server" CssClass="btn btn-ghost btn-sm" Text="←" ToolTip="Mes anterior" />
                 <asp:HyperLink ID="lnkNextMonth" runat="server" CssClass="btn btn-ghost btn-sm" Text="→" ToolTip="Mes siguiente" />
             </div>
