@@ -92,6 +92,19 @@
     });
 })();
 
+// Tarjetas que se pulsan enteras ([data-card-link], 0.69.0): llevan al enlace [data-card-link-target]
+// de dentro, salvo si se pulsa otro enlace o botón de la tarjeta.
+document.addEventListener("click", function (e) {
+    var card = e.target.closest ? e.target.closest("[data-card-link]") : null;
+    if (!card || e.defaultPrevented || e.button !== 0) { return; }
+    if (e.target.closest("a, button, input, select, textarea, label, summary")) { return; }
+    if (window.getSelection && String(window.getSelection())) { return; }
+    var target = card.querySelector("[data-card-link-target]");
+    if (!target || !target.href) { return; }
+    if (e.ctrlKey || e.metaKey) { window.open(target.href, "_blank"); return; }
+    window.location.href = target.href;
+});
+
 // Novedades: Site.Master solo pinta la ventana cuando hay versiones nuevas para este usuario.
 (function () {
     "use strict";

@@ -42,7 +42,6 @@
             </p>
             <div class="hero-actions">
                 <a class="btn btn-accent btn-lg" href="<%: ResolveUrl("~/CreatePlan.aspx") %>">Crear la próxima semana</a>
-                <a class="btn btn-ghost btn-lg" href="<%: ResolveUrl("~/Week.aspx") %>">Ver mi semana</a>
             </div>
         </div>
 
@@ -58,10 +57,10 @@
                 </div>
             </asp:Panel>
 
-            <asp:Panel ID="pnlPlan" runat="server" Visible="false">
+            <asp:Panel ID="pnlPlan" runat="server" Visible="false" CssClass="hero-plan-card" data-card-link="">
                 <div>
                     <span class="plan-kicker"><asp:Literal ID="litPlanKicker" runat="server" /></span>
-                    <h2 class="hero-plan-title"><asp:Literal ID="litPlanTitle" runat="server" /></h2>
+                    <h2 class="hero-plan-title"><asp:HyperLink ID="lnkPlan" runat="server" CssClass="hero-plan-link" data-card-link-target=""><asp:Literal ID="litPlanTitle" runat="server" /></asp:HyperLink></h2>
                     <p class="hero-plan-sub"><asp:Literal ID="litPlanRange" runat="server" /> · <asp:Literal ID="litPlanEquipment" runat="server" /></p>
                 </div>
 
@@ -88,8 +87,7 @@
                 </asp:Repeater>
 
                 <div class="hero-plan-actions">
-                    <asp:HyperLink ID="lnkPlan" runat="server" CssClass="btn btn-accent btn-sm" Text="Ver semana" />
-                    <asp:HyperLink ID="lnkContinue" runat="server" CssClass="btn btn-ghost btn-sm" Text="Continuar" />
+                    <asp:HyperLink ID="lnkContinue" runat="server" CssClass="btn btn-accent btn-sm" Text="Continuar" />
                 </div>
             </asp:Panel>
         </aside>
