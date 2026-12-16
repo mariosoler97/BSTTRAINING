@@ -7939,6 +7939,73 @@ body.view-mobile .cal-add {
 }
 
 /* ------------------------------------- Surf (0.47.0) */
+/* Barra de los calendarios (0.66.0): pestañas a la izquierda y acciones a la derecha, sin título. */
+.cal-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 0 0 14px;
+}
+
+.cal-toolbar .cal-tabs {
+    margin: 0;
+}
+
+.cal-toolbar-add {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border-radius: 50%;
+}
+
+/* En el móvil: mes, resumen y flechas en una sola cabecera compacta para ver el mes entero sin desplazar. */
+body.view-mobile .calendar-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 2px 8px;
+    margin-bottom: 10px;
+}
+
+body.view-mobile .calendar-head h2 {
+    font-size: 1.2rem;
+}
+
+body.view-mobile .calendar-head > div:first-child {
+    display: contents;
+}
+
+body.view-mobile .calendar-head h2 {
+    grid-column: 1;
+    grid-row: 1;
+}
+
+body.view-mobile .calendar-head .calendar-nav {
+    grid-column: 2;
+    grid-row: 1;
+}
+
+/* El resumen del mes, debajo y a todo lo ancho (una línea). */
+body.view-mobile .calendar-head p {
+    grid-column: 1 / -1;
+    grid-row: 2;
+}
+
+.cal-toolbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+body.view-mobile .calendar-head .calendar-nav {
+    gap: 4px;
+}
+
 .cal-tabs {
     display: inline-flex;
     gap: 4px;
@@ -8047,14 +8114,6 @@ body.view-mobile .surf-grid .cal-cell {
 }
 
 /* ------------------------------------- Calendario de surf primero (0.59.0) */
-.surf-add-main {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    align-self: flex-end;
-    white-space: nowrap;
-}
-
 .surf-grid .cal-cell {
     position: relative;
 }

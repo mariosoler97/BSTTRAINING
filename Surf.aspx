@@ -2,22 +2,15 @@
 
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
 
-    <div class="page-head">
-        <div>
-            <span class="eyebrow">Calendario</span>
-            <h1>Surf</h1>
-            <p>Apunta las sesiones de surf que haces en el agua. Verás cuánto tiempo surfeas cada mes y las calorías aproximadas.</p>
-        </div>
-        <button type="button" class="btn btn-accent surf-add-main" data-surf-add="<%: TodayIso %>">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
-            Nueva sesión
+    <div class="cal-toolbar">
+        <nav class="cal-tabs" aria-label="Apartados del calendario">
+            <a class="cal-tab" href="<%: ResolveUrl("~/Calendar.aspx") %>">Entrenamientos</a>
+            <a class="cal-tab is-active" href="<%: ResolveUrl("~/Surf.aspx") %>" aria-current="page">Surf</a>
+        </nav>
+        <button type="button" class="btn btn-accent cal-toolbar-add" data-surf-add="<%: TodayIso %>" title="Nueva sesión de surf" aria-label="Nueva sesión de surf">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
         </button>
     </div>
-
-    <nav class="cal-tabs" aria-label="Apartados del calendario">
-        <a class="cal-tab" href="<%: ResolveUrl("~/Calendar.aspx") %>">Entrenamientos</a>
-        <a class="cal-tab is-active" href="<%: ResolveUrl("~/Surf.aspx") %>" aria-current="page">Surf</a>
-    </nav>
 
     <section class="panel surf-month">
         <div class="calendar-head">
