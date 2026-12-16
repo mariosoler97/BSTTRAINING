@@ -44,10 +44,11 @@
                     <div class="<%#: Eval("CssClass") %>" data-surf-date="<%#: Eval("DateIso") %>">
                         <span class="cal-day"><%# Eval("DayNumber") %></span>
                         <asp:PlaceHolder runat="server" Visible='<%# CInt(Eval("Minutes")) > 0 %>'>
-                            <span class="surf-mark" title="<%#: Eval("Tooltip") %>">
+                            <button type="button" class="surf-mark" data-surf-day="<%#: Eval("DateIso") %>" title="<%#: Eval("Tooltip") %>" aria-label="<%#: "Ver las sesiones del " & Eval("LongDate") %>">
                                 <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 15c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2"></path><path d="M2 19c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2"></path><path d="M7 11c0-3.5 2.5-6 6-6 2 0 3.5 1 4 2.5-1.5-.5-4 0-4 3"></path></svg>
                                 <%#: Eval("MinutesText") %>
-                            </span>
+                            </button>
+                            <%# Eval("WaveBadge") %>
                         </asp:PlaceHolder>
                         <asp:PlaceHolder runat="server" Visible='<%# CBool(Eval("CanAdd")) %>'>
                             <button type="button" class="cal-add" data-surf-add="<%#: Eval("DateIso") %>" aria-label="<%#: "Añadir sesión de surf el " & Eval("LongDate") %>" title="Añadir sesión">
@@ -60,18 +61,17 @@
         </div>
 
         <h3 class="surf-list-title">Sesiones del mes</h3>
-        <asp:Repeater ID="rptSessions" runat="server" OnItemCommand="rptSessions_ItemCommand">
+        <asp:Repeater ID="rptSessions" runat="server">
             <HeaderTemplate><div class="surf-list"></HeaderTemplate>
             <ItemTemplate>
-                <article class="surf-row">
+                <article class="surf-row" data-surf-day="<%#: Eval("DateIso") %>">
                     <div class="surf-row-main">
                         <h4><%#: Eval("Title") %></h4>
                         <p><span class="surf-date"><%#: Eval("DateText") %></span> · <%#: Eval("DurationText") %> · <span class="effort-pill <%#: Eval("IntensityCss") %>"><%#: Eval("IntensityText") %></span> · <span class="kcal-text"><%#: Eval("CaloriesText") %></span></p>
-                        <asp:PlaceHolder runat="server" Visible='<%# CBool(Eval("HasConditions")) %>'><p class="surf-cond"><%#: Eval("ConditionsText") %></p></asp:PlaceHolder>
+                        <%# TESTOPENCLAUDE.SurfDayHtml.Chips(CType(Container.DataItem, TESTOPENCLAUDE.SurfSession)) %>
                         <asp:PlaceHolder runat="server" Visible='<%# CBool(Eval("HasNotes")) %>'><p class="history-note">«<%#: Eval("Notes") %>»</p></asp:PlaceHolder>
                     </div>
-                    <asp:LinkButton runat="server" CssClass="btn btn-ghost btn-sm surf-delete" CommandName="Delete" CommandArgument='<%# Eval("SurfSessionId") %>'
-                                    OnClientClick="return confirm('¿Borrar esta sesión de surf?');" ToolTip="Borrar esta sesión">Borrar</asp:LinkButton>
+                    <button type="button" class="btn btn-ghost btn-sm" data-surf-day="<%#: Eval("DateIso") %>">Ver</button>
                 </article>
             </ItemTemplate>
             <FooterTemplate></div></FooterTemplate>
@@ -80,7 +80,7 @@
             <p class="muted surf-empty">Este mes todavía no has apuntado ninguna sesión de surf. Pulsa <strong>+</strong> en un día para añadirla.</p>
         </asp:PlaceHolder>
         <asp:PlaceHolder ID="phConditionsCredit" runat="server" Visible="false">
-            <p class="kcal-hint">Condiciones del día (7-20 h) en el spot: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0). Mareas aproximadas.</p>
+            <p class="kcal-hint">Pulsa un día o «Ver» para ver las condiciones. Datos del mar y del viento: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0); mareas aproximadas.</p>
         </asp:PlaceHolder>
         <asp:PlaceHolder ID="phWeightHint" runat="server" Visible="false">
             <p class="kcal-hint">Sin peso en tu perfil, las calorías se calculan con 70 kg. <a href="<%: ResolveUrl("~/Profile.aspx") %>">Añadir mi peso</a></p>
@@ -151,6 +151,26 @@
             </div>
         </div>
     </dialog>
+
+    <%-- Detalle de un día: tarjetas por sesión con sus condiciones (SurfDayHtml), una plantilla por día. --%>
+    <dialog class="day-move-dialog surf-day-dialog" data-surf-day-dialog aria-labelledby="surfDayTitle">
+        <div class="surf-day-inner">
+            <div class="surf-add-head surf-day-head">
+                <div>
+                    <span class="eyebrow">Surf</span>
+                    <h2 class="day-move-title" id="surfDayTitle" data-surf-day-title>Día</h2>
+                </div>
+                <div class="surf-day-actions">
+                    <button type="button" class="btn btn-ghost btn-sm" data-surf-day-add>+ Añadir</button>
+                    <button type="button" class="btn btn-ghost btn-sm surf-add-close" data-surf-day-close aria-label="Cerrar">✕</button>
+                </div>
+            </div>
+            <div class="surf-day-body" data-surf-day-body></div>
+        </div>
+    </dialog>
+    <asp:Literal ID="litDayTemplates" runat="server" />
+    <input type="hidden" name="surfDeleteId" id="surfDeleteId" data-surf-delete-id />
+    <asp:Button ID="btnDelete" runat="server" OnClick="btnDelete_Click" CssClass="d-none" Text="Borrar" UseSubmitBehavior="true" data-surf-delete-submit="1" TabIndex="-1" aria-hidden="true" />
 
     <link rel="stylesheet" href="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/leaflet/leaflet.css") %>" />
     <script src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/leaflet/leaflet.js") %>"></script>

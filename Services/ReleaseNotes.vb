@@ -70,6 +70,8 @@ Public NotInheritable Class ReleaseNotes
 
     Private Shared Function Build() As List(Of ReleaseNote)
         Return New List(Of ReleaseNote) From {
+            Note("0.60.0-beta", 2026, 12, 16, "Cómo estaba el mar",
+                 "Pulsa un día de surf del calendario para ver tus sesiones con las olas, el mar de fondo, la dirección del mar, el viento, el agua y la curva de mareas del día."),
             Note("0.59.0-beta", 2026, 12, 16, "Tu calendario de surf",
                  "El apartado de surf empieza por el calendario. Pulsa + en un día para apuntar una sesión, o «Nueva sesión» para hoy."),
             Note("0.58.0-beta", 2026, 12, 16, "Las condiciones de tu sesión de surf",

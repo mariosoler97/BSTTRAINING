@@ -11,6 +11,19 @@ Mientras la aplicación esté en beta, las versiones son `0.MENOR.PARCHE-beta`:
 
 > Nota: las versiones 0.1.0 a 0.7.0 se numeraron después, al reconstruir el historial; las fechas salen de los archivos. Los commits `a302303` y `68d6af6` se registraron como "0.1.0-beta" y "0.2.0-beta" antes de renumerar: corresponden a **0.8.0-beta** y **0.9.0-beta**.
 
+## [0.60.0-beta] - 2026-12-16
+
+### Añadido
+- **Detalle del día de surf**: al pulsar un día con sesiones en el calendario (o «Ver» en la lista) se abre una ventana con cada sesión y sus condiciones; en el móvil sale desde abajo y en el ordenador es una ventana ancha.
+  - **Olas** en grande (media–máxima de 7 a 20 h), con su altura aproximada respecto al cuerpo («Por el pecho», «Por la cabeza»…) y una barra de tamaño.
+  - **Mar de fondo** (altura, periodo y dirección) y **dirección del mar** (oleaje total, en texto y grados, con el periodo), con flechas que apuntan hacia donde va el mar.
+  - **Viento**: fuerza (Calma, Flojo, Moderado…), km/h, dirección en texto y grados, rachas y flecha.
+  - **Agua**: temperatura y qué traje llevar.
+  - **Mareas del día**: curva con las horas de luz sombreadas y pleamares y bajamares con hora y altura.
+  - Spot, zona, duración, intensidad, calorías, nota y «Borrar sesión».
+- En el calendario, cada día con condiciones muestra la ola máxima; en la lista del mes, chips con la ola, la dirección del mar y el viento (sustituyen a la línea provisional de la 0.58).
+- Sin cambios en la base de datos (la dirección del mar ya se guardaba).
+
 ## [0.59.0-beta] - 2026-12-16
 
 ### Cambiado
