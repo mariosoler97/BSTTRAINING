@@ -7931,16 +7931,6 @@ body.view-mobile .surf-layout {
     background: rgba(var(--ink-rgb), .03);
 }
 
-.surf-mark {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    margin-top: 6px;
-    color: var(--ocean);
-    font-size: .76rem;
-    font-weight: 700;
-}
-
 .surf-list-title {
     margin: 22px 0 10px;
     font-size: 1rem;
@@ -7986,10 +7976,6 @@ body.view-mobile .surf-grid .cal-cell {
     min-height: 54px;
 }
 
-body.view-mobile .surf-mark {
-    font-size: .64rem;
-}
-
 /* ------------------------------------- Calendario de surf primero (0.59.0) */
 .surf-add-main {
     display: inline-flex;
@@ -8033,30 +8019,67 @@ body.view-mobile .surf-add-dialog {
 }
 
 /* ------------------------------------- Detalle del día de surf con condiciones (0.60.0) */
-button.surf-mark {
-    padding: 2px 6px;
-    margin-left: -6px;
-    border: 0;
-    border-radius: 999px;
-    background: transparent;
-    cursor: pointer;
-}
-
-button.surf-mark:hover,
-button.surf-mark:focus-visible {
-    background: rgba(var(--ink-rgb), .06);
-}
-
 .cal-cell.has-surf {
     cursor: pointer;
 }
 
-.surf-cell-wave {
-    display: block;
-    margin-top: 3px;
-    color: var(--sand-ink);
-    font-size: .74rem;
+/* Una gota por sesión en la casilla del día (0.63.0). */
+.surf-drops {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px;
+    margin-top: 6px;
+}
+
+.surf-drop {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    color: var(--ocean);
+    background: transparent;
+    cursor: pointer;
+}
+
+.surf-drop:hover,
+.surf-drop:focus-visible {
+    background: rgba(var(--ink-rgb), .07);
+}
+
+.surf-drops-more {
+    color: var(--ocean);
+    font-size: .72rem;
     font-weight: 800;
+}
+
+/* En el móvil las gotas no empujan la casilla y el «+» de los días con sesiones se quita
+   (se añade desde la ventana del día). */
+body.view-mobile .surf-drops {
+    position: absolute;
+    left: 3px;
+    right: 3px;
+    bottom: 4px;
+    gap: 0;
+    margin: 0;
+}
+
+body.view-mobile .surf-grid .cal-cell.has-surf .cal-add {
+    display: none;
+}
+
+body.view-mobile .surf-drop {
+    width: 16px;
+    height: 16px;
+}
+
+body.view-mobile .surf-drop svg {
+    width: 11px;
+    height: 11px;
 }
 
 .surf-row {

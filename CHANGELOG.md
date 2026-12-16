@@ -11,6 +11,12 @@ Mientras la aplicación esté en beta, las versiones son `0.MENOR.PARCHE-beta`:
 
 > Nota: las versiones 0.1.0 a 0.7.0 se numeraron después, al reconstruir el historial; las fechas salen de los archivos. Los commits `a302303` y `68d6af6` se registraron como "0.1.0-beta" y "0.2.0-beta" antes de renumerar: corresponden a **0.8.0-beta** y **0.9.0-beta**.
 
+## [0.63.0-beta] - 2026-12-16
+
+### Cambiado
+- **Calendario de surf más limpio**: cada día muestra solo **una gota por sesión** (como mucho 4 y «+N»), en lugar de los minutos y la altura de ola, que descuadraban las casillas. Al pasar por encima de una gota se ve el spot y la duración; al pulsarla (o la casilla) se abre el detalle del día. En el móvil, en los días que ya tienen sesiones el «+» se quita para que no se monte con las gotas: se añade otra desde «+ Añadir» del detalle del día.
+- Sin cambios en la base de datos.
+
 ## [0.62.0-beta] - 2026-12-16
 
 ### Cambiado
