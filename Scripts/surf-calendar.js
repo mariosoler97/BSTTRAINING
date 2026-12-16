@@ -31,8 +31,6 @@
             setTitle();
             if (typeof dialog.showModal === "function") { if (!dialog.open) { dialog.showModal(); } }
             else { dialog.setAttribute("open", ""); }
-            // El mapa se creó con la ventana cerrada: que recalcule su tamaño.
-            document.dispatchEvent(new CustomEvent("bst:surf-dialog-shown"));
         }
 
         function close() {

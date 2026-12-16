@@ -70,6 +70,8 @@ Public NotInheritable Class ReleaseNotes
 
     Private Shared Function Build() As List(Of ReleaseNote)
         Return New List(Of ReleaseNote) From {
+            Note("0.62.0-beta", 2026, 12, 16, "El mapa, solo si lo quieres",
+                 "Al apuntar una sesión de surf eliges el spot en la lista. Si prefieres el mapa, pulsa el icono del mapa que hay a su derecha."),
             Note("0.61.0-beta", 2026, 12, 16, "Apuntar surf más rápido",
                  "Ya no hace falta elegir la intensidad al apuntar una sesión de surf."),
             Note("0.60.0-beta", 2026, 12, 16, "Cómo estaba el mar",

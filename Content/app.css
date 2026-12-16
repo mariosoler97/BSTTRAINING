@@ -8490,6 +8490,78 @@ body.view-mobile .surf-tile-icon {
 }
 
 /* ------------------------------------- Selector de spot con mapa (0.57.0) */
+.surf-spot-row {
+    display: flex;
+    gap: 8px;
+}
+
+.surf-spot-row .form-select {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.surf-map-btn {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 46px;
+    padding: 0;
+    color: var(--ocean);
+}
+
+/* Ventana del mapa (0.62.0). */
+.surf-map-dialog {
+    width: min(760px, calc(100vw - 24px));
+    max-height: calc(100vh - 32px);
+    overflow: auto;
+}
+
+body.view-mobile .surf-map-dialog {
+    width: 100vw;
+    max-width: 100vw;
+    height: 92vh;
+    max-height: 92vh;
+    margin: auto 0 0;
+    border-radius: var(--radius) var(--radius) 0 0;
+}
+
+.surf-map-inner {
+    display: flex;
+    flex-direction: column;
+    padding: 18px 20px 20px;
+}
+
+body.view-mobile .surf-map-inner {
+    height: 100%;
+    padding: 14px;
+    box-sizing: border-box;
+}
+
+.surf-map-dialog .surf-map {
+    height: min(60vh, 520px);
+}
+
+body.view-mobile .surf-map-dialog .surf-map {
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 260px;
+}
+
+.surf-map-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 12px;
+}
+
+.surf-map-selected {
+    margin: 0;
+    color: var(--text);
+    font-weight: 700;
+}
+
 .surf-map {
     height: 240px;
     margin-top: 10px;
@@ -8498,10 +8570,6 @@ body.view-mobile .surf-tile-icon {
     overflow: hidden;
     background: var(--surface-2);
     z-index: 0;
-}
-
-body.view-mobile .surf-map {
-    height: 210px;
 }
 
 .surf-map-hint {
