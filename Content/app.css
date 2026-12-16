@@ -7560,7 +7560,9 @@ html.is-projector .remote-login-card {
 /* Una mancuerna por entrenamiento en la casilla (0.64.0): el nombre va en el title. */
 .cal-events {
     display: flex;
+    flex-direction: row;
     flex-wrap: wrap;
+    align-items: center;
     gap: 3px;
     margin-top: 6px;
 }
@@ -7603,18 +7605,26 @@ html.is-projector .remote-login-card {
 }
 
 body.view-mobile .cal-events {
-    gap: 2px;
+    gap: 1px;
     margin-top: 4px;
 }
 
+/* En el móvil caben dos por fila; si hay más, pasan a la siguiente. */
 body.view-mobile .cal-event.cal-event-icon {
-    width: 20px;
-    height: 20px;
+    width: 12px;
+    height: 14px;
+    border: 0;
+    background: transparent;
+}
+
+body.view-mobile .cal-event.cal-event-icon.is-done {
+    border-radius: 4px;
+    background: var(--green);
 }
 
 body.view-mobile .cal-event.cal-event-icon svg {
-    width: 13px;
-    height: 13px;
+    width: 12px;
+    height: 12px;
 }
 
 .cal-move-btn[aria-pressed="true"] {
@@ -8086,6 +8096,7 @@ body.view-mobile .surf-add-dialog {
 /* Una gota por sesión en la casilla del día (0.63.0). */
 .surf-drops {
     display: flex;
+    flex-direction: row;
     flex-wrap: wrap;
     align-items: center;
     gap: 2px;
@@ -8121,10 +8132,10 @@ body.view-mobile .surf-add-dialog {
    (se añade desde la ventana del día). */
 body.view-mobile .surf-drops {
     position: absolute;
-    left: 3px;
-    right: 3px;
-    bottom: 4px;
-    gap: 0;
+    left: 2px;
+    right: 2px;
+    bottom: 3px;
+    gap: 1px;
     margin: 0;
 }
 
@@ -8133,8 +8144,8 @@ body.view-mobile .surf-grid .cal-cell.has-surf .cal-add {
 }
 
 body.view-mobile .surf-drop {
-    width: 16px;
-    height: 16px;
+    width: 14px;
+    height: 14px;
 }
 
 body.view-mobile .surf-drop svg {
