@@ -19,7 +19,28 @@ Public Class Surf
         End Property
     End Class
 
+    ''' <summary>Lista de spots en JSON para el mapa (surf-spots.js).</summary>
+    Protected ReadOnly Property SpotsJson As String
+        Get
+            Return SurfSpots.ToJson().Replace("</", "<\/")
+        End Get
+    End Property
+
+    ''' <summary>Punto marcado en el mapa para «Otro sitio» (se conserva si hay un error).</summary>
+    Protected ReadOnly Property PostedLat As String
+        Get
+            Return If(IsPostBack, ReadCoordinate("surfSpotLat", 90), Nothing)
+        End Get
+    End Property
+
+    Protected ReadOnly Property PostedLon As String
+        Get
+            Return If(IsPostBack, ReadCoordinate("surfSpotLon", 180), Nothing)
+        End Get
+    End Property
+
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As EventArgs) Handles Me.Load
+        BindSpotOptions()
         If Not IsPostBack Then
             txtDate.Text = Date.Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
             txtDate.Attributes("max") = txtDate.Text
@@ -40,7 +61,9 @@ Public Class Surf
         ElseIf Not Integer.TryParse(rblIntensity.SelectedValue, intensity) Then
             problem = "Elige la intensidad."
         Else
-            problem = SurfService.Add(CurrentUser.Id, parsedDate, minutes, intensity, txtSpot.Text, txtNotes.Text)
+            problem = SurfService.Add(CurrentUser.Id, parsedDate, minutes, intensity,
+                                      Request.Form("surfSpot"), txtSpot.Text,
+                                      ParseCoordinate(PostedLat), ParseCoordinate(PostedLon), txtNotes.Text)
         End If
 
         If problem.Length > 0 Then
@@ -111,6 +134,50 @@ Public Class Surf
                 "document.addEventListener('DOMContentLoaded',function(){if(window.forjaToast){window.forjaToast('Sesión de surf guardada.');}});", True)
         End If
     End Sub
+
+    ''' <summary>Opciones del selector de spots, agrupadas por país o región. Por defecto, Bakio.</summary>
+    Private Sub BindSpotOptions()
+        Dim selected = If(IsPostBack, Request.Form("surfSpot"), Nothing)
+        If String.IsNullOrWhiteSpace(selected) OrElse
+           (SurfSpots.Find(selected) Is Nothing AndAlso Not IsCustom(selected)) Then
+            selected = SurfSpots.DefaultKey
+        End If
+        Dim html As New System.Text.StringBuilder()
+        For Each grp In SurfSpots.All.GroupBy(Function(sp) sp.Group)
+            html.AppendFormat(CultureInfo.InvariantCulture, "<optgroup label=""{0}"">", HttpUtility.HtmlAttributeEncode(grp.Key))
+            For Each spot In grp
+                AppendOption(html, spot.Key, spot.Name, String.Equals(spot.Key, selected, StringComparison.OrdinalIgnoreCase))
+            Next
+            html.Append("</optgroup>")
+        Next
+        html.Append("<optgroup label=""Otro"">")
+        AppendOption(html, SurfSpots.CustomKey, "Otro sitio…", IsCustom(selected))
+        html.Append("</optgroup>")
+        litSpotOptions.Text = html.ToString()
+    End Sub
+
+    Private Shared Sub AppendOption(html As System.Text.StringBuilder, value As String, text As String, isSelected As Boolean)
+        html.AppendFormat(CultureInfo.InvariantCulture, "<option value=""{0}""{1}>{2}</option>",
+                          HttpUtility.HtmlAttributeEncode(value), If(isSelected, " selected", ""), HttpUtility.HtmlEncode(text))
+    End Sub
+
+    Private Shared Function IsCustom(value As String) As Boolean
+        Return String.Equals(value, SurfSpots.CustomKey, StringComparison.OrdinalIgnoreCase)
+    End Function
+
+    Private Function ReadCoordinate(field As String, limit As Double) As String
+        Dim value = ParseCoordinate(Request.Form(field))
+        If Not value.HasValue OrElse Math.Abs(value.Value) > limit Then Return Nothing
+        Return value.Value.ToString("0.#####", CultureInfo.InvariantCulture)
+    End Function
+
+    Private Shared Function ParseCoordinate(text As String) As Double?
+        Dim value As Double
+        If String.IsNullOrWhiteSpace(text) Then Return Nothing
+        If Not Double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, value) Then Return Nothing
+        If Double.IsNaN(value) OrElse Double.IsInfinity(value) Then Return Nothing
+        Return value
+    End Function
 
     Private Function ReadMonth() As Date
         Dim value = Request.QueryString("month")

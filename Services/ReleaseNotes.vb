@@ -70,6 +70,9 @@ Public NotInheritable Class ReleaseNotes
 
     Private Shared Function Build() As List(Of ReleaseNote)
         Return New List(Of ReleaseNote) From {
+            Note("0.57.0-beta", 2026, 12, 16, "Elige tu spot en el mapa",
+                 "Al apuntar una sesión de surf, elige el spot en la lista o tocando su punto en el mapa. Por defecto sale Bakio.",
+                 "Hay spots de todo el mundo, y si el tuyo no está puedes escribirlo y marcarlo en el mapa."),
             Note("0.56.0-beta", 2026, 12, 15, "Sesiones de hasta 75 minutos",
                  "Al crear la semana o añadir un entrenamiento puedes elegir de 20 a 75 minutos. Más minutos son más ejercicios, no ejercicios más largos.",
                  "Si quitas ejercicios de la lista, te decimos cuánto pueden durar como mucho las sesiones."),

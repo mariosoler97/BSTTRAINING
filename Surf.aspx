@@ -48,9 +48,21 @@
                 </asp:RadioButtonList>
             </div>
 
-            <div class="field">
-                <label for="<%= txtSpot.ClientID %>">Spot <span class="muted">(opcional)</span></label>
-                <asp:TextBox ID="txtSpot" runat="server" CssClass="form-control" MaxLength="80" placeholder="Bakio, Mundaka…" />
+            <div class="field surf-spot-field" data-surf-spot>
+                <label for="surfSpot">Spot</label>
+                <select id="surfSpot" name="surfSpot" class="form-select" data-surf-spot-select>
+                    <asp:Literal ID="litSpotOptions" runat="server" />
+                </select>
+                <div class="surf-map" id="surfMap" data-surf-map role="application" aria-label="Mapa de spots de surf: toca un punto para elegirlo"></div>
+                <p class="small muted surf-map-hint" data-surf-map-hint>Toca un punto del mapa para elegir el spot.</p>
+                <div class="surf-custom" data-surf-custom hidden>
+                    <label for="<%= txtSpot.ClientID %>">Nombre del sitio</label>
+                    <asp:TextBox ID="txtSpot" runat="server" CssClass="form-control" MaxLength="80" placeholder="Nombre de la playa o el pico" />
+                    <p class="small muted">Si no está en la lista, toca en el mapa dónde surfeaste (opcional).</p>
+                </div>
+                <input type="hidden" name="surfSpotLat" id="surfSpotLat" value="<%: PostedLat %>" data-surf-lat />
+                <input type="hidden" name="surfSpotLon" id="surfSpotLon" value="<%: PostedLon %>" data-surf-lon />
+                <script type="application/json" id="surfSpotsData"><%= SpotsJson %></script>
             </div>
 
             <div class="field">
@@ -120,5 +132,9 @@
             </asp:PlaceHolder>
         </section>
     </div>
+
+    <link rel="stylesheet" href="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/leaflet/leaflet.css") %>" />
+    <script src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/leaflet/leaflet.js") %>"></script>
+    <script src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/surf-spots.js") %>"></script>
 
 </asp:Content>

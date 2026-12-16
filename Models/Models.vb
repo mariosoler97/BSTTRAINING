@@ -744,6 +744,10 @@ Public Class SurfSession
     ''' <summary>1 suave, 2 normal, 3 intensa.</summary>
     Public Property Intensity As Integer = 2
     Public Property Spot As String
+    ''' <summary>Clave del spot en SurfSpots (Nothing = otro sitio o sesión antigua).</summary>
+    Public Property SpotKey As String
+    Public Property SpotLatitude As Double?
+    Public Property SpotLongitude As Double?
     Public Property Notes As String
     Public Property CreatedAt As DateTime
     Public Property Calories As Integer
