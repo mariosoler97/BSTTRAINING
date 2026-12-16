@@ -15,8 +15,8 @@ Public Class Surf
         Public Property LongDate As String
         ''' <summary>Se puede apuntar una sesión ese día (hoy o hasta un año atrás).</summary>
         Public Property CanAdd As Boolean
-        ''' <summary>HTML ya codificado con la ola máxima del día (o "").</summary>
-        Public Property WaveBadge As String
+        ''' <summary>HTML ya codificado: una gota por sesión.</summary>
+        Public Property DropsHtml As String
 
         Public ReadOnly Property MinutesText As String
             Get
@@ -127,7 +127,7 @@ Public Class Surf
                 .DateIso = dateValue.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
                 .LongDate = AppDates.FormatLongDate(dateValue),
                 .CanAdd = dateValue <= Date.Today AndAlso dateValue >= Date.Today.AddDays(-SurfService.MaxDaysBack),
-                .WaveBadge = WaveBadgeHtml(sameDay)
+                .DropsHtml = BuildDropsHtml(sameDay, dateValue.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), AppDates.FormatLongDate(dateValue))
             })
         Next
         rptCells.DataSource = cells
@@ -205,13 +205,23 @@ Public Class Surf
         Return String.Equals(value, SurfSpots.CustomKey, StringComparison.OrdinalIgnoreCase)
     End Function
 
-    ''' <summary>Altura de ola máxima del día en la casilla del calendario (si se tienen las condiciones).</summary>
-    Private Shared Function WaveBadgeHtml(sameDay As List(Of SurfSession)) As String
-        Dim waves = sameDay.Where(Function(s) s.HasConditions AndAlso s.Conditions.WaveHeight.HasValue).
-                            Select(Function(s) If(s.Conditions.WaveHeightMax, s.Conditions.WaveHeight).Value).ToList()
-        If waves.Count = 0 Then Return ""
-        Return "<span class=""surf-cell-wave"">" &
-               HttpUtility.HtmlEncode(waves.Max().ToString("0.0", CultureInfo.GetCultureInfo("es-ES")) & " m") & "</span>"
+    ''' <summary>Una gota por sesión del día (como mucho 4 y «+N»); cada gota abre el detalle del día.</summary>
+    Private Shared Function BuildDropsHtml(sameDay As List(Of SurfSession), iso As String, longDate As String) As String
+        If sameDay.Count = 0 Then Return ""
+        Const MaxDrops As Integer = 4
+        Dim html As New System.Text.StringBuilder()
+        For Each s In sameDay.Take(MaxDrops)
+            Dim label = s.Title & " (" & s.DurationText & ")"
+            html.Append("<button type=""button"" class=""surf-drop"" data-surf-day=""").Append(HttpUtility.HtmlAttributeEncode(iso)).Append("""")
+            html.Append(" title=""").Append(HttpUtility.HtmlAttributeEncode(label)).Append("""")
+            html.Append(" aria-label=""").Append(HttpUtility.HtmlAttributeEncode(label & ", " & longDate)).Append(""">")
+            html.Append("<svg viewBox=""0 0 24 24"" width=""14"" height=""14"" aria-hidden=""true""><path d=""M12 2.5c-.4 0-.7.2-.9.5C9.4 5.6 5.5 11 5.5 14.5a6.5 6.5 0 0 0 13 0C18.5 11 14.6 5.6 12.9 3c-.2-.3-.5-.5-.9-.5z"" fill=""currentColor""></path></svg>")
+            html.Append("</button>")
+        Next
+        If sameDay.Count > MaxDrops Then
+            html.Append("<span class=""surf-drops-more"">+").Append((sameDay.Count - MaxDrops).ToString(CultureInfo.InvariantCulture)).Append("</span>")
+        End If
+        Return html.ToString()
     End Function
 
     Private Function ReadCoordinate(field As String, limit As Double) As String

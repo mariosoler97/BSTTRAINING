@@ -44,11 +44,7 @@
                     <div class="<%#: Eval("CssClass") %>" data-surf-date="<%#: Eval("DateIso") %>">
                         <span class="cal-day"><%# Eval("DayNumber") %></span>
                         <asp:PlaceHolder runat="server" Visible='<%# CInt(Eval("Minutes")) > 0 %>'>
-                            <button type="button" class="surf-mark" data-surf-day="<%#: Eval("DateIso") %>" title="<%#: Eval("Tooltip") %>" aria-label="<%#: "Ver las sesiones del " & Eval("LongDate") %>">
-                                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 15c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2"></path><path d="M2 19c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2"></path><path d="M7 11c0-3.5 2.5-6 6-6 2 0 3.5 1 4 2.5-1.5-.5-4 0-4 3"></path></svg>
-                                <%#: Eval("MinutesText") %>
-                            </button>
-                            <%# Eval("WaveBadge") %>
+                            <span class="surf-drops"><%# Eval("DropsHtml") %></span>
                         </asp:PlaceHolder>
                         <asp:PlaceHolder runat="server" Visible='<%# CBool(Eval("CanAdd")) %>'>
                             <button type="button" class="cal-add" data-surf-add="<%#: Eval("DateIso") %>" aria-label="<%#: "Añadir sesión de surf el " & Eval("LongDate") %>" title="Añadir sesión">
