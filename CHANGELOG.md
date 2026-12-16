@@ -11,6 +11,14 @@ Mientras la aplicación esté en beta, las versiones son `0.MENOR.PARCHE-beta`:
 
 > Nota: las versiones 0.1.0 a 0.7.0 se numeraron después, al reconstruir el historial; las fechas salen de los archivos. Los commits `a302303` y `68d6af6` se registraron como "0.1.0-beta" y "0.2.0-beta" antes de renumerar: corresponden a **0.8.0-beta** y **0.9.0-beta**.
 
+## [0.74.0-beta] - 2026-12-16
+
+### Cambiado
+- **Temporizador**: se quitan **Ciclos**, **Entre ciclos** y **Enfriamiento**; quedan Preparación, Trabajo, Descanso y Rondas.
+- **Modo proyector**: el temporizador vuelve a las tarjetas con **«−» y «+»** (se manejan con el mando). Fuera del modo proyector sigue la lista con el selector de ruedas.
+- **Voz**: al empezar cada fase dice «Trabajo» o «Descanso» (y «Prepárate» al principio), y al acabar dice **«Tiempo finalizado»**.
+- Sin cambios en la base de datos.
+
 ## [0.73.0-beta] - 2026-12-16
 
 ### Cambiado
