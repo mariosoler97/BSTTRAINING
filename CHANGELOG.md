@@ -11,6 +11,12 @@ Mientras la aplicación esté en beta, las versiones son `0.MENOR.PARCHE-beta`:
 
 > Nota: las versiones 0.1.0 a 0.7.0 se numeraron después, al reconstruir el historial; las fechas salen de los archivos. Los commits `a302303` y `68d6af6` se registraron como "0.1.0-beta" y "0.2.0-beta" antes de renumerar: corresponden a **0.8.0-beta** y **0.9.0-beta**.
 
+## [0.70.0-beta] - 2026-12-16
+
+### Cambiado
+- **Iniciar sesión en el móvil**: arriba solo queda el logo; se quitan el título, la frase «Inicia sesión para…» y la lista de ventajas. El formulario sube y el botón «Entrar» se ve sin desplazar (también en pantallas pequeñas). «Recordarme» se queda sin su descripción en el móvil. En el ordenador y en «Crear cuenta» no cambia nada.
+- Sin cambios en la base de datos.
+
 ## [0.69.0-beta] - 2026-12-16
 
 ### Cambiado
