@@ -9440,3 +9440,14 @@ html.is-projector .wp-clock {
     white-space: nowrap;
     pointer-events: none;
 }
+
+/* Vídeo invisible que mantiene la pantalla encendida (bstKeepAwake en app.js, 0.76.0). */
+.keep-awake-video {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 1px;
+    height: 1px;
+    opacity: .01;
+    pointer-events: none;
+}

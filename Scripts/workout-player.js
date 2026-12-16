@@ -70,7 +70,6 @@
     // Modo invitado: el entrenamiento se hace igual, pero no se guarda nada.
     var isGuest = !!workout.guest;
     var audioContext = null;
-    var wakeLock = null;
 
     // Avisos por voz (Scripts/voice-coach.js); si no está cargado, no se habla.
     function speak(text) {
@@ -197,20 +196,14 @@
         }
     }
 
+    // Pantalla encendida durante la sesión; bstKeepAwake (app.js, 0.76.0) la vuelve a pedir al volver
+    // a la página. Antes se perdía para siempre al salir y volver.
     function requestWakeLock() {
-        if (!("wakeLock" in navigator) || wakeLock) { return; }
-        try {
-            navigator.wakeLock.request("screen").then(function (lock) {
-                wakeLock = lock;
-            }).catch(function () { });
-        } catch (ignore) { /* opcional */ }
+        if (window.bstKeepAwake) { window.bstKeepAwake.acquire("workout-player"); }
     }
 
     function releaseWakeLock() {
-        if (wakeLock) {
-            try { wakeLock.release(); } catch (ignore) { /* opcional */ }
-            wakeLock = null;
-        }
+        if (window.bstKeepAwake) { window.bstKeepAwake.release("workout-player"); }
     }
 
     // ---- Anillo de progreso (como el del temporizador) ----

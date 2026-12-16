@@ -340,7 +340,6 @@
     // ------------------------------------------------------------ Audio, vibración y pantalla
 
     var audioContext = null;
-    var wakeLock = null;
 
     function initAudio() {
         try {
@@ -375,21 +374,13 @@
         }
     }
 
+    // Pantalla encendida mientras el temporizador está abierto (app.js, bstKeepAwake; 0.76.0).
     function requestWakeLock() {
-        if (!("wakeLock" in navigator) || wakeLock) { return; }
-        try {
-            navigator.wakeLock.request("screen").then(function (lock) {
-                wakeLock = lock;
-                lock.addEventListener("release", function () { wakeLock = null; });
-            }).catch(function () { });
-        } catch (ignore) { /* opcional */ }
+        if (window.bstKeepAwake) { window.bstKeepAwake.acquire("interval-timer"); }
     }
 
     function releaseWakeLock() {
-        if (wakeLock) {
-            try { wakeLock.release(); } catch (ignore) { /* opcional */ }
-            wakeLock = null;
-        }
+        if (window.bstKeepAwake) { window.bstKeepAwake.release("interval-timer"); }
     }
 
     // ------------------------------------------------------------ Ejecución

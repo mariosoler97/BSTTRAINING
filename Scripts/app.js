@@ -92,6 +92,101 @@
     });
 })();
 
+// Pantalla siempre encendida (0.76.0): window.bstKeepAwake.acquire("nombre") / release("nombre").
+// Se usa en los dos temporizadores y en el mando del móvil. Pide la Wake Lock API y la vuelve a pedir
+// al volver a la página (el navegador la suelta al pasar a segundo plano). Si no existe o falla, y
+// siempre en iPhone/iPad (en la app instalada no funciona hasta iOS 18.4), reproduce en bucle un vídeo
+// diminuto, negro y mudo, que impide que el teléfono se bloquee.
+window.bstKeepAwake = (function () {
+    "use strict";
+    var VIDEO = "data:video/mp4;base64,AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDEAAAM0bW9vdgAAAGxtdmhkAAAAAAAAAAAAAAAAAAAD6AAAB9AAAQAAAQAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAl50cmFrAAAAXHRraGQAAAADAAAAAAAAAAAAAAABAAAAAAAAB9AAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAABAAAAAQAAAAAAAkZWR0cwAAABxlbHN0AAAAAAAAAAEAAAfQAAAAAAABAAAAAAHWbWRpYQAAACBtZGhkAAAAAAAAAAAAAAAAAABAAAAAgABVxAAAAAAALWhkbHIAAAAAAAAAAHZpZGUAAAAAAAAAAAAAAABWaWRlb0hhbmRsZXIAAAABgW1pbmYAAAAUdm1oZAAAAAEAAAAAAAAAAAAAACRkaW5mAAAAHGRyZWYAAAAAAAAAAQAAAAx1cmwgAAAAAQAAAUFzdGJsAAAAuXN0c2QAAAAAAAAAAQAAAKlhdmMxAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAABAAEABIAAAASAAAAAAAAAABFUxhdmM2My4yNC4xMDAgbGlieDI2NAAAAAAAAAAAAAAAGP//AAAAL2F2Y0MBQsAe/+EAFmdCwB7ZHsBEAAADAAQAAAMAEDxYuSABAAZoy4BlEyAAAAAQcGFzcAAAAAEAAAABAAAAFGJ0cnQAAAAAAAAKmAAAAAAAAAAYc3R0cwAAAAAAAAABAAAABAAAIAAAAAAUc3RzcwAAAAAAAAABAAAAAQAAABxzdHNjAAAAAAAAAAEAAAABAAAABAAAAAEAAAAkc3RzegAAAAAAAAAAAAAABAAAAoYAAAALAAAACwAAAAoAAAAUc3RjbwAAAAAAAAABAAADZAAAAGJ1ZHRhAAAAWm1ldGEAAAAAAAAAIWhkbHIAAAAAAAAAAG1kaXJhcHBsAAAAAAAAAAAAAAAALWlsc3QAAAAlqXRvbwAAAB1kYXRhAAAAAQAAAABMYXZmNjMuMTYuMTAwAAAACGZyZWUAAAKubWRhdAAAAnIGBf//btxF6b3m2Ui3lizYINkj7u94MjY0IC0gY29yZSAxNjUgcjMyMjMgMDQ4MGNiMCAtIEguMjY0L01QRUctNCBBVkMgY29kZWMgLSBDb3B5bGVmdCAyMDAzLTIwMjUgLSBodHRwOi8vd3d3LnZpZGVvbGFuLm9yZy94MjY0Lmh0bWwgLSBvcHRpb25zOiBjYWJhYz0wIHJlZj0zIGRlYmxvY2s9MTotMzotMyBhbmFseXNlPTB4MToweDExMSBtZT1oZXggc3VibWU9NyBwc3k9MSBwc3lfcmQ9Mi4wMDowLjcwIG1peGVkX3JlZj0xIG1lX3JhbmdlPTE2IGNocm9tYV9tZT0xIHRyZWxsaXM9MSA4eDhkY3Q9MCBjcW09MCBkZWFkem9uZT0yMSwxMSBmYXN0X3Bza2lwPTEgY2hyb21hX3FwX29mZnNldD0tNCB0aHJlYWRzPTEgbG9va2FoZWFkX3RocmVhZHM9MSBzbGljZWRfdGhyZWFkcz0wIG5yPTAgZGVjaW1hdGU9MSBpbnRlcmxhY2VkPTAgYmx1cmF5X2NvbXBhdD0wIGNvbnN0cmFpbmVkX2ludHJhPTAgYmZyYW1lcz0wIHdlaWdodHA9MCBrZXlpbnQ9MjUwIGtleWludF9taW49MiBzY2VuZWN1dD00MCBpbnRyYV9yZWZyZXNoPTAgcmNfbG9va2FoZWFkPTQwIHJjPWNyZiBtYnRyZWU9MSBjcmY9NTEuMCBxY29tcD0wLjYwIHFwbWluPTAgcXBtYXg9NjkgcXBzdGVwPTQgaXBfcmF0aW89MS40MCBhcT0xOjEuMjAAgAAAAAxliIQF85yYoAAhf4AAAAAHQZo4C+c6gAAAAAdBmlQC+c6gAAAABkGaYBXOdQ==";
+    var owners = {};
+    var lock = null;
+    var requesting = false;
+    var video = null;
+    var isIos = /iP(hone|ad|od)/.test(navigator.userAgent) ||
+        (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+    function needed() { return Object.keys(owners).length > 0; }
+    function visible() { return document.visibilityState === "visible"; }
+
+    function startVideo() {
+        if (!document.body) { return; }
+        if (!video) {
+            video = document.createElement("video");
+            video.setAttribute("playsinline", "");
+            video.setAttribute("muted", "");
+            video.setAttribute("loop", "");
+            video.setAttribute("aria-hidden", "true");
+            video.setAttribute("tabindex", "-1");
+            video.muted = true;
+            video.loop = true;
+            video.className = "keep-awake-video";
+            video.src = VIDEO;
+        }
+        if (!video.parentNode) { document.body.appendChild(video); }
+        try {
+            var playing = video.play();
+            if (playing && playing.catch) { playing.catch(function () { /* sin permiso: se reintenta al tocar */ }); }
+        } catch (ignore) { /* opcional */ }
+    }
+
+    function stopVideo() {
+        if (video) { try { video.pause(); } catch (ignore) { /* opcional */ } }
+    }
+
+    function request() {
+        if (!needed() || !visible()) { return; }
+        if (isIos || !("wakeLock" in navigator)) { startVideo(); }
+        if (!("wakeLock" in navigator) || lock || requesting) { return; }
+        requesting = true;
+        try {
+            navigator.wakeLock.request("screen").then(function (current) {
+                requesting = false;
+                if (!needed()) { current.release().catch(function () { }); return; }
+                lock = current;
+                if (!isIos) { stopVideo(); }
+                current.addEventListener("release", function () {
+                    if (lock === current) { lock = null; }
+                    if (needed() && visible()) { request(); }
+                });
+            }).catch(function () {
+                requesting = false;
+                startVideo();
+            });
+        } catch (ignore) {
+            requesting = false;
+            startVideo();
+        }
+    }
+
+    function acquire(owner) {
+        owners[owner || "default"] = true;
+        request();
+    }
+
+    function release(owner) {
+        delete owners[owner || "default"];
+        if (needed()) { return; }
+        if (lock) {
+            var current = lock;
+            lock = null;
+            try { current.release().catch(function () { }); } catch (ignore) { /* opcional */ }
+        }
+        stopVideo();
+    }
+
+    document.addEventListener("visibilitychange", function () {
+        if (visible() && needed()) { request(); }
+    });
+    // Si el vídeo no pudo arrancar sin un toque (algunos navegadores), se reintenta con el primero.
+    document.addEventListener("pointerdown", function () {
+        if (needed() && video && video.paused && (isIos || !lock)) { startVideo(); }
+    }, true);
+
+    return { acquire: acquire, release: release, isActive: needed };
+})();
+
 // Tarjetas que se pulsan enteras ([data-card-link], 0.69.0): llevan al enlace [data-card-link-target]
 // de dentro, salvo si se pulsa otro enlace o botón de la tarjeta.
 document.addEventListener("click", function (e) {
