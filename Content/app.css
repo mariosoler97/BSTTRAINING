@@ -8134,7 +8134,7 @@ body.view-mobile .surf-drops {
     position: absolute;
     left: 2px;
     right: 2px;
-    bottom: 3px;
+    bottom: 2px;
     gap: 1px;
     margin: 0;
 }
@@ -8143,9 +8143,15 @@ body.view-mobile .surf-grid .cal-cell.has-surf .cal-add {
     display: none;
 }
 
+/* Como mucho 4 gotas (2 filas de 2) para que no tapen el número del día; sin «+N». */
+body.view-mobile .surf-drop:nth-of-type(n+5),
+body.view-mobile .surf-drops-more {
+    display: none;
+}
+
 body.view-mobile .surf-drop {
     width: 14px;
-    height: 14px;
+    height: 12px;
 }
 
 body.view-mobile .surf-drop svg {
