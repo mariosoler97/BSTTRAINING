@@ -3729,14 +3729,32 @@ body.view-mobile .timer-setting {
     padding: 10px 10px 12px;
 }
 
+/* El número a todo lo ancho y «−» / «+» debajo, para que no lo tapen (0.72.1). */
 body.view-mobile .timer-stepper {
-    gap: 4px;
-    margin-top: 6px;
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas:
+        "value value"
+        "minus plus";
+    gap: 6px;
+    margin-top: 4px;
+}
+
+body.view-mobile .timer-stepper .timer-value {
+    grid-area: value;
+}
+
+body.view-mobile .timer-stepper [data-dir="-1"] {
+    grid-area: minus;
+}
+
+body.view-mobile .timer-stepper [data-dir="1"] {
+    grid-area: plus;
 }
 
 body.view-mobile .timer-step {
-    width: 40px;
-    height: 40px;
+    width: 100%;
+    height: 36px;
+    border-radius: 999px;
     font-size: 1.3rem;
 }
 
