@@ -3629,6 +3629,98 @@ body.view-mobile .app-shell {
     }
 }
 
+/* Temporizador en el móvil (0.71.0): sin título ni textos de ayuda, todo a la vista sin desplazar.
+   Configuraciones rápidas en una fila, ajustes en 2 × 2 y la duración total junto a «Empezar». */
+body.view-mobile .timer-page-head,
+body.view-mobile .timer-config > .panel-head,
+body.view-mobile .timer-setting-help,
+body.view-mobile .timer-summary > .eyebrow,
+body.view-mobile .timer-summary .summary-list,
+body.view-mobile .timer-summary .fine-print {
+    display: none;
+}
+
+body.view-mobile .timer-layout {
+    gap: 12px;
+}
+
+body.view-mobile .timer-config,
+body.view-mobile .timer-summary {
+    padding: 14px;
+}
+
+body.view-mobile .timer-presets {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+    margin-bottom: 12px;
+}
+
+body.view-mobile .timer-preset {
+    flex-direction: column;
+    align-items: center;
+    gap: 1px;
+    min-width: 0;
+    padding: 7px 4px;
+    border-radius: 14px;
+    font-size: .8rem;
+    line-height: 1.15;
+    text-align: center;
+}
+
+body.view-mobile .timer-preset span {
+    font-size: .66rem;
+    white-space: nowrap;
+}
+
+body.view-mobile .timer-settings {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+
+body.view-mobile .timer-setting {
+    padding: 10px 10px 12px;
+}
+
+body.view-mobile .timer-stepper {
+    gap: 4px;
+    margin-top: 6px;
+}
+
+body.view-mobile .timer-step {
+    width: 40px;
+    height: 40px;
+    font-size: 1.3rem;
+}
+
+body.view-mobile .timer-value {
+    font-size: clamp(1.3rem, 17cqi, 2rem);
+}
+
+body.view-mobile .timer-summary {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+body.view-mobile .timer-total-box {
+    flex: 0 0 auto;
+}
+
+body.view-mobile .timer-total {
+    margin: 0;
+    font-size: 2rem;
+}
+
+body.view-mobile .timer-total-label {
+    font-size: .64rem;
+}
+
+body.view-mobile .timer-summary #itStart {
+    flex: 1 1 auto;
+    width: auto;
+}
+
 /* ---------------------------------------------------------------- Marca BST en pantallas de acceso */
 
 .auth-logo {
