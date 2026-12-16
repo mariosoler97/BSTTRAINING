@@ -10,7 +10,7 @@
     </div>
     <% End If %>
 
-    <div class="page-head">
+    <div class="page-head timer-page-head">
         <div>
             <span class="eyebrow">Herramienta</span>
             <h1>Temporizador</h1>
@@ -19,7 +19,7 @@
     </div>
 
     <div class="timer-layout">
-        <section class="panel">
+        <section class="panel timer-config">
             <div class="panel-head">
                 <div>
                     <h2>Configuración</h2>
@@ -79,8 +79,10 @@
 
         <aside class="panel timer-summary">
             <span class="eyebrow">Resumen</span>
-            <div class="timer-total" id="itTotal">0:00</div>
-            <span class="timer-total-label">duración total</span>
+            <div class="timer-total-box">
+                <div class="timer-total" id="itTotal">0:00</div>
+                <span class="timer-total-label">duración total</span>
+            </div>
             <ul class="summary-list" id="itSummary"></ul>
             <button type="button" class="btn btn-accent btn-lg btn-block" id="itStart">Empezar</button>
             <p class="fine-print">Avisos sonoros en los 3 últimos segundos de cada fase. La pantalla se mantiene encendida mientras el temporizador está activo (si el navegador lo permite).</p>
