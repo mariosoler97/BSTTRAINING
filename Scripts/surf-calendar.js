@@ -1,0 +1,61 @@
+/* Calendario de surf (Surf.aspx, 0.59.0).
+   [data-surf-add="yyyy-MM-dd"] (el «+» de cada día y «Nueva sesión») abre la ventana [data-surf-add-dialog]
+   con esa fecha. El formulario es el de la página (Web Forms): «Guardar sesión» hace el postback normal.
+   Si el servidor devuelve un error, la ventana llega con data-open="1" y se abre sola. */
+(function () {
+    "use strict";
+
+    var months = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+    var weekdays = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
+
+    function longDate(iso) {
+        var p = (iso || "").split("-");
+        if (p.length !== 3) { return ""; }
+        var d = new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10));
+        return weekdays[d.getDay()] + ", " + d.getDate() + " de " + months[d.getMonth()];
+    }
+
+    function init() {
+        var dialog = document.querySelector("[data-surf-add-dialog]");
+        if (!dialog) { return; }
+        var title = dialog.querySelector("[data-surf-add-title]");
+        var dateInput = dialog.querySelector("[data-surf-date-input]");
+
+        function setTitle() {
+            var text = dateInput && dateInput.value ? longDate(dateInput.value) : "";
+            title.textContent = text ? text.charAt(0).toUpperCase() + text.slice(1) : "Nueva sesión";
+        }
+
+        function open(iso) {
+            if (iso && dateInput) { dateInput.value = iso; }
+            setTitle();
+            if (typeof dialog.showModal === "function") { if (!dialog.open) { dialog.showModal(); } }
+            else { dialog.setAttribute("open", ""); }
+            // El mapa se creó con la ventana cerrada: que recalcule su tamaño.
+            document.dispatchEvent(new CustomEvent("bst:surf-dialog-shown"));
+        }
+
+        function close() {
+            if (typeof dialog.close === "function") { dialog.close(); } else { dialog.removeAttribute("open"); }
+        }
+
+        Array.prototype.forEach.call(dialog.querySelectorAll("[data-surf-add-cancel]"), function (b) {
+            b.addEventListener("click", close);
+        });
+        dialog.addEventListener("click", function (e) { if (e.target === dialog) { close(); } });
+        if (dateInput) { dateInput.addEventListener("change", setTitle); }
+
+        document.addEventListener("click", function (e) {
+            var button = e.target.closest ? e.target.closest("[data-surf-add]") : null;
+            if (!button) { return; }
+            e.preventDefault();
+            e.stopPropagation();
+            open(button.getAttribute("data-surf-add"));
+        });
+
+        if (dialog.getAttribute("data-open") === "1") { open(null); }
+    }
+
+    if (document.readyState === "loading") { document.addEventListener("DOMContentLoaded", init); }
+    else { init(); }
+})();

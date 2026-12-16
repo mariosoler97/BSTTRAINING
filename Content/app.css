@@ -7990,6 +7990,48 @@ body.view-mobile .surf-mark {
     font-size: .64rem;
 }
 
+/* ------------------------------------- Calendario de surf primero (0.59.0) */
+.surf-add-main {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    align-self: flex-end;
+    white-space: nowrap;
+}
+
+.surf-grid .cal-cell {
+    position: relative;
+}
+
+.surf-add-dialog {
+    width: min(560px, calc(100vw - 24px));
+    max-height: calc(100vh - 32px);
+    overflow: auto;
+}
+
+body.view-mobile .surf-add-dialog {
+    width: 100vw;
+    max-width: 100vw;
+    max-height: 92vh;
+    margin: auto 0 0;
+    border-radius: var(--radius) var(--radius) 0 0;
+}
+
+.surf-add-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.surf-add-close {
+    flex: 0 0 auto;
+}
+
+.surf-add-dialog .alert {
+    margin-bottom: 14px;
+}
+
 /* ------------------------------------- Selector de spot con mapa (0.57.0) */
 .surf-map {
     height: 240px;

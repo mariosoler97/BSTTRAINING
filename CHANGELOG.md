@@ -11,6 +11,14 @@ Mientras la aplicación esté en beta, las versiones son `0.MENOR.PARCHE-beta`:
 
 > Nota: las versiones 0.1.0 a 0.7.0 se numeraron después, al reconstruir el historial; las fechas salen de los archivos. Los commits `a302303` y `68d6af6` se registraron como "0.1.0-beta" y "0.2.0-beta" antes de renumerar: corresponden a **0.8.0-beta** y **0.9.0-beta**.
 
+## [0.59.0-beta] - 2026-12-16
+
+### Cambiado
+- **Surf empieza por el calendario**: al entrar en el apartado de surf se ve directamente el calendario del mes con las sesiones, a todo lo ancho.
+- **«+» en cada día** (hoy y hasta un año atrás) para apuntar una sesión ese día, y un botón general **«+ Nueva sesión»** (para hoy) arriba.
+- El formulario (fecha, duración, intensidad, spot con mapa y nota) se abre en una ventana; en el móvil sale desde abajo. Si falta algún dato, la ventana vuelve a abrirse con el aviso.
+- Sin cambios en la base de datos.
+
 ## [0.58.0-beta] - 2026-12-16
 
 ### Añadido

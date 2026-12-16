@@ -11,6 +11,10 @@ Public Class Surf
         Public Property CssClass As String
         Public Property Minutes As Integer
         Public Property Tooltip As String
+        Public Property DateIso As String
+        Public Property LongDate As String
+        ''' <summary>Se puede apuntar una sesión ese día (hoy o hasta un año atrás).</summary>
+        Public Property CanAdd As Boolean
 
         Public ReadOnly Property MinutesText As String
             Get
@@ -18,6 +22,19 @@ Public Class Surf
             End Get
         End Property
     End Class
+
+    Protected ReadOnly Property TodayIso As String
+        Get
+            Return Date.Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
+        End Get
+    End Property
+
+    ''' <summary>Al volver con un error, la ventana de nueva sesión se abre sola.</summary>
+    Protected ReadOnly Property OpenAddDialog As Boolean
+        Get
+            Return pnlFormError.Visible
+        End Get
+    End Property
 
     ''' <summary>Lista de spots en JSON para el mapa (surf-spots.js).</summary>
     Protected ReadOnly Property SpotsJson As String
@@ -105,7 +122,10 @@ Public Class Surf
                 .DayNumber = dateValue.Day,
                 .CssClass = String.Join(" ", classes),
                 .Minutes = sameDay.Sum(Function(s) s.DurationMinutes),
-                .Tooltip = String.Join(" · ", sameDay.Select(Function(s) s.Title & " (" & s.DurationText & ")"))
+                .Tooltip = String.Join(" · ", sameDay.Select(Function(s) s.Title & " (" & s.DurationText & ")")),
+                .DateIso = dateValue.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+                .LongDate = AppDates.FormatLongDate(dateValue),
+                .CanAdd = dateValue <= Date.Today AndAlso dateValue >= Date.Today.AddDays(-SurfService.MaxDaysBack)
             })
         Next
         rptCells.DataSource = cells
