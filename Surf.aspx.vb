@@ -15,6 +15,8 @@ Public Class Surf
         Public Property LongDate As String
         ''' <summary>Se puede apuntar una sesión ese día (hoy o hasta un año atrás).</summary>
         Public Property CanAdd As Boolean
+        ''' <summary>HTML ya codificado con la ola máxima del día (o "").</summary>
+        Public Property WaveBadge As String
 
         Public ReadOnly Property MinutesText As String
             Get
@@ -94,10 +96,12 @@ Public Class Surf
         Context.ApplicationInstance.CompleteRequest()
     End Sub
 
-    Protected Sub rptSessions_ItemCommand(source As Object, e As RepeaterCommandEventArgs)
-        If e.CommandName <> "Delete" Then Return
+    ''' <summary>«Borrar sesión» del detalle del día (surf-calendar.js rellena surfDeleteId).</summary>
+    Protected Sub btnDelete_Click(sender As Object, e As EventArgs)
         Dim id As Integer
-        If Integer.TryParse(CStr(e.CommandArgument), id) Then SurfService.Delete(CurrentUser.Id, id)
+        If Integer.TryParse(Request.Form("surfDeleteId"), NumberStyles.Integer, CultureInfo.InvariantCulture, id) Then
+            SurfService.Delete(CurrentUser.Id, id)
+        End If
         Response.Redirect(Request.RawUrl.Replace("&saved=1", "").Replace("?saved=1", ""), False)
         Context.ApplicationInstance.CompleteRequest()
     End Sub
@@ -125,11 +129,27 @@ Public Class Surf
                 .Tooltip = String.Join(" · ", sameDay.Select(Function(s) s.Title & " (" & s.DurationText & ")")),
                 .DateIso = dateValue.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
                 .LongDate = AppDates.FormatLongDate(dateValue),
-                .CanAdd = dateValue <= Date.Today AndAlso dateValue >= Date.Today.AddDays(-SurfService.MaxDaysBack)
+                .CanAdd = dateValue <= Date.Today AndAlso dateValue >= Date.Today.AddDays(-SurfService.MaxDaysBack),
+                .WaveBadge = WaveBadgeHtml(sameDay)
             })
         Next
         rptCells.DataSource = cells
         rptCells.DataBind()
+
+        ' Detalle de cada día con sesiones (se muestra en la ventana del día).
+        Dim templates As New System.Text.StringBuilder()
+        For Each grp In sessions.GroupBy(Function(s) s.SessionDate.Date).OrderBy(Function(g) g.Key)
+            Dim title = AppDates.FormatLongDate(grp.Key)
+            templates.AppendFormat(CultureInfo.InvariantCulture, "<template data-surf-day-template=""{0}"" data-title=""{1}"" data-can-add=""{2}"">",
+                                   grp.Key.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+                                   HttpUtility.HtmlAttributeEncode(If(title.Length > 0, Char.ToUpper(title(0), CultureInfo.GetCultureInfo("es-ES")) & title.Substring(1), title)),
+                                   If(grp.Key <= Date.Today AndAlso grp.Key >= Date.Today.AddDays(-SurfService.MaxDaysBack), "1", "0"))
+            For Each surfSession In grp.OrderBy(Function(s) s.SurfSessionId)
+                templates.Append(SurfDayHtml.SessionCard(surfSession))
+            Next
+            templates.Append("</template>")
+        Next
+        litDayTemplates.Text = templates.ToString()
 
         Dim monthSessions = sessions.Where(Function(s) s.SessionDate >= monthStart AndAlso s.SessionDate < nextMonth).ToList()
         rptSessions.DataSource = monthSessions
@@ -186,6 +206,15 @@ Public Class Surf
 
     Private Shared Function IsCustom(value As String) As Boolean
         Return String.Equals(value, SurfSpots.CustomKey, StringComparison.OrdinalIgnoreCase)
+    End Function
+
+    ''' <summary>Altura de ola máxima del día en la casilla del calendario (si se tienen las condiciones).</summary>
+    Private Shared Function WaveBadgeHtml(sameDay As List(Of SurfSession)) As String
+        Dim waves = sameDay.Where(Function(s) s.HasConditions AndAlso s.Conditions.WaveHeight.HasValue).
+                            Select(Function(s) If(s.Conditions.WaveHeightMax, s.Conditions.WaveHeight).Value).ToList()
+        If waves.Count = 0 Then Return ""
+        Return "<span class=""surf-cell-wave"">" &
+               HttpUtility.HtmlEncode(waves.Max().ToString("0.0", CultureInfo.GetCultureInfo("es-ES")) & " m") & "</span>"
     End Function
 
     Private Function ReadCoordinate(field As String, limit As Double) As String

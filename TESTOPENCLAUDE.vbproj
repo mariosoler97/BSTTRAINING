@@ -312,6 +312,7 @@
     <Compile Include="Services\GuestWorkouts.vb" />
     <Compile Include="Services\SurfSpots.vb" />
     <Compile Include="Services\SurfConditionsService.vb" />
+    <Compile Include="Services\SurfDayHtml.vb" />
     <Compile Include="Services\RemoteControl.vb" />
     <Compile Include="Services\ReleaseNotes.vb" />
     <Compile Include="Services\WeekAdaptation.vb" />

@@ -54,6 +54,64 @@
         });
 
         if (dialog.getAttribute("data-open") === "1") { open(null); }
+
+        initDay(open);
+    }
+
+    /* Detalle del día (0.60.0): [data-surf-day="yyyy-MM-dd"] abre [data-surf-day-dialog] con el contenido de
+       <template data-surf-day-template> (tarjetas de SurfDayHtml). «Borrar sesión» rellena surfDeleteId y
+       pulsa el botón oculto del servidor. */
+    function initDay(openAdd) {
+        var dialog = document.querySelector("[data-surf-day-dialog]");
+        if (!dialog) { return; }
+        var title = dialog.querySelector("[data-surf-day-title]");
+        var body = dialog.querySelector("[data-surf-day-body]");
+        var addButton = dialog.querySelector("[data-surf-day-add]");
+        var deleteId = document.querySelector("[data-surf-delete-id]");
+        var deleteSubmit = document.querySelector("[data-surf-delete-submit]");
+        var currentIso = "";
+
+        function close() {
+            if (typeof dialog.close === "function") { dialog.close(); } else { dialog.removeAttribute("open"); }
+        }
+
+        function show(iso) {
+            var template = document.querySelector('template[data-surf-day-template="' + iso + '"]');
+            if (!template) { return false; }
+            currentIso = iso;
+            title.textContent = template.getAttribute("data-title") || iso;
+            addButton.hidden = template.getAttribute("data-can-add") !== "1";
+            body.innerHTML = "";
+            body.appendChild(document.importNode(template.content, true));
+            if (typeof dialog.showModal === "function") { if (!dialog.open) { dialog.showModal(); } }
+            else { dialog.setAttribute("open", ""); }
+            body.scrollTop = 0;
+            return true;
+        }
+
+        dialog.querySelector("[data-surf-day-close]").addEventListener("click", close);
+        dialog.addEventListener("click", function (e) { if (e.target === dialog) { close(); } });
+        addButton.addEventListener("click", function () { close(); openAdd(currentIso); });
+
+        body.addEventListener("click", function (e) {
+            var del = e.target.closest ? e.target.closest("[data-surf-delete]") : null;
+            if (!del || !deleteId || !deleteSubmit) { return; }
+            if (!window.confirm("¿Borrar esta sesión de surf?")) { return; }
+            deleteId.value = del.getAttribute("data-surf-delete");
+            deleteSubmit.click();
+        });
+
+        document.addEventListener("click", function (e) {
+            if (!e.target.closest || e.target.closest("[data-surf-add]") || e.target.closest("dialog")) { return; }
+            var trigger = e.target.closest("[data-surf-day]");
+            // En el calendario, toda la casilla de un día con sesiones abre su detalle.
+            if (!trigger) {
+                var cell = e.target.closest(".cal-cell.has-surf[data-surf-date]");
+                if (cell) { trigger = cell.querySelector("[data-surf-day]"); }
+            }
+            if (!trigger) { return; }
+            if (show(trigger.getAttribute("data-surf-day"))) { e.preventDefault(); }
+        });
     }
 
     if (document.readyState === "loading") { document.addEventListener("DOMContentLoaded", init); }

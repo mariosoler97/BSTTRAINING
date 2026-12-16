@@ -23,6 +23,10 @@ Partial Public Class Surf
 
     Protected WithEvents phConditionsCredit As Global.System.Web.UI.WebControls.PlaceHolder
 
+    Protected WithEvents litDayTemplates As Global.System.Web.UI.WebControls.Literal
+
+    Protected WithEvents btnDelete As Global.System.Web.UI.WebControls.Button
+
     Protected WithEvents txtSpot As Global.System.Web.UI.WebControls.TextBox
 
     Protected WithEvents txtNotes As Global.System.Web.UI.WebControls.TextBox

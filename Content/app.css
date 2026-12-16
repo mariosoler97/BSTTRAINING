@@ -8032,6 +8032,463 @@ body.view-mobile .surf-add-dialog {
     margin-bottom: 14px;
 }
 
+/* ------------------------------------- Detalle del día de surf con condiciones (0.60.0) */
+button.surf-mark {
+    padding: 2px 6px;
+    margin-left: -6px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    cursor: pointer;
+}
+
+button.surf-mark:hover,
+button.surf-mark:focus-visible {
+    background: rgba(var(--ink-rgb), .06);
+}
+
+.cal-cell.has-surf {
+    cursor: pointer;
+}
+
+.surf-cell-wave {
+    display: block;
+    margin-top: 3px;
+    color: var(--sand-ink);
+    font-size: .74rem;
+    font-weight: 800;
+}
+
+.surf-row {
+    cursor: pointer;
+}
+
+.surf-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+}
+
+.surf-chip {
+    padding: 2px 9px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    color: var(--muted);
+    background: var(--surface-2);
+    font-size: .74rem;
+    font-weight: 700;
+}
+
+.surf-chip.is-wave {
+    border-color: transparent;
+    color: var(--on-accent);
+    background: var(--ocean);
+}
+
+.surf-day-dialog {
+    width: min(780px, calc(100vw - 24px));
+    max-height: calc(100vh - 32px);
+    overflow: auto;
+    background: var(--surface-2);
+}
+
+body.view-mobile .surf-day-dialog {
+    width: 100vw;
+    max-width: 100vw;
+    max-height: 94vh;
+    margin: auto 0 0;
+    border-radius: var(--radius) var(--radius) 0 0;
+}
+
+.surf-day-inner {
+    padding: 20px 22px 24px;
+}
+
+body.view-mobile .surf-day-inner {
+    padding: 16px 14px 22px;
+}
+
+.surf-day-head {
+    position: sticky;
+    top: -20px;
+    z-index: 2;
+    margin: -20px -22px 14px;
+    padding: 18px 22px 12px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-2);
+}
+
+body.view-mobile .surf-day-head {
+    top: -16px;
+    margin: -16px -14px 12px;
+    padding: 14px 14px 10px;
+}
+
+.surf-day-actions {
+    display: flex;
+    flex: 0 0 auto;
+    gap: 6px;
+}
+
+.surf-day-actions .btn {
+    white-space: nowrap;
+}
+
+.surf-day-body {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.surf-card {
+    padding: 18px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: 0 6px 20px rgba(var(--shadow-rgb), .08);
+}
+
+body.view-mobile .surf-card {
+    padding: 14px;
+}
+
+.surf-card-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px 14px;
+    margin-bottom: 14px;
+}
+
+.surf-card-head h3 {
+    margin: 0;
+    font-size: 1.25rem;
+}
+
+.surf-card-place {
+    margin: 2px 0 0;
+    color: var(--muted);
+    font-size: .82rem;
+}
+
+.surf-card-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted);
+    font-size: .85rem;
+}
+
+.surf-card-empty {
+    margin: 0;
+    padding: 12px 14px;
+    border: 1px dashed var(--border-strong);
+    border-radius: 12px;
+    color: var(--muted);
+    font-size: .88rem;
+}
+
+.surf-card-note {
+    margin: 14px 0 0;
+}
+
+.surf-card-foot {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 12px;
+}
+
+.surf-card-source {
+    margin: 12px 0 0;
+    color: var(--muted-2);
+    font-size: .72rem;
+}
+
+/* Altura de ola: lo primero y en grande. */
+.surf-hero {
+    --wave-color: var(--ocean);
+    position: relative;
+    margin-bottom: 12px;
+    padding: 16px 18px 14px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, rgba(var(--ink-rgb), .02), rgba(var(--ink-rgb), .06));
+    border: 1px solid var(--border);
+}
+
+.surf-hero.is-level-0 { --wave-color: var(--muted); }
+.surf-hero.is-level-1 { --wave-color: var(--ocean); }
+.surf-hero.is-level-2 { --wave-color: var(--accent); }
+.surf-hero.is-level-3 { --wave-color: var(--sand-ink); }
+.surf-hero.is-level-4 { --wave-color: var(--orange); }
+
+.surf-hero-label,
+.surf-tile-label {
+    display: block;
+    color: var(--muted);
+    font-size: .7rem;
+    font-weight: 800;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+
+.surf-hero-value {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    margin: 2px 0 0;
+    color: var(--wave-color);
+    line-height: 1;
+}
+
+.surf-hero-value strong {
+    font-size: 3rem;
+    font-weight: 900;
+    letter-spacing: -.02em;
+}
+
+.surf-hero-value span {
+    font-size: 1.2rem;
+    font-weight: 800;
+}
+
+.surf-hero-body {
+    margin: 6px 0 10px;
+    color: var(--text);
+    font-weight: 700;
+}
+
+.surf-hero-body span {
+    color: var(--muted);
+    font-size: .8rem;
+    font-weight: 600;
+}
+
+.surf-hero-bar {
+    display: block;
+    height: 6px;
+    border-radius: 999px;
+    background: rgba(var(--ink-rgb), .08);
+    overflow: hidden;
+}
+
+.surf-hero-bar span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--wave-color);
+}
+
+/* Casillas: mar de fondo, dirección del mar, viento y agua. */
+.surf-tiles {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+}
+
+body.view-mobile .surf-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.surf-tile {
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface-2);
+}
+
+.surf-tile-main {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.surf-tile-value {
+    margin: 0;
+    color: var(--text);
+    font-size: 1.35rem;
+    font-weight: 900;
+    line-height: 1.1;
+}
+
+.surf-tile-value small {
+    margin-left: 2px;
+    color: var(--muted);
+    font-size: .72rem;
+    font-weight: 700;
+}
+
+body.view-mobile .surf-tile-value {
+    font-size: 1.1rem;
+    white-space: nowrap;
+}
+
+body.view-mobile .surf-tile-main {
+    gap: 6px;
+}
+
+body.view-mobile .surf-arrow,
+body.view-mobile .surf-tile-icon {
+    width: 32px;
+    height: 32px;
+}
+
+.surf-tile-sep {
+    color: var(--muted-2);
+    font-weight: 400;
+}
+
+.surf-tile-sub {
+    margin: 6px 0 0;
+    color: var(--muted);
+    font-size: .76rem;
+}
+
+.surf-arrow,
+.surf-tile-icon {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    color: var(--ocean);
+    background: var(--surface);
+    border: 1px solid var(--border);
+}
+
+/* Mareas: curva del día (horas de luz sombreadas) y lista de pleamares y bajamares. */
+.surf-tide {
+    margin-top: 12px;
+    padding: 12px 12px 10px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface-2);
+}
+
+.surf-tide-note {
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+.surf-tide-chart {
+    position: relative;
+    height: 120px;
+    margin-top: 22px;
+}
+
+.surf-tide-chart svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.surf-tide-day {
+    fill: rgba(var(--ink-rgb), .035);
+}
+
+.surf-tide-grid {
+    stroke: var(--border);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+}
+
+.surf-tide-area {
+    fill: var(--ocean);
+    opacity: .18;
+}
+
+.surf-tide-line {
+    fill: none;
+    stroke: var(--ocean);
+    stroke-width: 2.5;
+    vector-effect: non-scaling-stroke;
+}
+
+.surf-tide-point {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    margin: -5px 0 0 -5px;
+    border: 2px solid var(--surface);
+    border-radius: 50%;
+    background: var(--ocean);
+}
+
+.surf-tide-point.is-low {
+    background: var(--sand-ink);
+}
+
+.surf-tide-tag {
+    position: absolute;
+    left: 50%;
+    bottom: 12px;
+    transform: translateX(-50%);
+    padding: 1px 5px;
+    border-radius: 6px;
+    color: var(--text);
+    background: var(--surface);
+    font-size: .7rem;
+    font-weight: 800;
+    white-space: nowrap;
+    box-shadow: 0 1px 4px rgba(var(--shadow-rgb), .15);
+}
+
+.surf-tide-point.is-low .surf-tide-tag {
+    top: 12px;
+    bottom: auto;
+}
+
+.surf-tide-axis {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 26px;
+    color: var(--muted-2);
+    font-size: .68rem;
+}
+
+.surf-tide-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 10px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.surf-tide-list li {
+    display: flex;
+    flex: 1 1 120px;
+    flex-direction: column;
+    padding: 6px 10px;
+    border-left: 3px solid var(--ocean);
+    border-radius: 6px;
+    background: var(--surface);
+    font-size: .78rem;
+    color: var(--muted);
+}
+
+.surf-tide-list li.is-low {
+    border-left-color: var(--sand-ink);
+}
+
+.surf-tide-list strong {
+    color: var(--text);
+    font-size: 1rem;
+}
+
+.surf-tide-kind {
+    font-weight: 800;
+    font-size: .68rem;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+}
+
 /* ------------------------------------- Selector de spot con mapa (0.57.0) */
 .surf-map {
     height: 240px;
@@ -8061,13 +8518,6 @@ body.view-mobile .surf-map {
 
 .surf-map .leaflet-control-attribution {
     font-size: .62rem;
-}
-
-/* Condiciones del día de cada sesión (0.58.0, provisional). */
-.surf-row p.surf-cond {
-    margin-top: 4px;
-    color: var(--ocean);
-    font-size: .8rem;
 }
 
 /* Puntos de los spots (divIcon: sin imágenes de Leaflet). */
