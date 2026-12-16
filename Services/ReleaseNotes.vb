@@ -70,6 +70,8 @@ Public NotInheritable Class ReleaseNotes
 
     Private Shared Function Build() As List(Of ReleaseNote)
         Return New List(Of ReleaseNote) From {
+            Note("0.68.0-beta", 2026, 12, 16, "Calendario de surf más simple",
+                 "Debajo del mes de surf solo ves cuántas sesiones llevas."),
             Note("0.67.0-beta", 2026, 12, 16, "Inicio más limpio en el móvil",
                  "En el móvil, el inicio empieza con el logo de BST Training y vas directo a tus botones."),
             Note("0.66.0-beta", 2026, 12, 16, "El mes, de un vistazo",

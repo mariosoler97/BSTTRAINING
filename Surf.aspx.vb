@@ -156,12 +156,9 @@ Public Class Surf
         phConditionsCredit.Visible = monthSessions.Any(Function(s) s.HasConditions)
 
         litMonthTitle.Text = HttpUtility.HtmlEncode(AppDates.MonthName(monthStart.Month) & " " & monthStart.Year.ToString(CultureInfo.InvariantCulture))
-        Dim totalMinutes = monthSessions.Sum(Function(s) s.DurationMinutes)
-        Dim kcal = monthSessions.Sum(Function(s) s.Calories)
+        ' Resumen del mes: solo el número de sesiones (0.68.0, sin tiempo ni calorías).
         litMonthSummary.Text = HttpUtility.HtmlEncode(
-            If(monthSessions.Count = 1, "1 sesión", monthSessions.Count.ToString(CultureInfo.InvariantCulture) & " sesiones") &
-            If(totalMinutes > 0, " · " & AppDates.FormatDuration(totalMinutes * 60) & " en el agua", "") &
-            If(kcal > 0, " · " & CalorieEstimator.Text(kcal), ""))
+            If(monthSessions.Count = 1, "1 sesión", monthSessions.Count.ToString(CultureInfo.InvariantCulture) & " sesiones"))
 
         lnkPrevMonth.NavigateUrl = "~/Surf.aspx?month=" & monthStart.AddMonths(-1).ToString("yyyy-MM", CultureInfo.InvariantCulture)
         lnkNextMonth.NavigateUrl = "~/Surf.aspx?month=" & nextMonth.ToString("yyyy-MM", CultureInfo.InvariantCulture)
