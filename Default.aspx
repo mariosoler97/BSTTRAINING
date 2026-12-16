@@ -30,6 +30,10 @@
 
     <section class="hero">
         <div class="hero-copy">
+            <div class="hero-logo">
+                <img class="logo-on-light" src="<%: ResolveUrl("~/Content/Images/logo-bst-training-dark.png") %>" alt="BST Training · Bakio Surf Taldea" width="686" height="360" />
+                <img class="logo-on-dark" src="<%: ResolveUrl("~/Content/Images/logo-bst-training.png") %>" alt="BST Training · Bakio Surf Taldea" width="686" height="360" />
+            </div>
             <span class="eyebrow">Entrenamiento funcional</span>
             <h1>Tu fuerza se construye <span class="accent">una semana</span> a la vez.</h1>
             <p class="hero-lead">

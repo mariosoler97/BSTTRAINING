@@ -2025,6 +2025,28 @@ body.view-mobile .hero h1 {
     font-size: 2.5rem;
 }
 
+/* Inicio en el móvil (0.67.0): solo el logo de BST Training en lugar del título y el texto. */
+.hero-logo {
+    display: none;
+}
+
+body.view-mobile .hero-logo {
+    display: flex;
+    justify-content: center;
+    margin: 0 0 18px;
+}
+
+body.view-mobile .hero-logo img {
+    width: min(240px, 70%);
+    height: auto;
+}
+
+body.view-mobile .hero-copy > .eyebrow,
+body.view-mobile .hero-copy > h1,
+body.view-mobile .hero-copy > .hero-lead {
+    display: none;
+}
+
 body.view-mobile .hero-panel {
     min-height: 230px;
 }
