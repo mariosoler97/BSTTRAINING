@@ -55,11 +55,13 @@
                                 <span class="cal-club-event <%#: Eval("EventCss") %>" title="<%#: Eval("EventText") %>"><%#: Eval("EventText") %></span>
                             </asp:PlaceHolder>
                             <asp:PlaceHolder runat="server" Visible='<%# CBool(Eval("HasTraining")) %>'>
+                                <span class="cal-events">
                                 <asp:Repeater runat="server" DataSource='<%# Eval("Workouts") %>'>
                                     <ItemTemplate>
-                                        <a class="cal-event<%# If(CBool(Eval("IsSuspended")) AndAlso Not CBool(Eval("IsCompleted")), " is-suspended", "") %>" href="<%# Eval("DayUrl") %>" data-day-title="<%#: Eval("Title") %>" data-day-date="<%#: Eval("TrainingDateParam") %>"<%# If(CBool(Eval("CanReschedule")), " draggable=""true"" data-cal-day=""" & CStr(Eval("TrainingDayId")) & """", "") %>><%#: Eval("Title") %></a>
+                                        <a class="cal-event cal-event-icon<%# If(CBool(Eval("IsSuspended")) AndAlso Not CBool(Eval("IsCompleted")), " is-suspended", "") %><%# If(CBool(Eval("IsCompleted")), " is-done", "") %>" href="<%# Eval("DayUrl") %>" title="<%#: Eval("Title") & " · " & Eval("StatusLabel") %>" aria-label="<%#: Eval("Title") & " (" & Eval("StatusLabel") & ")" %>" data-day-title="<%#: Eval("Title") %>" data-day-date="<%#: Eval("TrainingDateParam") %>"<%# If(CBool(Eval("CanReschedule")), " draggable=""true"" data-cal-day=""" & CStr(Eval("TrainingDayId")) & """", "") %>><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"></path></svg></a>
                                     </ItemTemplate>
                                 </asp:Repeater>
+                                </span>
                                 <span class="cal-status"><%#: Eval("StatusText") %></span>
                             </asp:PlaceHolder>
                             <asp:PlaceHolder runat="server" Visible='<%# CBool(Eval("IsRestDay")) %>'>
