@@ -562,6 +562,21 @@ textarea {
     text-transform: uppercase;
 }
 
+/* La tarjeta de la semana se pulsa entera (0.69.0). */
+.hero-plan-card[data-card-link] {
+    cursor: pointer;
+}
+
+.hero-plan-link {
+    color: inherit;
+    text-decoration: none;
+}
+
+.hero-plan-card:hover .hero-plan-link,
+.hero-plan-link:focus-visible {
+    color: var(--accent);
+}
+
 .hero-plan-title {
     margin: 6px 0 2px;
     font-size: 1.5rem;
