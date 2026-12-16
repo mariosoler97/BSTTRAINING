@@ -70,6 +70,8 @@ Public NotInheritable Class ReleaseNotes
 
     Private Shared Function Build() As List(Of ReleaseNote)
         Return New List(Of ReleaseNote) From {
+            Note("0.76.0-beta", 2026, 12, 16, "La pantalla no se apaga",
+                 "Mientras usas el móvil como mando del proyector, el temporizador o un entrenamiento, la pantalla se queda encendida."),
             Note("0.75.0-beta", 2026, 12, 16, "La voz te dice cada ejercicio",
                  "Durante el entrenamiento, la voz dice el nombre de cada ejercicio al empezarlo y avisa de cada descanso. Ahora se oye siempre, también después de la cuenta atrás."),
             Note("0.74.0-beta", 2026, 12, 16, "Temporizador más sencillo y con voz",

@@ -100,6 +100,8 @@
             remember(code);
             connectPanel.hidden = true;
             controlPanel.hidden = false;
+            // Mientras el mando está conectado, el móvil no se bloquea (app.js, 0.76.0).
+            if (window.bstKeepAwake) { window.bstKeepAwake.acquire("remote"); }
             render(result);
             if (navigator.vibrate) { navigator.vibrate(30); }
             poll();
@@ -119,6 +121,7 @@
 
     function disconnect(message) {
         window.clearTimeout(pollId);
+        if (window.bstKeepAwake) { window.bstKeepAwake.release("remote"); }
         code = null;
         buttonsKey = "";
         remember(null);
