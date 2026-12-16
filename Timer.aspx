@@ -40,7 +40,7 @@
                     <span class="timer-setting-help">Cuenta atrás antes de empezar</span>
                     <div class="timer-stepper">
                         <button type="button" class="timer-step" data-dir="-1" aria-label="Menos tiempo de preparación">−</button>
-                        <output class="timer-value" aria-live="polite">0:10</output>
+                        <button type="button" class="timer-value" aria-live="polite" title="Pulsa para elegir el valor">0:10</button>
                         <button type="button" class="timer-step" data-dir="1" aria-label="Más tiempo de preparación">+</button>
                     </div>
                 </div>
@@ -50,7 +50,7 @@
                     <span class="timer-setting-help">Tiempo de ejercicio por ronda</span>
                     <div class="timer-stepper">
                         <button type="button" class="timer-step" data-dir="-1" aria-label="Menos tiempo de trabajo">−</button>
-                        <output class="timer-value" aria-live="polite">0:40</output>
+                        <button type="button" class="timer-value" aria-live="polite" title="Pulsa para elegir el valor">0:40</button>
                         <button type="button" class="timer-step" data-dir="1" aria-label="Más tiempo de trabajo">+</button>
                     </div>
                 </div>
@@ -60,7 +60,7 @@
                     <span class="timer-setting-help">Número de rondas de trabajo</span>
                     <div class="timer-stepper">
                         <button type="button" class="timer-step" data-dir="-1" aria-label="Menos rondas">−</button>
-                        <output class="timer-value" aria-live="polite">8</output>
+                        <button type="button" class="timer-value" aria-live="polite" title="Pulsa para elegir el valor">8</button>
                         <button type="button" class="timer-step" data-dir="1" aria-label="Más rondas">+</button>
                     </div>
                 </div>
@@ -70,7 +70,7 @@
                     <span class="timer-setting-help">Entre rondas (0 = sin descanso)</span>
                     <div class="timer-stepper">
                         <button type="button" class="timer-step" data-dir="-1" aria-label="Menos descanso">−</button>
-                        <output class="timer-value" aria-live="polite">0:20</output>
+                        <button type="button" class="timer-value" aria-live="polite" title="Pulsa para elegir el valor">0:20</button>
                         <button type="button" class="timer-step" data-dir="1" aria-label="Más descanso">+</button>
                     </div>
                 </div>
@@ -88,6 +88,40 @@
             <p class="fine-print">Avisos sonoros en los 3 últimos segundos de cada fase. La pantalla se mantiene encendida mientras el temporizador está activo (si el navegador lo permite).</p>
         </aside>
     </div>
+
+    <%-- Selector de valor (0.72.0): se abre al pulsar un número de la configuración (interval-timer.js). --%>
+    <dialog class="day-move-dialog timer-pick-dialog" data-timer-pick-dialog aria-labelledby="itPickTitle">
+        <div class="day-move-form">
+            <span class="eyebrow">Temporizador</span>
+            <h2 class="day-move-title" id="itPickTitle" data-timer-pick-title>Trabajo</h2>
+
+            <div class="timer-pick-fields" data-timer-pick-time>
+                <div class="timer-pick-field">
+                    <label class="day-move-label" for="itPickMin">Minutos</label>
+                    <select class="form-select" id="itPickMin" data-timer-pick-min></select>
+                </div>
+                <span class="timer-pick-sep" aria-hidden="true">:</span>
+                <div class="timer-pick-field">
+                    <label class="day-move-label" for="itPickSec">Segundos</label>
+                    <select class="form-select" id="itPickSec" data-timer-pick-sec></select>
+                </div>
+            </div>
+
+            <div class="timer-pick-fields" data-timer-pick-count hidden>
+                <div class="timer-pick-field">
+                    <label class="day-move-label" for="itPickCount">Rondas</label>
+                    <select class="form-select" id="itPickCount" data-timer-pick-rounds></select>
+                </div>
+            </div>
+
+            <p class="day-move-hint" data-timer-pick-hint></p>
+
+            <div class="day-move-actions">
+                <button type="button" class="btn btn-ghost" data-timer-pick-cancel>Cancelar</button>
+                <button type="button" class="btn btn-accent" data-timer-pick-ok>Aceptar</button>
+            </div>
+        </div>
+    </dialog>
 
     <div id="intervalPlayer" class="workout-player interval-player" hidden aria-hidden="true">
         <div class="wp-shell">

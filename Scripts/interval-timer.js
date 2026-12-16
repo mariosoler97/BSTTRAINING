@@ -170,6 +170,95 @@
         });
     });
 
+    // ------------------------------------------------------------ Selector de valor (0.72.0)
+    // Al pulsar un número se abre una ventana con desplegables de minutos y segundos (o de rondas).
+
+    var pickDialog = document.querySelector("[data-timer-pick-dialog]");
+    var pickKey = null;
+
+    function fillSelect(select, values, selected, label) {
+        select.innerHTML = "";
+        values.forEach(function (v) {
+            var option = document.createElement("option");
+            option.value = String(v);
+            option.textContent = label(v);
+            if (v === selected) { option.selected = true; }
+            select.appendChild(option);
+        });
+    }
+
+    function range(from, to, step) {
+        var list = [];
+        for (var v = from; v <= to; v += step) { list.push(v); }
+        return list;
+    }
+
+    function pickHint(key) {
+        var l = limits(key);
+        if (key === "rounds") { return "Entre " + l.min + " y " + l.max + " rondas."; }
+        var friendly = function (sec) {
+            if (sec >= 60 && sec % 60 === 0) { return (sec / 60) + " min"; }
+            return sec < 60 ? sec + " s" : formatClock(sec);
+        };
+        return "Entre " + friendly(l.min) + " y " + friendly(l.max) + ".";
+    }
+
+    function openPicker(key) {
+        if (!pickDialog || typeof pickDialog.showModal !== "function") { return; }
+        pickKey = key;
+        var el = settingEls[key];
+        var l = limits(key);
+        var value = config[key];
+        var isCount = el.getAttribute("data-format") === "count";
+        pickDialog.querySelector("[data-timer-pick-title]").textContent = el.querySelector(".timer-setting-label").textContent;
+        pickDialog.querySelector("[data-timer-pick-time]").hidden = isCount;
+        pickDialog.querySelector("[data-timer-pick-count]").hidden = !isCount;
+        pickDialog.querySelector("[data-timer-pick-hint]").textContent = pickHint(key);
+        if (isCount) {
+            fillSelect(pickDialog.querySelector("[data-timer-pick-rounds]"), range(l.min, l.max, 1), value, String);
+        } else {
+            var seconds = range(0, 55, 5);
+            if (seconds.indexOf(value % 60) < 0) { seconds.push(value % 60); seconds.sort(function (a, b) { return a - b; }); }
+            fillSelect(pickDialog.querySelector("[data-timer-pick-min]"), range(0, Math.floor(l.max / 60), 1), Math.floor(value / 60), function (m) { return m + " min"; });
+            fillSelect(pickDialog.querySelector("[data-timer-pick-sec]"), seconds, value % 60, function (s) { return (s < 10 ? "0" : "") + s + " s"; });
+        }
+        pickDialog.showModal();
+        var first = pickDialog.querySelector(isCount ? "[data-timer-pick-rounds]" : "[data-timer-pick-min]");
+        if (first) { first.focus(); }
+    }
+
+    function applyPicker() {
+        if (!pickKey) { return; }
+        var value;
+        if (settingEls[pickKey].getAttribute("data-format") === "count") {
+            value = parseInt(pickDialog.querySelector("[data-timer-pick-rounds]").value, 10);
+        } else {
+            value = parseInt(pickDialog.querySelector("[data-timer-pick-min]").value, 10) * 60 +
+                parseInt(pickDialog.querySelector("[data-timer-pick-sec]").value, 10);
+        }
+        if (isFinite(value)) {
+            config[pickKey] = clamp(pickKey, value);
+            renderConfig();
+            saveConfig();
+        }
+        pickDialog.close();
+    }
+
+    if (pickDialog) {
+        Array.prototype.forEach.call(document.querySelectorAll(".timer-setting .timer-value"), function (btn) {
+            btn.addEventListener("click", function () { openPicker(btn.closest(".timer-setting").getAttribute("data-setting")); });
+        });
+        pickDialog.querySelector("[data-timer-pick-ok]").addEventListener("click", applyPicker);
+        pickDialog.querySelector("[data-timer-pick-cancel]").addEventListener("click", function () { pickDialog.close(); });
+        pickDialog.addEventListener("click", function (e) { if (e.target === pickDialog) { pickDialog.close(); } });
+        pickDialog.addEventListener("close", function () {
+            var key = pickKey;
+            pickKey = null;
+            var btn = key && settingEls[key].querySelector(".timer-value");
+            if (btn) { btn.focus(); }
+        });
+    }
+
     // ------------------------------------------------------------ Audio, vibración y pantalla
 
     var audioContext = null;

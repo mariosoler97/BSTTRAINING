@@ -70,6 +70,8 @@ Public NotInheritable Class ReleaseNotes
 
     Private Shared Function Build() As List(Of ReleaseNote)
         Return New List(Of ReleaseNote) From {
+            Note("0.72.0-beta", 2026, 12, 16, "Elige el tiempo de un toque",
+                 "En el temporizador, pulsa un número y elige los minutos y segundos (o las rondas) en un desplegable. Los botones − y + siguen ahí."),
             Note("0.71.0-beta", 2026, 12, 16, "Temporizador a la vista en el móvil",
                  "En el móvil el temporizador cabe entero en la pantalla: elige, ajusta y pulsa «Empezar» sin desplazar."),
             Note("0.70.0-beta", 2026, 12, 16, "Entrar más rápido desde el móvil",
