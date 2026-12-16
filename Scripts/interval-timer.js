@@ -217,10 +217,9 @@
         if (isCount) {
             fillSelect(pickDialog.querySelector("[data-timer-pick-rounds]"), range(l.min, l.max, 1), value, String);
         } else {
-            var seconds = range(0, 55, 5);
-            if (seconds.indexOf(value % 60) < 0) { seconds.push(value % 60); seconds.sort(function (a, b) { return a - b; }); }
-            fillSelect(pickDialog.querySelector("[data-timer-pick-min]"), range(0, Math.floor(l.max / 60), 1), Math.floor(value / 60), function (m) { return m + " min"; });
-            fillSelect(pickDialog.querySelector("[data-timer-pick-sec]"), seconds, value % 60, function (s) { return (s < 10 ? "0" : "") + s + " s"; });
+            // Solo números (0.72.1): minutos 0…máx y segundos 00…59 de uno en uno.
+            fillSelect(pickDialog.querySelector("[data-timer-pick-min]"), range(0, Math.floor(l.max / 60), 1), Math.floor(value / 60), String);
+            fillSelect(pickDialog.querySelector("[data-timer-pick-sec]"), range(0, 59, 1), value % 60, function (s) { return (s < 10 ? "0" : "") + s; });
         }
         pickDialog.showModal();
         var first = pickDialog.querySelector(isCount ? "[data-timer-pick-rounds]" : "[data-timer-pick-min]");
