@@ -89,6 +89,8 @@ Public Class Surf
         Dim monthStart = ReadMonth()
         Dim gridStart = AppDates.GetMondayOfWeek(monthStart)
         Dim nextMonth = monthStart.AddMonths(1)
+        ' Sesiones que se quedaron sin condiciones (Open-Meteo no respondió): se completa una por visita.
+        If Not IsPostBack Then SurfConditionsService.FillMissing(CurrentUser.Id, gridStart, gridStart.AddDays(42), 1)
         Dim sessions = SurfService.GetBetween(CurrentUser.Id, gridStart, gridStart.AddDays(42))
 
         Dim cells As New List(Of SurfCell)
@@ -114,6 +116,7 @@ Public Class Surf
         rptSessions.DataBind()
         rptSessions.Visible = monthSessions.Count > 0
         phEmpty.Visible = monthSessions.Count = 0
+        phConditionsCredit.Visible = monthSessions.Any(Function(s) s.HasConditions)
 
         litMonthTitle.Text = HttpUtility.HtmlEncode(AppDates.MonthName(monthStart.Month) & " " & monthStart.Year.ToString(CultureInfo.InvariantCulture))
         Dim totalMinutes = monthSessions.Sum(Function(s) s.DurationMinutes)

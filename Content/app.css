@@ -8021,6 +8021,13 @@ body.view-mobile .surf-map {
     font-size: .62rem;
 }
 
+/* Condiciones del día de cada sesión (0.58.0, provisional). */
+.surf-row p.surf-cond {
+    margin-top: 4px;
+    color: var(--ocean);
+    font-size: .8rem;
+}
+
 /* Puntos de los spots (divIcon: sin imágenes de Leaflet). */
 .surf-pin {
     display: block;

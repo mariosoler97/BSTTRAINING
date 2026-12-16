@@ -53,6 +53,7 @@ sqlcmd -S SERVIDOR -d NOMBRE_BD -E -I -b -i "Database\FORJA_completo.sql"
 | 015 | `015_token_api.sql` | Columnas `Users.ApiTokenHash`, `ApiTokenCreatedAt` y `ApiTokenLastUsedAt` (token personal de la API; solo se guarda su hash). |
 | 016 | `016_descanso_entrenos_club.sql` | Columna `ClubWorkouts.RestSeconds` (descanso entre series de un entrenamiento del club; NULL = el del catálogo; `CK_ClubWorkouts_Rest`, 0-60 s). |
 | 017 | `017_spot_surf.sql` | Columnas `SurfSessions.SpotKey`, `SpotLatitude` y `SpotLongitude` (spot elegido en el mapa; `CK_SurfSessions_Coords`). |
+| 018 | `018_condiciones_surf.sql` | Tablas `SurfConditions` (olas, mar de fondo, viento y agua del día en el spot, Open-Meteo) y `SurfTides` (pleamares y bajamares), en cascada con `SurfSessions`. |
 
 ## Datos que no van en los scripts
 
