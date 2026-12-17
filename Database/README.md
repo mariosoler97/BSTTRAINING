@@ -54,6 +54,7 @@ sqlcmd -S SERVIDOR -d NOMBRE_BD -E -I -b -i "Database\FORJA_completo.sql"
 | 016 | `016_descanso_entrenos_club.sql` | Columna `ClubWorkouts.RestSeconds` (descanso entre series de un entrenamiento del club; NULL = el del catálogo; `CK_ClubWorkouts_Rest`, 0-60 s). |
 | 017 | `017_spot_surf.sql` | Columnas `SurfSessions.SpotKey`, `SpotLatitude` y `SpotLongitude` (spot elegido en el mapa; `CK_SurfSessions_Coords`). |
 | 018 | `018_condiciones_surf.sql` | Tablas `SurfConditions` (olas, mar de fondo, viento y agua del día en el spot, Open-Meteo) y `SurfTides` (pleamares y bajamares), en cascada con `SurfSessions`. |
+| 019 | `019_food_trucker.sql` | Tablas de MA'S FOOD TRUCKER: `FoodProducts` (productos por 100 g: copias de Open Food Facts y de la lista propia, y alimentos de cada usuario), `FoodEntries` (lo que apunta cada usuario en cada comida) y `FoodGoals` (objetivo diario y macros), en cascada con `Users`. Índices sin filtro. |
 
 ## Datos que no van en los scripts
 

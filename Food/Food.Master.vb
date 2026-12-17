@@ -1,0 +1,113 @@
+Imports System.Globalization
+
+''' <summary>
+''' Página maestra de MA'S FOOD TRUCKER (carpeta Food/): estética propia, instalable aparte (food.webmanifest)
+''' y con la misma cuenta que BST Training. Tiene su propio inicio de sesión (Food/Login.aspx), para que la app
+''' instalada en la pantalla de inicio no salga a la de BST Training. Comprueba la sesión y el acceso
+''' (FoodAccess) antes de cargar la página.
+''' </summary>
+Public Class FoodMaster
+    Inherits MasterPage
+
+    Private _user As AppUser
+
+    Public ReadOnly Property CurrentAppUser As AppUser
+        Get
+            Return _user
+        End Get
+    End Property
+
+    ''' <summary>True en Food/Login.aspx (pública): sin menús ni barra inferior.</summary>
+    Public ReadOnly Property IsLoginPage As Boolean
+        Get
+            Return String.Equals(PageKey, "Login", StringComparison.OrdinalIgnoreCase)
+        End Get
+    End Property
+
+    Public ReadOnly Property ShowAppChrome As Boolean
+        Get
+            Return Not IsLoginPage
+        End Get
+    End Property
+
+    ''' <summary>URL del inicio de sesión de la app que vuelve después a la página pedida.</summary>
+    Public Shared Function LoginUrl(returnUrl As String) As String
+        Dim url = "~/Food/Login.aspx"
+        If Not String.IsNullOrEmpty(returnUrl) Then url &= "?ReturnUrl=" & HttpUtility.UrlEncode(returnUrl)
+        Return url
+    End Function
+
+    Protected Sub Page_Init(ByVal sender As Object, ByVal e As EventArgs) Handles Me.Init
+        If Request.IsAuthenticated Then _user = UserService.GetById(CurrentUser.Id)
+
+        If IsLoginPage Then
+            ' Con sesión y acceso, el login no hace falta.
+            If FoodAccess.CanUse(_user) Then
+                Response.Redirect(FoodLoginPage.SafeReturnUrl(Request.QueryString("ReturnUrl")), True)
+            End If
+            Return
+        End If
+
+        If Not Request.IsAuthenticated Then
+            Response.Redirect(LoginUrl(Request.RawUrl), True)
+            Return
+        End If
+        If _user Is Nothing OrElse _user.IsDisabled Then
+            CurrentUser.SignOut()
+            Response.Redirect(LoginUrl(Nothing), True)
+            Return
+        End If
+        ' Mismas obligaciones que en BST Training: datos básicos y contraseña temporal.
+        If Not _user.ProfileCompleted Then
+            Response.Redirect("~/Profile.aspx?welcome=1", True)
+            Return
+        End If
+        If _user.MustChangePassword Then
+            Response.Redirect("~/Profile.aspx?changepw=1", True)
+            Return
+        End If
+        If Not FoodAccess.CanUse(_user) Then Throw New HttpException(404, "Página no encontrada.")
+    End Sub
+
+    Protected Sub Page_Load(ByVal sender As Object, ByVal e As EventArgs) Handles Me.Load
+        phAccount.Visible = ShowAppChrome AndAlso _user IsNot Nothing
+    End Sub
+
+    ''' <summary>Cierra la sesión y vuelve al inicio de sesión de la app (no al de BST Training).</summary>
+    Protected Sub btnLogout_Click(sender As Object, e As EventArgs)
+        CurrentUser.SignOut()
+        Response.Redirect("~/Food/Login.aspx?out=1", False)
+        Context.ApplicationInstance.CompleteRequest()
+    End Sub
+
+    Public ReadOnly Property UserName As String
+        Get
+            Return If(_user Is Nothing, "", _user.NameOrEmail)
+        End Get
+    End Property
+
+    Public ReadOnly Property PageKey As String
+        Get
+            Dim file = VirtualPathUtility.GetFileName(Request.AppRelativeCurrentExecutionFilePath)
+            Dim key = If(String.IsNullOrWhiteSpace(file), "", IO.Path.GetFileNameWithoutExtension(file))
+            Return If(String.IsNullOrWhiteSpace(key), "Default", key)
+        End Get
+    End Property
+
+    Public Function NavClass(key As String) As String
+        Return If(String.Equals(PageKey, key, StringComparison.OrdinalIgnoreCase), " is-active", "")
+    End Function
+
+    ''' <summary>
+    ''' data-sw: el mismo service worker que BST Training (nunca guarda estas páginas, tienen datos personales).
+    ''' data-login: adónde ir si la sesión caduca mientras se usa la app (food-app.js).
+    ''' </summary>
+    Public ReadOnly Property BodyAttributes As String
+        Get
+            Dim sw = ResolveUrl("~/sw.js") & "?v=" & HttpUtility.UrlEncode(AppVersion.Display)
+            Dim login = ResolveUrl("~/Food/Login.aspx")
+            Return " data-sw=""" & HttpUtility.HtmlAttributeEncode(sw) & """ data-login=""" & HttpUtility.HtmlAttributeEncode(login) & """"
+        End Get
+    End Property
+
+End Class

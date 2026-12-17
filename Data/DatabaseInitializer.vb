@@ -510,6 +510,89 @@ Public NotInheritable Class DatabaseInitializer
         ExecuteBatch(
             "IF COL_LENGTH(N'dbo.Exercises', N'UpdatedAt') IS NULL " &
             "  ALTER TABLE dbo.Exercises ADD UpdatedAt DATETIME2 NULL;")
+
+        CreateFoodSchema()
+    End Sub
+
+    ''' <summary>
+    ''' MA'S FOOD TRUCKER (script 019): productos guardados (copias de Open Food Facts y de la lista propia, y
+    ''' alimentos creados por cada usuario), comidas apuntadas y objetivo diario. FoodEntries.FoodProductId no
+    ''' tiene FK a propósito: cada comida guarda una copia de sus valores y así no hay dos rutas de borrado
+    ''' en cascada desde Users. Los índices no llevan filtro (WHERE) para que borrar un usuario no exija
+    ''' QUOTED_IDENTIFIER ON; por eso los alimentos propios llevan un SourceKey aleatorio.
+    ''' </summary>
+    Private Shared Sub CreateFoodSchema()
+        ExecuteBatch(
+            "IF OBJECT_ID(N'dbo.FoodProducts', N'U') IS NULL " &
+            "BEGIN " &
+            "  CREATE TABLE dbo.FoodProducts ( " &
+            "    FoodProductId INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_FoodProducts PRIMARY KEY, " &
+            "    Source NVARCHAR(10) NOT NULL CONSTRAINT CK_FoodProducts_Source CHECK (Source IN (N'off', N'generic', N'custom')), " &
+            "    SourceKey NVARCHAR(40) NOT NULL, " &
+            "    UserId INT NULL CONSTRAINT FK_FoodProducts_Users REFERENCES dbo.Users(UserId) ON DELETE CASCADE, " &
+            "    Barcode NVARCHAR(14) NULL, " &
+            "    Name NVARCHAR(150) NOT NULL, " &
+            "    Brand NVARCHAR(100) NULL, " &
+            "    Kcal DECIMAL(5,1) NOT NULL, " &
+            "    Protein DECIMAL(4,1) NOT NULL, " &
+            "    Carbs DECIMAL(4,1) NOT NULL, " &
+            "    Fat DECIMAL(4,1) NOT NULL, " &
+            "    Sugar DECIMAL(4,1) NULL, " &
+            "    Fiber DECIMAL(4,1) NULL, " &
+            "    Salt DECIMAL(5,2) NULL, " &
+            "    ServingGrams DECIMAL(5,1) NULL, " &
+            "    ServingText NVARCHAR(60) NULL, " &
+            "    CreatedAt DATETIME2 NOT NULL CONSTRAINT DF_FoodProducts_Created DEFAULT (SYSDATETIME()), " &
+            "    UpdatedAt DATETIME2 NOT NULL CONSTRAINT DF_FoodProducts_Updated DEFAULT (SYSDATETIME()), " &
+            "    CONSTRAINT CK_FoodProducts_Values CHECK (Kcal BETWEEN 0 AND 900 AND Protein BETWEEN 0 AND 100 AND Carbs BETWEEN 0 AND 100 " &
+            "      AND Fat BETWEEN 0 AND 100 AND (ServingGrams IS NULL OR ServingGrams > 0)), " &
+            "    CONSTRAINT CK_FoodProducts_Owner CHECK ((Source = N'custom' AND UserId IS NOT NULL) " &
+            "      OR (Source <> N'custom' AND UserId IS NULL)) " &
+            "  ); " &
+            "  CREATE UNIQUE INDEX UX_FoodProducts_Source ON dbo.FoodProducts(Source, SourceKey); " &
+            "  CREATE INDEX IX_FoodProducts_Barcode ON dbo.FoodProducts(Barcode); " &
+            "  CREATE INDEX IX_FoodProducts_User ON dbo.FoodProducts(UserId); " &
+            "END")
+
+        ExecuteBatch(
+            "IF OBJECT_ID(N'dbo.FoodEntries', N'U') IS NULL " &
+            "BEGIN " &
+            "  CREATE TABLE dbo.FoodEntries ( " &
+            "    FoodEntryId INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_FoodEntries PRIMARY KEY, " &
+            "    UserId INT NOT NULL CONSTRAINT FK_FoodEntries_Users REFERENCES dbo.Users(UserId) ON DELETE CASCADE, " &
+            "    EntryDate DATE NOT NULL, " &
+            "    Meal TINYINT NOT NULL CONSTRAINT CK_FoodEntries_Meal CHECK (Meal BETWEEN 1 AND 4), " &
+            "    FoodProductId INT NULL, " &
+            "    Name NVARCHAR(150) NOT NULL, " &
+            "    Brand NVARCHAR(100) NULL, " &
+            "    Grams DECIMAL(6,1) NOT NULL CONSTRAINT CK_FoodEntries_Grams CHECK (Grams > 0 AND Grams <= 5000), " &
+            "    Kcal DECIMAL(7,1) NOT NULL, " &
+            "    Protein DECIMAL(6,1) NOT NULL, " &
+            "    Carbs DECIMAL(6,1) NOT NULL, " &
+            "    Fat DECIMAL(6,1) NOT NULL, " &
+            "    CreatedAt DATETIME2 NOT NULL CONSTRAINT DF_FoodEntries_Created DEFAULT (SYSDATETIME()), " &
+            "    CONSTRAINT CK_FoodEntries_Values CHECK (Kcal >= 0 AND Protein >= 0 AND Carbs >= 0 AND Fat >= 0) " &
+            "  ); " &
+            "  CREATE INDEX IX_FoodEntries_User_Date ON dbo.FoodEntries(UserId, EntryDate); " &
+            "  CREATE INDEX IX_FoodEntries_User_Product ON dbo.FoodEntries(UserId, FoodProductId); " &
+            "END")
+
+        ExecuteBatch(
+            "IF OBJECT_ID(N'dbo.FoodGoals', N'U') IS NULL " &
+            "BEGIN " &
+            "  CREATE TABLE dbo.FoodGoals ( " &
+            "    UserId INT NOT NULL CONSTRAINT PK_FoodGoals PRIMARY KEY " &
+            "      CONSTRAINT FK_FoodGoals_Users REFERENCES dbo.Users(UserId) ON DELETE CASCADE, " &
+            "    DailyKcal INT NOT NULL CONSTRAINT CK_FoodGoals_Kcal CHECK (DailyKcal BETWEEN 1000 AND 6000), " &
+            "    ProteinPct TINYINT NOT NULL, " &
+            "    CarbsPct TINYINT NOT NULL, " &
+            "    FatPct TINYINT NOT NULL, " &
+            "    SubtractExercise BIT NOT NULL CONSTRAINT DF_FoodGoals_Subtract DEFAULT (1), " &
+            "    UpdatedAt DATETIME2 NOT NULL CONSTRAINT DF_FoodGoals_Updated DEFAULT (SYSDATETIME()), " &
+            "    CONSTRAINT CK_FoodGoals_Macros CHECK (ProteinPct BETWEEN 5 AND 70 AND CarbsPct BETWEEN 5 AND 80 " &
+            "      AND FatPct BETWEEN 5 AND 70 AND ProteinPct + CarbsPct + FatPct = 100) " &
+            "  ); " &
+            "END")
     End Sub
 
     Private Shared Sub SeedEquipment()

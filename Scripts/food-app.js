@@ -1,0 +1,141 @@
+/*
+ * MA'S FOOD TRUCKER · común a todas sus páginas (Food/Food.Master).
+ * - window.ftApp.call(endpoint, método, datos): llama a un PageMethod y devuelve su resultado (json.d).
+ * - window.ftApp.toast(texto) y ftApp.reloadWith(texto, url, ancla): aviso tras recargar la página.
+ * - Registra el mismo service worker que BST Training (no guarda páginas con datos personales).
+ * - Ayuda para instalarla: en iPhone, «Compartir → Añadir a pantalla de inicio»; en Android, el botón del navegador.
+ */
+(function () {
+    "use strict";
+
+    var FLASH_KEY = "ft_flash";
+    var toastTimer = null;
+
+    function toast(text) {
+        var box = document.getElementById("ftToast");
+        if (!box || !text) { return; }
+        box.textContent = text;
+        box.hidden = false;
+        box.classList.remove("is-visible");
+        void box.offsetWidth;
+        box.classList.add("is-visible");
+        window.clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(function () {
+            box.classList.remove("is-visible");
+            window.setTimeout(function () { box.hidden = true; }, 250);
+        }, 3200);
+    }
+
+    // Sesión caducada: al inicio de sesión de la propia app (no al de BST Training), volviendo luego aquí.
+    function goToLogin() {
+        var login = document.body ? document.body.getAttribute("data-login") : null;
+        if (!login) { return; }
+        var back = window.location.pathname + window.location.search;
+        window.setTimeout(function () {
+            window.location.href = login + "?ReturnUrl=" + encodeURIComponent(back);
+        }, 1200);
+    }
+
+    function call(endpoint, method, data) {
+        return fetch(endpoint + "/" + method, {
+            method: "POST",
+            headers: { "Content-Type": "application/json; charset=utf-8" },
+            body: JSON.stringify(data || {}),
+            credentials: "same-origin",
+            cache: "no-store"
+        }).then(function (response) {
+            // Sin sesión, Forms Authentication redirige al login (llega su HTML en lugar de JSON).
+            var type = response.headers.get("Content-Type") || "";
+            if (response.status === 401 || response.status === 403 || response.redirected || (response.ok && type.indexOf("json") < 0)) {
+                goToLogin();
+                throw new Error("Tu sesión ha caducado. Vuelve a entrar.");
+            }
+            if (!response.ok) { throw new Error("No se ha podido conectar. Inténtalo otra vez."); }
+            return response.json();
+        }).then(function (json) {
+            return json && json.d ? json.d : {};
+        }, function (error) {
+            if (error && error.message) { throw error; }
+            throw new Error("Sin conexión. Inténtalo otra vez.");
+        });
+    }
+
+    // Recarga la página y muestra el aviso al volver (y baja hasta el ancla, si la hay).
+    function reloadWith(text, url, anchor) {
+        try { window.sessionStorage.setItem(FLASH_KEY, JSON.stringify({ text: text || "", anchor: anchor || "" })); } catch (e) { /* sin almacenamiento */ }
+        if (url && url !== window.location.href) { window.location.href = url; } else { window.location.reload(); }
+    }
+
+    function showFlash() {
+        var raw = null;
+        try {
+            raw = window.sessionStorage.getItem(FLASH_KEY);
+            window.sessionStorage.removeItem(FLASH_KEY);
+        } catch (e) { /* sin almacenamiento */ }
+        if (!raw) { return; }
+        var flash;
+        try { flash = JSON.parse(raw); } catch (e) { return; }
+        if (flash.anchor) {
+            var target = document.getElementById(flash.anchor);
+            if (target) { target.scrollIntoView({ block: "center" }); target.classList.add("is-flash"); }
+        }
+        if (flash.text) { toast(flash.text); }
+    }
+
+    function number(value, decimals) {
+        var n = Number(value) || 0;
+        var factor = Math.pow(10, decimals || 0);
+        return (Math.round(n * factor) / factor).toLocaleString("es-ES", { maximumFractionDigits: decimals || 0 });
+    }
+
+    window.ftApp = { call: call, toast: toast, reloadWith: reloadWith, number: number };
+
+    // Intro en un campo de una ventana: nunca envía el formulario de Web Forms.
+    document.addEventListener("keydown", function (event) {
+        if (event.key !== "Enter") { return; }
+        var target = event.target;
+        if (!target || target.tagName !== "INPUT" || !target.closest("dialog")) { return; }
+        event.preventDefault();
+        target.dispatchEvent(new CustomEvent("ft-enter", { bubbles: true }));
+    });
+
+    // Service worker: el mismo de BST Training, con su versión en la URL.
+    var swUrl = document.body ? document.body.getAttribute("data-sw") : null;
+    var secure = window.isSecureContext || window.location.hostname === "localhost";
+    if (swUrl && secure && "serviceWorker" in navigator) {
+        window.addEventListener("load", function () {
+            navigator.serviceWorker.register(swUrl, { scope: "/" }).catch(function () { /* funciona igual sin él */ });
+        });
+    }
+
+    // Instalar: en iPhone no hay botón; se explica. En Android/Chrome se usa el aviso del navegador.
+    var install = document.querySelector("[data-ft-install]");
+    var standalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
+    if (install && !standalone) {
+        var ua = navigator.userAgent || "";
+        var isIos = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+        if (isIos) {
+            install.hidden = false;
+            install.querySelector("[data-ft-install-ios]").hidden = false;
+        }
+        var deferred = null;
+        var button = install.querySelector("[data-ft-install-button]");
+        window.addEventListener("beforeinstallprompt", function (event) {
+            event.preventDefault();
+            deferred = event;
+            install.hidden = false;
+            button.hidden = false;
+        });
+        button.addEventListener("click", function () {
+            if (!deferred) { return; }
+            deferred.prompt();
+            deferred.userChoice.then(function () { deferred = null; button.hidden = true; install.hidden = true; });
+        });
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", showFlash);
+    } else {
+        showFlash();
+    }
+})();

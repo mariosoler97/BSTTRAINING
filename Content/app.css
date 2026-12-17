@@ -4152,6 +4152,20 @@ body.view-mobile .auth-login .auth-remember .switch-copy > span {
     background: var(--accent);
 }
 
+/* Acceso a MA'S FOOD TRUCKER (Food/) desde la administración y la cabecera. */
+.admin-tab-food,
+.nav-food {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.admin-tab-food img,
+.nav-food img,
+.mobile-food-link img {
+    border-radius: 5px;
+}
+
 .admin-toolbar {
     display: flex;
     flex-wrap: wrap;
@@ -6613,6 +6627,16 @@ body.view-mobile .mobile-admin-link.is-active {
     border-color: var(--sand);
     color: var(--sand-ink);
     background: var(--surface-2);
+}
+
+/* Con el acceso a MA'S FOOD TRUCKER al lado, el hueco va detrás de él. */
+body.view-mobile .mobile-admin-link:has(+ .mobile-food-link) {
+    margin-right: 0;
+}
+
+body.view-mobile .mobile-food-link {
+    margin: 0 auto 0 6px;
+    padding: 4px;
 }
 
 

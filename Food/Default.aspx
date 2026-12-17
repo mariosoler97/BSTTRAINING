@@ -1,0 +1,229 @@
+<%@ Page Title="Diario" Language="VB" MasterPageFile="~/Food/Food.Master" AutoEventWireup="true" CodeBehind="Default.aspx.vb" Inherits="TESTOPENCLAUDE.FoodDiaryPage" %>
+
+<asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
+<div class="ft-diary" data-ft-diary data-day="<%: DayKey %>" data-default-meal="<%= DefaultMeal %>" data-open-add="<%= If(OpenAdd, "1", "0") %>">
+
+    <div class="ft-daybar">
+        <% If DayUrl(-1).Length > 0 Then %><a class="ft-round-btn" href="<%: DayUrl(-1) %>" aria-label="Día anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"></path></svg></a><% Else %><span class="ft-round-btn is-disabled"></span><% End If %>
+        <a class="ft-daybar-title" href="<%: CalendarUrl %>" title="Abrir el calendario">
+            <strong><%: DayTitle %></strong>
+            <span><%: DaySubtitle %></span>
+        </a>
+        <% If DayUrl(1).Length > 0 Then %><a class="ft-round-btn" href="<%: DayUrl(1) %>" aria-label="Día siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"></path></svg></a><% Else %><span class="ft-round-btn is-disabled"></span><% End If %>
+    </div>
+    <% If Not IsToday Then %><p class="ft-center"><a class="ft-chip" href="<%: ResolveUrl("~/Food/Default.aspx") %>">Volver a hoy</a></p><% End If %>
+
+    <section class="ft-card ft-summary<%= If(IsOver, " is-over", "") %>" aria-label="Resumen de calorías">
+        <div class="ft-ring" role="img" aria-label="<%: If(IsOver, "Te has pasado " & Kcal(-Remaining) & " kcal", "Te quedan " & Kcal(Remaining) & " kcal") %>">
+            <svg viewBox="0 0 120 120" aria-hidden="true">
+                <circle class="ft-ring-track" cx="60" cy="60" r="52"></circle>
+                <circle class="ft-ring-value" cx="60" cy="60" r="52" stroke-dasharray="<%= RingDash(52) %>"></circle>
+            </svg>
+            <div class="ft-ring-text">
+                <strong><%: Kcal(Math.Abs(Remaining)) %></strong>
+                <span><%: If(IsOver, "de más", "restantes") %></span>
+            </div>
+        </div>
+        <dl class="ft-equation">
+            <div><dt>Objetivo</dt><dd><%: Kcal(Goal.DailyKcal) %></dd></div>
+            <div class="is-minus"><dt>Comida</dt><dd><%: Kcal(Totals.Kcal) %></dd></div>
+            <div class="is-plus<%= If(Goal.SubtractExercise, "", " is-off") %>"><dt>Ejercicio</dt><dd><%: Kcal(ExerciseKcal) %></dd></div>
+        </dl>
+        <% If Goal.IsDefault Then %>
+        <p class="ft-hint">Objetivo calculado con tu perfil. <a href="<%: ResolveUrl("~/Food/Goals.aspx") %>">Ajústalo a tu medida</a>.</p>
+        <% ElseIf Not Goal.SubtractExercise AndAlso ExerciseKcal > 0 Then %>
+        <p class="ft-hint">El ejercicio no se suma a tu objetivo (lo puedes cambiar en <a href="<%: ResolveUrl("~/Food/Goals.aspx") %>">Objetivos</a>).</p>
+        <% End If %>
+    </section>
+
+    <section class="ft-card ft-macros" aria-label="Macros del día">
+        <div class="ft-macro ft-macro-protein">
+            <div class="ft-macro-head"><span>Proteínas</span><span><strong><%: Macro(Totals.Protein) %></strong> / <%: Goal.ProteinGrams %> g</span></div>
+            <div class="ft-bar"><span style="width:<%= Percent(Totals.Protein, Goal.ProteinGrams) %>%"></span></div>
+        </div>
+        <div class="ft-macro ft-macro-carbs">
+            <div class="ft-macro-head"><span>Hidratos</span><span><strong><%: Macro(Totals.Carbs) %></strong> / <%: Goal.CarbsGrams %> g</span></div>
+            <div class="ft-bar"><span style="width:<%= Percent(Totals.Carbs, Goal.CarbsGrams) %>%"></span></div>
+        </div>
+        <div class="ft-macro ft-macro-fat">
+            <div class="ft-macro-head"><span>Grasas</span><span><strong><%: Macro(Totals.Fat) %></strong> / <%: Goal.FatGrams %> g</span></div>
+            <div class="ft-bar"><span style="width:<%= Percent(Totals.Fat, Goal.FatGrams) %>%"></span></div>
+        </div>
+    </section>
+
+    <% For Each meal In TESTOPENCLAUDE.FoodMeals.All %>
+    <section class="ft-card ft-meal" id="meal-<%= meal %>">
+        <header class="ft-meal-head">
+            <span class="ft-meal-emoji" aria-hidden="true"><%: TESTOPENCLAUDE.FoodMeals.Emoji(meal) %></span>
+            <h2><%: TESTOPENCLAUDE.FoodMeals.Name(meal) %></h2>
+            <span class="ft-meal-kcal"><%: Kcal(MealKcal(meal)) %> <small>kcal</small></span>
+        </header>
+        <% Dim mealEntries = EntriesOf(meal) %>
+        <% If mealEntries.Count > 0 Then %>
+        <ul class="ft-entries">
+            <% For Each entry In mealEntries %>
+            <li>
+                <button type="button" class="ft-entry" data-ft-entry="<%= entry.FoodEntryId %>" data-name="<%: entry.Name %>"
+                        data-grams="<%= Inv(entry.Grams) %>" data-meal="<%= entry.Meal %>" data-kcal="<%= Inv(entry.Kcal) %>"
+                        data-protein="<%= Inv(entry.Protein) %>" data-carbs="<%= Inv(entry.Carbs) %>" data-fat="<%= Inv(entry.Fat) %>">
+                    <span class="ft-entry-main">
+                        <span class="ft-entry-name"><%: entry.Name %></span>
+                        <span class="ft-entry-sub"><%: EntryDetail(entry) %></span>
+                        <span class="ft-entry-macros"><i class="is-p">P <%: Macro(entry.Protein) %></i><i class="is-c">H <%: Macro(entry.Carbs) %></i><i class="is-f">G <%: Macro(entry.Fat) %></i></span>
+                    </span>
+                    <span class="ft-entry-kcal"><%: Kcal(entry.Kcal) %></span>
+                </button>
+            </li>
+            <% Next %>
+        </ul>
+        <% End If %>
+        <div class="ft-meal-actions">
+            <button type="button" class="ft-btn ft-btn-soft" data-ft-add="<%= meal %>"><span aria-hidden="true">+</span> Añadir alimento</button>
+            <% If CanCopyPrevious(meal) Then %>
+            <button type="button" class="ft-btn ft-btn-link" data-ft-copy="<%= meal %>" data-from="<%: PreviousDayKey %>">Repetir lo del día anterior</button>
+            <% End If %>
+        </div>
+    </section>
+    <% Next %>
+
+    <section class="ft-card ft-exercise" aria-label="Ejercicio">
+        <header class="ft-meal-head">
+            <span class="ft-meal-emoji" aria-hidden="true">🏄</span>
+            <h2>Ejercicio</h2>
+            <span class="ft-meal-kcal is-plus"><%: If(ExerciseKcal > 0, "+", "") %><%: Kcal(ExerciseKcal) %> <small>kcal</small></span>
+        </header>
+        <% If Exercise.Count = 0 Then %>
+        <p class="ft-empty">Sin ejercicio este día. Los entrenamientos y el surf que apuntes en BST Training se suman aquí solos.</p>
+        <% Else %>
+        <ul class="ft-entries">
+            <% For Each item In Exercise %>
+            <li class="ft-entry is-static">
+                <span class="ft-entry-main">
+                    <span class="ft-entry-name"><%: item.Title %></span>
+                    <span class="ft-entry-sub"><%: item.Minutes %> min · BST Training</span>
+                </span>
+                <span class="ft-entry-kcal is-plus"><%: Kcal(item.Calories) %></span>
+            </li>
+            <% Next %>
+        </ul>
+        <% End If %>
+    </section>
+</div>
+
+<%-- Añadir alimento: buscar, recientes, escanear el código de barras o crear uno propio; luego la cantidad. --%>
+<dialog class="ft-sheet ft-sheet-full" data-ft-add-dialog aria-labelledby="ftAddTitle">
+    <div class="ft-sheet-inner">
+        <div class="ft-sheet-head">
+            <button type="button" class="ft-round-btn ft-sheet-back" data-ft-back hidden aria-label="Volver"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"></path></svg></button>
+            <h2 id="ftAddTitle">Añadir a <span data-ft-meal-label>Desayuno</span></h2>
+            <button type="button" class="ft-round-btn" data-ft-close aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
+        </div>
+        <div class="ft-segment" role="group" aria-label="Comida">
+            <% For Each meal In TESTOPENCLAUDE.FoodMeals.All %>
+            <button type="button" class="ft-segment-btn" data-ft-meal-choice="<%= meal %>" aria-pressed="false"><%: TESTOPENCLAUDE.FoodMeals.Name(meal) %></button>
+            <% Next %>
+        </div>
+
+        <div class="ft-tabs" role="tablist" data-ft-tabs>
+            <button type="button" class="ft-tab-btn is-active" role="tab" aria-selected="true" data-ft-tab="search">Buscar</button>
+            <button type="button" class="ft-tab-btn" role="tab" aria-selected="false" data-ft-tab="recent">Recientes</button>
+            <button type="button" class="ft-tab-btn" role="tab" aria-selected="false" data-ft-tab="scan">Escanear</button>
+            <button type="button" class="ft-tab-btn" role="tab" aria-selected="false" data-ft-tab="create">Crear</button>
+        </div>
+
+        <div class="ft-panel" data-ft-panel="search" role="tabpanel">
+            <label class="ft-search">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4.5 4.5"></path></svg>
+                <input type="search" data-ft-search placeholder="Plátano, yogur griego, Cola Cao…" autocomplete="off" enterkeyhint="search" aria-label="Buscar alimento" maxlength="80" />
+            </label>
+            <p class="ft-status" data-ft-search-status>Escribe al menos 2 letras. Busca en alimentos básicos y en miles de productos del súper.</p>
+            <ul class="ft-results" data-ft-results></ul>
+        </div>
+
+        <div class="ft-panel" data-ft-panel="recent" role="tabpanel" hidden>
+            <p class="ft-status" data-ft-recent-status>Cargando…</p>
+            <ul class="ft-results" data-ft-recent></ul>
+        </div>
+
+        <div class="ft-panel" data-ft-panel="scan" role="tabpanel" hidden>
+            <div class="ft-scan" data-ft-scan-box>
+                <video data-ft-video playsinline muted></video>
+                <div class="ft-scan-frame" aria-hidden="true"><span></span></div>
+            </div>
+            <p class="ft-status" data-ft-scan-status>Apunta la cámara al código de barras del envase.</p>
+            <div class="ft-inline-form">
+                <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="14" data-ft-code placeholder="O escribe el código" aria-label="Código de barras" />
+                <button type="button" class="ft-btn ft-btn-primary" data-ft-code-go>Buscar</button>
+            </div>
+        </div>
+
+        <div class="ft-panel" data-ft-panel="create" role="tabpanel" hidden>
+            <p class="ft-status">Copia los datos <strong>por 100 g</strong> de la etiqueta. Solo lo verás tú.</p>
+            <div class="ft-form-grid">
+                <label class="ft-field ft-span-2"><span>Nombre</span><input type="text" data-ft-new="name" maxlength="150" /></label>
+                <label class="ft-field"><span>Marca <em>(opcional)</em></span><input type="text" data-ft-new="brand" maxlength="100" /></label>
+                <label class="ft-field"><span>Código de barras <em>(opcional)</em></span><input type="text" inputmode="numeric" data-ft-new="barcode" maxlength="14" /></label>
+                <label class="ft-field"><span>Calorías (kcal)</span><input type="number" inputmode="decimal" min="0" max="900" step="0.1" data-ft-new="kcal" /></label>
+                <label class="ft-field"><span>Proteínas (g)</span><input type="number" inputmode="decimal" min="0" max="100" step="0.1" data-ft-new="protein" /></label>
+                <label class="ft-field"><span>Hidratos (g)</span><input type="number" inputmode="decimal" min="0" max="100" step="0.1" data-ft-new="carbs" /></label>
+                <label class="ft-field"><span>Grasas (g)</span><input type="number" inputmode="decimal" min="0" max="100" step="0.1" data-ft-new="fat" /></label>
+                <label class="ft-field ft-span-2"><span>Gramos de una ración o unidad <em>(opcional)</em></span><input type="number" inputmode="decimal" min="1" max="2000" step="1" data-ft-new="serving" /></label>
+            </div>
+            <p class="ft-error" data-ft-create-error role="alert"></p>
+            <button type="button" class="ft-btn ft-btn-primary ft-btn-block" data-ft-create>Crear y elegir cantidad</button>
+        </div>
+
+        <div class="ft-panel ft-amount" data-ft-panel="amount" hidden>
+            <div class="ft-amount-head">
+                <span class="ft-avatar" data-ft-amount-avatar aria-hidden="true"></span>
+                <div>
+                    <h3 data-ft-amount-name></h3>
+                    <p data-ft-amount-brand></p>
+                </div>
+            </div>
+            <div class="ft-amount-kcal"><strong data-ft-amount-kcal>0</strong><span>kcal</span></div>
+            <div class="ft-amount-macros">
+                <div class="is-p"><strong data-ft-amount-protein>0</strong><span>Proteínas</span></div>
+                <div class="is-c"><strong data-ft-amount-carbs>0</strong><span>Hidratos</span></div>
+                <div class="is-f"><strong data-ft-amount-fat>0</strong><span>Grasas</span></div>
+            </div>
+            <div class="ft-amount-row">
+                <label class="ft-field"><span>Cantidad</span><input type="number" inputmode="decimal" min="0.1" step="any" data-ft-amount-qty /></label>
+                <label class="ft-field"><span>Unidad</span><select data-ft-amount-unit></select></label>
+            </div>
+            <div class="ft-quick" data-ft-quick></div>
+            <p class="ft-status" data-ft-amount-per100></p>
+            <p class="ft-error" data-ft-amount-error role="alert"></p>
+            <button type="button" class="ft-btn ft-btn-primary ft-btn-block" data-ft-amount-save>Añadir</button>
+        </div>
+    </div>
+</dialog>
+
+<%-- Editar lo apuntado: cantidad, comida o quitarlo. --%>
+<dialog class="ft-sheet ft-sheet-small" data-ft-edit-dialog aria-labelledby="ftEditTitle">
+    <div class="ft-sheet-inner">
+        <div class="ft-sheet-head">
+            <h2 id="ftEditTitle" data-ft-edit-name>Editar</h2>
+            <button type="button" class="ft-round-btn" data-ft-close aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
+        </div>
+        <div class="ft-amount-kcal"><strong data-ft-edit-kcal>0</strong><span>kcal</span></div>
+        <div class="ft-amount-row">
+            <label class="ft-field"><span>Gramos</span><input type="number" inputmode="decimal" min="1" max="5000" step="any" data-ft-edit-grams /></label>
+            <label class="ft-field"><span>Comida</span>
+                <select data-ft-edit-meal>
+                    <% For Each meal In TESTOPENCLAUDE.FoodMeals.All %><option value="<%= meal %>"><%: TESTOPENCLAUDE.FoodMeals.Name(meal) %></option><% Next %>
+                </select>
+            </label>
+        </div>
+        <p class="ft-error" data-ft-edit-error role="alert"></p>
+        <div class="ft-sheet-actions">
+            <button type="button" class="ft-btn ft-btn-danger" data-ft-edit-delete>Quitar</button>
+            <button type="button" class="ft-btn ft-btn-primary" data-ft-edit-save>Guardar</button>
+        </div>
+    </div>
+</dialog>
+</asp:Content>
+
+<asp:Content ID="ScriptsContent" ContentPlaceHolderID="PageScripts" runat="server">
+    <script src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/food-diary.js") %>" data-zxing="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/zxing/index.min.js") %>"></script>
+</asp:Content>
