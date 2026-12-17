@@ -1,5 +1,5 @@
 /*
- * MA'S FOOD TRUCKER: iconos minimalistas de alimentos (SVG de trazo, 24 × 24, color del texto).
+ * MA'S FOOD TRACKER: iconos minimalistas de alimentos (SVG de trazo, 24 × 24, color del texto).
  * Se usan en la lista de alimentos cuando el producto no tiene logotipo de supermercado o marca:
  * window.ftFoodIcon(nombre) devuelve el SVG del tipo de alimento que encaja con el nombre (o uno genérico).
  * Las reglas van en orden: las más concretas primero («chocolate con leche» antes que «leche»).

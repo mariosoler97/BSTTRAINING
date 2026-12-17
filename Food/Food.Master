@@ -8,24 +8,24 @@
     <meta name="theme-color" content="#fbf1df" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#1b1512" media="(prefers-color-scheme: dark)" />
     <meta name="color-scheme" content="light dark" />
-    <title><%: Page.Title %> · MA'S FOOD TRUCKER</title>
+    <title><%: Page.Title %> · MA'S FOOD TRACKER</title>
     <link href="<%: TESTOPENCLAUDE.AppAssets.Url("~/Content/food.css") %>" rel="stylesheet" />
     <link href="<%: TESTOPENCLAUDE.AppAssets.Url("~/Content/Images/icon-food-64.png") %>" rel="icon" type="image/png" />
     <link href="<%: TESTOPENCLAUDE.AppAssets.Url("~/Content/Images/icon-food-180.png") %>" rel="apple-touch-icon" sizes="180x180" />
-    <link href="<%: ResolveUrl("~/food.webmanifest") %>" rel="manifest" />
+    <link href="<%: ResolveUrl("~/food.webmanifest") %>?v=2" rel="manifest" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-title" content="Food Trucker" />
+    <meta name="apple-mobile-web-app-title" content="Food Tracker" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <meta name="application-name" content="Food Trucker" />
+    <meta name="application-name" content="Food Tracker" />
 </head>
 <body class="ft-body ft-page-<%: PageKey.ToLowerInvariant() %>"<%= BodyAttributes %>>
     <form runat="server" class="ft-form">
         <header class="ft-top">
             <div class="ft-top-inner">
-                <a class="ft-brand" href="<%: ResolveUrl("~/Food/Default.aspx") %>" aria-label="MA'S FOOD TRUCKER, diario de hoy">
+                <a class="ft-brand" href="<%: ResolveUrl("~/Food/Default.aspx") %>" aria-label="MA'S FOOD TRACKER, diario de hoy">
                     <img class="ft-brand-logo" src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Content/Images/logo-food-truck.png") %>" alt="" width="44" height="44" />
-                    <span class="ft-wordmark"><span>MA'S</span> FOOD TRUCKER</span>
+                    <span class="ft-wordmark"><span>MA'S</span> FOOD TRACKER</span>
                 </a>
                 <% If ShowAppChrome Then %>
                 <nav class="ft-nav" aria-label="Secciones">

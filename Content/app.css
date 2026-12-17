@@ -4152,7 +4152,7 @@ body.view-mobile .auth-login .auth-remember .switch-copy > span {
     background: var(--accent);
 }
 
-/* Acceso a MA'S FOOD TRUCKER (Food/) desde la administración y la cabecera. */
+/* Acceso a MA'S FOOD TRACKER (Food/) desde la administración y la cabecera. */
 .admin-tab-food,
 .nav-food {
     display: inline-flex;
@@ -6629,7 +6629,7 @@ body.view-mobile .mobile-admin-link.is-active {
     background: var(--surface-2);
 }
 
-/* Con el acceso a MA'S FOOD TRUCKER al lado, el hueco va detrás de él. */
+/* Con el acceso a MA'S FOOD TRACKER al lado, el hueco va detrás de él. */
 body.view-mobile .mobile-admin-link:has(+ .mobile-food-link) {
     margin-right: 0;
 }

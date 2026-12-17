@@ -312,7 +312,7 @@ Public NotInheritable Class OpenFoodFactsClient
             request.Timeout = TimeoutMs
             request.ReadWriteTimeout = TimeoutMs
             ' Open Food Facts pide identificar la aplicación; no se envía ningún dato del usuario.
-            request.UserAgent = "MasFoodTrucker/" & AppVersion.Display & " (BST Training)"
+            request.UserAgent = "MasFoodTracker/" & AppVersion.Display & " (BST Training)"
             request.Accept = "application/json"
             request.AutomaticDecompression = DecompressionMethods.GZip Or DecompressionMethods.Deflate
             Using response = CType(request.GetResponse(), HttpWebResponse)

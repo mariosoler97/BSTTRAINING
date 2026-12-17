@@ -3,7 +3,7 @@ Imports System.Web.Script.Services
 Imports System.Web.Services
 
 ''' <summary>
-''' Diario de MA'S FOOD TRUCKER (?d=yyyy-MM-dd): objetivo, comido, ejercicio de BST Training y restantes;
+''' Diario de MA'S FOOD TRACKER (?d=yyyy-MM-dd): objetivo, comido, ejercicio de BST Training y restantes;
 ''' macros del día y las cuatro comidas. Buscar, escanear, crear y apuntar alimentos va por PageMethods
 ''' (Scripts/food-diary.js), que devuelven { ok, message, ... } y filtran siempre por el usuario de la sesión.
 ''' </summary>

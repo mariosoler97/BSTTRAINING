@@ -7,7 +7,7 @@ Public Class Login
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As EventArgs) Handles Me.Load
         If IsPostBack Then Return
 
-        ' Forms Authentication manda aquí también las páginas de MA'S FOOD TRUCKER sin sesión:
+        ' Forms Authentication manda aquí también las páginas de MA'S FOOD TRACKER sin sesión:
         ' esas tienen su propio inicio de sesión (para no salir de la app instalada en el móvil).
         Dim returnUrl = Request.QueryString("ReturnUrl")
         If Not String.IsNullOrEmpty(returnUrl) AndAlso returnUrl.StartsWith("/Food/", StringComparison.OrdinalIgnoreCase) Then

@@ -1,5 +1,5 @@
 ''' <summary>
-''' Quién puede usar MA'S FOOD TRUCKER (carpeta Food/). Mientras está en pruebas, solo los administradores;
+''' Quién puede usar MA'S FOOD TRACKER (carpeta Food/). Mientras está en pruebas, solo los administradores;
 ''' para abrirlo a todos basta con poner AdminOnly = False. La cuenta (registro, login, perfil) es la de BST Training.
 ''' </summary>
 Public NotInheritable Class FoodAccess
@@ -7,7 +7,7 @@ Public NotInheritable Class FoodAccess
     Private Sub New()
     End Sub
 
-    Public Const AppName As String = "MA'S FOOD TRUCKER"
+    Public Const AppName As String = "MA'S FOOD TRACKER"
 
     ''' <summary>True: solo administradores (Users.IsAdmin = 1).</summary>
     Public Shared ReadOnly AdminOnly As Boolean = True

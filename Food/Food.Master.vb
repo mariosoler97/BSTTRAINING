@@ -1,7 +1,7 @@
 Imports System.Globalization
 
 ''' <summary>
-''' Página maestra de MA'S FOOD TRUCKER (carpeta Food/): estética propia, instalable aparte (food.webmanifest)
+''' Página maestra de MA'S FOOD TRACKER (carpeta Food/): estética propia, instalable aparte (food.webmanifest)
 ''' y con la misma cuenta que BST Training. Tiene su propio inicio de sesión (Food/Login.aspx), para que la app
 ''' instalada en la pantalla de inicio no salga a la de BST Training. Comprueba la sesión y el acceso
 ''' (FoodAccess) antes de cargar la página.

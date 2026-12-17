@@ -3,7 +3,7 @@ Imports System.Data.SqlClient
 Imports System.Globalization
 
 ''' <summary>
-''' Datos de MA'S FOOD TRUCKER: comidas apuntadas (FoodEntries), objetivo diario (FoodGoals) y productos
+''' Datos de MA'S FOOD TRACKER: comidas apuntadas (FoodEntries), objetivo diario (FoodGoals) y productos
 ''' guardados (FoodProducts: copias de Open Food Facts y de la lista propia, y alimentos creados por cada usuario).
 ''' Todas las consultas de comidas y objetivos filtran por UserId; los alimentos propios (Source = custom)
 ''' solo los ve quien los creó.

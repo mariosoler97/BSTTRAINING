@@ -1,7 +1,7 @@
 Imports System.Globalization
 
 ''' <summary>
-''' Objetivos de MA'S FOOD TRUCKER: calorías diarias, reparto de macros y si se suma el ejercicio de BST Training.
+''' Objetivos de MA'S FOOD TRACKER: calorías diarias, reparto de macros y si se suma el ejercicio de BST Training.
 ''' La calculadora (Mifflin-St Jeor × actividad ± objetivo) usa el peso, la altura, la edad y el sexo del perfil
 ''' del propio usuario; el cálculo en vivo lo hace Scripts/food-goals.js.
 ''' </summary>

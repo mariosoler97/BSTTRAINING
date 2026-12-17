@@ -1,7 +1,7 @@
 Imports System.Globalization
 
 ''' <summary>
-''' Inicio de sesión propio de MA'S FOOD TRUCKER (pública). Usa la misma cuenta que BST Training
+''' Inicio de sesión propio de MA'S FOOD TRACKER (pública). Usa la misma cuenta que BST Training
 ''' (UserService.Authenticate: mismas contraseñas, bloqueo tras 5 intentos y cuentas desactivadas),
 ''' pero no sale de la app: así se puede instalar en la pantalla de inicio del móvil y entrar desde ella.
 ''' «Recordarme» viene marcado: en el iPhone la app instalada guarda su propia sesión.
