@@ -11,6 +11,13 @@ Mientras la aplicación esté en beta, las versiones son `0.MENOR.PARCHE-beta`:
 
 > Nota: las versiones 0.1.0 a 0.7.0 se numeraron después, al reconstruir el historial; las fechas salen de los archivos. Los commits `a302303` y `68d6af6` se registraron como "0.1.0-beta" y "0.2.0-beta" antes de renumerar: corresponden a **0.8.0-beta** y **0.9.0-beta**.
 
+## [0.77.0-beta] - 2026-12-17
+
+### Cambiado
+- **Surf**: las sesiones **ya no guardan las mareas** (no se piden a Open-Meteo) y la ventana del día ya no muestra la curva de mareas.
+- Se quitan las descripciones interpretadas: el tamaño de la ola respecto al cuerpo («Por la cabeza», «Doble de la cabeza»… «(aprox.)»), el traje recomendado según el agua y la palabra del viento («Calma», «Flojo»…). Quedan solo los datos.
+- Base de datos: sin cambios de esquema. La tabla `SurfTides` se queda sin uso (las mareas ya guardadas no se borran, solo dejan de mostrarse).
+
 ## [0.76.0-beta] - 2026-12-16
 
 ### Cambiado

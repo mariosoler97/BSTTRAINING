@@ -69,7 +69,7 @@
             <p class="muted surf-empty">Este mes todavía no has apuntado ninguna sesión de surf. Pulsa <strong>+</strong> en un día para añadirla.</p>
         </asp:PlaceHolder>
         <asp:PlaceHolder ID="phConditionsCredit" runat="server" Visible="false">
-            <p class="kcal-hint">Pulsa un día o «Ver» para ver las condiciones. Datos del mar y del viento: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0); mareas aproximadas.</p>
+            <p class="kcal-hint">Pulsa un día o «Ver» para ver las condiciones. Datos del mar y del viento: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0).</p>
         </asp:PlaceHolder>
         <asp:PlaceHolder ID="phWeightHint" runat="server" Visible="false">
             <p class="kcal-hint">Sin peso en tu perfil, las calorías se calculan con 70 kg. <a href="<%: ResolveUrl("~/Profile.aspx") %>">Añadir mi peso</a></p>
