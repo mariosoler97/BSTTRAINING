@@ -46,6 +46,13 @@ Public Class SiteMaster
         End Get
     End Property
 
+    ''' <summary>True si el usuario puede entrar en MA'S FOOD TRUCKER (de momento, solo administradores).</summary>
+    Public ReadOnly Property CanUseFood As Boolean
+        Get
+            Return FoodAccess.CanUse(_user)
+        End Get
+    End Property
+
     Public ReadOnly Property UserInitials As String
         Get
             Return If(_user Is Nothing, "", _user.Initials)

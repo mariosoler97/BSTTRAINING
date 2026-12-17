@@ -1,0 +1,92 @@
+<%@ Master Language="VB" AutoEventWireup="true" CodeBehind="Food.Master.vb" Inherits="TESTOPENCLAUDE.FoodMaster" %>
+
+<!DOCTYPE html>
+<html lang="es">
+<head runat="server">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#fbf1df" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1b1512" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <title><%: Page.Title %> · MA'S FOOD TRUCKER</title>
+    <link href="<%: TESTOPENCLAUDE.AppAssets.Url("~/Content/food.css") %>" rel="stylesheet" />
+    <link href="<%: TESTOPENCLAUDE.AppAssets.Url("~/Content/Images/icon-food-64.png") %>" rel="icon" type="image/png" />
+    <link href="<%: TESTOPENCLAUDE.AppAssets.Url("~/Content/Images/icon-food-180.png") %>" rel="apple-touch-icon" sizes="180x180" />
+    <link href="<%: ResolveUrl("~/food.webmanifest") %>" rel="manifest" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Food Trucker" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="application-name" content="Food Trucker" />
+</head>
+<body class="ft-body ft-page-<%: PageKey.ToLowerInvariant() %>"<%= BodyAttributes %>>
+    <form runat="server" class="ft-form">
+        <header class="ft-top">
+            <div class="ft-top-inner">
+                <a class="ft-brand" href="<%: ResolveUrl("~/Food/Default.aspx") %>" aria-label="MA'S FOOD TRUCKER, diario de hoy">
+                    <img class="ft-brand-logo" src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Content/Images/logo-food-truck.png") %>" alt="" width="44" height="44" />
+                    <span class="ft-wordmark"><span>MA'S</span> FOOD TRUCKER</span>
+                </a>
+                <% If ShowAppChrome Then %>
+                <nav class="ft-nav" aria-label="Secciones">
+                    <a class="ft-nav-link<%= NavClass("Default") %>" href="<%: ResolveUrl("~/Food/Default.aspx") %>">Diario</a>
+                    <a class="ft-nav-link<%= NavClass("Calendar") %>" href="<%: ResolveUrl("~/Food/Calendar.aspx") %>">Calendario</a>
+                    <a class="ft-nav-link<%= NavClass("Goals") %>" href="<%: ResolveUrl("~/Food/Goals.aspx") %>">Objetivos</a>
+                </nav>
+                <a class="ft-back" href="<%: ResolveUrl("~/Default.aspx") %>" title="Volver a BST Training">
+                    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"></path></svg>
+                    <span>BST Training</span>
+                </a>
+                <% End If %>
+            </div>
+        </header>
+
+        <main class="ft-main">
+            <asp:ContentPlaceHolder ID="MainContent" runat="server" />
+        </main>
+
+        <footer class="ft-foot">
+            <p class="ft-install" data-ft-install hidden>
+                <span data-ft-install-ios hidden>En iPhone: pulsa <strong>Compartir</strong> y luego <strong>«Añadir a pantalla de inicio»</strong> para tenerla como app.</span>
+                <button type="button" class="ft-btn ft-btn-soft ft-btn-sm" data-ft-install-button hidden>Instalar la app</button>
+            </p>
+            <asp:PlaceHolder ID="phAccount" runat="server">
+            <p class="ft-account">
+                <span><%: UserName %></span>
+                <asp:Button ID="btnLogout" runat="server" Text="Cerrar sesión" CssClass="ft-btn ft-btn-link ft-btn-sm" CausesValidation="false" UseSubmitBehavior="false" OnClick="btnLogout_Click" />
+            </p>
+            </asp:PlaceHolder>
+            <p>Datos de productos: <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a> (ODbL). Valores orientativos.</p>
+            <p class="ft-version"><%: TESTOPENCLAUDE.FoodAccess.AppName %> · BST Training v<%: TESTOPENCLAUDE.AppVersion.Display %></p>
+        </footer>
+
+        <% If ShowAppChrome Then %>
+        <nav class="ft-tabbar" aria-label="Navegación">
+            <a class="ft-tab<%= NavClass("Default") %>" href="<%: ResolveUrl("~/Food/Default.aspx") %>">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h16a8 8 0 0 1-16 0Z"></path><path d="M9 7c0-1.5 1-2 1-3.5M13 7c0-1.5 1-2 1-3.5"></path></svg>
+                <span>Diario</span>
+            </a>
+            <a class="ft-tab<%= NavClass("Calendar") %>" href="<%: ResolveUrl("~/Food/Calendar.aspx") %>">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"></rect><path d="M3.5 9.5h17M8 3v4M16 3v4"></path></svg>
+                <span>Calendario</span>
+            </a>
+            <a class="ft-tab ft-tab-add" href="<%: ResolveUrl("~/Food/Default.aspx") %>?add=1" data-ft-add-shortcut aria-label="Añadir alimento">
+                <span class="ft-tab-add-inner">+</span>
+            </a>
+            <a class="ft-tab<%= NavClass("Goals") %>" href="<%: ResolveUrl("~/Food/Goals.aspx") %>">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><circle cx="12" cy="12" r="4.5"></circle><circle cx="12" cy="12" r="1"></circle></svg>
+                <span>Objetivos</span>
+            </a>
+            <a class="ft-tab" href="<%: ResolveUrl("~/Default.aspx") %>">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14h3l2-5 3 9 2.5-7 1.5 3h6"></path></svg>
+                <span>BST</span>
+            </a>
+        </nav>
+        <% End If %>
+    </form>
+
+    <div class="ft-toast" id="ftToast" role="status" aria-live="polite" hidden></div>
+    <script src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/food-app.js") %>"></script>
+    <asp:ContentPlaceHolder ID="PageScripts" runat="server" />
+</body>
+</html>

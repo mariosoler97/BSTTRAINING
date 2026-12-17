@@ -11,6 +11,63 @@ Mientras la aplicación esté en beta, las versiones son `0.MENOR.PARCHE-beta`:
 
 > Nota: las versiones 0.1.0 a 0.7.0 se numeraron después, al reconstruir el historial; las fechas salen de los archivos. Los commits `a302303` y `68d6af6` se registraron como "0.1.0-beta" y "0.2.0-beta" antes de renumerar: corresponden a **0.8.0-beta** y **0.9.0-beta**.
 
+## [0.83.0-beta] - 2026-12-17
+
+### Cambiado
+- **MA'S FOOD TRUCKER: al buscar, primero lo que ya has usado.** Los alimentos que ya has apuntado alguna vez y que contienen lo que escribes (sin importar tildes ni mayúsculas) salen los primeros, los más usados arriba, con la etiqueta «Ya usado» y las veces. Después van tus alimentos propios, los básicos y Open Food Facts, sin repetir ninguno.
+- Sin cambios en la base de datos.
+
+## [0.82.0-beta] - 2026-12-17
+
+### Cambiado
+- **MA'S FOOD TRUCKER: «Añadir alimento» ocupa toda la pantalla** en lugar de una ventana que sube desde abajo, para ver más resultados y recomendaciones de un vistazo. La cabecera (comida elegida y cerrar) se queda fija arriba al desplazarse. En el ordenador es una columna central a toda altura. La ventana de editar un alimento ya apuntado no cambia.
+- Sin cambios en la base de datos.
+
+## [0.81.0-beta] - 2026-12-17
+
+### Cambiado
+- **MA'S FOOD TRUCKER: tipografía más seria.** La letra redondeada y muy gruesa se sustituye por la del sistema (SF Pro en iPhone, Segoe UI en Windows, Roboto en Android), con pesos más ligeros y cifras de ancho fijo en calorías y macros. No se descarga ninguna fuente.
+- Sin cambios en la base de datos.
+
+## [0.80.0-beta] - 2026-12-17
+
+### Añadido
+- **MA'S FOOD TRUCKER: productos de los supermercados de España.**
+  - El buscador de Open Food Facts muestra **primero los productos que se venden en España** (Hacendado, Eroski, Carrefour, Dia, Lidl…) y solo si salen pocos completa con los del resto del mundo.
+  - Se puede **buscar por supermercado o marca propia** escribiéndolo junto al alimento: «yogur mercadona», «leche hacendado», «pan carrefour», «queso lidl», «galletas dia», «el corte inglés», Eroski, Consum, Alcampo, Aldi, bonÀrea, Froiz, Gadis, Ahorramas, Caprabo, Condis, Lupa…
+  - La lista de alimentos básicos pasa de unos 95 a **245**: lo habitual del supermercado español con valores medios (embutidos, quesos, conservas, legumbres de bote, platos preparados como gazpacho, salmorejo, ensaladilla o tortilla, panadería y bollería, cereales, postres lácteos, salsas, picoteo, turrones y bebidas). Para un producto concreto, lo más exacto sigue siendo escanear su código de barras.
+- Sin cambios en la base de datos.
+
+## [0.79.0-beta] - 2026-12-17
+
+### Añadido
+- **MA'S FOOD TRUCKER tiene su propio inicio de sesión** (`/Food/Login.aspx`), con su estética: la cuenta y la contraseña son las mismas que en BST Training, pero ya no se sale a la pantalla de entrada de BST Training. Así la app instalada en la pantalla de inicio del móvil se abre y se entra desde ella misma.
+  - «Recordarme» viene marcado para no tener que escribir la contraseña cada vez que se abre la app.
+  - Si se entra sin sesión en cualquier página de la app (o caduca mientras se usa), se va a este inicio de sesión y, al entrar, se vuelve a la misma página.
+  - Enlaces a «¿Has olvidado tu contraseña?» y «Crear una cuenta» (los de BST Training). Si la cuenta aún tiene que completar sus datos o cambiar una contraseña temporal, se hace en BST Training.
+  - Una cuenta sin acceso (de momento, quien no es administrador) ve «Tu cuenta todavía no tiene acceso» y no entra.
+- **Cerrar sesión** dentro de la app (al pie de cada página), que vuelve a su inicio de sesión.
+- Sin cambios en la base de datos.
+
+## [0.78.1-beta] - 2026-12-17
+
+### Cambiado
+- **BST Training**: el acceso a MA'S FOOD TRUCKER de la cabecera (menú de arriba y botón junto a Admin en el móvil) es **solo el icono del gato**, sin texto. El enlace del pie no cambia.
+- Sin cambios en la base de datos.
+
+## [0.78.0-beta] - 2026-12-17
+
+### Añadido
+- **MA'S FOOD TRUCKER** (`/Food/`): apartado nuevo para apuntar lo que comes y controlar calorías y macros, con estética propia (crema, tomate y el gato del ramen) y la misma cuenta que BST Training. **De momento solo lo ven los administradores**: pestaña «MA'S FOOD TRUCKER» en la barra de administración, enlace «Food Trucker» en el menú y en el pie, y acceso directo junto al botón Admin en el móvil.
+  - **Diario del día**: Desayuno, Comida, Cena y Aperitivos. Anillo con las calorías que te quedan (objetivo − comida + ejercicio), barras de proteínas, hidratos y grasas, y días anteriores y siguientes con las flechas. Tocar un alimento deja cambiar los gramos, moverlo a otra comida o quitarlo; «Repetir lo del día anterior» copia esa comida.
+  - **Añadir alimentos**: buscador (alimentos básicos de una lista propia, tus alimentos y los productos de **Open Food Facts**), «Recientes», **escanear el código de barras** con la cámara (también en iPhone) o escribirlo, y **crear un alimento propio** con los datos de la etiqueta. La cantidad se elige en gramos o en raciones.
+  - **Objetivo de calorías** configurable, con reparto de macros en % y una calculadora a partir del peso, la altura, la edad y el sexo del perfil (Mifflin-St Jeor).
+  - **Ejercicio de BST Training**: los entrenamientos completados y las sesiones de surf del día se suman solos (con las mismas calorías estimadas de BST Training); se puede desactivar en Objetivos.
+  - **Calendario** del mes: calorías de cada día frente al objetivo (en tu objetivo, por encima o muy por debajo), ejercicio y medias del mes.
+  - **Se instala como app aparte** en la pantalla de inicio del iPhone («Compartir → Añadir a pantalla de inicio») y en Android, con su propio icono y nombre («Food Trucker»).
+- Base de datos: **script `019_food_trucker.sql`** (tablas `FoodProducts`, `FoodEntries` y `FoodGoals`). La app lo aplica sola al arrancar; en producción aplicar el script 019.
+- Librería ZXing 0.21.3 (`Scripts/zxing/`, Apache-2.0) para leer códigos de barras en los navegadores sin lector propio (Safari en iPhone); solo se carga al abrir «Escanear».
+
 ## [0.77.0-beta] - 2026-12-17
 
 ### Cambiado

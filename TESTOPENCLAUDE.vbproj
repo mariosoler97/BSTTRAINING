@@ -155,6 +155,24 @@
     <Content Include="Scripts\leaflet\leaflet.js" />
     <Content Include="Scripts\leaflet\leaflet.css" />
     <Content Include="Scripts\leaflet\LICENSE" />
+    <Content Include="Food\Default.aspx" />
+    <Content Include="Food\Calendar.aspx" />
+    <Content Include="Food\Goals.aspx" />
+    <Content Include="Food\Login.aspx" />
+    <Content Include="Food\Food.Master" />
+    <Content Include="food.webmanifest" />
+    <Content Include="Content\food.css" />
+    <Content Include="Content\Images\icon-food-64.png" />
+    <Content Include="Content\Images\icon-food-180.png" />
+    <Content Include="Content\Images\icon-food-192.png" />
+    <Content Include="Content\Images\icon-food-512.png" />
+    <Content Include="Content\Images\icon-food-maskable-512.png" />
+    <Content Include="Content\Images\logo-food-truck.png" />
+    <Content Include="Scripts\food-app.js" />
+    <Content Include="Scripts\food-diary.js" />
+    <Content Include="Scripts\food-goals.js" />
+    <Content Include="Scripts\zxing\index.min.js" />
+    <Content Include="Scripts\zxing\LICENSE" />
     <Content Include="Scripts\projector-keys.js" />
     <Content Include="Scripts\guest-setup.js" />
     <Content Include="Scripts\remote-link.js" />
@@ -256,6 +274,7 @@
     <None Include="Database\Scripts\016_descanso_entrenos_club.sql" />
     <None Include="Database\Scripts\017_spot_surf.sql" />
     <None Include="Database\Scripts\018_condiciones_surf.sql" />
+    <None Include="Database\Scripts\019_food_trucker.sql" />
     <None Include="My Project\PublishProfiles\site106870-WebDeploy.pubxml" />
     <None Include="Scripts\jquery-3.7.0.intellisense.js" />
     <Content Include="Scripts\jquery-3.7.0.js" />
@@ -320,6 +339,46 @@
     <Compile Include="Services\BadgeService.vb" />
     <Compile Include="Data\ChallengeService.vb" />
     <Compile Include="Data\SurfService.vb" />
+    <Compile Include="Models\FoodModels.vb" />
+    <Compile Include="Services\GenericFoods.vb" />
+    <Compile Include="Services\OpenFoodFactsClient.vb" />
+    <Compile Include="Data\FoodService.vb" />
+    <Compile Include="Security\FoodAccess.vb" />
+    <Compile Include="Food\Default.aspx.vb">
+      <DependentUpon>Default.aspx</DependentUpon>
+      <SubType>ASPXCodebehind</SubType>
+    </Compile>
+    <Compile Include="Food\Default.aspx.designer.vb">
+      <DependentUpon>Default.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Food\Calendar.aspx.vb">
+      <DependentUpon>Calendar.aspx</DependentUpon>
+      <SubType>ASPXCodebehind</SubType>
+    </Compile>
+    <Compile Include="Food\Calendar.aspx.designer.vb">
+      <DependentUpon>Calendar.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Food\Goals.aspx.vb">
+      <DependentUpon>Goals.aspx</DependentUpon>
+      <SubType>ASPXCodebehind</SubType>
+    </Compile>
+    <Compile Include="Food\Goals.aspx.designer.vb">
+      <DependentUpon>Goals.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Food\Login.aspx.vb">
+      <DependentUpon>Login.aspx</DependentUpon>
+      <SubType>ASPXCodebehind</SubType>
+    </Compile>
+    <Compile Include="Food\Login.aspx.designer.vb">
+      <DependentUpon>Login.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Food\Food.Master.vb">
+      <DependentUpon>Food.Master</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Food\Food.Master.designer.vb">
+      <DependentUpon>Food.Master</DependentUpon>
+    </Compile>
     <Compile Include="Data\AnnouncementService.vb" />
     <Compile Include="Data\ClubEventService.vb" />
     <Compile Include="Data\ErrorLogService.vb" />

@@ -1,0 +1,593 @@
+/*
+ * MA'S FOOD TRUCKER · diario (Food/Default.aspx).
+ * Ventana «Añadir»: buscar (alimentos básicos, guardados y Open Food Facts), recientes, escanear el código
+ * de barras (BarcodeDetector del navegador o, si no lo tiene, como en iPhone, ZXing cargado al usarlo)
+ * y crear un alimento propio; después se elige la cantidad (gramos o raciones) y se apunta.
+ * Ventana «Editar»: cambiar los gramos o la comida, o quitarlo. Todo va por PageMethods de Food/Default.aspx;
+ * los valores nutricionales se calculan siempre en el servidor (aquí solo se muestran).
+ */
+(function () {
+    "use strict";
+
+    var root = document.querySelector("[data-ft-diary]");
+    var app = window.ftApp;
+    if (!root || !app) { return; }
+
+    var script = document.currentScript;
+    var endpoint = script && script.src ? script.src.replace(/\/Scripts\/food-diary\.js.*$/i, "/Food/Default.aspx") : "Default.aspx";
+    var zxingUrl = script ? script.getAttribute("data-zxing") : null;
+    var day = root.getAttribute("data-day");
+    var MEALS = { 1: "Desayuno", 2: "Comida", 3: "Cena", 4: "Aperitivos" };
+
+    var addDialog = document.querySelector("[data-ft-add-dialog]");
+    var editDialog = document.querySelector("[data-ft-edit-dialog]");
+    if (!addDialog || !editDialog) { return; }
+
+    function $(selector, scope) { return (scope || addDialog).querySelector(selector); }
+    function $all(selector, scope) { return Array.prototype.slice.call((scope || addDialog).querySelectorAll(selector)); }
+
+    function diaryUrl() {
+        return endpoint + "?d=" + encodeURIComponent(day);
+    }
+
+    function parseNumber(value) {
+        if (value === null || value === undefined) { return NaN; }
+        var text = String(value).trim().replace(",", ".");
+        return text === "" ? NaN : Number(text);
+    }
+
+    function openDialog(dialog) {
+        if (typeof dialog.showModal === "function") {
+            if (!dialog.open) { dialog.showModal(); }
+        } else {
+            dialog.setAttribute("open", "");
+        }
+    }
+
+    function closeDialog(dialog) {
+        if (typeof dialog.close === "function" && dialog.open) { dialog.close(); } else { dialog.removeAttribute("open"); }
+    }
+
+    // ------------------------------------------------------------------ Estado de «Añadir»
+
+    var state = { meal: 1, tab: "search", product: null, searchSeq: 0, recentLoaded: false, busy: false };
+
+    function setMeal(meal) {
+        state.meal = MEALS[meal] ? meal : 1;
+        $("[data-ft-meal-label]").textContent = MEALS[state.meal];
+        $all("[data-ft-meal-choice]").forEach(function (b) {
+            b.setAttribute("aria-pressed", String(parseInt(b.getAttribute("data-ft-meal-choice"), 10) === state.meal));
+        });
+        var save = $("[data-ft-amount-save]");
+        if (save) { save.textContent = "Añadir a " + MEALS[state.meal].toLowerCase(); }
+    }
+
+    function showPanel(name) {
+        $all("[data-ft-panel]").forEach(function (panel) { panel.hidden = panel.getAttribute("data-ft-panel") !== name; });
+        var isAmount = name === "amount";
+        $("[data-ft-tabs]").hidden = isAmount;
+        $("[data-ft-back]").hidden = !isAmount;
+        if (name !== "scan") { stopScanner(); }
+    }
+
+    function selectTab(name) {
+        state.tab = name;
+        $all("[data-ft-tab]").forEach(function (b) {
+            var active = b.getAttribute("data-ft-tab") === name;
+            b.classList.toggle("is-active", active);
+            b.setAttribute("aria-selected", String(active));
+        });
+        showPanel(name);
+        if (name === "search") { window.setTimeout(function () { $("[data-ft-search]").focus(); }, 60); }
+        if (name === "recent") { loadRecent(); }
+        if (name === "scan") { startScanner(); }
+    }
+
+    function openAdd(meal) {
+        setMeal(meal);
+        state.product = null;
+        state.recentLoaded = false;
+        openDialog(addDialog);
+        selectTab("search");
+    }
+
+    $all("[data-ft-add]").forEach(function (button) {
+        button.addEventListener("click", function () { openAdd(parseInt(button.getAttribute("data-ft-add"), 10)); });
+    });
+    $all("[data-ft-meal-choice]").forEach(function (button) {
+        button.addEventListener("click", function () { setMeal(parseInt(button.getAttribute("data-ft-meal-choice"), 10)); });
+    });
+    $all("[data-ft-tab]").forEach(function (button) {
+        button.addEventListener("click", function () { selectTab(button.getAttribute("data-ft-tab")); });
+    });
+    $("[data-ft-back]").addEventListener("click", function () { selectTab(state.tab === "amount" ? "search" : state.tab); });
+
+    // El «+» de la barra inferior abre la ventana sin recargar.
+    Array.prototype.forEach.call(document.querySelectorAll("[data-ft-add-shortcut]"), function (link) {
+        link.addEventListener("click", function (event) {
+            event.preventDefault();
+            openAdd(parseInt(root.getAttribute("data-default-meal"), 10) || 1);
+        });
+    });
+
+    [addDialog, editDialog].forEach(function (dialog) {
+        $all("[data-ft-close]", dialog).forEach(function (b) { b.addEventListener("click", function () { closeDialog(dialog); }); });
+        // Tocar fuera del contenido cierra.
+        dialog.addEventListener("click", function (event) { if (event.target === dialog) { closeDialog(dialog); } });
+        dialog.addEventListener("close", stopScanner);
+    });
+
+    // ------------------------------------------------------------------ Lista de productos
+
+    var SOURCE_LABEL = { custom: "Tuyo", generic: "Básico", off: "" };
+
+    function productLine(item) {
+        var parts = [];
+        if (item.brand) { parts.push(item.brand); }
+        if (item.servingGrams) {
+            parts.push((item.servingText || "1 ración") + " · " + app.number(item.kcal * item.servingGrams / 100) + " kcal");
+        } else {
+            parts.push("100 g · " + app.number(item.kcal) + " kcal");
+        }
+        return parts.join(" · ");
+    }
+
+    function avatarText(name) {
+        var letter = (name || "?").trim().charAt(0);
+        return letter ? letter.toUpperCase() : "?";
+    }
+
+    function renderList(list, items) {
+        list.innerHTML = "";
+        items.forEach(function (item) {
+            var li = document.createElement("li");
+            var button = document.createElement("button");
+            button.type = "button";
+            button.className = "ft-result is-" + (item.source || "off");
+            var avatar = document.createElement("span");
+            avatar.className = "ft-avatar is-" + (item.source || "off");
+            avatar.setAttribute("aria-hidden", "true");
+            avatar.textContent = avatarText(item.name);
+            var main = document.createElement("span");
+            main.className = "ft-result-main";
+            var name = document.createElement("span");
+            name.className = "ft-result-name";
+            name.textContent = item.name;
+            // Lo ya apuntado sale primero (lo ordena el servidor) y se marca con las veces que se ha usado.
+            var used = item.used > 0;
+            var label = used ? (item.used > 1 ? "Ya usado \u00b7 " + item.used : "Ya usado") : SOURCE_LABEL[item.source];
+            if (used) { button.className += " is-used"; }
+            if (label) {
+                var badge = document.createElement("em");
+                badge.className = "ft-badge" + (used ? " is-used" : "");
+                badge.textContent = label;
+                name.appendChild(document.createTextNode(" "));
+                name.appendChild(badge);
+            }
+            var sub = document.createElement("span");
+            sub.className = "ft-result-sub";
+            sub.textContent = productLine(item);
+            main.appendChild(name);
+            main.appendChild(sub);
+            var plus = document.createElement("span");
+            plus.className = "ft-result-add";
+            plus.setAttribute("aria-hidden", "true");
+            plus.textContent = "+";
+            button.appendChild(avatar);
+            button.appendChild(main);
+            button.appendChild(plus);
+            button.addEventListener("click", function () { showAmount(item); });
+            li.appendChild(button);
+            list.appendChild(li);
+        });
+    }
+
+    // ------------------------------------------------------------------ Buscar
+
+    var searchInput = $("[data-ft-search]");
+    var searchStatus = $("[data-ft-search-status]");
+    var searchList = $("[data-ft-results]");
+    var searchTimer = null;
+
+    function runSearch() {
+        window.clearTimeout(searchTimer);
+        var query = searchInput.value.trim();
+        var seq = ++state.searchSeq;
+        if (query.length < 2) {
+            searchList.innerHTML = "";
+            searchStatus.textContent = "Escribe al menos 2 letras. Busca en alimentos básicos y en miles de productos del súper.";
+            return;
+        }
+        searchStatus.textContent = "Buscando…";
+        app.call(endpoint, "Search", { query: query }).then(function (result) {
+            if (seq !== state.searchSeq) { return; }
+            var items = result.items || [];
+            renderList(searchList, items);
+            var text = items.length ? "" : "Sin resultados. Prueba con otras palabras, escanea el código o créalo tú.";
+            if (result.notice) { text = (text ? text + " " : "") + result.notice; }
+            searchStatus.textContent = text;
+        }).catch(function (error) {
+            if (seq !== state.searchSeq) { return; }
+            searchStatus.textContent = error.message;
+        });
+    }
+
+    searchInput.addEventListener("input", function () {
+        window.clearTimeout(searchTimer);
+        searchTimer = window.setTimeout(runSearch, 350);
+    });
+    searchInput.addEventListener("ft-enter", runSearch);
+
+    // ------------------------------------------------------------------ Recientes
+
+    function loadRecent() {
+        if (state.recentLoaded) { return; }
+        var status = $("[data-ft-recent-status]");
+        var list = $("[data-ft-recent]");
+        status.textContent = "Cargando…";
+        app.call(endpoint, "Recent", {}).then(function (result) {
+            state.recentLoaded = true;
+            var items = result.items || [];
+            renderList(list, items);
+            status.textContent = items.length ? "Lo último que has apuntado." : "Aún no has apuntado nada. Lo que añadas aparecerá aquí.";
+        }).catch(function (error) { status.textContent = error.message; });
+    }
+
+    // ------------------------------------------------------------------ Escanear
+
+    var video = $("[data-ft-video]");
+    var scanStatus = $("[data-ft-scan-status]");
+    var scanner = null;
+
+    function loadZxing() {
+        if (window.ZXing) { return Promise.resolve(window.ZXing); }
+        return new Promise(function (resolve, reject) {
+            if (!zxingUrl) { reject(new Error("sin lector")); return; }
+            var tag = document.createElement("script");
+            tag.src = zxingUrl;
+            tag.onload = function () { if (window.ZXing) { resolve(window.ZXing); } else { reject(new Error("sin lector")); } };
+            tag.onerror = function () { reject(new Error("sin lector")); };
+            document.head.appendChild(tag);
+        });
+    }
+
+    function nativeFormats() {
+        if (!("BarcodeDetector" in window) || typeof window.BarcodeDetector.getSupportedFormats !== "function") { return Promise.resolve([]); }
+        return window.BarcodeDetector.getSupportedFormats().then(function (formats) {
+            return ["ean_13", "ean_8", "upc_a", "upc_e"].filter(function (f) { return formats.indexOf(f) >= 0; });
+        }).catch(function () { return []; });
+    }
+
+    function startScanner() {
+        stopScanner();
+        if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== "function") {
+            scanStatus.textContent = "Este navegador no deja usar la cámara aquí. Escribe el código de barras debajo.";
+            return;
+        }
+        var session = { stopped: false, stream: null, timer: null, reader: null };
+        scanner = session;
+        scanStatus.textContent = "Abriendo la cámara…";
+        nativeFormats().then(function (formats) {
+            if (session.stopped) { return; }
+            if (formats.length) { return startNative(session, formats); }
+            return startZxing(session);
+        }).catch(function (error) {
+            if (session.stopped) { return; }
+            var denied = error && (error.name === "NotAllowedError" || error.name === "SecurityError");
+            scanStatus.textContent = denied
+                ? "No hay permiso para usar la cámara. Actívalo en los ajustes del navegador o escribe el código."
+                : "No se ha podido abrir la cámara. Escribe el código de barras debajo.";
+        });
+    }
+
+    var CAMERA = { video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false };
+
+    function startNative(session, formats) {
+        var detector = new window.BarcodeDetector({ formats: formats });
+        return navigator.mediaDevices.getUserMedia(CAMERA).then(function (stream) {
+            if (session.stopped) { stream.getTracks().forEach(function (t) { t.stop(); }); return; }
+            session.stream = stream;
+            video.srcObject = stream;
+            return video.play().then(function () {
+                scanStatus.textContent = "Apunta la cámara al código de barras del envase.";
+                var tick = function () {
+                    if (session.stopped) { return; }
+                    detector.detect(video).then(function (codes) {
+                        if (session.stopped) { return; }
+                        if (codes && codes.length) { onCode(codes[0].rawValue); return; }
+                        session.timer = window.setTimeout(tick, 200);
+                    }).catch(function () { session.timer = window.setTimeout(tick, 400); });
+                };
+                tick();
+            });
+        });
+    }
+
+    function startZxing(session) {
+        return loadZxing().then(function (ZXing) {
+            if (session.stopped) { return; }
+            var hints = new Map();
+            hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS, [ZXing.BarcodeFormat.EAN_13, ZXing.BarcodeFormat.EAN_8, ZXing.BarcodeFormat.UPC_A, ZXing.BarcodeFormat.UPC_E]);
+            var reader = new ZXing.BrowserMultiFormatReader(hints, 250);
+            session.reader = reader;
+            scanStatus.textContent = "Apunta la cámara al código de barras del envase.";
+            return reader.decodeFromConstraints(CAMERA, video, function (result) {
+                if (result && !session.stopped) { onCode(result.getText()); }
+            });
+        });
+    }
+
+    function stopScanner() {
+        var session = scanner;
+        scanner = null;
+        if (!session) { return; }
+        session.stopped = true;
+        window.clearTimeout(session.timer);
+        if (session.reader) { try { session.reader.reset(); } catch (e) { /* ya parado */ } }
+        if (session.stream) { session.stream.getTracks().forEach(function (t) { t.stop(); }); }
+        if (video) {
+            try { video.pause(); } catch (e) { /* nada */ }
+            video.srcObject = null;
+        }
+    }
+
+    function onCode(raw) {
+        var code = String(raw || "").replace(/\D/g, "");
+        if (!code) { return; }
+        stopScanner();
+        if (navigator.vibrate) { try { navigator.vibrate(60); } catch (e) { /* nada */ } }
+        $("[data-ft-code]").value = code;
+        lookup(code);
+    }
+
+    function lookup(code) {
+        scanStatus.textContent = "Buscando el producto " + code + "…";
+        removeCreateOffer();
+        app.call(endpoint, "Lookup", { code: code }).then(function (result) {
+            if (result.ok && result.item) { showAmount(result.item); return; }
+            scanStatus.textContent = result.message || "No conocemos este producto.";
+            if (result.code) { offerCreate(result.code); }
+        }).catch(function (error) { scanStatus.textContent = error.message; });
+    }
+
+    function removeCreateOffer() {
+        var old = $("[data-ft-create-offer]");
+        if (old) { old.parentNode.removeChild(old); }
+    }
+
+    function offerCreate(code) {
+        removeCreateOffer();
+        var wrap = document.createElement("div");
+        wrap.className = "ft-offer";
+        wrap.setAttribute("data-ft-create-offer", "");
+        var create = document.createElement("button");
+        create.type = "button";
+        create.className = "ft-btn ft-btn-primary";
+        create.textContent = "Crear este producto";
+        create.addEventListener("click", function () {
+            resetCreate();
+            $("[data-ft-new=barcode]").value = code;
+            selectTab("create");
+            $("[data-ft-new=name]").focus();
+        });
+        var again = document.createElement("button");
+        again.type = "button";
+        again.className = "ft-btn ft-btn-soft";
+        again.textContent = "Escanear otro";
+        again.addEventListener("click", function () { removeCreateOffer(); startScanner(); });
+        wrap.appendChild(create);
+        wrap.appendChild(again);
+        scanStatus.parentNode.insertBefore(wrap, scanStatus.nextSibling);
+    }
+
+    $("[data-ft-code-go]").addEventListener("click", function () {
+        var code = $("[data-ft-code]").value.replace(/\D/g, "");
+        if (code.length < 6) { scanStatus.textContent = "El código de barras tiene que tener entre 6 y 14 cifras."; return; }
+        stopScanner();
+        lookup(code);
+    });
+    $("[data-ft-code]").addEventListener("ft-enter", function () { $("[data-ft-code-go]").click(); });
+
+    // ------------------------------------------------------------------ Crear alimento propio
+
+    function resetCreate() {
+        $all("[data-ft-new]").forEach(function (input) { input.value = ""; });
+        $("[data-ft-create-error]").textContent = "";
+    }
+
+    $("[data-ft-create]").addEventListener("click", function () {
+        if (state.busy) { return; }
+        var error = $("[data-ft-create-error]");
+        var field = function (name) { return $("[data-ft-new=" + name + "]").value; };
+        var data = {
+            name: field("name").trim(),
+            brand: field("brand").trim(),
+            barcode: field("barcode").replace(/\D/g, ""),
+            kcal: parseNumber(field("kcal")),
+            protein: parseNumber(field("protein")) || 0,
+            carbs: parseNumber(field("carbs")) || 0,
+            fat: parseNumber(field("fat")) || 0,
+            servingGrams: parseNumber(field("serving"))
+        };
+        if (data.name.length < 2) { error.textContent = "Escribe el nombre del alimento."; return; }
+        if (isNaN(data.kcal)) { error.textContent = "Escribe las calorías por 100 g."; return; }
+        if (isNaN(data.servingGrams)) { data.servingGrams = null; }
+        state.busy = true;
+        error.textContent = "";
+        app.call(endpoint, "CreateFood", data).then(function (result) {
+            state.busy = false;
+            if (!result.ok) { error.textContent = result.message; return; }
+            resetCreate();
+            showAmount(result.item);
+        }).catch(function (e) { state.busy = false; error.textContent = e.message; });
+    });
+
+    // ------------------------------------------------------------------ Cantidad
+
+    var qty = $("[data-ft-amount-qty]");
+    var unit = $("[data-ft-amount-unit]");
+    var quick = $("[data-ft-quick]");
+
+    function grams() {
+        var value = parseNumber(qty.value);
+        if (isNaN(value) || value <= 0) { return 0; }
+        return unit.value === "serving" && state.product && state.product.servingGrams ? value * state.product.servingGrams : value;
+    }
+
+    function refreshAmount() {
+        var p = state.product;
+        if (!p) { return; }
+        var factor = grams() / 100;
+        $("[data-ft-amount-kcal]").textContent = app.number(p.kcal * factor);
+        $("[data-ft-amount-protein]").textContent = app.number(p.protein * factor, 1) + " g";
+        $("[data-ft-amount-carbs]").textContent = app.number(p.carbs * factor, 1) + " g";
+        $("[data-ft-amount-fat]").textContent = app.number(p.fat * factor, 1) + " g";
+        $("[data-ft-amount-error]").textContent = "";
+        renderQuick();
+    }
+
+    function renderQuick() {
+        quick.innerHTML = "";
+        var values = unit.value === "serving" ? [0.5, 1, 2, 3] : [30, 50, 100, 150, 200, 250];
+        values.forEach(function (v) {
+            var b = document.createElement("button");
+            b.type = "button";
+            b.className = "ft-chip" + (parseNumber(qty.value) === v ? " is-active" : "");
+            b.textContent = unit.value === "serving" ? (v === 0.5 ? "½" : String(v)) : v + " g";
+            b.addEventListener("click", function () { qty.value = String(v); refreshAmount(); });
+            quick.appendChild(b);
+        });
+    }
+
+    function showAmount(item) {
+        stopScanner();
+        state.product = item;
+        $("[data-ft-amount-name]").textContent = item.name;
+        $("[data-ft-amount-brand]").textContent = item.brand || (item.source === "generic" ? "Alimento básico (valores medios)" : "");
+        var avatar = $("[data-ft-amount-avatar]");
+        avatar.textContent = avatarText(item.name);
+        avatar.className = "ft-avatar is-" + (item.source || "off");
+        unit.innerHTML = "";
+        var g = document.createElement("option");
+        g.value = "g";
+        g.textContent = "gramos";
+        unit.appendChild(g);
+        if (item.servingGrams) {
+            var s = document.createElement("option");
+            s.value = "serving";
+            s.textContent = (item.servingText || "ración") + " · " + app.number(item.servingGrams, 1) + " g";
+            unit.appendChild(s);
+            unit.value = "serving";
+            qty.value = "1";
+        } else {
+            unit.value = "g";
+            qty.value = "100";
+        }
+        $("[data-ft-amount-per100]").textContent = "Por 100 g: " + app.number(item.kcal) + " kcal · P " + app.number(item.protein, 1) +
+            " g · H " + app.number(item.carbs, 1) + " g · G " + app.number(item.fat, 1) + " g";
+        setMeal(state.meal);
+        showPanel("amount");
+        refreshAmount();
+    }
+
+    qty.addEventListener("input", refreshAmount);
+    qty.addEventListener("ft-enter", function () { $("[data-ft-amount-save]").click(); });
+    unit.addEventListener("change", function () {
+        qty.value = unit.value === "serving" ? "1" : "100";
+        refreshAmount();
+    });
+
+    $("[data-ft-amount-save]").addEventListener("click", function () {
+        if (state.busy || !state.product) { return; }
+        var amount = Math.round(grams() * 10) / 10;
+        var error = $("[data-ft-amount-error]");
+        if (amount < 1 || amount > 5000) { error.textContent = "La cantidad tiene que estar entre 1 y 5.000 g."; return; }
+        state.busy = true;
+        app.call(endpoint, "AddEntry", { day: day, meal: state.meal, key: state.product.key, grams: amount }).then(function (result) {
+            state.busy = false;
+            if (!result.ok) { error.textContent = result.message; return; }
+            closeDialog(addDialog);
+            app.reloadWith(result.message, diaryUrl(), "meal-" + state.meal);
+        }).catch(function (e) { state.busy = false; error.textContent = e.message; });
+    });
+
+    // ------------------------------------------------------------------ Editar lo apuntado
+
+    var editing = null;
+    var editGrams = $("[data-ft-edit-grams]", editDialog);
+    var editMeal = $("[data-ft-edit-meal]", editDialog);
+    var editError = $("[data-ft-edit-error]", editDialog);
+
+    function refreshEdit() {
+        if (!editing) { return; }
+        var value = parseNumber(editGrams.value);
+        var kcal = !isNaN(value) && editing.grams > 0 ? editing.kcal * value / editing.grams : 0;
+        $("[data-ft-edit-kcal]", editDialog).textContent = app.number(kcal);
+        editError.textContent = "";
+    }
+
+    Array.prototype.forEach.call(document.querySelectorAll("[data-ft-entry]"), function (button) {
+        button.addEventListener("click", function () {
+            editing = {
+                id: parseInt(button.getAttribute("data-ft-entry"), 10),
+                grams: parseNumber(button.getAttribute("data-grams")),
+                kcal: parseNumber(button.getAttribute("data-kcal")),
+                meal: parseInt(button.getAttribute("data-meal"), 10)
+            };
+            $("[data-ft-edit-name]", editDialog).textContent = button.getAttribute("data-name");
+            editGrams.value = String(editing.grams);
+            editMeal.value = String(editing.meal);
+            refreshEdit();
+            openDialog(editDialog);
+        });
+    });
+    editGrams.addEventListener("input", refreshEdit);
+    editGrams.addEventListener("ft-enter", function () { $("[data-ft-edit-save]", editDialog).click(); });
+
+    $("[data-ft-edit-save]", editDialog).addEventListener("click", function () {
+        if (state.busy || !editing) { return; }
+        var value = parseNumber(editGrams.value);
+        if (isNaN(value) || value < 1 || value > 5000) { editError.textContent = "La cantidad tiene que estar entre 1 y 5.000 g."; return; }
+        var meal = parseInt(editMeal.value, 10);
+        state.busy = true;
+        app.call(endpoint, "UpdateEntry", { entryId: editing.id, grams: Math.round(value * 10) / 10, meal: meal }).then(function (result) {
+            state.busy = false;
+            if (!result.ok) { editError.textContent = result.message; return; }
+            closeDialog(editDialog);
+            app.reloadWith(result.message, diaryUrl(), "meal-" + meal);
+        }).catch(function (e) { state.busy = false; editError.textContent = e.message; });
+    });
+
+    $("[data-ft-edit-delete]", editDialog).addEventListener("click", function () {
+        if (state.busy || !editing) { return; }
+        if (!window.confirm("¿Quitar «" + $("[data-ft-edit-name]", editDialog).textContent + "» del diario?")) { return; }
+        var meal = editing.meal;
+        state.busy = true;
+        app.call(endpoint, "DeleteEntry", { entryId: editing.id }).then(function (result) {
+            state.busy = false;
+            if (!result.ok) { editError.textContent = result.message; return; }
+            closeDialog(editDialog);
+            app.reloadWith(result.message, diaryUrl(), "meal-" + meal);
+        }).catch(function (e) { state.busy = false; editError.textContent = e.message; });
+    });
+
+    // ------------------------------------------------------------------ Repetir lo del día anterior
+
+    Array.prototype.forEach.call(document.querySelectorAll("[data-ft-copy]"), function (button) {
+        button.addEventListener("click", function () {
+            if (state.busy) { return; }
+            var meal = parseInt(button.getAttribute("data-ft-copy"), 10);
+            state.busy = true;
+            button.disabled = true;
+            app.call(endpoint, "CopyMeal", { fromDay: button.getAttribute("data-from"), toDay: day, meal: meal }).then(function (result) {
+                state.busy = false;
+                if (!result.ok) { button.disabled = false; app.toast(result.message); return; }
+                app.reloadWith(result.message, diaryUrl(), "meal-" + meal);
+            }).catch(function (e) { state.busy = false; button.disabled = false; app.toast(e.message); });
+        });
+    });
+
+    if (root.getAttribute("data-open-add") === "1") {
+        openAdd(parseInt(root.getAttribute("data-default-meal"), 10) || 1);
+    }
+})();

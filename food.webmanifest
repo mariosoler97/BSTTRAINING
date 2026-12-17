@@ -1,0 +1,23 @@
+{
+  "name": "MA'S FOOD TRUCKER",
+  "short_name": "Food Trucker",
+  "description": "Apunta lo que comes, controla calorías y macros y suma tus entrenamientos de BST Training.",
+  "lang": "es",
+  "dir": "ltr",
+  "id": "/Food/",
+  "start_url": "/Food/Default.aspx?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fbf1df",
+  "theme_color": "#fbf1df",
+  "icons": [
+    { "src": "/Content/Images/icon-food-192.png?v=1", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/Content/Images/icon-food-512.png?v=1", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/Content/Images/icon-food-maskable-512.png?v=1", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Añadir alimento", "short_name": "Añadir", "url": "/Food/Default.aspx?add=1&source=pwa", "icons": [{ "src": "/Content/Images/icon-food-192.png?v=1", "sizes": "192x192" }] },
+    { "name": "Calendario de comidas", "short_name": "Calendario", "url": "/Food/Calendar.aspx?source=pwa", "icons": [{ "src": "/Content/Images/icon-food-192.png?v=1", "sizes": "192x192" }] }
+  ]
+}
