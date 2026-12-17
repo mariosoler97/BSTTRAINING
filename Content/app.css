@@ -6658,11 +6658,120 @@ body.view-mobile .wp-shell {
 }
 
 body.view-mobile .workout-player .wp-controls {
-    position: sticky;
-    bottom: 0;
-    z-index: 1;
     padding-bottom: 4px;
-    background: var(--bg);
+}
+
+/* 0.83.2: en el móvil el reproductor mide justo la pantalla visible. Cabecera y botones quedan fijos
+   arriba y abajo, y solo la parte central (ejercicio, anillo, series, descripción, «Siguiente») se
+   desplaza si no cabe: así nada tapa la descripción. El anillo se ajusta a la altura de la pantalla. */
+/* En escritorio igual: en un portátil (768 px de alto) los botones quedaban fuera de la pantalla. */
+html:not(.is-projector) .workout-player:not([hidden]) {
+    overflow: hidden;
+}
+
+html:not(.is-projector) .workout-player .wp-shell {
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+}
+
+html:not(.is-projector) .workout-player .wp-main {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    justify-content: flex-start;
+    justify-content: safe center;
+}
+
+html:not(.is-projector) .workout-player .wp-main > * {
+    flex-shrink: 0;
+}
+
+body.view-mobile .workout-player .wp-main {
+    padding: 10px 0;
+}
+
+@media (max-height: 820px) {
+    html:not(.is-projector) body.view-desktop .workout-player .wp-main {
+        padding: 12px 0;
+    }
+
+    html:not(.is-projector) body.view-desktop .workout-player .wp-dial {
+        width: min(260px, 64vw, 31vh);
+        width: min(260px, 64vw, 31dvh);
+        margin: 6px 0 8px;
+    }
+}
+
+body.view-mobile .workout-player .wp-dial {
+    width: min(260px, 62vw, 31vh);
+    width: min(260px, 62vw, 31dvh);
+    margin: 8px 0 10px;
+}
+
+/* La descripción sube justo debajo del nombre y del material (mismo «order» = orden del HTML). */
+body.view-mobile .workout-player .wp-main > .wp-phase,
+body.view-mobile .workout-player .wp-main > h2,
+body.view-mobile .workout-player .wp-main > .wp-subtitle,
+body.view-mobile .workout-player .wp-main > .wp-gear,
+body.view-mobile .workout-player .wp-main > .wp-instructions {
+    order: -1;
+}
+
+body.view-mobile .workout-player .wp-main:not(.is-done) > .wp-subtitle {
+    display: none; /* repite el bloque (cabecera) y la serie (bajo el anillo) */
+}
+
+body.view-mobile .workout-player .wp-instructions {
+    min-height: 0;
+    margin: 6px auto 0;
+    font-size: .86rem;
+    line-height: 1.4;
+}
+
+body.view-mobile .workout-player .wp-instructions:empty {
+    display: none;
+}
+
+body.view-mobile .workout-player .wp-controls {
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+body.view-mobile .workout-player .wp-controls .wp-btn {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+body.view-mobile .workout-player .wp-controls .wp-btn:not(.is-primary) {
+    min-height: 44px;
+    padding: 6px 8px;
+    font-size: .8rem;
+    line-height: 1.15;
+}
+
+body.view-mobile .workout-player .wp-controls .wp-btn.is-primary {
+    flex-basis: 100%;
+}
+
+@media (max-height: 700px) {
+    body.view-mobile .workout-player .wp-dial {
+        width: min(230px, 58vw, 28vh);
+        width: min(230px, 58vw, 28dvh);
+        margin: 4px 0 6px;
+    }
+}
+
+@media (max-height: 600px) {
+    body.view-mobile .workout-player .wp-dial {
+        width: min(200px, 56vw, 25vh);
+        width: min(200px, 56vw, 25dvh);
+    }
+
+    body.view-mobile .workout-player .wp-main h2 {
+        font-size: 1.45rem;
+    }
 }
 
 /* =========================================================================================
