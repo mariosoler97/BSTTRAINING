@@ -4,7 +4,7 @@ Imports System.IO
 Imports System.Net
 
 ''' <summary>
-''' Logotipos de supermercados y marcas para la lista de alimentos de MA'S FOOD TRUCKER.
+''' Logotipos de supermercados y marcas para la lista de alimentos de MA'S FOOD TRACKER.
 ''' · Lista cerrada y propia: marca (o marca propia de un supermercado, p. ej. Hacendado → Mercadona) → web oficial.
 '''   Nunca se pide una web que no esté aquí (el cliente solo manda la clave).
 ''' · El icono es el que publica la propia marca en su web (apple-touch-icon o favicon). Lo descarga el servidor,
@@ -208,7 +208,7 @@ Public NotInheritable Class BrandLogos
         request.AllowAutoRedirect = True
         request.MaximumAutomaticRedirections = 3
         request.AutomaticDecompression = DecompressionMethods.GZip Or DecompressionMethods.Deflate
-        request.UserAgent = "Mozilla/5.0 (compatible; MasFoodTrucker/" & AppVersion.Display & "; BST Training)"
+        request.UserAgent = "Mozilla/5.0 (compatible; MasFoodTracker/" & AppVersion.Display & "; BST Training)"
         request.Accept = "text/html,image/*,*/*;q=0.5"
         Return request
     End Function

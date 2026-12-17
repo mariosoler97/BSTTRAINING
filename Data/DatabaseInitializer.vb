@@ -515,7 +515,7 @@ Public NotInheritable Class DatabaseInitializer
     End Sub
 
     ''' <summary>
-    ''' MA'S FOOD TRUCKER (script 019): productos guardados (copias de Open Food Facts y de la lista propia, y
+    ''' MA'S FOOD TRACKER (script 019): productos guardados (copias de Open Food Facts y de la lista propia, y
     ''' alimentos creados por cada usuario), comidas apuntadas y objetivo diario. FoodEntries.FoodProductId no
     ''' tiene FK a propósito: cada comida guarda una copia de sus valores y así no hay dos rutas de borrado
     ''' en cascada desde Users. Los índices no llevan filtro (WHERE) para que borrar un usuario no exija

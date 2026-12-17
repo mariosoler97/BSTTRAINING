@@ -1,6 +1,6 @@
 Imports System.Globalization
 
-' Modelos de MA'S FOOD TRUCKER (registro de comidas y macros).
+' Modelos de MA'S FOOD TRACKER (registro de comidas y macros).
 
 ''' <summary>Comidas del día (FoodEntries.Meal).</summary>
 Public NotInheritable Class FoodMeals

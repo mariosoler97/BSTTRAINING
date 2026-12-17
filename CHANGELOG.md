@@ -11,6 +11,24 @@ Mientras la aplicación esté en beta, las versiones son `0.MENOR.PARCHE-beta`:
 
 > Nota: las versiones 0.1.0 a 0.7.0 se numeraron después, al reconstruir el historial; las fechas salen de los archivos. Los commits `a302303` y `68d6af6` se registraron como "0.1.0-beta" y "0.2.0-beta" antes de renumerar: corresponden a **0.8.0-beta** y **0.9.0-beta**.
 
+## [0.88.1-beta] - 2026-12-17
+
+### Corregido
+- **El nombre de la app de comidas es MA'S FOOD TRACKER** (estaba mal escrito como «TRUCKER»). Cambia en la cabecera, la pantalla de entrar, el título de las pestañas, los enlaces desde BST Training y el nombre de la app instalable («Food Tracker»). Quien ya la tenga en la pantalla de inicio del iPhone seguirá viendo el nombre antiguo hasta que la quite y la vuelva a añadir.
+- El script de base de datos `019_food_trucker.sql` mantiene su nombre (ya está entregado). Sin cambios en la base de datos.
+
+## [0.88.0-beta] - 2026-12-17
+
+### Cambiado
+- **MA'S FOOD TRUCKER: el gato del inicio de sesión está comiendo.** El logo de la pantalla de entrar se balancea un poco, como si sorbiera el ramen, y del cuenco sale vapor por detrás del icono. Es solo CSS (sin GIF ni archivos nuevos) y no se mueve si el móvil tiene activado «reducir movimiento».
+- Sin cambios en la base de datos.
+
+## [0.87.0-beta] - 2026-12-17
+
+### Cambiado
+- **MA'S FOOD TRUCKER: resumen del día más compacto.** El anillo de calorías restantes va a la izquierda y las barras de proteínas, hidratos y grasas a la derecha, en una sola tarjeta; debajo, la cuenta (objetivo, comida y ejercicio) en una fila. Ocupa mucho menos y se ven antes las comidas.
+- Sin cambios en la base de datos.
+
 ## [0.86.1-beta] - 2026-12-17
 
 ### Corregido

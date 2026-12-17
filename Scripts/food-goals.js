@@ -1,5 +1,5 @@
 /*
- * MA'S FOOD TRUCKER · objetivos (Food/Goals.aspx): gramos de cada macro en vivo, repartos habituales,
+ * MA'S FOOD TRACKER · objetivos (Food/Goals.aspx): gramos de cada macro en vivo, repartos habituales,
  * aviso si los porcentajes no suman 100 y calculadora (metabolismo basal del perfil × actividad ± objetivo).
  */
 (function () {

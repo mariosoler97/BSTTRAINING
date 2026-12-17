@@ -1,7 +1,7 @@
 Imports System.Globalization
 
 ''' <summary>
-''' Calendario de MA'S FOOD TRUCKER (?m=yyyy-MM): kcal comidas cada día frente al objetivo (con el ejercicio
+''' Calendario de MA'S FOOD TRACKER (?m=yyyy-MM): kcal comidas cada día frente al objetivo (con el ejercicio
 ''' de BST Training sumado si el usuario lo resta) y medias del mes. Tocar un día abre su diario.
 ''' </summary>
 Public Class FoodCalendarPage

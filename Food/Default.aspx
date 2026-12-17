@@ -13,7 +13,7 @@
     </div>
     <% If Not IsToday Then %><p class="ft-center"><a class="ft-chip" href="<%: ResolveUrl("~/Food/Default.aspx") %>">Volver a hoy</a></p><% End If %>
 
-    <section class="ft-card ft-summary<%= If(IsOver, " is-over", "") %>" aria-label="Resumen de calorías">
+    <section class="ft-card ft-summary<%= If(IsOver, " is-over", "") %>" aria-label="Resumen del día">
         <div class="ft-ring" role="img" aria-label="<%: If(IsOver, "Te has pasado " & Kcal(-Remaining) & " kcal", "Te quedan " & Kcal(Remaining) & " kcal") %>">
             <svg viewBox="0 0 120 120" aria-hidden="true">
                 <circle class="ft-ring-track" cx="60" cy="60" r="52"></circle>
@@ -22,6 +22,20 @@
             <div class="ft-ring-text">
                 <strong><%: Kcal(Math.Abs(Remaining)) %></strong>
                 <span><%: If(IsOver, "de más", "restantes") %></span>
+            </div>
+        </div>
+        <div class="ft-macros" aria-label="Macros del día">
+            <div class="ft-macro ft-macro-protein">
+                <div class="ft-macro-head"><span>Proteínas</span><span><strong><%: Macro(Totals.Protein) %></strong> / <%: Goal.ProteinGrams %> g</span></div>
+                <div class="ft-bar"><span style="width:<%= Percent(Totals.Protein, Goal.ProteinGrams) %>%"></span></div>
+            </div>
+            <div class="ft-macro ft-macro-carbs">
+                <div class="ft-macro-head"><span>Hidratos</span><span><strong><%: Macro(Totals.Carbs) %></strong> / <%: Goal.CarbsGrams %> g</span></div>
+                <div class="ft-bar"><span style="width:<%= Percent(Totals.Carbs, Goal.CarbsGrams) %>%"></span></div>
+            </div>
+            <div class="ft-macro ft-macro-fat">
+                <div class="ft-macro-head"><span>Grasas</span><span><strong><%: Macro(Totals.Fat) %></strong> / <%: Goal.FatGrams %> g</span></div>
+                <div class="ft-bar"><span style="width:<%= Percent(Totals.Fat, Goal.FatGrams) %>%"></span></div>
             </div>
         </div>
         <dl class="ft-equation">
@@ -36,20 +50,6 @@
         <% End If %>
     </section>
 
-    <section class="ft-card ft-macros" aria-label="Macros del día">
-        <div class="ft-macro ft-macro-protein">
-            <div class="ft-macro-head"><span>Proteínas</span><span><strong><%: Macro(Totals.Protein) %></strong> / <%: Goal.ProteinGrams %> g</span></div>
-            <div class="ft-bar"><span style="width:<%= Percent(Totals.Protein, Goal.ProteinGrams) %>%"></span></div>
-        </div>
-        <div class="ft-macro ft-macro-carbs">
-            <div class="ft-macro-head"><span>Hidratos</span><span><strong><%: Macro(Totals.Carbs) %></strong> / <%: Goal.CarbsGrams %> g</span></div>
-            <div class="ft-bar"><span style="width:<%= Percent(Totals.Carbs, Goal.CarbsGrams) %>%"></span></div>
-        </div>
-        <div class="ft-macro ft-macro-fat">
-            <div class="ft-macro-head"><span>Grasas</span><span><strong><%: Macro(Totals.Fat) %></strong> / <%: Goal.FatGrams %> g</span></div>
-            <div class="ft-bar"><span style="width:<%= Percent(Totals.Fat, Goal.FatGrams) %>%"></span></div>
-        </div>
-    </section>
 
     <% For Each meal In TESTOPENCLAUDE.FoodMeals.All %>
     <section class="ft-card ft-meal" id="meal-<%= meal %>">

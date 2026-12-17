@@ -1,5 +1,5 @@
 /*
- * MA'S FOOD TRUCKER · común a todas sus páginas (Food/Food.Master).
+ * MA'S FOOD TRACKER · común a todas sus páginas (Food/Food.Master).
  * - window.ftApp.call(endpoint, método, datos): llama a un PageMethod y devuelve su resultado (json.d).
  * - window.ftApp.toast(texto) y ftApp.reloadWith(texto, url, ancla): aviso tras recargar la página.
  * - Registra el mismo service worker que BST Training (no guarda páginas con datos personales).

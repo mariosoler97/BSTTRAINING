@@ -1,5 +1,5 @@
 /*
- * MA'S FOOD TRUCKER · diario (Food/Default.aspx).
+ * MA'S FOOD TRACKER · diario (Food/Default.aspx).
  * Ventana «Añadir»: buscar (alimentos básicos, guardados y Open Food Facts), recientes, escanear el código
  * de barras (BarcodeDetector del navegador o, si no lo tiene, como en iPhone, ZXing cargado al usarlo)
  * y crear un alimento propio; después se elige la cantidad (gramos o raciones) y se apunta.

@@ -1,5 +1,5 @@
 /* =============================================================================
-   MA'S FOOD TRUCKER · estilos propios (Food/Food.Master). No usa Bootstrap ni app.css.
+   MA'S FOOD TRACKER · estilos propios (Food/Food.Master). No usa Bootstrap ni app.css.
    Paleta del logo (gato con ramen): crema, rojo tomate, naranja atigrado, fideo y nori.
    Todos los colores van en variables; el tema oscuro sigue al sistema (prefers-color-scheme).
    ============================================================================= */
@@ -27,6 +27,7 @@
     --ft-fat: #4c9c86;
     --ft-on-accent: #fffaf2;
     --ft-shadow-rgb: 120, 72, 30;
+    --ft-steam-rgb: 150, 128, 110;
     --ft-ink-rgb: 43, 31, 25;
     --ft-scan-shade: rgba(20, 14, 10, .32);
     --ft-radius: 22px;
@@ -61,6 +62,7 @@
         --ft-fat: #66bba3;
         --ft-on-accent: #1b1512;
         --ft-shadow-rgb: 0, 0, 0;
+        --ft-steam-rgb: 236, 224, 210;
         --ft-ink-rgb: 248, 236, 220;
         color-scheme: dark;
     }
@@ -311,10 +313,11 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
 
 /* ---------------------------------------------------------------- Resumen (anillo) */
 
+/* 0.87: anillo a la izquierda y macros a la derecha en una sola tarjeta; debajo, la cuenta en una fila. */
 .ft-summary {
     display: grid;
-    grid-template-columns: auto 1fr;
-    gap: 18px;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 14px 18px;
     align-items: center;
     background:
         radial-gradient(160px 160px at 0% 0%, var(--ft-tomato-soft), transparent 70%),
@@ -323,7 +326,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
 
 .ft-summary .ft-hint { grid-column: 1 / -1; margin-top: 0; }
 
-.ft-ring { position: relative; width: 150px; height: 150px; }
+.ft-ring { position: relative; width: 132px; height: 132px; }
 .ft-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
 .ft-ring circle { fill: none; stroke-width: 12; }
 .ft-ring-track { stroke: var(--ft-bg-deep); }
@@ -338,15 +341,23 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
     text-align: center;
 }
 
-.ft-ring-text strong { font-size: 32px; font-weight: 700; line-height: 1; letter-spacing: -.02em; }
+.ft-ring-text strong { font-size: 28px; font-weight: 700; line-height: 1; letter-spacing: -.02em; }
 .ft-ring-text span { font-size: 13px; color: var(--ft-muted); font-weight: 700; }
 .ft-summary.is-over .ft-ring-text strong { color: var(--ft-tomato); }
 
-.ft-equation { margin: 0; display: grid; gap: 8px; }
-.ft-equation div { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding-bottom: 6px; border-bottom: 1px dashed var(--ft-line); }
-.ft-equation div:last-child { border-bottom: 0; }
-.ft-equation dt { color: var(--ft-muted); font-size: 14px; font-weight: 700; }
-.ft-equation dd { margin: 0; font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.ft-equation {
+    grid-column: 1 / -1;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    padding-top: 12px;
+    border-top: 1px dashed var(--ft-line);
+    text-align: center;
+}
+.ft-equation div { display: flex; flex-direction: column-reverse; gap: 2px; }
+.ft-equation div + div { border-left: 1px dashed var(--ft-line); }
+.ft-equation dt { color: var(--ft-muted); font-size: 12px; font-weight: 600; }
+.ft-equation dd { margin: 0; font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .ft-equation .is-minus dd::before { content: "− "; color: var(--ft-muted); }
 .ft-equation .is-plus dd { color: var(--ft-green); }
 .ft-equation .is-plus dd::before { content: "+ "; }
@@ -354,7 +365,11 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
 
 /* ---------------------------------------------------------------- Macros */
 
-.ft-macros { display: grid; gap: 12px; }
+.ft-macros { display: grid; gap: 12px; min-width: 0; }
+.ft-summary .ft-macro-head { font-size: 13px; margin-bottom: 5px; gap: 6px; }
+.ft-summary .ft-macro-head strong { font-size: 15px; }
+.ft-summary .ft-macro-head > span:last-child { white-space: nowrap; }
+.ft-summary .ft-bar { height: 8px; }
 .ft-macro-head { display: flex; justify-content: space-between; font-size: 14px; font-weight: 700; color: var(--ft-muted); margin-bottom: 6px; }
 .ft-macro-head strong { color: var(--ft-ink); font-size: 16px; }
 .ft-bar { height: 10px; border-radius: 999px; background: var(--ft-bg-deep); overflow: hidden; }
@@ -908,8 +923,12 @@ a.ft-cal-cell:hover { background: var(--ft-bg-deep); }
 }
 
 @media (max-width: 420px) {
-    .ft-summary { grid-template-columns: 1fr; justify-items: center; }
-    .ft-equation { width: 100%; }
+    .ft-summary { gap: 12px 14px; }
+    .ft-ring { width: 112px; height: 112px; }
+    .ft-ring-text strong { font-size: 24px; }
+    .ft-ring-text span { font-size: 12px; }
+    .ft-summary .ft-macro-head { font-size: 12px; }
+    .ft-summary .ft-macro-head strong { font-size: 14px; }
     .ft-wordmark { font-size: 13px; }
     .ft-back span { display: none; }
     .ft-back { padding: 7px; }
@@ -923,7 +942,52 @@ a.ft-cal-cell:hover { background: var(--ft-bg-deep); }
 .ft-page-login .ft-main { max-width: 440px; padding-top: 8px; padding-bottom: 32px; }
 .ft-page-login .ft-foot { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
 .ft-login-hero { text-align: center; margin: 14px 0 20px; }
-.ft-login-logo { width: 132px; height: 132px; filter: drop-shadow(0 12px 18px rgba(var(--ft-shadow-rgb), .28)); transform: rotate(-3deg); }
+/* 0.88: el gato del logo «come»: se balancea y del cuenco sale vapor por detrás del icono. */
+.ft-login-mascot { position: relative; display: inline-block; margin-top: 34px; }
+.ft-login-logo {
+    position: relative;
+    z-index: 1;
+    display: block;
+    width: 132px;
+    height: 132px;
+    filter: drop-shadow(0 12px 18px rgba(var(--ft-shadow-rgb), .28));
+    transform: rotate(-3deg);
+    transform-origin: 50% 90%;
+    animation: ft-munch 2.4s ease-in-out infinite;
+}
+.ft-steam { position: absolute; z-index: 0; left: 50%; top: 4px; width: 0; height: 0; }
+.ft-steam i {
+    position: absolute;
+    bottom: 0;
+    width: 14px;
+    height: 42px;
+    margin-left: -7px;
+    border-radius: 999px;
+    background: linear-gradient(to top, rgba(var(--ft-steam-rgb), 0), rgba(var(--ft-steam-rgb), .8) 50%, rgba(var(--ft-steam-rgb), 0));
+    filter: blur(3.5px);
+    opacity: 0;
+    animation: ft-steam 3s ease-out infinite;
+}
+.ft-steam i:nth-child(1) { left: -30px; animation-delay: .1s; }
+.ft-steam i:nth-child(2) { left: 0; width: 16px; height: 50px; margin-left: -8px; animation-delay: 1s; }
+.ft-steam i:nth-child(3) { left: 30px; animation-delay: 2s; }
+@keyframes ft-munch {
+    0%, 100% { transform: rotate(-3deg) translateY(0); }
+    20% { transform: rotate(-1deg) translateY(-3px); }
+    40% { transform: rotate(-3deg) translateY(0) scale(1.015, .985); }
+    60% { transform: rotate(-5deg) translateY(-2px); }
+    80% { transform: rotate(-3deg) translateY(0) scale(1.015, .985); }
+}
+@keyframes ft-steam {
+    0% { opacity: 0; transform: translateY(10px) scale(.7, .6) skewX(0); }
+    30% { opacity: 1; }
+    60% { transform: translateY(-18px) scale(1, 1) skewX(-10deg); }
+    100% { opacity: 0; transform: translateY(-44px) scale(1.4, 1.2) skewX(10deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .ft-login-logo, .ft-steam i { animation: none; }
+    .ft-steam { display: none; }
+}
 .ft-login-hero h1 { margin: 10px 0 4px; font-size: 30px; font-weight: 700; letter-spacing: -.01em; line-height: 1.05; }
 .ft-login-hero h1 span { display: block; color: var(--ft-tomato); font-size: 15px; letter-spacing: .2em; }
 .ft-login-hero p { margin: 0 auto; max-width: 300px; color: var(--ft-muted); }

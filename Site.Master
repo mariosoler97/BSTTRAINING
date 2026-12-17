@@ -93,7 +93,7 @@
                         </a>
                         <% End If %>
                         <% If CanUseFood Then %>
-                        <a class="mobile-admin-link mobile-food-link" href="<%: ResolveUrl("~/Food/Default.aspx") %>" title="MA'S FOOD TRUCKER" aria-label="MA'S FOOD TRUCKER">
+                        <a class="mobile-admin-link mobile-food-link" href="<%: ResolveUrl("~/Food/Default.aspx") %>" title="MA'S FOOD TRACKER" aria-label="MA'S FOOD TRACKER">
                             <img src="<%: ResolveUrl("~/Content/Images/icon-food-64.png") %>" alt="" width="24" height="24" />
                         </a>
                         <% End If %>
@@ -133,7 +133,7 @@
                                 <% End If %>
                                 <% If CanUseFood Then %>
                                 <li class="nav-item">
-                                    <a class="nav-link nav-food" href="<%: ResolveUrl("~/Food/Default.aspx") %>" title="MA'S FOOD TRUCKER" aria-label="MA'S FOOD TRUCKER"><img src="<%: ResolveUrl("~/Content/Images/icon-food-64.png") %>" alt="" width="24" height="24" /></a>
+                                    <a class="nav-link nav-food" href="<%: ResolveUrl("~/Food/Default.aspx") %>" title="MA'S FOOD TRACKER" aria-label="MA'S FOOD TRACKER"><img src="<%: ResolveUrl("~/Content/Images/icon-food-64.png") %>" alt="" width="24" height="24" /></a>
                                 </li>
                                 <% End If %>
                             </ul>
@@ -193,7 +193,7 @@
                         <a href="<%: ResolveUrl("~/CreatePlan.aspx") %>">Crear plan</a>
                         <a href="<%: ResolveUrl("~/News.aspx") %>">Novedades</a>
                         <% If IsAdmin Then %><a href="<%: ResolveUrl("~/AdminUsers.aspx") %>">Administración</a><% End If %>
-                        <% If CanUseFood Then %><a href="<%: ResolveUrl("~/Food/Default.aspx") %>">MA'S FOOD TRUCKER</a><% End If %>
+                        <% If CanUseFood Then %><a href="<%: ResolveUrl("~/Food/Default.aspx") %>">MA'S FOOD TRACKER</a><% End If %>
                     </div>
                     </asp:PlaceHolder>
                     <div class="theme-switch" role="group" aria-label="Tema de color">
