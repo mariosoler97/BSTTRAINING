@@ -91,7 +91,8 @@
         selectTab("search");
     }
 
-    $all("[data-ft-add]").forEach(function (button) {
+    // Los botones «Añadir alimento» de cada comida están en la página, no dentro de la ventana.
+    $all("[data-ft-add]", document).forEach(function (button) {
         button.addEventListener("click", function () { openAdd(parseInt(button.getAttribute("data-ft-add"), 10)); });
     });
     $all("[data-ft-meal-choice]").forEach(function (button) {
