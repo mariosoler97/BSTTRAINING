@@ -56,7 +56,7 @@
                 <asp:Button ID="btnLogout" runat="server" Text="Cerrar sesión" CssClass="ft-btn ft-btn-link ft-btn-sm" CausesValidation="false" UseSubmitBehavior="false" OnClick="btnLogout_Click" />
             </p>
             </asp:PlaceHolder>
-            <p>Datos de productos: <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a> (ODbL). Valores orientativos.</p>
+            <p>Datos de productos: <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a> (ODbL). Valores orientativos. Los logotipos son marcas de sus titulares y solo identifican el producto.</p>
             <p class="ft-version"><%: TESTOPENCLAUDE.FoodAccess.AppName %> · BST Training v<%: TESTOPENCLAUDE.AppVersion.Display %></p>
         </footer>
 

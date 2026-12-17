@@ -346,7 +346,8 @@ Public Class FoodDiaryPage
             .fat = product.Fat,
             .servingGrams = product.ServingGrams,
             .servingText = If(product.ServingText, ""),
-            .used = product.UseCount
+            .used = product.UseCount,
+            .logo = If(product.Source = GenericFoods.Source, "", BrandLogos.UrlFor(product.Brand))
         }
     End Function
 

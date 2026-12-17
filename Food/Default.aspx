@@ -225,5 +225,6 @@
 </asp:Content>
 
 <asp:Content ID="ScriptsContent" ContentPlaceHolderID="PageScripts" runat="server">
+    <script src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/food-icons.js") %>"></script>
     <script src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/food-diary.js") %>" data-zxing="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/zxing/index.min.js") %>"></script>
 </asp:Content>
