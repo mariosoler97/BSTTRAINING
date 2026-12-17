@@ -11,6 +11,12 @@ Mientras la aplicación esté en beta, las versiones son `0.MENOR.PARCHE-beta`:
 
 > Nota: las versiones 0.1.0 a 0.7.0 se numeraron después, al reconstruir el historial; las fechas salen de los archivos. Los commits `a302303` y `68d6af6` se registraron como "0.1.0-beta" y "0.2.0-beta" antes de renumerar: corresponden a **0.8.0-beta** y **0.9.0-beta**.
 
+## [0.86.0-beta] - 2026-12-17
+
+### Añadido
+- **MA'S FOOD TRUCKER: iconos de alimentos.** Si un alimento no tiene logotipo de supermercado o marca, en lugar de la inicial se ve un icono minimalista de lo que es: yogur, leche, queso, huevo, pan, cereales, arroz, pasta, sopa, legumbres, pescado, marisco, pollo, embutido, carne, patata, verdura, tomate, zanahoria, fruta, plátano, cítricos, frutos rojos, frutos secos, aceite, salsas y mermeladas, chocolate, galletas, bollería, helado, pizza, hamburguesa, bocadillo, aperitivos, café, zumo y agua, refrescos, cerveza, vino y batidos de proteína; si no encaja con ninguno, un plato. Se elige por el nombre del alimento (`Scripts/food-icons.js`).
+- Sin cambios en la base de datos.
+
 ## [0.85.0-beta] - 2026-12-17
 
 ### Cambiado
@@ -21,9 +27,9 @@ Mientras la aplicación esté en beta, las versiones son `0.MENOR.PARCHE-beta`:
 ## [0.84.0-beta] - 2026-12-17
 
 ### Añadido
-- **MA'S FOOD TRUCKER: logotipos en la lista de alimentos.** Si un producto es de un supermercado (o de su marca propia: Hacendado → Mercadona, Milbona → Lidl, Auchan → Alcampo…) se ve el logotipo del supermercado; si es de una marca conocida (Danone, Pascual, Central Lechera Asturiana, Campofrío, ElPozo, Gallo, Cola Cao, Coca-Cola, Mahou…), el de esa marca. Sale en la búsqueda, en «Recientes» y al elegir la cantidad. Si no hay logotipo, se sigue viendo la inicial.
+- **MA'S FOOD TRUCKER: logotipos en la lista de alimentos.** Si un producto es de un supermercado (o de su marca propia: Hacendado → Mercadona, Milbona → Lidl, Auchan → Alcampo…) se ve el logotipo del supermercado; si es de una marca conocida (Danone, Pascual, Central Lechera Asturiana, Campofrío, ElPozo, Gallo, Cola Cao, Mahou, Kellogg's…), el de esa marca. Sale en la búsqueda, en «Recientes» y al elegir la cantidad. Si no hay logotipo, se sigue viendo la inicial.
   - Es el icono que cada marca publica en su propia web. Lo descarga el servidor, comprueba que es una imagen y lo guarda en memoria 7 días (`Food/BrandLogo.ashx`, `Services/BrandLogos.vb`). El navegador nunca pide nada a otras webs y no se envía ningún dato del usuario.
-  - Lista cerrada de 15 supermercados y unas 35 marcas; para añadir una, `BrandLogos.Domains` y `Aliases`.
+  - Lista cerrada de 14 supermercados y unas 30 marcas (solo las que tienen un icono reconocible); para añadir una, `BrandLogos.Domains` y `Aliases`.
 - Sin cambios en la base de datos.
 
 ## [0.83.2-beta] - 2026-12-17

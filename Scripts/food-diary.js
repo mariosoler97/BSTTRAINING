@@ -132,6 +132,33 @@
         return parts.join(" · ");
     }
 
+    // Logotipo del supermercado o marca (BrandLogo.ashx) o, si no hay, un icono del tipo de alimento (food-icons.js).
+    function fillAvatar(avatar, item) {
+        avatar.className = "ft-avatar is-" + (item.source || "off");
+        if (window.ftFoodIcon) {
+            avatar.innerHTML = window.ftFoodIcon(item.name);
+            avatar.className += " is-icon";
+        } else {
+            avatar.textContent = avatarText(item.name);
+        }
+        avatar.removeAttribute("title");
+        avatar.setAttribute("data-logo", item.logo || "");
+        if (!item.logo) { return; }
+        var img = document.createElement("img");
+        img.alt = "";
+        img.width = 44;
+        img.height = 44;
+        img.decoding = "async";
+        img.addEventListener("load", function () {
+            if (avatar.getAttribute("data-logo") !== item.logo) { return; } // ya muestra otro alimento
+            avatar.textContent = "";
+            avatar.appendChild(img);
+            avatar.className = avatar.className.replace(" is-icon", "") + " is-logo";
+        });
+        img.src = item.logo;
+        if (item.brand) { avatar.title = item.brand; }
+    }
+
     function avatarText(name) {
         var letter = (name || "?").trim().charAt(0);
         return letter ? letter.toUpperCase() : "?";
@@ -145,9 +172,8 @@
             button.type = "button";
             button.className = "ft-result is-" + (item.source || "off");
             var avatar = document.createElement("span");
-            avatar.className = "ft-avatar is-" + (item.source || "off");
             avatar.setAttribute("aria-hidden", "true");
-            avatar.textContent = avatarText(item.name);
+            fillAvatar(avatar, item);
             var main = document.createElement("span");
             main.className = "ft-result-main";
             var name = document.createElement("span");
@@ -465,8 +491,7 @@
         $("[data-ft-amount-name]").textContent = item.name;
         $("[data-ft-amount-brand]").textContent = item.brand || (item.source === "generic" ? "Alimento básico (valores medios)" : "");
         var avatar = $("[data-ft-amount-avatar]");
-        avatar.textContent = avatarText(item.name);
-        avatar.className = "ft-avatar is-" + (item.source || "off");
+        fillAvatar(avatar, item);
         unit.innerHTML = "";
         var g = document.createElement("option");
         g.value = "g";

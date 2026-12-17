@@ -8,6 +8,7 @@
     --ft-bg: #fbf1df;
     --ft-bg-deep: #f5e4c6;
     --ft-card: #fffaf2;
+    --ft-logo-bg: #ffffff; /* los logotipos de las marcas están pensados para fondo blanco */
     --ft-card-alt: #fdf3e3;
     --ft-ink: #2b1f19;
     --ft-muted: #85705f;
@@ -42,6 +43,7 @@
         --ft-bg: #1b1512;
         --ft-bg-deep: #241b16;
         --ft-card: #2a201a;
+        --ft-logo-bg: #f7f3ee;
         --ft-card-alt: #31251e;
         --ft-ink: #f8ecdc;
         --ft-muted: #bba693;
@@ -613,6 +615,22 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
 
 .ft-avatar.is-generic { background: var(--ft-green-soft); color: var(--ft-green); }
 .ft-avatar.is-custom { background: var(--ft-tomato-soft); color: var(--ft-tomato-deep); }
+.ft-avatar.is-icon svg {
+    width: 24px;
+    height: 24px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.ft-avatar.is-logo {
+    overflow: hidden;
+    padding: 5px;
+    background: var(--ft-logo-bg);
+    box-shadow: inset 0 0 0 1px var(--ft-line);
+}
+.ft-avatar.is-logo img { display: block; width: 100%; height: 100%; object-fit: contain; border-radius: 6px; }
 
 /* Escáner */
 .ft-scan {

@@ -159,6 +159,7 @@
     <Content Include="Food\Calendar.aspx" />
     <Content Include="Food\Goals.aspx" />
     <Content Include="Food\Login.aspx" />
+    <Content Include="Food\BrandLogo.ashx" />
     <Content Include="Food\Food.Master" />
     <Content Include="food.webmanifest" />
     <Content Include="Content\food.css" />
@@ -170,6 +171,7 @@
     <Content Include="Content\Images\logo-food-truck.png" />
     <Content Include="Scripts\food-app.js" />
     <Content Include="Scripts\food-diary.js" />
+    <Content Include="Scripts\food-icons.js" />
     <Content Include="Scripts\food-goals.js" />
     <Content Include="Scripts\zxing\index.min.js" />
     <Content Include="Scripts\zxing\LICENSE" />
@@ -365,6 +367,10 @@
     <Compile Include="Food\Goals.aspx.designer.vb">
       <DependentUpon>Goals.aspx</DependentUpon>
     </Compile>
+    <Compile Include="Food\BrandLogo.ashx.vb">
+      <DependentUpon>BrandLogo.ashx</DependentUpon>
+    </Compile>
+    <Compile Include="Services\BrandLogos.vb" />
     <Compile Include="Food\Login.aspx.vb">
       <DependentUpon>Login.aspx</DependentUpon>
       <SubType>ASPXCodebehind</SubType>
