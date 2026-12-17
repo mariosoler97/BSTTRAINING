@@ -541,7 +541,7 @@
 
         // Aviso en los 3 últimos segundos de la fase.
         if (!paused && whole !== lastWholeSecond) {
-            if (lastWholeSecond !== null && whole > 0 && whole <= 3) { beep(660, 130, 0.07); speak(String(whole)); }
+            if (lastWholeSecond !== null && whole > 0 && whole <= 3) { beep(660, 130, 0.07); if (window.bstVoice) { window.bstVoice.say(String(whole), { low: true }); } }
             lastWholeSecond = whole;
         }
 

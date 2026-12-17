@@ -30,13 +30,25 @@
         else { synth.onvoiceschanged = pickVoice; }
     }
 
-    // Chrome y Safari (iOS) descartan a veces lo que se pide justo después de cancel() en el mismo
-    // instante: pasaba al cortar la cuenta atrás «3, 2, 1» para decir el ejercicio siguiente (0.75.0).
-    // Si había algo sonando, se corta y se habla un momento después; si llegan varios avisos seguidos,
-    // solo suena el último. La última frase se guarda para que el navegador no la libere antes de tiempo.
-    var CANCEL_GAP_MS = 120;
-    var pendingTimer = null;
+    // Nunca se corta lo que está sonando para decir otra cosa (0.84.0): Chrome y sobre todo Safari en
+    // iPhone descartan a menudo lo que se pide después de cancel(), y así se perdían «Descanso» y el
+    // ejercicio siguiente al acabar la cuenta atrás. Ahora:
+    // - los avisos de poca prioridad (los números «3, 2, 1», { low: true }) solo suenan si no hay nada
+    //   sonando ni esperando;
+    // - el resto espera a que termine lo que suena (si llegan varios, solo el último) y, si el navegador
+    //   se queda "hablando" más de MAX_WAIT_MS, se corta como último recurso.
+    // La última frase se guarda para que el navegador no la libere antes de tiempo.
+    var MAX_WAIT_MS = 7000;
+    var POLL_MS = 80;
+    var pendingText = null;
+    var pendingOpts = null;
+    var waitTimer = null;
+    var waitStarted = 0;
     var lastUtterance = null;
+
+    function busyNow() {
+        try { return !!(synth.speaking || synth.pending); } catch (ignore) { return false; }
+    }
 
     function speakNow(text, opts) {
         try {
@@ -52,28 +64,45 @@
         } catch (ignore) { /* la voz es opcional */ }
     }
 
+    function clearWait() {
+        window.clearInterval(waitTimer);
+        waitTimer = null;
+        pendingText = null;
+        pendingOpts = null;
+    }
+
+    function flush() {
+        if (!pendingText || !enabled) { clearWait(); return; }
+        var busy = busyNow();
+        if (busy && Date.now() - waitStarted < MAX_WAIT_MS) { return; }
+        if (busy) {
+            try { synth.cancel(); } catch (ignore) { /* opcional */ }
+        }
+        var text = pendingText;
+        var opts = pendingOpts;
+        clearWait();
+        speakNow(text, opts);
+    }
+
     function say(text, options) {
         if (!enabled || !supported || !text) { return; }
         var opts = options || {};
-        window.clearTimeout(pendingTimer);
-        pendingTimer = null;
-        var busy = false;
-        try { busy = synth.speaking || synth.pending; } catch (ignore) { busy = false; }
-        if (opts.interrupt !== false && busy) {
-            try { synth.cancel(); } catch (ignore) { /* opcional */ }
-            pendingTimer = window.setTimeout(function () {
-                pendingTimer = null;
-                if (enabled) { speakNow(text, opts); }
-            }, CANCEL_GAP_MS);
+        if (opts.low) {
+            if (!pendingText && !busyNow()) { speakNow(text, opts); }
             return;
         }
-        speakNow(text, opts);
+        if (!pendingText && !busyNow()) { speakNow(text, opts); return; }
+        pendingText = text;
+        pendingOpts = opts;
+        if (!waitTimer) {
+            waitStarted = Date.now();
+            waitTimer = window.setInterval(flush, POLL_MS);
+        }
     }
 
     function cancel() {
         if (!supported) { return; }
-        window.clearTimeout(pendingTimer);
-        pendingTimer = null;
+        clearWait();
         try { synth.cancel(); } catch (ignore) { /* opcional */ }
     }
 

@@ -11,6 +11,12 @@ Mientras la aplicación esté en beta, las versiones son `0.MENOR.PARCHE-beta`:
 
 > Nota: las versiones 0.1.0 a 0.7.0 se numeraron después, al reconstruir el historial; las fechas salen de los archivos. Los commits `a302303` y `68d6af6` se registraron como "0.1.0-beta" y "0.2.0-beta" antes de renumerar: corresponden a **0.8.0-beta** y **0.9.0-beta**.
 
+## [0.83.1-beta] - 2026-12-17
+
+### Corregido
+- **La voz del entrenamiento vuelve a decir «Descanso» y el ejercicio siguiente.** Al acabar la cuenta atrás «3, 2, 1», la voz cortaba el último número para dar el aviso y el navegador (sobre todo Safari en iPhone) a veces descartaba el aviso. Ahora la voz nunca se corta: los números de la cuenta atrás solo suenan si no se está diciendo nada, y los avisos esperan a que acabe lo que suena. Vale también para el temporizador.
+- Sin cambios en la base de datos.
+
 ## [0.83.0-beta] - 2026-12-17
 
 ### Cambiado
