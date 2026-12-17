@@ -85,30 +85,42 @@
         if (window.bstVoice) { window.bstVoice.cancel(); }
     }
 
+    // Series de un bloque entrelazadas (0.85.0): si tiene varios ejercicios se hace una serie de cada uno
+    // por turnos (flexiones 1, saltos 1, banca 1, flexiones 2…). Un ejercicio con menos series sale de
+    // la rueda cuando las termina. Con un solo ejercicio es lo de siempre.
     function buildSteps(data) {
         var workSteps = [];
         var blocks = data.blocks || [];
         for (var b = 0; b < blocks.length; b += 1) {
             var block = blocks[b];
             var exercises = block.exercises || [];
+            var maxSets = 0;
             for (var e = 0; e < exercises.length; e += 1) {
-                var exercise = exercises[e];
-                var sets = Math.max(1, parseInt(exercise.sets, 10) || 1);
-                for (var s = 1; s <= sets; s += 1) {
+                maxSets = Math.max(maxSets, Math.max(1, parseInt(exercises[e].sets, 10) || 1));
+            }
+            for (var s = 1; s <= maxSets; s += 1) {
+                for (var x = 0; x < exercises.length; x += 1) {
+                    var exercise = exercises[x];
+                    var sets = Math.max(1, parseInt(exercise.sets, 10) || 1);
+                    if (s > sets) { continue; }
                     workSteps.push({
                         kind: "work",
                         block: block,
                         exercise: exercise,
                         blockIndex: b,
-                        exerciseIndex: e,
-                        exerciseKey: b + ":" + e,
+                        exerciseIndex: x,
+                        exerciseKey: b + ":" + x,
                         set: s,
                         sets: sets
                     });
                 }
             }
         }
+        return withRests(workSteps);
+    }
 
+    // Descanso después de cada serie (el del ejercicio que se acaba de hacer), salvo tras la última.
+    function withRests(workSteps) {
         var result = [];
         for (var i = 0; i < workSteps.length; i += 1) {
             result.push(workSteps[i]);
@@ -703,6 +715,8 @@
         window.setTimeout(function () { beep(990, 260, 0.08); }, 220);
     }
 
+    // Con las series entrelazadas, las que quedan de un ejercicio no van seguidas: se quitan todas las
+    // que faltan y se rehacen los descansos de lo que queda por delante.
     function skipCurrentExercise() {
         var step = steps[currentIndex];
         if (!step) { return; }
@@ -712,24 +726,14 @@
         }
 
         var key = step.exerciseKey;
-        var nextIndex = currentIndex + 1;
-        while (nextIndex < steps.length) {
-            var candidate = steps[nextIndex];
-            if (candidate.kind === "work" && candidate.exerciseKey === key) {
-                nextIndex += 1;
-                continue;
-            }
-            if (candidate.kind === "rest" && candidate.previous && candidate.previous.exerciseKey === key) {
-                nextIndex += 1;
-                continue;
-            }
-            break;
-        }
+        var remainingWork = steps.slice(currentIndex + 1).filter(function (candidate) {
+            return candidate.kind === "work" && candidate.exerciseKey !== key;
+        });
+        steps = steps.slice(0, currentIndex).concat(withRests(remainingWork));
 
         clearTimer();
         running = false;
         paused = false;
-        currentIndex = nextIndex;
         if (currentIndex >= steps.length) {
             finishWorkout();
         } else {
@@ -976,6 +980,7 @@
         initAudio();
         if (window.bstVoice) { window.bstVoice.prime(); }
         startedAt = new Date();
+        steps = buildSteps(workout); // «Saltar ejercicio» la recorta: se rehace al empezar
         currentIndex = 0;
         gearAnnouncedBlock = -1;
         totalSetsCompleted = 0;
