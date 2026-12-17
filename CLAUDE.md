@@ -117,7 +117,7 @@ Antes de entregar, probar en bases de datos de prueba con autenticación de Wind
    * **Editar ejercicios** (`Scripts/day-edit.js`, `Day.CanEditExercises` = día de entreno sin hacer; PageMethods `UpdateExercise`, `MoveExercise`, `RemoveExercise`, `GetAdditions`, `AddExercise` → `TrainingService`, todos con `{ ok, message }` y filtrando por `t.UserId`): series/reps/segundos/descanso con límites (`MaxEdit*`), orden dentro del bloque, quitar (nunca el último del bloque) y añadir del catálogo (misma categoría y material de la semana). Tras cada cambio `RefreshDayTotals` recalcula descanso del bloque, `Rounds` (solo bloques por rondas) y `EstimatedMinutes` (`WorkoutGenerator.EstimateMinutes`).
 5. **Sesión con temporizador** (JavaScript en cliente, `Scripts/workout-player.js`):
 
-   * Bloques por series: mostrar **series restantes** y marcar cada una como hecha.
+   * Bloques por series: mostrar **series restantes** y marcar cada una como hecha. Desde la 0.85 las series de un bloque con varios ejercicios van **entrelazadas** (`buildSteps`: serie 1 de cada ejercicio, luego la 2…; el descanso es el del ejercicio recién hecho, `withRests`); «Saltar ejercicio» quita sus series pendientes y rehace los descansos (`steps` se regenera en `openPlayer`).
    * Si hay **descanso** entre series o tramos, mostrarlo con cuenta atrás.
    * Pausar / saltar / terminar. Al terminar, guardar la sesión en `WorkoutSessions` con estado `Completed`.
    * Diseño (0.83.2): fuera del modo proyector, `.wp-shell` mide `100dvh` y solo `.wp-main` se desplaza (cabecera y `.wp-controls` fijos, nada encima del contenido). En el móvil la descripción (`.wp-instructions`) va con `order: -1` bajo el nombre y el material, sin `.wp-subtitle`, y el anillo se reduce por altura.

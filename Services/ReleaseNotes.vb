@@ -70,6 +70,8 @@ Public NotInheritable Class ReleaseNotes
 
     Private Shared Function Build() As List(Of ReleaseNote)
         Return New List(Of ReleaseNote) From {
+            Note("0.85.0-beta", 2026, 12, 17, "Series entrelazadas",
+                 "Si un bloque tiene varios ejercicios, ahora haces una serie de cada uno por turnos en vez de todas las series de uno seguidas."),
             Note("0.83.2-beta", 2026, 12, 17, "Se ve la descripción del ejercicio",
                  "Durante el entrenamiento, los botones ya no tapan la descripción del ejercicio. En el móvil sale justo debajo del nombre."),
             Note("0.83.1-beta", 2026, 12, 17, "La voz ya no se salta avisos",
