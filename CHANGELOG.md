@@ -19,6 +19,13 @@ Mientras la aplicación esté en beta, las versiones son `0.MENOR.PARCHE-beta`:
   - Lista cerrada de 15 supermercados y unas 35 marcas; para añadir una, `BrandLogos.Domains` y `Aliases`.
 - Sin cambios en la base de datos.
 
+## [0.83.2-beta] - 2026-12-17
+
+### Corregido
+- **Durante el entrenamiento nada tapa la descripción del ejercicio.** En el móvil los botones de abajo se ponían encima de la descripción, las series y «Siguiente». Ahora el reproductor ocupa justo la pantalla: la cabecera y los botones se quedan fijos y solo la parte central se desplaza si no cabe. En el móvil la descripción sube justo debajo del nombre y del material, sin el subtítulo repetido; los botones secundarios van en una sola fila y el anillo se ajusta a la altura de la pantalla.
+- En escritorio (por ejemplo, un portátil de 768 px de alto) los botones ya no quedan fuera de la pantalla.
+- Sin cambios en la base de datos. (El número de versión del ensamblado pasó directamente a 0.84.0 porque otra sesión lo cambió a la vez.)
+
 ## [0.83.1-beta] - 2026-12-17
 
 ### Corregido
