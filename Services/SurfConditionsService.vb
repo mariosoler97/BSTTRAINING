@@ -4,15 +4,7 @@ Imports System.IO
 Imports System.Net
 Imports System.Web.Script.Serialization
 
-''' <summary>Pleamar o bajamar del día en el spot (hora local del spot).</summary>
-Public Class SurfTide
-    Public Property TideTime As DateTime
-    ''' <summary>Altura sobre el nivel medio del mar (no sobre la bajamar más baja), en metros.</summary>
-    Public Property HeightMeters As Double
-    Public Property IsHigh As Boolean
-End Class
-
-''' <summary>Condiciones del día en el spot: resumen de las horas de luz (7-20 h, hora local) y mareas.</summary>
+''' <summary>Condiciones del día en el spot: resumen de las horas de luz (7-20 h, hora local). Las mareas ya no se guardan (0.77.0).</summary>
 Public Class SurfConditions
     Public Property WaveHeight As Double?
     Public Property WaveHeightMax As Double?
@@ -31,20 +23,19 @@ Public Class SurfConditions
     Public Property WindDirectionText As String
     Public Property WaterTemperature As Double?
     Public Property Source As String = SurfConditionsService.SourceName
-    Public Property Tides As New List(Of SurfTide)
 
     Public ReadOnly Property HasData As Boolean
         Get
-            Return WaveHeight.HasValue OrElse WindSpeed.HasValue OrElse Tides.Count > 0
+            Return WaveHeight.HasValue OrElse WindSpeed.HasValue
         End Get
     End Property
 End Class
 
 ''' <summary>
 ''' Condiciones de una sesión de surf (0.58.0). Se piden a Open-Meteo (gratis, sin clave, uso no comercial con
-''' atribución CC BY 4.0) al apuntar la sesión: olas y mareas de la API Marine y viento de la API de
-''' previsiones históricas. Las mareas salen de la curva del nivel del mar (aproximadas: resolución de unos
-''' 8 km, no sirven para navegar). Si Open-Meteo no responde, la sesión se guarda igual y se completa después.
+''' atribución CC BY 4.0) al apuntar la sesión: olas y agua de la API Marine y viento de la API de
+''' previsiones históricas. Desde la 0.77.0 no se piden ni se guardan las mareas (la tabla SurfTides queda
+''' sin uso). Si Open-Meteo no responde, la sesión se guarda igual y se completa después.
 ''' </summary>
 Public NotInheritable Class SurfConditionsService
 
@@ -135,17 +126,6 @@ Public NotInheritable Class SurfConditionsService
                         Return
                     End If
                 End Using
-                For Each tide In c.Tides
-                    Using command As New SqlClient.SqlCommand(
-                        "INSERT INTO dbo.SurfTides (SurfSessionId, TideTime, HeightMeters, IsHigh) VALUES (@Id, @Time, @Height, @High)", connection, tx)
-                        Db.AddParameters(command, {
-                            Db.Param("@Id", surfSessionId),
-                            New SqlClient.SqlParameter("@Time", SqlDbType.DateTime2) With {.Value = tide.TideTime},
-                            DecimalParam("@Height", tide.HeightMeters, 4, 2),
-                            Db.Param("@High", tide.IsHigh)})
-                        command.ExecuteNonQuery()
-                    End Using
-                Next
                 tx.Commit()
             End Using
         End Using
@@ -176,21 +156,6 @@ Public NotInheritable Class SurfConditionsService
                 .WaterTemperature = NullableDouble(row, "WaterTemperature"),
                 .Source = Db.StringValue(row, "Source", SourceName)}
         Next
-        If result.Count = 0 Then Return result
-        Dim tides = Db.Query(
-            "SELECT t.SurfSessionId, t.TideTime, t.HeightMeters, t.IsHigh FROM dbo.SurfTides t " &
-            "JOIN dbo.SurfSessions s ON s.SurfSessionId = t.SurfSessionId " &
-            "WHERE s.UserId = @UserId AND s.SessionDate >= @From AND s.SessionDate < @To ORDER BY t.TideTime",
-            Db.Param("@UserId", userId), fromParam(), toParam())
-        For Each row As DataRow In tides.Rows
-            Dim owner As SurfConditions = Nothing
-            If result.TryGetValue(Db.IntValue(row, "SurfSessionId"), owner) Then
-                owner.Tides.Add(New SurfTide With {
-                    .TideTime = Db.DateValue(row, "TideTime"),
-                    .HeightMeters = Convert.ToDouble(row("HeightMeters"), CultureInfo.InvariantCulture),
-                    .IsHigh = Db.BoolValue(row, "IsHigh")})
-            End If
-        Next
         Return result
     End Function
 
@@ -200,10 +165,9 @@ Public NotInheritable Class SurfConditionsService
     Public Shared Function Fetch(latitude As Double, longitude As Double, day As Date) As SurfConditions
         Dim inv = CultureInfo.InvariantCulture
         Dim coords = "latitude=" & latitude.ToString("0.#####", inv) & "&longitude=" & longitude.ToString("0.#####", inv)
-        ' Mareas: del día anterior al siguiente para detectar pleamares y bajamares cerca de medianoche.
         Dim marine = GetJson(MarineUrl & "?" & coords &
-            "&hourly=wave_height,wave_period,wave_direction,swell_wave_height,swell_wave_period,swell_wave_direction,sea_surface_temperature,sea_level_height_msl" &
-            "&start_date=" & day.AddDays(-1).ToString("yyyy-MM-dd", inv) & "&end_date=" & day.AddDays(1).ToString("yyyy-MM-dd", inv) &
+            "&hourly=wave_height,wave_period,wave_direction,swell_wave_height,swell_wave_period,swell_wave_direction,sea_surface_temperature" &
+            "&start_date=" & day.ToString("yyyy-MM-dd", inv) & "&end_date=" & day.ToString("yyyy-MM-dd", inv) &
             "&timezone=auto&cell_selection=sea")
         Dim wind = GetJson(WindUrl & "?" & coords &
             "&hourly=wind_speed_10m,wind_direction_10m,wind_gusts_10m" &
@@ -222,7 +186,6 @@ Public NotInheritable Class SurfConditionsService
             result.SwellPeriod = Round(Average(ReadSeries(marine, "swell_wave_period"), daylight), 1)
             result.SwellDirection = MeanDirection(ReadSeries(marine, "swell_wave_direction"), daylight)
             result.WaterTemperature = Round(Average(ReadSeries(marine, "sea_surface_temperature"), daylight), 1)
-            result.Tides = FindTides(times, ReadSeries(marine, "sea_level_height_msl"), day)
         End If
         If wind IsNot Nothing Then
             Dim daylight = HoursOf(ReadTimes(wind), day)
@@ -235,7 +198,6 @@ Public NotInheritable Class SurfConditionsService
         If result.WaveHeight.HasValue AndAlso result.WaveHeight.Value >= 100 Then result.WaveHeight = Nothing
         If result.WaveHeightMax.HasValue AndAlso result.WaveHeightMax.Value >= 100 Then result.WaveHeightMax = Nothing
         If result.SwellHeight.HasValue AndAlso result.SwellHeight.Value >= 100 Then result.SwellHeight = Nothing
-        result.Tides = result.Tides.Where(Function(t) Math.Abs(t.HeightMeters) < 100).ToList()
         Return result
     End Function
 
@@ -339,31 +301,6 @@ Public NotInheritable Class SurfConditionsService
 
     Private Shared Function Round(value As Double?, digits As Integer) As Double?
         Return If(value.HasValue, Math.Round(value.Value, digits), CType(Nothing, Double?))
-    End Function
-
-    ''' <summary>
-    ''' Pleamares y bajamares del día: máximos y mínimos locales de la curva horaria del nivel del mar,
-    ''' afinados con una parábola por los tres puntos (hora y altura aproximadas).
-    ''' </summary>
-    Private Shared Function FindTides(times As List(Of DateTime), level As List(Of Double?), day As Date) As List(Of SurfTide)
-        Dim result As New List(Of SurfTide)
-        Dim count = Math.Min(times.Count, level.Count)
-        For i = 1 To count - 2
-            If Not (level(i - 1).HasValue AndAlso level(i).HasValue AndAlso level(i + 1).HasValue) Then Continue For
-            Dim a = level(i - 1).Value, b = level(i).Value, c = level(i + 1).Value
-            Dim isHigh = b > a AndAlso b >= c
-            Dim isLow = b < a AndAlso b <= c
-            If Not isHigh AndAlso Not isLow Then Continue For
-            Dim denominator = a - 2 * b + c
-            Dim offset = If(Math.Abs(denominator) < 0.000001, 0.0, 0.5 * (a - c) / denominator)
-            offset = Math.Max(-0.5, Math.Min(0.5, offset))
-            Dim height = b - 0.25 * (a - c) * offset
-            Dim at = times(i).AddMinutes(offset * 60)
-            at = New DateTime(at.Year, at.Month, at.Day, at.Hour, at.Minute, 0)
-            If at.Date <> day.Date Then Continue For
-            result.Add(New SurfTide With {.TideTime = at, .HeightMeters = Math.Round(height, 2), .IsHigh = isHigh})
-        Next
-        Return result
     End Function
 
     Private Shared Function NullableDouble(row As DataRow, column As String) As Double?

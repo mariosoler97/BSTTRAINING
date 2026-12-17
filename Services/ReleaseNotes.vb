@@ -70,6 +70,8 @@ Public NotInheritable Class ReleaseNotes
 
     Private Shared Function Build() As List(Of ReleaseNote)
         Return New List(Of ReleaseNote) From {
+            Note("0.77.0-beta", 2026, 12, 17, "Condiciones de surf más limpias",
+                 "Las sesiones de surf ya no guardan las mareas, y las condiciones muestran solo los datos: ola, mar, viento y agua, sin descripciones."),
             Note("0.76.0-beta", 2026, 12, 16, "La pantalla no se apaga",
                  "Mientras usas el móvil como mando del proyector, el temporizador o un entrenamiento, la pantalla se queda encendida."),
             Note("0.75.0-beta", 2026, 12, 16, "La voz te dice cada ejercicio",

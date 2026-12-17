@@ -4,8 +4,8 @@ Imports System.Web
 
 ''' <summary>
 ''' HTML del detalle de un día de surf (Surf.aspx, 0.60.0): una tarjeta por sesión con la altura de ola,
-''' el mar de fondo, la dirección del mar, el viento, el agua y la curva de mareas del día (SVG + HTML, sin
-''' librerías). Todo el texto va codificado. Las flechas apuntan hacia donde van el mar y el viento
+''' el mar de fondo, la dirección del mar, el viento y el agua (HTML, sin librerías; sin mareas ni
+''' descripciones como «por la cabeza» desde la 0.77.0). Todo el texto va codificado. Las flechas apuntan hacia donde van el mar y el viento
 ''' (vienen de la dirección indicada).
 ''' </summary>
 Public NotInheritable Class SurfDayHtml
@@ -21,18 +21,6 @@ Public NotInheritable Class SurfDayHtml
 
     ' ------------------------------------------------------------------ Textos
 
-    ''' <summary>Altura aproximada respecto al cuerpo (orientativa: es la altura del mar mar adentro).</summary>
-    Public Shared Function WaveBodyLabel(meters As Double) As String
-        If meters < 0.3 Then Return "Plano"
-        If meters < 0.6 Then Return "Por la rodilla"
-        If meters < 0.9 Then Return "Por la cintura"
-        If meters < 1.2 Then Return "Por el pecho"
-        If meters < 1.6 Then Return "Por la cabeza"
-        If meters < 2.2 Then Return "Por encima de la cabeza"
-        If meters < 3.0 Then Return "Doble de la cabeza"
-        Return "Grande"
-    End Function
-
     ''' <summary>Nivel 0-4 para el color de la altura de ola.</summary>
     Private Shared Function WaveLevel(meters As Double) As Integer
         If meters < 0.6 Then Return 0
@@ -40,14 +28,6 @@ Public NotInheritable Class SurfDayHtml
         If meters < 2.2 Then Return 2
         If meters < 3.0 Then Return 3
         Return 4
-    End Function
-
-    Public Shared Function WindLabel(kmh As Double) As String
-        If kmh < 8 Then Return "Calma"
-        If kmh < 20 Then Return "Flojo"
-        If kmh < 30 Then Return "Moderado"
-        If kmh < 40 Then Return "Fresco"
-        Return "Fuerte"
     End Function
 
     Private Shared Function M(value As Double) As String
@@ -155,7 +135,6 @@ Public NotInheritable Class SurfDayHtml
             html.Append("<section class=""surf-hero is-level-").Append(WaveLevel(high).ToString(CultureInfo.InvariantCulture)).Append(""">")
             html.Append("<span class=""surf-hero-label"">Olas</span>")
             html.Append("<p class=""surf-hero-value""><strong>").Append(Enc(If(high - low >= 0.1, M(low) & "–" & M(high), M(low)))).Append("</strong><span>m</span></p>")
-            html.Append("<p class=""surf-hero-body"">").Append(Enc(WaveBodyLabel(high))).Append(" <span>(aprox.)</span></p>")
             Dim bar = Math.Min(100, Math.Max(6, high / 3.5 * 100))
             html.Append("<span class=""surf-hero-bar""><span style=""width:").Append(bar.ToString("0", CultureInfo.InvariantCulture)).Append("%""></span></span>")
             html.Append("</section>")
@@ -186,7 +165,7 @@ Public NotInheritable Class SurfDayHtml
         End If
         ' Viento.
         If c.WindSpeed.HasValue Then
-            html.Append("<section class=""surf-tile""><span class=""surf-tile-label"">Viento · ").Append(Enc(WindLabel(c.WindSpeed.Value))).Append("</span><div class=""surf-tile-main"">")
+            html.Append("<section class=""surf-tile""><span class=""surf-tile-label"">Viento</span><div class=""surf-tile-main"">")
             If c.WindDirection.HasValue Then html.Append(Arrow(c.WindDirection.Value, "Viento del " & SurfConditionsService.CardinalOf(c.WindDirection.Value)))
             html.Append("<p class=""surf-tile-value"">").Append(Enc(c.WindSpeed.Value.ToString("0", Es))).Append("<small>km/h</small></p></div>")
             html.Append("<p class=""surf-tile-sub"">")
@@ -199,92 +178,11 @@ Public NotInheritable Class SurfDayHtml
             html.Append("<section class=""surf-tile""><span class=""surf-tile-label"">Agua</span><div class=""surf-tile-main"">")
             html.Append("<span class=""surf-tile-icon"" aria-hidden=""true""><svg viewBox=""0 0 24 24"" width=""24"" height=""24"" fill=""none"" stroke=""currentColor"" stroke-width=""2"" stroke-linecap=""round""><path d=""M14 14.8V4a2 2 0 1 0-4 0v10.8a4 4 0 1 0 4 0z""></path></svg></span>")
             html.Append("<p class=""surf-tile-value"">").Append(Enc(c.WaterTemperature.Value.ToString("0.0", Es))).Append("<small>°C</small></p></div>")
-            html.Append("<p class=""surf-tile-sub"">").Append(Enc(WetsuitHint(c.WaterTemperature.Value))).Append("</p></section>")
+            html.Append("</section>")
         End If
         html.Append("</div>")
 
-        If c.Tides.Count > 0 Then AppendTides(html, c.Tides)
         html.Append("<p class=""surf-card-source"">Resumen de 7 a 20 h · <a href=""https://open-meteo.com/"" target=""_blank"" rel=""noopener"">Open-Meteo</a> (CC BY 4.0)</p>")
-    End Sub
-
-    Private Shared Function WetsuitHint(celsius As Double) As String
-        If celsius < 12 Then Return "Traje 5/4 o más, escarpines"
-        If celsius < 15 Then Return "Traje 4/3"
-        If celsius < 18 Then Return "Traje 3/2"
-        If celsius < 22 Then Return "Traje corto o 2 mm"
-        Return "Licra o bañador"
-    End Function
-
-    ' ------------------------------------------------------------------ Mareas
-
-    ''' <summary>
-    ''' Curva del día (0-24 h) a partir de pleamares y bajamares (interpolación coseno entre extremos; antes
-    ''' del primero y después del último se supone un extremo contrario a ~6 h 12 min).
-    ''' </summary>
-    Private Shared Sub AppendTides(html As StringBuilder, tides As List(Of SurfTide))
-        Dim inv = CultureInfo.InvariantCulture
-        Dim sorted = tides.OrderBy(Function(t) t.TideTime).ToList()
-        Dim day = sorted(0).TideTime.Date
-        Const HalfPeriod As Double = 6.21
-        Dim points As New List(Of Tuple(Of Double, Double))
-        For Each t In sorted
-            points.Add(Tuple.Create((t.TideTime - day).TotalHours, t.HeightMeters))
-        Next
-        Dim firstOpposite = If(sorted.Count > 1, sorted(1).HeightMeters, -sorted(0).HeightMeters)
-        Dim lastOpposite = If(sorted.Count > 1, sorted(sorted.Count - 2).HeightMeters, -sorted(0).HeightMeters)
-        points.Insert(0, Tuple.Create(points(0).Item1 - HalfPeriod, firstOpposite))
-        points.Add(Tuple.Create(points(points.Count - 1).Item1 + HalfPeriod, lastOpposite))
-
-        Dim samples As New List(Of Tuple(Of Double, Double))
-        For step15 = 0 To 96
-            Dim hour = step15 / 4.0
-            Dim segment = 0
-            While segment < points.Count - 2 AndAlso points(segment + 1).Item1 < hour
-                segment += 1
-            End While
-            Dim a = points(segment), b = points(segment + 1)
-            Dim span = Math.Max(0.01, b.Item1 - a.Item1)
-            Dim f = Math.Max(0, Math.Min(1, (hour - a.Item1) / span))
-            Dim level = (a.Item2 + b.Item2) / 2 + (a.Item2 - b.Item2) / 2 * Math.Cos(Math.PI * f)
-            samples.Add(Tuple.Create(hour, level))
-        Next
-        Dim minLevel = samples.Min(Function(s) s.Item2)
-        Dim maxLevel = samples.Max(Function(s) s.Item2)
-        Dim range = Math.Max(0.2, maxLevel - minLevel)
-        ' Coordenadas: x 0-240 (10 por hora), y 8-92 (alto = arriba).
-        Dim toY = Function(level As Double) 92 - (level - minLevel) / range * 84
-        Dim line As New StringBuilder()
-        For i = 0 To samples.Count - 1
-            line.Append(If(i = 0, "M", "L")).Append((samples(i).Item1 * 10).ToString("0.##", inv)).Append(" ").Append(toY(samples(i).Item2).ToString("0.##", inv)).Append(" ")
-        Next
-        Dim area = line.ToString() & "L240 100 L0 100 Z"
-
-        html.Append("<section class=""surf-tide""><span class=""surf-tile-label"">Mareas del día <span class=""surf-tide-note"">(aproximadas)</span></span>")
-        html.Append("<div class=""surf-tide-chart"">")
-        html.Append("<svg viewBox=""0 0 240 100"" preserveAspectRatio=""none"" aria-hidden=""true"">")
-        html.Append("<rect class=""surf-tide-day"" x=""70"" y=""0"" width=""130"" height=""100""></rect>")
-        For h = 6 To 18 Step 6
-            html.Append("<line class=""surf-tide-grid"" x1=""").Append((h * 10).ToString(inv)).Append(""" y1=""0"" x2=""").Append((h * 10).ToString(inv)).Append(""" y2=""100""></line>")
-        Next
-        html.Append("<path class=""surf-tide-area"" d=""").Append(area).Append("""></path>")
-        html.Append("<path class=""surf-tide-line"" d=""").Append(line.ToString().Trim()).Append("""></path>")
-        html.Append("</svg>")
-        For Each t In sorted
-            Dim x = (t.TideTime - day).TotalHours / 24 * 100
-            Dim y = toY(t.HeightMeters)
-            html.Append("<span class=""surf-tide-point ").Append(If(t.IsHigh, "is-high", "is-low")).Append(""" style=""left:").Append(x.ToString("0.##", inv)).Append("%;top:").Append(y.ToString("0.##", inv)).Append("%"">")
-            html.Append("<span class=""surf-tide-tag"">").Append(Enc(t.TideTime.ToString("HH:mm", Es))).Append("</span></span>")
-        Next
-        html.Append("</div>")
-        html.Append("<div class=""surf-tide-axis"" aria-hidden=""true""><span>0 h</span><span>6 h</span><span>12 h</span><span>18 h</span><span>24 h</span></div>")
-        html.Append("<ul class=""surf-tide-list"">")
-        For Each t In sorted
-            html.Append("<li class=""").Append(If(t.IsHigh, "is-high", "is-low")).Append(""">")
-            html.Append("<span class=""surf-tide-kind"">").Append(If(t.IsHigh, "Pleamar", "Bajamar")).Append("</span>")
-            html.Append("<strong>").Append(Enc(t.TideTime.ToString("HH:mm", Es))).Append("</strong>")
-            html.Append("<span>").Append(Enc(t.HeightMeters.ToString("+0.0;-0.0;0.0", Es) & " m")).Append("</span></li>")
-        Next
-        html.Append("</ul></section>")
     End Sub
 
 End Class
