@@ -76,6 +76,11 @@
         if (window.bstVoice) { window.bstVoice.say(text); }
     }
 
+    // Cuenta atrás «3, 2, 1»: solo si no se está diciendo nada (nunca tapa un anuncio).
+    function speakLow(text) {
+        if (window.bstVoice) { window.bstVoice.say(text, { low: true }); }
+    }
+
     function stopSpeaking() {
         if (window.bstVoice) { window.bstVoice.cancel(); }
     }
@@ -571,7 +576,7 @@
         if (remaining !== lastDisplayed) {
             if (remaining > 0 && remaining <= 3) {
                 beep(880, 80, 0.07);
-                speak(String(remaining));
+                speakLow(String(remaining));
             }
             updateTimer(remaining, false);
         }
