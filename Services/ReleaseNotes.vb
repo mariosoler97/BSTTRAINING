@@ -70,6 +70,10 @@ Public NotInheritable Class ReleaseNotes
 
     Private Shared Function Build() As List(Of ReleaseNote)
         Return New List(Of ReleaseNote) From {
+            Note("0.89.2-beta", 2026, 12, 18, "Sesión de surf más limpia",
+                 "Al ver una sesión de surf, ya no sale la barra debajo del tamaño de las olas."),
+            Note("0.89.1-beta", 2026, 12, 18, "Final del entrenamiento en el proyector",
+                 "En modo proyector, la pantalla de final del entrenamiento ya cabe entera: se ve el título, los botones del 1 al 10 quedan alineados y la hora no se sale por la izquierda."),
             Note("0.85.0-beta", 2026, 12, 17, "Series entrelazadas",
                  "Si un bloque tiene varios ejercicios, ahora haces una serie de cada uno por turnos en vez de todas las series de uno seguidas."),
             Note("0.83.2-beta", 2026, 12, 17, "Se ve la descripción del ejercicio",
