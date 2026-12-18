@@ -8070,6 +8070,11 @@ html.is-projector .auth-login .guest-entry {
     display: none;
 }
 
+/* Solo en el inicio de sesión, en modo proyector, sin la barra superior (0.90.1): más sitio para el código y los accesos. */
+html.is-projector body.page-login .site-header {
+    display: none;
+}
+
 .projector-guest-btn {
     display: flex;
     align-items: center;
