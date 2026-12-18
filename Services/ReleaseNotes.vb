@@ -70,6 +70,8 @@ Public NotInheritable Class ReleaseNotes
 
     Private Shared Function Build() As List(Of ReleaseNote)
         Return New List(Of ReleaseNote) From {
+            Note("0.90.1-beta", 2026, 12, 18, "Inicio de sesión más limpio en el proyector",
+                 "En modo proyector, la pantalla de inicio de sesión ya no tiene la barra de arriba: el código y los accesos sin cuenta quedan más a la vista."),
             Note("0.90.0-beta", 2026, 12, 18, "Entrar sin cuenta en el proyector",
                  "En modo proyector, la pantalla de inicio muestra arriba, junto al código del móvil, los botones del entrenamiento de prueba y del temporizador."),
             Note("0.89.2-beta", 2026, 12, 18, "Sesión de surf más limpia",
