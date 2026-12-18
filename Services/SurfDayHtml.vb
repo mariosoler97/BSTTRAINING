@@ -135,8 +135,6 @@ Public NotInheritable Class SurfDayHtml
             html.Append("<section class=""surf-hero is-level-").Append(WaveLevel(high).ToString(CultureInfo.InvariantCulture)).Append(""">")
             html.Append("<span class=""surf-hero-label"">Olas</span>")
             html.Append("<p class=""surf-hero-value""><strong>").Append(Enc(If(high - low >= 0.1, M(low) & "–" & M(high), M(low)))).Append("</strong><span>m</span></p>")
-            Dim bar = Math.Min(100, Math.Max(6, high / 3.5 * 100))
-            html.Append("<span class=""surf-hero-bar""><span style=""width:").Append(bar.ToString("0", CultureInfo.InvariantCulture)).Append("%""></span></span>")
             html.Append("</section>")
         End If
 

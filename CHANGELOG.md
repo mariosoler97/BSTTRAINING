@@ -11,6 +11,19 @@ Mientras la aplicación esté en beta, las versiones son `0.MENOR.PARCHE-beta`:
 
 > Nota: las versiones 0.1.0 a 0.7.0 se numeraron después, al reconstruir el historial; las fechas salen de los archivos. Los commits `a302303` y `68d6af6` se registraron como "0.1.0-beta" y "0.2.0-beta" antes de renumerar: corresponden a **0.8.0-beta** y **0.9.0-beta**.
 
+## [0.89.2-beta] - 2026-12-18
+
+### Cambiado
+- **Surf: sin barra bajo el tamaño de las olas.** En la ventana de cada sesión (`Surf.aspx`) se quita la barra que había debajo de la altura de ola; el número sigue con su color según el tamaño.
+- Sin cambios en la base de datos.
+
+## [0.89.1-beta] - 2026-12-18
+
+### Corregido
+- **Modo proyector: pantalla final del entrenamiento.** Con la valoración no cabía: el título quedaba cortado por arriba sin poder volver a él, los botones del 1 al 10 se montaban y se salían de la tarjeta, «Sesión terminada» tocaba el anillo y «Guardar valoración» quedaba por debajo. Ahora el anillo es más pequeño, el texto va a escala del anillo, la tarjeta es más ancha y los textos más grandes; todo cabe en 720p y 1080p (si alguna pantalla es más baja, se desplaza desde arriba). Se quita la etiqueta «Completado», que repetía lo de la barra de progreso.
+- La hora del modo proyector se alinea con el borde izquierdo de la X (centrada se salía de la pantalla).
+- Sin cambios en la base de datos.
+
 ## [0.89.0-beta] - 2026-12-18
 
 ### Añadido
