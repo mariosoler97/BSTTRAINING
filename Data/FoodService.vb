@@ -185,6 +185,59 @@ Public NotInheritable Class FoodService
                 Select WithUses(product, Db.IntValue(row, "Uses"))).ToList()
     End Function
 
+    ''' <summary>
+    ''' Gramos de la última vez que el usuario apuntó cada producto (su entrada más reciente; si la editó, la cantidad
+    ''' editada), para proponerlos por defecto la próxima vez. Claves de <see cref="LastGramsKeys"/>. Solo sus entradas.
+    ''' </summary>
+    Public Shared Function GetLastGrams(userId As Integer) As Dictionary(Of String, Decimal)
+        Dim table = Db.Query(
+            "SELECT p.FoodProductId, p.Source, p.SourceKey, p.Barcode, e.Grams FROM ( " &
+            "  SELECT FoodProductId, Grams, ROW_NUMBER() OVER (PARTITION BY FoodProductId ORDER BY FoodEntryId DESC) AS Position " &
+            "  FROM dbo.FoodEntries WHERE UserId = @UserId AND FoodProductId IS NOT NULL) e " &
+            "INNER JOIN dbo.FoodProducts p ON p.FoodProductId = e.FoodProductId " &
+            "WHERE e.Position = 1 AND (p.UserId IS NULL OR p.UserId = @UserId)",
+            Db.Param("@UserId", userId))
+        Dim result As New Dictionary(Of String, Decimal)(StringComparer.OrdinalIgnoreCase)
+        For Each row As DataRow In table.Rows
+            Dim product As New FoodProduct With {
+                .FoodProductId = CInt(row("FoodProductId")),
+                .Source = Convert.ToString(row("Source"), CultureInfo.InvariantCulture),
+                .SourceKey = If(IsDBNull(row("SourceKey")), "", CStr(row("SourceKey"))),
+                .Barcode = If(IsDBNull(row("Barcode")), "", CStr(row("Barcode")))}
+            Dim grams = CDec(row("Grams"))
+            For Each key In LastGramsKeys(product)
+                If Not result.ContainsKey(key) Then result(key) = grams
+            Next
+        Next
+        Return result
+    End Function
+
+    ''' <summary>
+    ''' Claves con las que se reconoce un producto aunque llegue de otra fuente (p. ej. el mismo alimento básico
+    ''' desde la lista en memoria o el mismo código de barras desde Open Food Facts).
+    ''' </summary>
+    Public Shared Function LastGramsKeys(product As FoodProduct) As List(Of String)
+        Dim keys As New List(Of String)
+        If product.FoodProductId > 0 Then keys.Add("id:" & product.FoodProductId.ToString(CultureInfo.InvariantCulture))
+        If product.Source = GenericFoods.Source AndAlso Not String.IsNullOrEmpty(product.SourceKey) Then keys.Add("generic:" & product.SourceKey)
+        If Not String.IsNullOrEmpty(product.Barcode) Then keys.Add("barcode:" & product.Barcode)
+        Return keys
+    End Function
+
+    ''' <summary>Pone en cada producto los gramos de la última vez que el usuario lo apuntó (si lo ha hecho).</summary>
+    Public Shared Sub FillLastGrams(userId As Integer, products As IEnumerable(Of FoodProduct))
+        Dim list = products.Where(Function(p) p IsNot Nothing).ToList()
+        If list.Count = 0 Then Return
+        Dim last = GetLastGrams(userId)
+        If last.Count = 0 Then Return
+        For Each product In list
+            For Each key In LastGramsKeys(product)
+                Dim grams As Decimal
+                If last.TryGetValue(key, grams) Then product.LastGrams = grams : Exit For
+            Next
+        Next
+    End Sub
+
     Private Shared Function WithUses(product As FoodProduct, uses As Integer) As FoodProduct
         product.UseCount = uses
         Return product

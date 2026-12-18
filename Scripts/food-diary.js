@@ -509,6 +509,20 @@
             unit.value = "g";
             qty.value = "100";
         }
+        // 0.89: la cantidad de la última vez que se apuntó (en raciones si es un número entero o medio de ellas).
+        var last = $("[data-ft-amount-last]");
+        last.hidden = !item.lastGrams;
+        if (item.lastGrams) {
+            var servings = item.servingGrams ? item.lastGrams / item.servingGrams : 0;
+            if (servings >= 0.5 && servings <= 20 && Math.abs(servings * 2 - Math.round(servings * 2)) < 0.02) {
+                unit.value = "serving";
+                qty.value = String(Math.round(servings * 2) / 2);
+            } else {
+                unit.value = "g";
+                qty.value = String(item.lastGrams);
+            }
+            last.textContent = "La última vez apuntaste " + app.number(item.lastGrams, 1) + " g.";
+        }
         $("[data-ft-amount-per100]").textContent = "Por 100 g: " + app.number(item.kcal) + " kcal · P " + app.number(item.protein, 1) +
             " g · H " + app.number(item.carbs, 1) + " g · G " + app.number(item.fat, 1) + " g";
         setMeal(state.meal);

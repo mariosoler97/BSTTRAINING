@@ -192,6 +192,7 @@
                 <label class="ft-field"><span>Unidad</span><select data-ft-amount-unit></select></label>
             </div>
             <div class="ft-quick" data-ft-quick></div>
+            <p class="ft-status ft-last" data-ft-amount-last hidden></p>
             <p class="ft-status" data-ft-amount-per100></p>
             <p class="ft-error" data-ft-amount-error role="alert"></p>
             <button type="button" class="ft-btn ft-btn-primary ft-btn-block" data-ft-amount-save>Añadir</button>
