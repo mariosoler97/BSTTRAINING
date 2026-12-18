@@ -216,14 +216,18 @@ Public Class FoodDiaryPage
         Else
             remote.ForEach(addItem)
         End If
-        Return New With {.ok = True, .message = "", .items = items.Take(45).Select(AddressOf ToJson).ToList(), .notice = notice}
+        Dim shown = items.Take(45).ToList()
+        FoodService.FillLastGrams(userId, shown)
+        Return New With {.ok = True, .message = "", .items = shown.Select(AddressOf ToJson).ToList(), .notice = notice}
     End Function
 
     <WebMethod(EnableSession:=False)>
     <ScriptMethod(ResponseFormat:=ResponseFormat.Json)>
     Public Shared Function Recent() As Object
         Dim userId = FoodAccess.RequireUserId()
-        Return New With {.ok = True, .message = "", .items = FoodService.GetRecent(userId, 25).Select(AddressOf ToJson).ToList()}
+        Dim products = FoodService.GetRecent(userId, 25)
+        FoodService.FillLastGrams(userId, products)
+        Return New With {.ok = True, .message = "", .items = products.Select(AddressOf ToJson).ToList()}
     End Function
 
     ''' <summary>Producto por código de barras (alimento propio, copia guardada u Open Food Facts).</summary>
@@ -246,6 +250,7 @@ Public Class FoodDiaryPage
         If product Is Nothing Then
             Return New With {.ok = False, .message = "No conocemos este producto. Puedes crearlo con los datos de su etiqueta.", .item = CObj(Nothing), .code = clean}
         End If
+        FoodService.FillLastGrams(userId, {product})
         Return New With {.ok = True, .message = "", .item = ToJson(product), .code = clean}
     End Function
 
@@ -347,6 +352,7 @@ Public Class FoodDiaryPage
             .servingGrams = product.ServingGrams,
             .servingText = If(product.ServingText, ""),
             .used = product.UseCount,
+            .lastGrams = product.LastGrams,
             .logo = If(product.Source = GenericFoods.Source, "", BrandLogos.UrlFor(product.Brand))
         }
     End Function

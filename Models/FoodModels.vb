@@ -75,6 +75,8 @@ Public Class FoodProduct
     Public Property UpdatedAt As DateTime
     ''' <summary>Veces que el usuario lo ha apuntado (solo en sus propias búsquedas; 0 si no se ha calculado).</summary>
     Public Property UseCount As Integer
+    ''' <summary>Gramos de la última vez que el usuario lo apuntó (Nothing si nunca; solo para él).</summary>
+    Public Property LastGrams As Decimal?
 End Class
 
 ''' <summary>Alimento apuntado en un día. Los valores son los de la cantidad (copia, no cambian si cambia el producto).</summary>

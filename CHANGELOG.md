@@ -11,6 +11,12 @@ Mientras la aplicación esté en beta, las versiones son `0.MENOR.PARCHE-beta`:
 
 > Nota: las versiones 0.1.0 a 0.7.0 se numeraron después, al reconstruir el historial; las fechas salen de los archivos. Los commits `a302303` y `68d6af6` se registraron como "0.1.0-beta" y "0.2.0-beta" antes de renumerar: corresponden a **0.8.0-beta** y **0.9.0-beta**.
 
+## [0.89.0-beta] - 2026-12-18
+
+### Añadido
+- **MA'S FOOD TRACKER recuerda la cantidad de cada alimento.** Al volver a añadir algo que ya has apuntado, la cantidad propuesta es la de la última vez (en raciones si eran raciones enteras o medias; si no, en gramos) y debajo se indica «La última vez apuntaste … g». Si cambias la cantidad de una comida ya apuntada, la próxima vez se propone la nueva. Funciona desde el buscador, «Recientes» y el código de barras; solo cuenta tus propias comidas.
+- Sin cambios en la base de datos: la cantidad sale de lo que ya tienes apuntado.
+
 ## [0.88.1-beta] - 2026-12-17
 
 ### Corregido
