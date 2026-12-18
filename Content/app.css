@@ -8050,6 +8050,88 @@ html.is-projector .remote-login-card {
     font-size: .92rem;
 }
 
+/* ------------------------------------- Inicio de sesión en modo proyector: sin cuenta, arriba a la izquierda (0.90.0) */
+/* Entrenamiento de prueba y temporizador a la altura del código, a la vista sin bajar; abajo ya no se repiten. */
+.projector-guest {
+    display: none;
+}
+
+html.is-projector .projector-guest {
+    display: grid;
+    gap: 1.4vh;
+    margin-bottom: 4vh;
+}
+
+html.is-projector .auth-login {
+    align-items: start;
+}
+
+html.is-projector .auth-login .guest-entry {
+    display: none;
+}
+
+.projector-guest-btn {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: clamp(64px, 9.5vh, 110px);
+    padding: 1.4vh 1.6vw;
+    border: 1px solid var(--accent);
+    border-radius: var(--radius);
+    color: var(--text);
+    background: var(--accent-soft);
+    text-decoration: none;
+    transition: background .2s ease, transform .2s ease;
+}
+
+.projector-guest-btn:hover,
+.projector-guest-btn:focus-visible {
+    color: var(--text);
+    background: var(--surface);
+    transform: translateY(-2px);
+}
+
+.projector-guest-icon {
+    display: grid;
+    flex: 0 0 auto;
+    place-items: center;
+    width: clamp(44px, 6.4vh, 64px);
+    height: clamp(44px, 6.4vh, 64px);
+    border-radius: 50%;
+    color: var(--on-accent);
+    background: var(--accent);
+}
+
+.projector-guest-icon svg {
+    width: 55%;
+    height: 55%;
+}
+
+.projector-guest-text {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    line-height: 1.15;
+}
+
+.projector-guest-text strong {
+    font-size: clamp(1.05rem, 2.5vh, 1.6rem);
+    font-weight: 800;
+}
+
+.projector-guest-text small {
+    color: var(--muted);
+    font-size: clamp(.78rem, 1.6vh, 1.05rem);
+}
+
+.projector-guest-note {
+    grid-column: 1 / -1;
+    margin: 0;
+    color: var(--muted);
+    font-size: clamp(.8rem, 1.7vh, 1.1rem);
+}
+
 /* Móvil: bloque de la cuenta */
 .remote-account {
     display: flex;

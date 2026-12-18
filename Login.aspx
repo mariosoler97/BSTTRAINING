@@ -4,6 +4,18 @@
 
     <div class="auth-shell auth-login">
         <section class="auth-intro">
+            <%-- Solo en modo proyector: entrar sin cuenta, arriba y a la vista junto al código (0.90.0). --%>
+            <nav class="projector-guest" aria-label="Sin cuenta">
+                <a class="projector-guest-btn" href="<%: ResolveUrl("~/Guest.aspx") %>">
+                    <span class="projector-guest-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"></path></svg></span>
+                    <span class="projector-guest-text"><strong>Entrenamiento de prueba</strong><small>Elige duración, personas y grupo</small></span>
+                </a>
+                <a class="projector-guest-btn" href="<%: ResolveUrl("~/Timer.aspx") %>">
+                    <span class="projector-guest-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13.5" r="7.5"></circle><path d="M12 9.5v4l2.5 2M9.5 2.5h5M12 2.5v3.5"></path></svg></span>
+                    <span class="projector-guest-text"><strong>Temporizador</strong><small>Por intervalos: trabajo y descanso</small></span>
+                </a>
+                <p class="projector-guest-note">Sin cuenta · no se guarda nada</p>
+            </nav>
             <img class="auth-logo logo-on-light" src="<%: ResolveUrl("~/Content/Images/logo-bst-training-dark.png") %>" alt="BST Training · Bakio Surf Taldea" width="343" height="180" />
             <img class="auth-logo logo-on-dark" src="<%: ResolveUrl("~/Content/Images/logo-bst-training.png") %>" alt="BST Training · Bakio Surf Taldea" width="343" height="180" />
             <span class="eyebrow">Bienvenido de nuevo</span>
