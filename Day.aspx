@@ -220,6 +220,7 @@
     </script>
     <script src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/day-swap.js") %>"></script>
     <script src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/day-actions.js") %>"></script>
+    <script src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/calendar-day.js") %>"></script>
     <script src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/day-edit.js") %>"></script>
     <script src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/media-viewer.js") %>"></script>
     <script src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/voice-coach.js") %>"></script>

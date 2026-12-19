@@ -11,6 +11,12 @@ Mientras la aplicación esté en beta, las versiones son `0.MENOR.PARCHE-beta`:
 
 > Nota: las versiones 0.1.0 a 0.7.0 se numeraron después, al reconstruir el historial; las fechas salen de los archivos. Los commits `a302303` y `68d6af6` se registraron como "0.1.0-beta" y "0.2.0-beta" antes de renumerar: corresponden a **0.8.0-beta** y **0.9.0-beta**.
 
+## [0.103.0-beta] - 2026-12-19
+
+### Cambiado
+- **Al terminar un entrenamiento en el proyector o en el móvil, «Cerrar y ver resumen» abre un resumen compacto** (el mismo que el del calendario: duración, series, calorías, esfuerzo, nota y los ejercicios de cada bloque) en vez de la página completa del día con vídeos. En el proyector ocupa casi toda la pantalla, con los bloques en columnas y letra grande, para ver el entrenamiento entero sin desplazar. Al cerrarlo se vuelve al día; «Ver completo» enseña la página entera. En el ordenador normal sigue como antes.
+- Sin cambios en la base de datos.
+
 ## [0.102.0-beta] - 2026-12-19
 
 ### Añadido

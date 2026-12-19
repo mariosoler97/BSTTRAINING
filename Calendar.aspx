@@ -71,29 +71,7 @@
             </asp:Repeater>
         </div>
 
-        <%-- 0.99: resumen de un entrenamiento hecho, para verlo de un vistazo (Scripts/calendar-day.js). --%>
-        <dialog class="day-move-dialog day-summary-dialog" data-day-summary-dialog aria-labelledby="daySummaryTitle">
-            <div class="day-summary">
-                <div class="day-summary-head">
-                    <div>
-                        <span class="eyebrow" data-ds-date></span>
-                        <h2 class="day-summary-title" id="daySummaryTitle" data-ds-title>Entrenamiento</h2>
-                    </div>
-                    <button type="button" class="day-summary-close" data-ds-close aria-label="Cerrar">
-                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>
-                    </button>
-                </div>
-                <div class="day-summary-stats" data-ds-stats></div>
-                <p class="day-summary-note" data-ds-note hidden></p>
-                <div class="day-summary-blocks" data-ds-blocks></div>
-                <p class="day-summary-state" data-ds-state hidden></p>
-                <div class="day-summary-actions">
-                    <a class="btn btn-ghost btn-sm" href="#" data-ds-link>Ver completo</a>
-                    <button type="button" class="btn btn-ghost btn-sm" data-day-copy data-ds-copy>Copiar a otro día</button>
-                    <button type="button" class="btn btn-accent btn-sm" data-ds-close>Cerrar</button>
-                </div>
-            </div>
-        </dialog>
+        <%-- 0.99: el resumen de un entrenamiento hecho ([data-day-summary-dialog]) lo crea Scripts/calendar-day.js (0.103). --%>
 
         <dialog class="day-move-dialog cal-add-dialog" data-cal-add-dialog>
             <div class="day-move-form" data-cal-add-form>
