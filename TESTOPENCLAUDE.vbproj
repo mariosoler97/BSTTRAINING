@@ -147,6 +147,7 @@
     <Content Include="sw.js" />
     <Content Include="Scripts\voice-coach.js" />
     <Content Include="Scripts\day-swap.js" />
+    <Content Include="Scripts\admin-exercises.js" />
     <Content Include="Scripts\day-actions.js" />
     <Content Include="Scripts\day-edit.js" />
     <Content Include="Scripts\calendar-add.js" />

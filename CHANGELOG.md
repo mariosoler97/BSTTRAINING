@@ -11,6 +11,13 @@ Mientras la aplicación esté en beta, las versiones son `0.MENOR.PARCHE-beta`:
 
 > Nota: las versiones 0.1.0 a 0.7.0 se numeraron después, al reconstruir el historial; las fechas salen de los archivos. Los commits `a302303` y `68d6af6` se registraron como "0.1.0-beta" y "0.2.0-beta" antes de renumerar: corresponden a **0.8.0-beta** y **0.9.0-beta**.
 
+## [0.91.0-beta] - 2026-12-19
+
+### Cambiado
+- **Admin · Ejercicios: activar y desactivar sin perder el sitio.** Al pulsar «Desactivar» o «Activar» ya no se recarga la página ni vuelve arriba: la fila se queda donde está, en gris y con la etiqueta «Inactivo» (aunque tengas el filtro «Activos»), y el botón cambia. El contador se actualiza al momento.
+- Solo lo ven los administradores: sin nota en las novedades.
+- Sin cambios en la base de datos.
+
 ## [0.90.1-beta] - 2026-12-18
 
 ### Cambiado

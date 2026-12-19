@@ -1,5 +1,7 @@
 ﻿Imports System.Globalization
 Imports System.Web
+Imports System.Web.Script.Services
+Imports System.Web.Services
 Imports System.Web.UI.WebControls
 
 Public Class AdminExercises
@@ -89,15 +91,32 @@ Public Class AdminExercises
             Case "Edit"
                 OpenForm(item)
                 Return
-            Case "Deactivate"
-                CatalogService.SetActive(id, False)
-                ShowMessage(item.Name & " desactivado. No saldrá en los planes nuevos.", False)
-            Case "Activate"
-                CatalogService.SetActive(id, True)
-                ShowMessage(item.Name & " activado.", False)
         End Select
         BindList()
     End Sub
+
+    ' ---- Llamadas de Scripts/admin-exercises.js (sin recargar la página ni perder el scroll).
+
+    ''' <summary>True si quien llama es un administrador activo (las PageMethods no pasan por AdminPage).</summary>
+    Private Shared Function IsAdminRequest() As Boolean
+        Dim user = UserService.GetById(CurrentUser.RequireId())
+        Return user IsNot Nothing AndAlso user.IsAdmin AndAlso Not user.IsDisabled
+    End Function
+
+    ''' <summary>Activa o desactiva un ejercicio. Devuelve { ok, message, active }.</summary>
+    <WebMethod(EnableSession:=False)>
+    <ScriptMethod(ResponseFormat:=ResponseFormat.Json)>
+    Public Shared Function SetActive(exerciseId As Integer, active As Boolean) As Object
+        If Not IsAdminRequest() Then Return New With {.ok = False, .message = "No tienes permiso para hacer esto.", .active = Not active}
+        Dim item = CatalogService.GetById(exerciseId)
+        If item Is Nothing Then Return New With {.ok = False, .message = "Ese ejercicio ya no existe.", .active = Not active}
+        CatalogService.SetActive(exerciseId, active)
+        Return New With {
+            .ok = True,
+            .message = item.Name & If(active, " activado.", " desactivado. No saldrá en los planes nuevos."),
+            .active = active
+        }
+    End Function
 
     Private Sub OpenForm(item As ExerciseCatalogItem)
         EditingId = item.ExerciseId

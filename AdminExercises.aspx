@@ -134,26 +134,25 @@
             </asp:DropDownList>
             <asp:Button ID="btnFilter" runat="server" Text="Filtrar" CssClass="btn btn-ghost" OnClick="btnFilter_Click" CausesValidation="false" />
         </div>
-        <span class="admin-count small muted"><asp:Literal ID="litCount" runat="server" /></span>
+        <span class="admin-count small muted" data-ex-count><asp:Literal ID="litCount" runat="server" /></span>
     </asp:Panel>
 
     <asp:Repeater ID="rptExercises" runat="server" OnItemCommand="rptExercises_ItemCommand">
         <HeaderTemplate><div class="admin-list"></HeaderTemplate>
         <ItemTemplate>
-            <article class="admin-row exercise-admin-row<%# If(CBool(Eval("IsActive")), "", " is-disabled") %>">
+            <article class="admin-row exercise-admin-row<%# If(CBool(Eval("IsActive")), "", " is-disabled") %>" data-ex-row="<%# Eval("ExerciseId") %>">
                 <div class="admin-row-id">
                     <strong>
                         <%#: Eval("Name") %>
-                        <asp:PlaceHolder runat="server" Visible='<%# Not CBool(Eval("IsActive")) %>'><span class="tag tag-danger">Inactivo</span></asp:PlaceHolder>
+                        <span class="tag tag-danger" data-ex-inactive-tag<%# If(CBool(Eval("IsActive")), " hidden", "") %>>Inactivo</span>
                     </strong>
                     <span class="small muted"><%#: Eval("TypeLabel") %> · <%#: Eval("EquipmentText") %> · <%#: Eval("Prescription") %></span>
                     <span class="small muted"><%#: Eval("OriginText") %> · <%#: Eval("UsageText") %></span>
                 </div>
                 <div class="admin-row-actions">
                     <asp:LinkButton runat="server" CssClass="btn btn-ghost btn-sm" CommandName="Edit" CommandArgument='<%# Eval("ExerciseId") %>' CausesValidation="false" Text="Editar" />
-                    <asp:LinkButton runat="server" CssClass='<%# If(CBool(Eval("IsActive")), "btn btn-ghost btn-sm btn-danger-ghost", "btn btn-ghost btn-sm") %>' CausesValidation="false"
-                        CommandName='<%# If(CBool(Eval("IsActive")), "Deactivate", "Activate") %>' CommandArgument='<%# Eval("ExerciseId") %>'
-                        Text='<%# If(CBool(Eval("IsActive")), "Desactivar", "Activar") %>' />
+                    <button type="button" class="btn btn-ghost btn-sm<%# If(CBool(Eval("IsActive")), " btn-danger-ghost", "") %>" data-ex-toggle
+                        data-id="<%# Eval("ExerciseId") %>" data-active="<%# If(CBool(Eval("IsActive")), "1", "0") %>"><%# If(CBool(Eval("IsActive")), "Desactivar", "Activar") %></button>
                 </div>
             </article>
         </ItemTemplate>
@@ -167,6 +166,7 @@
         </div>
     </asp:Panel>
 
+    <script src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/admin-exercises.js") %>"></script>
     <script>
         (function () {
             var metric = document.querySelector('.js-metric');
