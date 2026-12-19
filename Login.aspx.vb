@@ -16,11 +16,9 @@ Public Class Login
             Return
         End If
 
+        ' 0.103.1: sin el aviso «Inicia sesión para continuar» al llegar con ReturnUrl.
         If Request.QueryString("out") = "1" Then
             ShowInfo("Has cerrado sesión.")
-
-        ElseIf Not String.IsNullOrEmpty(Request.QueryString("ReturnUrl")) Then
-            ShowInfo("Inicia sesión para continuar.")
         End If
     End Sub
 
