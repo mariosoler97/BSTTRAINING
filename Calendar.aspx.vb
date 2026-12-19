@@ -123,6 +123,45 @@ Public Class Calendar
         }
     End Function
 
+    ''' <summary>
+    ''' Resumen de un entrenamiento hecho para la ventana del calendario (0.99): datos de la última sesión y
+    ''' los ejercicios de cada bloque. Solo días del usuario con alguna sesión completada.
+    ''' </summary>
+    <System.Web.Services.WebMethod(EnableSession:=False)>
+    <System.Web.Script.Services.ScriptMethod(ResponseFormat:=System.Web.Script.Services.ResponseFormat.Json)>
+    Public Shared Function GetDaySummary(dayId As Integer) As Object
+        Dim userId = CurrentUser.RequireId()
+        Dim day = TrainingService.GetTrainingDay(userId, dayId)
+        Dim sessions = If(day Is Nothing, New List(Of SessionSummary), TrainingService.GetDaySessions(userId, dayId))
+        If day Is Nothing OrElse sessions.Count = 0 Then
+            Return New With {.ok = False, .message = "No se ha encontrado ese entrenamiento hecho."}
+        End If
+        Dim last = sessions(0)
+        Dim dateText = AppDates.DayName(day.TrainingDate) & " " & AppDates.FormatShortDate(day.TrainingDate)
+        If dateText.Length > 0 Then dateText = Char.ToUpper(dateText(0), CultureInfo.GetCultureInfo("es-ES")) & dateText.Substring(1)
+        Return New With {
+            .ok = True,
+            .title = day.Title,
+            .focus = If(day.Focus, ""),
+            .dateText = dateText,
+            .time = last.CompletedAt.ToString("HH:mm", CultureInfo.InvariantCulture),
+            .duration = last.DurationText,
+            .sets = last.TotalSets,
+            .calories = If(last.HasCalories, last.CaloriesText, ""),
+            .effort = If(last.HasEffort, last.Effort.Value, 0),
+            .effortText = last.EffortText,
+            .effortCss = last.EffortCss,
+            .notes = If(last.HasNotes, last.Notes.Trim(), ""),
+            .times = sessions.Count,
+            .url = VirtualPathUtility.ToAbsolute("~/Day.aspx") & "?id=" & dayId.ToString(CultureInfo.InvariantCulture),
+            .blocks = day.Blocks.Where(Function(b) b.Exercises.Count > 0).Select(Function(b) New With {
+                .title = b.Title,
+                .warmup = String.Equals(b.BlockType, "Calentamiento", StringComparison.OrdinalIgnoreCase),
+                .exercises = b.Exercises.Select(Function(x) New With {.name = x.Name, .amount = x.Prescription}).ToList()
+            }).ToList()
+        }
+    End Function
+
     Private Function ReadMonth() As Date
         Dim value = Request.QueryString("month")
         If Not String.IsNullOrWhiteSpace(value) Then

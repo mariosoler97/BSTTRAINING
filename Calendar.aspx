@@ -51,7 +51,7 @@
                                 <span class="cal-events">
                                 <asp:Repeater runat="server" DataSource='<%# Eval("Workouts") %>'>
                                     <ItemTemplate>
-                                        <a class="cal-event cal-event-icon<%# If(CBool(Eval("IsSuspended")) AndAlso Not CBool(Eval("IsCompleted")), " is-suspended", "") %><%# If(CBool(Eval("IsCompleted")), " is-done", "") %>" href="<%# Eval("DayUrl") %>" title="<%#: Eval("Title") & " · " & Eval("StatusLabel") %>" aria-label="<%#: Eval("Title") & " (" & Eval("StatusLabel") & ")" %>" data-day-title="<%#: Eval("Title") %>" data-day-date="<%#: Eval("TrainingDateParam") %>"<%# If(CBool(Eval("CanReschedule")), " draggable=""true"" data-cal-day=""" & CStr(Eval("TrainingDayId")) & """", "") %>><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"></path></svg></a>
+                                        <a class="cal-event cal-event-icon<%# If(CBool(Eval("IsSuspended")) AndAlso Not CBool(Eval("IsCompleted")), " is-suspended", "") %><%# If(CBool(Eval("IsCompleted")), " is-done", "") %>" href="<%# Eval("DayUrl") %>"<%# If(CBool(Eval("IsCompleted")), " data-day-summary=""" & CStr(Eval("TrainingDayId")) & """", "") %> title="<%#: Eval("Title") & " · " & Eval("StatusLabel") %>" aria-label="<%#: Eval("Title") & " (" & Eval("StatusLabel") & ")" %>" data-day-title="<%#: Eval("Title") %>" data-day-date="<%#: Eval("TrainingDateParam") %>"<%# If(CBool(Eval("CanReschedule")), " draggable=""true"" data-cal-day=""" & CStr(Eval("TrainingDayId")) & """", "") %>><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"></path></svg></a>
                                     </ItemTemplate>
                                 </asp:Repeater>
                                 </span>
@@ -70,6 +70,29 @@
                 </ItemTemplate>
             </asp:Repeater>
         </div>
+
+        <%-- 0.99: resumen de un entrenamiento hecho, para verlo de un vistazo (Scripts/calendar-day.js). --%>
+        <dialog class="day-move-dialog day-summary-dialog" data-day-summary-dialog aria-labelledby="daySummaryTitle">
+            <div class="day-summary">
+                <div class="day-summary-head">
+                    <div>
+                        <span class="eyebrow" data-ds-date></span>
+                        <h2 class="day-summary-title" id="daySummaryTitle" data-ds-title>Entrenamiento</h2>
+                    </div>
+                    <button type="button" class="day-summary-close" data-ds-close aria-label="Cerrar">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+                    </button>
+                </div>
+                <div class="day-summary-stats" data-ds-stats></div>
+                <p class="day-summary-note" data-ds-note hidden></p>
+                <div class="day-summary-blocks" data-ds-blocks></div>
+                <p class="day-summary-state" data-ds-state hidden></p>
+                <div class="day-summary-actions">
+                    <a class="btn btn-ghost btn-sm" href="#" data-ds-link>Ver completo</a>
+                    <button type="button" class="btn btn-accent btn-sm" data-ds-close>Cerrar</button>
+                </div>
+            </div>
+        </dialog>
 
         <dialog class="day-move-dialog cal-add-dialog" data-cal-add-dialog>
             <div class="day-move-form" data-cal-add-form>
@@ -138,7 +161,7 @@
         <asp:Repeater ID="rptHistory" runat="server">
             <HeaderTemplate><div class="history-list"></HeaderTemplate>
             <ItemTemplate>
-                <a class="history-row" href="<%# Eval("DayUrl") %>">
+                <a class="history-row" href="<%# Eval("DayUrl") %>" data-day-summary="<%# Eval("TrainingDayId") %>">
                     <span class="history-date">
                         <span class="num"><%# Eval("DateNumber") %></span>
                         <%#: Eval("MonthShort") %>
@@ -174,5 +197,6 @@
 
     <script src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/day-actions.js") %>"></script>
     <script src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/calendar-add.js") %>"></script>
+    <script src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/calendar-day.js") %>"></script>
 
 </asp:Content>

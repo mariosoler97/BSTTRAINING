@@ -8756,6 +8756,197 @@ body.view-mobile .cal-event.cal-event-icon svg {
     gap: 8px;
 }
 
+/* ------------------------------------- Resumen de un entrenamiento hecho en el calendario (0.99) */
+/* Pensado para verse entero sin desplazar, también en el móvil: datos en una fila y ejercicios en líneas cortas. */
+.day-summary-dialog {
+    width: min(520px, calc(100vw - 24px));
+    max-height: calc(100vh - 24px);
+    max-height: calc(100dvh - 24px);
+    overflow: auto;
+}
+
+body.view-mobile .day-summary-dialog {
+    width: 100vw;
+    max-width: 100vw;
+    max-height: 92vh;
+    max-height: 92dvh;
+    margin: auto 0 0;
+    border-radius: var(--radius) var(--radius) 0 0;
+}
+
+.day-summary {
+    padding: 18px 20px 16px;
+}
+
+body.view-mobile .day-summary {
+    padding: 14px 14px calc(14px + env(safe-area-inset-bottom, 0px));
+}
+
+.day-summary-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.day-summary-title {
+    margin: 2px 0 0;
+    font-size: 1.15rem;
+    line-height: 1.2;
+}
+
+.day-summary-close {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    color: var(--muted);
+    background: var(--surface-2);
+}
+
+.day-summary-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 10px 0 0;
+}
+
+.day-summary-stat {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 4px;
+    padding: 4px 10px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    color: var(--text);
+    background: var(--surface-2);
+    font-size: .8rem;
+    font-weight: 800;
+}
+
+.day-summary-stat span {
+    color: var(--muted);
+    font-weight: 600;
+}
+
+.day-summary-note {
+    margin: 8px 0 0;
+    color: var(--muted);
+    font-size: .84rem;
+    font-style: italic;
+    line-height: 1.35;
+}
+
+.day-summary-note[hidden],
+.day-summary-state[hidden] {
+    display: none;
+}
+
+.day-summary-blocks {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.day-summary-block {
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+}
+
+.day-summary-block h3 {
+    margin: 0 0 4px;
+    color: var(--accent);
+    font-size: .7rem;
+    font-weight: 800;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+
+.day-summary-block ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.day-summary-block li {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 2px 0;
+    font-size: .84rem;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.day-summary-block li span:last-child {
+    flex: 0 0 auto;
+    color: var(--muted);
+    font-weight: 600;
+}
+
+/* Calentamiento: en una sola línea, separado por comas. */
+.day-summary-block.is-warmup p {
+    margin: 0;
+    color: var(--muted);
+    font-size: .8rem;
+    line-height: 1.35;
+}
+
+.day-summary-state {
+    margin: 12px 0 0;
+    color: var(--muted);
+    font-size: .88rem;
+}
+
+.day-summary-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 14px;
+}
+
+body.view-mobile .day-summary-actions .btn {
+    flex: 1 1 0;
+}
+
+/* Móvil: más apretado para que quepa entero también en pantallas pequeñas. */
+body.view-mobile .day-summary-title {
+    font-size: 1.05rem;
+}
+
+body.view-mobile .day-summary-stats {
+    margin-top: 8px;
+}
+
+body.view-mobile .day-summary-blocks {
+    gap: 6px;
+    margin-top: 10px;
+}
+
+body.view-mobile .day-summary-block {
+    padding: 6px 10px;
+}
+
+body.view-mobile .day-summary-block h3 {
+    margin-bottom: 2px;
+}
+
+body.view-mobile .day-summary-block li {
+    padding: 1px 0;
+    font-size: .8rem;
+}
+
+body.view-mobile .day-summary-actions {
+    margin-top: 10px;
+}
+
 /* ------------------------------------- Editar los ejercicios de un día (0.44.0) */
 .ex-edit-grid {
     display: grid;
