@@ -1621,7 +1621,17 @@ textarea {
 }
 
 .tag[hidden],
-.empty-state[hidden] {
+.empty-state[hidden],
+.swap-option[hidden] {
+    display: none;
+}
+
+/* Búsqueda de la ventana «Añadir ejercicio» de Day.aspx (0.94). */
+.ex-add-search {
+    margin: 4px 0 10px;
+}
+
+.ex-add-search[hidden] {
     display: none;
 }
 

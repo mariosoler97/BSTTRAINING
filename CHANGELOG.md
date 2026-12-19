@@ -11,6 +11,12 @@ Mientras la aplicación esté en beta, las versiones son `0.MENOR.PARCHE-beta`:
 
 > Nota: las versiones 0.1.0 a 0.7.0 se numeraron después, al reconstruir el historial; las fechas salen de los archivos. Los commits `a302303` y `68d6af6` se registraron como "0.1.0-beta" y "0.2.0-beta" antes de renumerar: corresponden a **0.8.0-beta** y **0.9.0-beta**.
 
+## [0.94.0-beta] - 2026-12-19
+
+### Añadido
+- **Buscar al añadir un ejercicio a un día.** En el detalle de un entrenamiento, la ventana «Añadir ejercicio» tiene una barra de búsqueda: filtra la lista mientras escribes, por nombre, zona o material, sin tener en cuenta tildes ni mayúsculas. Con un solo resultado, Enter lo añade. En el ordenador el cursor ya está en la búsqueda; en el móvil no se abre el teclado solo.
+- Sin cambios en la base de datos.
+
 ## [0.93.0-beta] - 2026-12-19
 
 ### Añadido
