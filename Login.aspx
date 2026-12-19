@@ -10,16 +10,15 @@
         <section class="auth-intro">
             <%-- Solo en modo proyector: entrar sin cuenta, arriba y a la vista junto al código (0.90.0). --%>
             <nav class="projector-guest" aria-label="Sin cuenta">
-                <div class="projector-guest-row">
-                    <a class="projector-guest-btn" href="<%: ResolveUrl("~/Guest.aspx") %>">
-                        <span class="projector-guest-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"></path></svg></span>
-                        <span class="projector-guest-text"><strong>Entrenamiento de prueba</strong><small>Elige duración, personas y grupo</small></span>
-                    </a>
-                    <%-- 0.104: guía de uso --%>
-                    <a class="projector-guest-btn projector-help" href="<%: ResolveUrl("~/Help.aspx#proyector") %>" title="Cómo usar la app" aria-label="Cómo usar la app">
-                        <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5.5"></path><circle cx="12" cy="7.6" r=".6" fill="currentColor"></circle></svg>
-                    </a>
-                </div>
+                <%-- 0.104.2: guía de uso, arriba del todo y como una tarjeta más. --%>
+                <a class="projector-guest-btn projector-help" href="<%: ResolveUrl("~/Help.aspx#proyector") %>">
+                    <span class="projector-guest-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5.5"></path><circle cx="12" cy="7.6" r=".6" fill="currentColor"></circle></svg></span>
+                    <span class="projector-guest-text"><strong>Cómo usar la app</strong><small>Guía con capturas: móvil, proyector y escritorio</small></span>
+                </a>
+                <a class="projector-guest-btn" href="<%: ResolveUrl("~/Guest.aspx") %>">
+                    <span class="projector-guest-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"></path></svg></span>
+                    <span class="projector-guest-text"><strong>Entrenamiento de prueba</strong><small>Elige duración, personas y grupo</small></span>
+                </a>
                 <a class="projector-guest-btn" href="<%: ResolveUrl("~/Timer.aspx") %>">
                     <span class="projector-guest-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13.5" r="7.5"></circle><path d="M12 9.5v4l2.5 2M9.5 2.5h5M12 2.5v3.5"></path></svg></span>
                     <span class="projector-guest-text"><strong>Temporizador</strong><small>Por intervalos: trabajo y descanso</small></span>
