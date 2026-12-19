@@ -399,6 +399,13 @@ Public Class TrainingDay
         End Get
     End Property
 
+    ''' <summary>Se puede copiar a otro día (0.102): cualquier entrenamiento, hecho o no.</summary>
+    Public ReadOnly Property CanCopy As Boolean
+        Get
+            Return Not IsRestDay
+        End Get
+    End Property
+
     ''' <summary>Se puede mover de día o suspender: entrenamientos aún sin hacer.</summary>
     Public ReadOnly Property CanReschedule As Boolean
         Get

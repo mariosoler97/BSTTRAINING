@@ -110,6 +110,7 @@ Public Class Day
         ' Suspendido: no se puede empezar hasta reactivarlo.
         pnlStart.Visible = Not day.IsRestDay AndAlso day.Blocks.Count > 0 AndAlso Not (day.IsSuspended AndAlso Not day.IsCompleted)
         phReschedule.Visible = day.CanReschedule
+        phCopy.Visible = day.CanCopy AndAlso day.Blocks.Count > 0
         phSuspend.Visible = Not day.IsSuspended
         pnlSuspended.Visible = day.IsSuspended AndAlso Not day.IsCompleted
         pnlRest.Visible = day.IsRestDay
@@ -278,6 +279,20 @@ Public Class Day
         End If
         Dim problem = TrainingService.MoveDay(CurrentUser.RequireId(), dayId, parsed)
         Return New With {.ok = problem.Length = 0, .message = problem}
+    End Function
+
+    ''' <summary>Copia el entrenamiento (hecho o no) a otra fecha (0.102). Devuelve { ok, message, url } (url: el día nuevo).</summary>
+    <WebMethod(EnableSession:=False)>
+    <ScriptMethod(ResponseFormat:=ResponseFormat.Json)>
+    Public Shared Function CopyDay(dayId As Integer, newDate As String) As Object
+        Dim parsed As Date
+        If Not Date.TryParseExact(If(newDate, ""), "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, parsed) Then
+            Return New With {.ok = False, .message = "Elige una fecha válida.", .url = ""}
+        End If
+        Dim newDayId As Integer
+        Dim problem = TrainingService.CopyDay(CurrentUser.RequireId(), dayId, parsed, newDayId)
+        Dim url = If(problem.Length = 0, VirtualPathUtility.ToAbsolute("~/Day.aspx") & "?id=" & newDayId.ToString(System.Globalization.CultureInfo.InvariantCulture), "")
+        Return New With {.ok = problem.Length = 0, .message = problem, .url = url}
     End Function
 
     ''' <summary>Elimina el entrenamiento (sin hacer). Devuelve { ok, message, url } (url: la semana del plan).</summary>

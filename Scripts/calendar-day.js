@@ -49,6 +49,13 @@
         dateEl.textContent = data.dateText + (data.time ? " · " + data.time : "");
         titleEl.textContent = data.title || "Entrenamiento";
         linkEl.href = data.url;
+        // «Copiar a otro día» (0.102): lo abre day-actions.js con estos datos.
+        var copyBtn = dialog.querySelector("[data-ds-copy]");
+        if (copyBtn) {
+            copyBtn.setAttribute("data-day-id", String(data.dayId || ""));
+            copyBtn.setAttribute("data-day-date", data.dateParam || "");
+            copyBtn.setAttribute("data-day-title", data.title || "Entrenamiento");
+        }
 
         statsEl.innerHTML = "";
         statsEl.appendChild(stat(data.duration));

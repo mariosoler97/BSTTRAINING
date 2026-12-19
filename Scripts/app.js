@@ -51,7 +51,7 @@
         if (url.searchParams.get("copied")) {
             window.forjaToast(url.searchParams.get("copied") === "1"
                 ? "Semana copiada. Aquí la tienes."
-                : "No se pudo copiar: la semana siguiente ya tiene sesiones.", url.searchParams.get("copied") === "1" ? undefined : "error");
+                : "No se pudo copiar: esa semana ya tiene entrenamientos hechos.", url.searchParams.get("copied") === "1" ? undefined : "error");
             url.searchParams.delete("copied");
             window.history.replaceState({}, "", url.pathname + (url.search ? url.search : "") + url.hash);
         }

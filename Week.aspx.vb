@@ -11,30 +11,47 @@ Public Class Week
         End Get
     End Property
 
-    ''' <summary>Botón «Repetir la semana siguiente»: copia este plan en la semana de después.</summary>
-    Private Sub ConfigureRepeat(weekStart As Date)
+    ''' <summary>Semanas a las que se puede copiar un plan (0.102): de 4 semanas antes de la actual a 8 después.</summary>
+    Private Shared Function CopyTargets(source As Date) As List(Of Date)
+        Dim first = AppDates.GetMondayOfWeek(Date.Today).AddDays(-28)
+        Dim result As New List(Of Date)
+        For i = 0 To 12
+            Dim week = first.AddDays(7 * i)
+            If week <> source Then result.Add(week)
+        Next
+        Return result
+    End Function
+
+    ''' <summary>«Copiar semana»: ventana para elegir a qué semana se copia este plan (por defecto, la siguiente).</summary>
+    Private Sub ConfigureCopy(weekStart As Date)
         hfWeekStart.Value = AppDates.WeekStartParam(weekStart)
-        Dim target = weekStart.AddDays(7)
-        If TrainingService.WeekHasCompletedSessions(CurrentUser.Id, target) Then
-            btnRepeat.Visible = False
-            Return
-        End If
-        btnRepeat.Visible = True
-        btnRepeat.ToolTip = "Copia este plan en la semana del " & AppDates.FormatWeekRange(target)
-        If TrainingService.GetTrainingByWeekStart(CurrentUser.Id, target) IsNot Nothing Then
-            btnRepeat.Attributes("data-confirm") = "La semana del " & AppDates.FormatWeekRange(target) & " ya tiene un plan (sin sesiones). ¿Sustituirlo por una copia de esta semana?"
-        Else
-            btnRepeat.Attributes.Remove("data-confirm")
-        End If
+        Dim userId = CurrentUser.Id
+        Dim thisWeek = AppDates.GetMondayOfWeek(Date.Today)
+        ddlCopyWeek.Items.Clear()
+        For Each week In CopyTargets(weekStart)
+            ' Una semana con entrenamientos hechos no se sustituye (son historial).
+            If TrainingService.WeekHasCompletedSessions(userId, week) Then Continue For
+            Dim label = AppDates.FormatWeekRange(week)
+            If week = thisWeek Then label &= " (esta semana)"
+            If week = thisWeek.AddDays(7) Then label &= " (la próxima)"
+            Dim hasPlan = TrainingService.GetTrainingByWeekStart(userId, week) IsNot Nothing
+            If hasPlan Then label &= " · ya tiene plan"
+            Dim item As New ListItem(label, AppDates.WeekStartParam(week))
+            If hasPlan Then item.Attributes("data-has-plan") = "1"
+            If week = weekStart.AddDays(7) Then item.Selected = True
+            ddlCopyWeek.Items.Add(item)
+        Next
+        phCopyWeek.Visible = ddlCopyWeek.Items.Count > 0
     End Sub
 
-    Protected Sub btnRepeat_Click(sender As Object, e As EventArgs)
+    Protected Sub btnCopyWeek_Click(sender As Object, e As EventArgs)
         Dim source = AppDates.TryParseWeek(hfWeekStart.Value)
-        If Not source.HasValue Then
+        Dim chosen = AppDates.TryParseWeek(ddlCopyWeek.SelectedValue)
+        If Not source.HasValue OrElse Not chosen.HasValue OrElse Not CopyTargets(AppDates.GetMondayOfWeek(source.Value)).Contains(AppDates.GetMondayOfWeek(chosen.Value)) Then
             LoadWeek()
             Return
         End If
-        Dim target = AppDates.GetMondayOfWeek(source.Value).AddDays(7)
+        Dim target = AppDates.GetMondayOfWeek(chosen.Value)
         Try
             TrainingService.CopyWeek(CurrentUser.Id, source.Value, target)
         Catch ex As Exception When TypeOf ex Is ArgumentException OrElse TypeOf ex Is InvalidOperationException
@@ -77,7 +94,7 @@ Public Class Week
         pnlWeek.Visible = True
         Title = "Semana"
 
-        ConfigureRepeat(plan.WeekStart)
+        ConfigureCopy(plan.WeekStart)
 
         _weekProgress = plan.ProgressPercent
         litWeekEyebrow.Text = "Semana del " & HttpUtility.HtmlEncode(plan.WeekRangeText)
