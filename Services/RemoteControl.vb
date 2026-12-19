@@ -40,6 +40,10 @@ Public NotInheritable Class RemoteControl
         ''' <summary>Usuario que ha pedido desde el móvil iniciar sesión en el proyector (0 = ninguno).</summary>
         Public PendingLoginUserId As Integer
         Public PendingLoginUtc As DateTime
+        ''' <summary>Entrenamiento que abrir y empezar al recoger el inicio de sesión (0 = ninguno, ir al inicio).</summary>
+        Public PendingStartDayId As Integer
+        ''' <summary>Cuenta con la que está el proyector según su última sincronización (0 = sin sesión).</summary>
+        Public ProjectorUserId As Integer
     End Class
 
     Private NotInheritable Class Attempts
@@ -107,7 +111,7 @@ Public NotInheritable Class RemoteControl
     End Function
 
     ''' <summary>El proyector publica su estado y recoge las órdenes pendientes.</summary>
-    Public Shared Function Sync(code As String, token As String, state As String) As SyncResult
+    Public Shared Function Sync(code As String, token As String, state As String, projectorUserId As Integer) As SyncResult
         Dim session As Session = Nothing
         If Not IsValidCode(code) OrElse Not Sessions.TryGetValue(code, session) OrElse
            Not String.Equals(session.Token, token, StringComparison.Ordinal) Then
@@ -116,6 +120,7 @@ Public NotInheritable Class RemoteControl
         Dim result As New SyncResult With {.Ok = True}
         SyncLock session
             session.LastProjectorUtc = DateTime.UtcNow
+            session.ProjectorUserId = Math.Max(0, projectorUserId)
             If state IsNot Nothing AndAlso state.Length <= MaxStateLength Then session.State = state
             While session.Commands.Count > 0
                 result.Commands.Add(session.Commands.Dequeue())
@@ -138,8 +143,10 @@ Public NotInheritable Class RemoteControl
     ''' <summary>
     ''' El proyector recoge el inicio de sesión pedido desde el móvil: devuelve el UserId (una sola vez y solo
     ''' durante LoginGrantWindow) o 0. Solo lo puede recoger quien tiene la clave secreta del proyector.
+    ''' startDayId: entrenamiento que abrir y empezar después (0 = ninguno).
     ''' </summary>
-    Public Shared Function ClaimLogin(code As String, token As String) As Integer
+    Public Shared Function ClaimLogin(code As String, token As String, ByRef startDayId As Integer) As Integer
+        startDayId = 0
         Dim session As Session = Nothing
         If Not IsValidCode(code) OrElse Not Sessions.TryGetValue(code, session) OrElse
            Not String.Equals(session.Token, token, StringComparison.Ordinal) Then
@@ -147,7 +154,9 @@ Public NotInheritable Class RemoteControl
         End If
         SyncLock session
             Dim userId = If(HasFreshLogin(session), session.PendingLoginUserId, 0)
+            If userId > 0 Then startDayId = session.PendingStartDayId
             session.PendingLoginUserId = 0
+            session.PendingStartDayId = 0
             Return userId
         End SyncLock
     End Function
@@ -210,9 +219,41 @@ Public NotInheritable Class RemoteControl
             session.LastRemoteUtc = DateTime.UtcNow
             session.PendingLoginUserId = userId
             session.PendingLoginUtc = DateTime.UtcNow
+            session.PendingStartDayId = 0
             Return New RemoteState With {.Ok = True, .Online = DateTime.UtcNow - session.LastProjectorUtc < ProjectorOnlineWindow, .State = session.State}
         End SyncLock
     End Function
+
+    ''' <summary>
+    ''' El móvil, con la sesión iniciada, pide abrir y empezar en el proyector uno de sus entrenamientos
+    ''' (dayId ya comprobado como suyo). Si el proyector ya está con esa cuenta, recibe la orden
+    ''' «openDay:id»; si no, se inicia antes la cuenta del móvil (como RequestLogin) y se abre al recogerla.
+    ''' </summary>
+    Public Shared Function RequestStart(code As String, userId As Integer, dayId As Integer, clientKey As String) As RemoteState
+        If IsBlocked(clientKey) Then Return New RemoteState With {.Ok = False, .Error = "limit"}
+        Dim session As Session = Nothing
+        If Not IsValidCode(code) OrElse Not Sessions.TryGetValue(code, session) Then
+            RegisterFailure(clientKey)
+            Return New RemoteState With {.Ok = False, .Error = "code"}
+        End If
+        If userId <= 0 OrElse dayId <= 0 Then Return New RemoteState With {.Ok = False, .Error = "auth"}
+        SyncLock session
+            session.LastRemoteUtc = DateTime.UtcNow
+            If session.ProjectorUserId = userId Then
+                If session.Commands.Count < MaxQueuedCommands Then
+                    session.Commands.Enqueue(OpenDayPrefix & dayId.ToString(Globalization.CultureInfo.InvariantCulture))
+                End If
+            Else
+                session.PendingLoginUserId = userId
+                session.PendingLoginUtc = DateTime.UtcNow
+                session.PendingStartDayId = dayId
+            End If
+            Return New RemoteState With {.Ok = True, .Online = DateTime.UtcNow - session.LastProjectorUtc < ProjectorOnlineWindow, .State = session.State}
+        End SyncLock
+    End Function
+
+    ''' <summary>Orden interna (no está en AllowedCommands: solo la crea RequestStart) para abrir y empezar un día.</summary>
+    Public Const OpenDayPrefix As String = "openDay:"
 
     ' ---------------------------------------------------------------- Ayudantes
 

@@ -44,6 +44,15 @@
                 <p class="remote-next" id="remoteNext"></p>
             </div>
 
+            <%-- Entrenamientos del móvil para empezar en el proyector (0.101) --%>
+            <div class="remote-workouts" id="remoteWorkouts" hidden>
+                <button type="button" class="remote-btn is-primary remote-today" id="remoteToday" hidden></button>
+                <details class="remote-pick" id="remotePick">
+                    <summary id="remotePickLabel">Elegir otro entrenamiento</summary>
+                    <div class="remote-pick-list" id="remotePickList"></div>
+                </details>
+            </div>
+
             <div class="remote-buttons" id="remoteButtons"></div>
             <p class="remote-hint" id="remoteHint"></p>
 

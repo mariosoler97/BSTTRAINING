@@ -4,6 +4,9 @@
  * El código se recuerda en esta pestaña (sessionStorage) para no perderlo al recargar ni al iniciar sesión.
  * Cuenta: con la sesión iniciada en el móvil se puede abrir la misma cuenta en el proyector (LoginProjector);
  * sin ella, «Iniciar sesión» lleva al inicio de sesión y vuelve aquí con ?login=1 para hacerlo solo.
+ * Empezar un entrenamiento (0.101): con la sesión iniciada se cargan los del usuario (GetMyWorkouts); el de
+ * hoy sale como botón principal y el resto en «Elegir otro entrenamiento». StartOnProjector hace que el
+ * proyector lo abra y empiece solo (con la cuenta del móvil, iniciándola antes si hace falta).
  */
 (function () {
     "use strict";
@@ -35,6 +38,16 @@
     var loginBtn = document.getElementById("remoteLoginBtn");
     var loginLink = document.getElementById("remoteLoginLink");
     var logoutBtn = document.getElementById("remoteLogoutBtn");
+    var workoutsEl = document.getElementById("remoteWorkouts");
+    var todayBtn = document.getElementById("remoteToday");
+    var pickEl = document.getElementById("remotePick");
+    var pickLabel = document.getElementById("remotePickLabel");
+    var pickList = document.getElementById("remotePickList");
+    var WORKOUTS_MS = 60000;
+    var workouts = null;
+    var workoutsAt = 0;
+    var starting = false;
+    var projectorOpen = false;
 
     var userName = app.getAttribute("data-user") || "";
     var autoLogin = /[?&]login=1(?:&|$)/.test(window.location.search) && !!userName;
@@ -103,6 +116,7 @@
             // Mientras el mando está conectado, el móvil no se bloquea (app.js, 0.76.0).
             if (window.bstKeepAwake) { window.bstKeepAwake.acquire("remote"); }
             render(result);
+            loadWorkouts();
             if (navigator.vibrate) { navigator.vibrate(30); }
             poll();
             // Vuelta del inicio de sesión: se abre la cuenta en el proyector sin más pasos.
@@ -180,12 +194,109 @@
             timerEl.textContent = "";
             roundEl.textContent = "";
             nextEl.textContent = "";
-            hintEl.textContent = (state.buttons || []).length
+            hintEl.textContent = starting ? hintEl.textContent : (state.buttons || []).length
                 ? "Pulsa para empezar en el proyector."
-                : "Abre en el proyector un entrenamiento o el temporizador.";
+                : (userName && workouts && workouts.length
+                    ? "Elige un entrenamiento y empezará solo en el proyector."
+                    : "Abre en el proyector un entrenamiento o el temporizador.");
         }
         renderButtons(state.buttons || []);
         renderAccount(state, !!result.online);
+        projectorOpen = !!state.open;
+        renderWorkouts(!!result.online);
+        if (userName && Date.now() - workoutsAt > WORKOUTS_MS) { loadWorkouts(); }
+    }
+
+    // ---------------------------------------------------------------- Entrenamientos del móvil
+
+    function loadWorkouts() {
+        if (!userName) { return; }
+        workoutsAt = Date.now();
+        call("GetMyWorkouts", {}).then(function (result) {
+            workouts = result && result.ok ? (result.workouts || []) : [];
+            buildWorkouts();
+            renderWorkouts(linkState.classList.contains("is-online"));
+        }).catch(function () { workoutsAt = 0; });
+    }
+
+    function workoutText(item) {
+        return item.dateText + " · " + item.title + (item.minutes > 0 ? " · " + item.minutes + " min" : "") +
+            (item.done ? " · hecho" : "");
+    }
+
+    function buildWorkouts() {
+        var list = workouts || [];
+        var today = null;
+        list.forEach(function (item) { if (item.today && !today) { today = item; } });
+        todayBtn.hidden = !today;
+        if (today) {
+            todayBtn.textContent = "";
+            var main = document.createElement("span");
+            main.className = "remote-today-main";
+            main.textContent = (today.done ? "Repetir entrenamiento del " : "Comenzar entrenamiento del ") + today.dayName;
+            var sub = document.createElement("span");
+            sub.className = "remote-today-sub";
+            sub.textContent = today.title + (today.minutes > 0 ? " · " + today.minutes + " min" : "");
+            todayBtn.appendChild(main);
+            todayBtn.appendChild(sub);
+            todayBtn.onclick = function () { startWorkout(today); };
+        }
+        var others = list.filter(function (item) { return item !== today; });
+        pickEl.hidden = others.length === 0;
+        pickLabel.textContent = today ? "Elegir otro entrenamiento" : "Elegir entrenamiento";
+        if (!today && others.length) { pickEl.open = true; }
+        pickList.textContent = "";
+        others.forEach(function (item) {
+            var button = document.createElement("button");
+            button.type = "button";
+            button.className = "remote-pick-item";
+            button.textContent = workoutText(item);
+            button.addEventListener("click", function () { startWorkout(item); });
+            pickList.appendChild(button);
+        });
+    }
+
+    // Se ofrecen con el mando conectado, el proyector respondiendo y sin un entrenamiento abierto en él.
+    function renderWorkouts(online) {
+        var hasAny = !!workouts && workouts.length > 0;
+        workoutsEl.hidden = !userName || !hasAny || projectorOpen;
+        workoutsEl.classList.toggle("is-sending", starting || !online);
+        todayBtn.disabled = starting || !online;
+        Array.prototype.forEach.call(pickList.querySelectorAll("button"), function (b) { b.disabled = starting || !online; });
+    }
+
+    function startWorkout(item) {
+        if (!code || starting) { return; }
+        starting = true;
+        renderWorkouts(true);
+        if (navigator.vibrate) { navigator.vibrate(30); }
+        call("StartOnProjector", { code: code, dayId: item.id }).then(function (result) {
+            if (!result.ok) {
+                starting = false;
+                if (result.reason === "auth") {
+                    userName = "";
+                    window.location.href = app.getAttribute("data-login-url");
+                    return;
+                }
+                if (result.reason === "day") {
+                    hintEl.textContent = "Ese entrenamiento ya no se puede empezar.";
+                    loadWorkouts();
+                    return;
+                }
+                disconnect(result.reason === "limit" ? MESSAGES.limit : "El proyector ha cerrado la conexión.");
+                return;
+            }
+            hintEl.textContent = "Abriendo «" + item.title + "» en el proyector…";
+            pickEl.open = false;
+            // El proyector cambia de página y empieza: el estado nuevo llega en las siguientes consultas.
+            window.setTimeout(function () { starting = false; renderWorkouts(linkState.classList.contains("is-online")); }, 6000);
+            window.clearTimeout(pollId);
+            pollId = window.setTimeout(poll, 800);
+        }).catch(function () {
+            starting = false;
+            renderWorkouts(false);
+            setLink(false, "No se ha enviado. Revisa la conexión.");
+        });
     }
 
     function renderAccount(state, online) {

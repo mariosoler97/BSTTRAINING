@@ -70,6 +70,8 @@ Public NotInheritable Class ReleaseNotes
 
     Private Shared Function Build() As List(Of ReleaseNote)
         Return New List(Of ReleaseNote) From {
+            Note("0.101.0-beta", 2026, 12, 19, "Empieza desde el móvil",
+                 "En el mando del proyector puedes elegir tu entrenamiento (el de hoy sale el primero) y empieza solo en el proyector."),
             Note("0.100.1-beta", 2026, 12, 19, "La voz en el proyector",
                  "En el proyector la voz vuelve a decir el nombre de cada ejercicio."),
             Note("0.100.0-beta", 2026, 12, 19, "Elimina un entrenamiento",
