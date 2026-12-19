@@ -56,6 +56,10 @@
                     <asp:PlaceHolder ID="phSuspend" runat="server">
                         <button type="button" class="btn btn-ghost" data-day-suspend="1" data-day-id="<%= DayId %>" data-day-title="<%: DayTitle %>">Suspender</button>
                     </asp:PlaceHolder>
+                    <button type="button" class="btn btn-ghost btn-danger-ghost" data-day-delete data-day-id="<%= DayId %>" data-day-title="<%: DayTitle %>">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"></path></svg>
+                        Eliminar
+                    </button>
                 </asp:PlaceHolder>
                 <a class="btn btn-ghost" href="<%: ResolveUrl("~/Calendar.aspx") %>">Ver calendario</a>
             </div>

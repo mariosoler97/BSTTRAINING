@@ -70,6 +70,8 @@ Public NotInheritable Class ReleaseNotes
 
     Private Shared Function Build() As List(Of ReleaseNote)
         Return New List(Of ReleaseNote) From {
+            Note("0.100.0-beta", 2026, 12, 19, "Elimina un entrenamiento",
+                 "Si creaste un entrenamiento por error, ahora puedes eliminarlo con «Eliminar», junto a «Suspender». Los que ya hiciste no se borran."),
             Note("0.99.0-beta", 2026, 12, 19, "Tus entrenamientos, de un vistazo",
                  "En el calendario, al tocar un día que ya entrenaste ves un resumen: duración, calorías, esfuerzo y los ejercicios que hiciste."),
             Note("0.98.1-beta", 2026, 12, 19, "Menú fijo en el iPhone",

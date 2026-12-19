@@ -2,6 +2,8 @@
  * Mover y suspender entrenamientos (Week.aspx, Day.aspx, Calendar.aspx).
  * - [data-day-move]    abre una ventana para elegir la nueva fecha (Day.aspx/MoveDay).
  * - [data-day-suspend] "1" suspende y "0" reactiva (Day.aspx/SetSuspended).
+ * - [data-day-delete] elimina un entrenamiento sin hacer, tras confirmarlo (Day.aspx/DeleteDay, 0.100). En la
+ *   semana se recarga; desde el propio día se va a su semana.
  * - Calendario: los entrenamientos [data-cal-day] se arrastran a otra casilla [data-cal-date]; en el
  *   móvil, «Mover» ([data-cal-move-mode]) deja tocar el entrenamiento y después el día nuevo.
  * Todos necesitan data-day-id; el servidor comprueba que el día es del usuario y no está hecho.
@@ -165,6 +167,32 @@
         if (moveBtn) {
             event.preventDefault();
             openMoveDialog(moveBtn);
+            return;
+        }
+        var deleteBtn = event.target.closest("[data-day-delete]");
+        if (deleteBtn) {
+            event.preventDefault();
+            var name = deleteBtn.getAttribute("data-day-title") || "este entrenamiento";
+            if (!window.confirm("¿Eliminar «" + name + "»? Se borra con todos sus ejercicios y no se puede deshacer.")) { return; }
+            if (busy) { return; }
+            busy = true;
+            call("DeleteDay", { dayId: deleteBtn.getAttribute("data-day-id") }).then(function (result) {
+                if (!result.ok) {
+                    busy = false;
+                    toast(result.message || "No se ha podido eliminar.", true);
+                    return;
+                }
+                var message = "«" + name + "» eliminado.";
+                if (/\/Day\.aspx$/i.test(window.location.pathname) && result.url) {
+                    try { window.sessionStorage.setItem("bst_day_action", message); } catch (e) { /* sin almacenamiento */ }
+                    window.location.href = result.url;
+                    return;
+                }
+                done(message);
+            }).catch(function () {
+                busy = false;
+                toast("No se ha podido eliminar. Revisa la conexión.", true);
+            });
             return;
         }
         var suspendBtn = event.target.closest("[data-day-suspend]");
