@@ -5654,6 +5654,11 @@ body.view-mobile .news-page .news-item {
     border-color: var(--accent);
 }
 
+.ex-swap.ex-remove:hover {
+    color: var(--red);
+    border-color: var(--red);
+}
+
 .swap-modal .modal-content {
     border: 1px solid var(--border);
     border-radius: var(--radius);
