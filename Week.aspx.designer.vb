@@ -27,7 +27,9 @@ Partial Public Class Week
     Protected WithEvents litWeekProgressPercent As Global.System.Web.UI.WebControls.Literal
     Protected WithEvents rptDays As Global.System.Web.UI.WebControls.Repeater
     Protected WithEvents hfWeekStart As Global.System.Web.UI.WebControls.HiddenField
-    Protected WithEvents btnRepeat As Global.System.Web.UI.WebControls.Button
+    Protected WithEvents phCopyWeek As Global.System.Web.UI.WebControls.PlaceHolder
+    Protected WithEvents ddlCopyWeek As Global.System.Web.UI.WebControls.DropDownList
+    Protected WithEvents btnCopyWeek As Global.System.Web.UI.WebControls.Button
     Protected WithEvents pnlWeekEvents As Global.System.Web.UI.WebControls.Panel
     Protected WithEvents litWeekEvents As Global.System.Web.UI.WebControls.Literal
 

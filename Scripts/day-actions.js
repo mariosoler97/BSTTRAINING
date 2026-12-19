@@ -2,6 +2,8 @@
  * Mover y suspender entrenamientos (Week.aspx, Day.aspx, Calendar.aspx).
  * - [data-day-move]    abre una ventana para elegir la nueva fecha (Day.aspx/MoveDay).
  * - [data-day-suspend] "1" suspende y "0" reactiva (Day.aspx/SetSuspended).
+ * - [data-day-copy]    copia un entrenamiento (hecho o no) a otra fecha con la misma ventana (Day.aspx/CopyDay, 0.102).
+ * - [data-week-copy-open] abre la ventana «Copiar semana» de Week.aspx ([data-week-copy-dialog], postback).
  * - [data-day-delete] elimina un entrenamiento sin hacer, tras confirmarlo (Day.aspx/DeleteDay, 0.100). En la
  *   semana se recarga; desde el propio día se va a su semana.
  * - Calendario: los entrenamientos [data-cal-day] se arrastran a otra casilla [data-cal-date]; en el
@@ -94,6 +96,10 @@
         run("MoveDay", { dayId: dayId, newDate: newDate }, "«" + title + "» pasa al " + longDate(newDate) + ".");
     }
 
+    function copy(dayId, newDate, title) {
+        run("CopyDay", { dayId: dayId, newDate: newDate }, "«" + title + "» copiado al " + longDate(newDate) + ".");
+    }
+
     // ---------------------------------------------------------------- Ventana para elegir fecha
 
     var dialog = null;
@@ -105,7 +111,7 @@
             '<form method="dialog" class="day-move-form">' +
             '  <h2 class="day-move-title"></h2>' +
             '  <p class="day-move-current"></p>' +
-            '  <label class="day-move-label" for="dayMoveDate">Nueva fecha</label>' +
+            '  <label class="day-move-label" for="dayMoveDate" data-move-label>Nueva fecha</label>' +
             '  <input type="date" id="dayMoveDate" class="form-control day-move-date" required />' +
             '  <div class="day-move-quick" aria-label="Atajos"></div>' +
             '  <p class="day-move-hint">Si ese día es de descanso de la misma semana, se intercambian.</p>' +
@@ -121,38 +127,57 @@
             event.preventDefault();
             var input = dialog.querySelector(".day-move-date");
             if (!input.value) { input.focus(); return; }
-            if (input.value === dialog.getAttribute("data-current")) { dialog.close(); return; }
+            if (input.value === dialog.getAttribute("data-current")) {
+                if (dialog.getAttribute("data-mode") === "copy") { toast("Elige otro día: este ya tiene este entrenamiento.", true); return; }
+                dialog.close();
+                return;
+            }
             dialog.close();
-            move(dialog.getAttribute("data-day-id"), input.value, dialog.getAttribute("data-title"));
+            var action = dialog.getAttribute("data-mode") === "copy" ? copy : move;
+            action(dialog.getAttribute("data-day-id"), input.value, dialog.getAttribute("data-title"));
         });
         return dialog;
     }
 
-    function openMoveDialog(trigger) {
+    // mode: "move" (mover) o "copy" (copiar a otra fecha; la misma ventana con otros textos).
+    function openMoveDialog(trigger, mode) {
         var d = dialog || buildDialog();
+        var isCopy = mode === "copy";
         var title = trigger.getAttribute("data-day-title") || "Entrenamiento";
         var current = trigger.getAttribute("data-day-date") || iso(new Date());
+        d.setAttribute("data-mode", isCopy ? "copy" : "move");
         d.setAttribute("data-day-id", trigger.getAttribute("data-day-id"));
         d.setAttribute("data-title", title);
         d.setAttribute("data-current", current);
-        d.querySelector(".day-move-title").textContent = "Mover «" + title + "»";
-        d.querySelector(".day-move-current").textContent = "Ahora: " + longDate(current) + ".";
+        d.querySelector(".day-move-title").textContent = (isCopy ? "Copiar «" : "Mover «") + title + "»";
+        d.querySelector(".day-move-current").textContent = (isCopy ? "Es del " : "Ahora: ") + longDate(current) + ".";
+        d.querySelector("[data-move-label]").textContent = isCopy ? "Copiar al día" : "Nueva fecha";
+        d.querySelector(".day-move-hint").textContent = isCopy
+            ? "Se crea otro entrenamiento igual, con sus ejercicios, series y descansos. Ese día no puede tener ya un entrenamiento."
+            : "Si ese día es de descanso de la misma semana, se intercambian.";
+        d.querySelector("[data-move-ok]").textContent = isCopy ? "Copiar" : "Mover";
         var input = d.querySelector(".day-move-date");
         var today = new Date();
         input.min = iso(addDays(today, -RANGE_DAYS));
         input.max = iso(addDays(today, RANGE_DAYS));
-        input.value = current;
+        // Al copiar se propone la semana siguiente (o mañana si eso queda fuera del margen).
+        var proposed = isCopy ? iso(addDays(parseIso(current), 7)) : current;
+        if (isCopy && (proposed > input.max || proposed < input.min)) { proposed = iso(addDays(today, 1)); }
+        input.value = proposed;
 
-        // Atajos: el día anterior y los siguientes al actual.
+        // Atajos: el día anterior y los siguientes al actual (al copiar, también hoy y mañana).
         var quick = d.querySelector(".day-move-quick");
         quick.textContent = "";
-        [-1, 1, 2, 7].forEach(function (offset) {
-            var value = iso(addDays(parseIso(current), offset));
+        var chips = isCopy
+            ? [["Hoy", iso(today)], ["Mañana", iso(addDays(today, 1))], ["Un día después", iso(addDays(parseIso(current), 1))], ["Una semana después", iso(addDays(parseIso(current), 7))]]
+            : [["Un día antes", iso(addDays(parseIso(current), -1))], ["Un día después", iso(addDays(parseIso(current), 1))], ["Dos días después", iso(addDays(parseIso(current), 2))], ["Una semana después", iso(addDays(parseIso(current), 7))]];
+        chips.forEach(function (pair) {
+            if (isCopy && pair[1] === current) { return; }
             var chip = document.createElement("button");
             chip.type = "button";
             chip.className = "day-move-chip";
-            chip.textContent = offset === -1 ? "Un día antes" : offset === 7 ? "Una semana después" : (offset === 1 ? "Un día después" : "Dos días después");
-            chip.addEventListener("click", function () { input.value = value; });
+            chip.textContent = pair[0];
+            chip.addEventListener("click", function () { input.value = pair[1]; });
             quick.appendChild(chip);
         });
 
@@ -166,7 +191,41 @@
         var moveBtn = event.target.closest("[data-day-move]");
         if (moveBtn) {
             event.preventDefault();
-            openMoveDialog(moveBtn);
+            openMoveDialog(moveBtn, "move");
+            return;
+        }
+        var copyBtn = event.target.closest("[data-day-copy]");
+        if (copyBtn) {
+            event.preventDefault();
+            if (!copyBtn.getAttribute("data-day-id")) { return; }
+            // Desde el resumen del calendario: se cierra esa ventana antes de abrir la de copiar.
+            var host = copyBtn.closest("dialog[open]");
+            if (host) { host.close(); }
+            openMoveDialog(copyBtn, "copy");
+            return;
+        }
+        var weekCopyOpen = event.target.closest("[data-week-copy-open]");
+        if (weekCopyOpen) {
+            event.preventDefault();
+            var weekDialog = document.querySelector("[data-week-copy-dialog]");
+            if (weekDialog && typeof weekDialog.showModal === "function") { weekDialog.showModal(); } else if (weekDialog) { weekDialog.setAttribute("open", ""); }
+            return;
+        }
+        var weekCopyCancel = event.target.closest("[data-week-copy-cancel]");
+        if (weekCopyCancel) {
+            event.preventDefault();
+            var openWeekDialog = weekCopyCancel.closest("dialog");
+            if (openWeekDialog) { openWeekDialog.close(); }
+            return;
+        }
+        var weekCopyOk = event.target.closest("[data-week-copy-ok]");
+        if (weekCopyOk) {
+            var select = document.querySelector("[data-week-copy-select]");
+            var option = select && select.options[select.selectedIndex];
+            if (option && option.getAttribute("data-has-plan") === "1" &&
+                !window.confirm("La semana del " + option.textContent.replace(/ ·.*$/, "") + " ya tiene un plan. ¿Sustituirlo por una copia de esta semana?")) {
+                event.preventDefault();
+            }
             return;
         }
         var deleteBtn = event.target.closest("[data-day-delete]");

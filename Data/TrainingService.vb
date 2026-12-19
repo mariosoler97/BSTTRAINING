@@ -874,6 +874,39 @@ Public NotInheritable Class TrainingService
         day.TrainingDate = target
         day.Participants = 1
         day.ClubWorkoutId = Nothing
+        Return AddDayToWeek(userId, target, day, minutes, mask, dayId)
+    End Function
+
+    ''' <summary>
+    ''' Copia un entrenamiento del usuario (hecho o no; con sus bloques, ejercicios, series y descansos) a otra
+    ''' fecha (0.102). Igual que AddCustomDay: va al plan de esa semana (lo crea si no hay), convierte el descanso
+    ''' de ese día si lo había y no se puede si ese día ya tiene un entrenamiento. La copia queda sin hacer y no
+    ''' es del club. Devuelve el error o "" (y el id del día nuevo en newDayId).
+    ''' </summary>
+    Public Shared Function CopyDay(userId As Integer, dayId As Integer, dateValue As Date, ByRef newDayId As Integer) As String
+        newDayId = 0
+        Dim day = GetTrainingDay(userId, dayId)
+        If day Is Nothing Then Return "No se ha encontrado ese entrenamiento."
+        If day.IsRestDay OrElse day.Blocks.Count = 0 Then Return "Los días de descanso no se copian."
+        Dim target = dateValue.Date
+        If Math.Abs((target - Date.Today).TotalDays) > MoveRangeDays Then Return "Elige una fecha de los próximos dos meses (o de los dos últimos)."
+        If target = day.TrainingDate.Date Then Return "Elige otro día: este ya tiene este entrenamiento."
+        If CountWorkoutsOn(userId, target) > 0 Then Return "Ese día ya tiene un entrenamiento. Elige otro o mueve antes el que hay."
+        Dim mask = Db.Scalar(Of Integer)("SELECT EquipmentMask FROM dbo.Trainings WHERE TrainingId = @TrainingId AND UserId = @UserId",
+                                         Db.Param("@TrainingId", day.TrainingId), Db.Param("@UserId", userId))
+        day.TrainingDate = target
+        day.IsSuspended = False
+        day.ClubWorkoutId = Nothing
+        Return AddDayToWeek(userId, target, day, Math.Max(1, day.EstimatedMinutes), mask, newDayId)
+    End Function
+
+    ''' <summary>
+    ''' Guarda un día completo (con bloques y ejercicios) en el plan del usuario de esa semana (lo crea si no hay):
+    ''' en su descanso de esa fecha si lo hay (mismo DayIndex) o como día añadido (DayIndex ≥ 7). Comprueba dentro
+    ''' de la transacción que esa fecha sigue sin entrenamiento.
+    ''' </summary>
+    Private Shared Function AddDayToWeek(userId As Integer, target As Date, day As TrainingDay, minutes As Integer, mask As Integer, ByRef dayId As Integer) As String
+        dayId = 0
         Dim weekStart = AppDates.GetMondayOfWeek(target)
 
         Using connection = Db.OpenConnection()
@@ -924,14 +957,17 @@ Public NotInheritable Class TrainingService
                         restDayId = Convert.ToInt32(rest.ExecuteScalar(), CultureInfo.InvariantCulture)
                     End Using
 
+                    day.Title = If(day.Title, "")
+                    day.Focus = If(day.Focus, "")
                     If day.Title.Length > 120 Then day.Title = day.Title.Substring(0, 120)
                     If day.Focus.Length > 120 Then day.Focus = day.Focus.Substring(0, 120)
                     If restDayId > 0 Then
                         Using update As New SqlCommand(
-                            "UPDATE dbo.TrainingDays SET Title = @Title, Focus = @Focus, IsRestDay = 0, IsSuspended = 0, EstimatedMinutes = @Minutes, Participants = 1 WHERE TrainingDayId = @Id", connection, transaction)
+                            "UPDATE dbo.TrainingDays SET Title = @Title, Focus = @Focus, IsRestDay = 0, IsSuspended = 0, EstimatedMinutes = @Minutes, Participants = @Participants, ClubWorkoutId = NULL WHERE TrainingDayId = @Id", connection, transaction)
                             update.Parameters.AddWithValue("@Title", day.Title)
                             update.Parameters.AddWithValue("@Focus", day.Focus)
                             update.Parameters.AddWithValue("@Minutes", Math.Max(0, day.EstimatedMinutes))
+                            update.Parameters.AddWithValue("@Participants", Math.Max(1, Math.Min(99, day.Participants)))
                             update.Parameters.AddWithValue("@Id", restDayId)
                             update.ExecuteNonQuery()
                         End Using

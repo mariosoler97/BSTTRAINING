@@ -154,6 +154,8 @@ Public Class Calendar
             .notes = If(last.HasNotes, last.Notes.Trim(), ""),
             .times = sessions.Count,
             .url = VirtualPathUtility.ToAbsolute("~/Day.aspx") & "?id=" & dayId.ToString(CultureInfo.InvariantCulture),
+            .dayId = dayId,
+            .dateParam = day.TrainingDateParam,
             .blocks = day.Blocks.Where(Function(b) b.Exercises.Count > 0).Select(Function(b) New With {
                 .title = b.Title,
                 .warmup = String.Equals(b.BlockType, "Calentamiento", StringComparison.OrdinalIgnoreCase),

@@ -89,6 +89,7 @@
                 <p class="day-summary-state" data-ds-state hidden></p>
                 <div class="day-summary-actions">
                     <a class="btn btn-ghost btn-sm" href="#" data-ds-link>Ver completo</a>
+                    <button type="button" class="btn btn-ghost btn-sm" data-day-copy data-ds-copy>Copiar a otro día</button>
                     <button type="button" class="btn btn-accent btn-sm" data-ds-close>Cerrar</button>
                 </div>
             </div>

@@ -11,6 +11,13 @@ Mientras la aplicación esté en beta, las versiones son `0.MENOR.PARCHE-beta`:
 
 > Nota: las versiones 0.1.0 a 0.7.0 se numeraron después, al reconstruir el historial; las fechas salen de los archivos. Los commits `a302303` y `68d6af6` se registraron como "0.1.0-beta" y "0.2.0-beta" antes de renumerar: corresponden a **0.8.0-beta** y **0.9.0-beta**.
 
+## [0.102.0-beta] - 2026-12-19
+
+### Añadido
+- **Copiar un entrenamiento a otro día.** Botón «Copiar a otro día» en cada día, «Copiar» en cada tarjeta de la semana y «Copiar a otro día» en el resumen de un entrenamiento hecho del calendario. Se elige la fecha (con atajos: hoy, mañana, un día después, una semana después) y se crea otro entrenamiento igual, con sus ejercicios, series y descansos, sin hacer. Sirve también para repetir uno ya hecho. Si ese día era de descanso, pasa a ser de entrenamiento; si ya tiene uno, no se copia.
+- **Copiar una semana completa a la semana que elijas.** «Repetir la semana siguiente» pasa a ser «Copiar semana», que abre una ventana para elegir la semana destino (de 4 semanas antes a 8 después; por defecto, la siguiente). Si esa semana ya tiene plan sin entrenamientos hechos, pide confirmación y lo sustituye; las que tienen entrenamientos hechos no se ofrecen.
+- Sin cambios en la base de datos.
+
 ## [0.101.0-beta] - 2026-12-19
 
 ### Añadido
