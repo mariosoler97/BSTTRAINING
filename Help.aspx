@@ -1,0 +1,314 @@
+<%@ Page Title="Cómo usar BST Training" Language="VB" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Help.aspx.vb" Inherits="TESTOPENCLAUDE.HelpPage" %>
+
+<asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
+
+    <%-- 0.104: guía de uso (pública, sin BD). Capturas en Content/help/. --%>
+    <article class="help-doc">
+        <header class="help-head">
+            <span class="eyebrow">Guía</span>
+            <h1>Cómo usar BST Training</h1>
+            <p>BST Training prepara tus entrenamientos de la semana según el material que tengas, te guía en cada sesión con un temporizador y guarda lo que haces en un calendario. Elige dónde lo vas a usar:</p>
+            <nav class="help-tabs" aria-label="Apartados">
+                <a href="#movil" class="help-tab">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"></rect><path d="M11 18h2"></path></svg>
+                    Móvil
+                </a>
+                <a href="#proyector" class="help-tab">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="11" rx="2.5"></rect><circle cx="15.5" cy="11.5" r="2.5"></circle><path d="M6 10h4M6 13h3M7 17l-1 2.5M17 17l1 2.5"></path></svg>
+                    Proyector
+                </a>
+                <a href="#escritorio" class="help-tab">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4" width="19" height="13" rx="2"></rect><path d="M8.5 21h7M12 17v4"></path></svg>
+                    Escritorio
+                </a>
+            </nav>
+        </header>
+
+        <%-- ============================================================ MÓVIL --%>
+        <section class="help-section" id="movil" aria-labelledby="help-movil">
+            <h2 id="help-movil">Móvil</h2>
+            <p class="help-lead">En el móvil tienes la app completa: crea tu semana, entrena con el temporizador y lleva el mando del proyector del club.</p>
+            <ol class="help-index">
+                <li><a href="#movil-instalar">Instalar la app</a></li>
+                <li><a href="#movil-crear">Crear tu semana</a></li>
+                <li><a href="#movil-semana">Tu semana y cada día</a></li>
+                <li><a href="#movil-entrenar">Hacer un entrenamiento</a></li>
+                <li><a href="#movil-cambios">Mover, copiar, suspender o eliminar</a></li>
+                <li><a href="#movil-calendario">Calendario e historial</a></li>
+                <li><a href="#movil-mando">Usar el móvil como mando del proyector</a></li>
+            </ol>
+
+            <div class="help-item" id="movil-instalar">
+                <div class="help-text">
+                    <h3>Instalar la app</h3>
+                    <p>Puedes usar BST Training como una app más del móvil, con su icono en la pantalla de inicio:</p>
+                    <ul>
+                        <li><strong>iPhone (Safari):</strong> pulsa Compartir y luego «Añadir a pantalla de inicio».</li>
+                        <li><strong>Android (Chrome):</strong> pulsa «Instalar app» en el pie de la página o, en el menú ⋮, «Instalar aplicación».</li>
+                    </ul>
+                    <p>Marca «Recordarme» al iniciar sesión para no tener que entrar cada vez.</p>
+                </div>
+            </div>
+
+            <div class="help-item" id="movil-crear">
+                <div class="help-text">
+                    <h3>Crear tu semana</h3>
+                    <p>Pulsa el <strong>+</strong> de la barra de abajo (o «Crear la próxima semana» en el inicio) y sigue los pasos:</p>
+                    <ol>
+                        <li>Marca el material que tienes y los días que vas a entrenar.</li>
+                        <li>Revisa la lista de ejercicios y quita los que no quieras.</li>
+                        <li>Elige cuánto quieres que dure cada sesión y guarda el plan.</li>
+                    </ol>
+                </div>
+                <figure class="help-shot is-phone">
+                    <a href="<%: ResolveUrl("~/Content/help/movil-crear.jpg") %>"><img src="<%: ResolveUrl("~/Content/help/movil-crear.jpg") %>" alt="Primer paso de crear la semana en el móvil: material y días" loading="lazy" width="390" height="844" /></a>
+                </figure>
+            </div>
+
+            <div class="help-item" id="movil-semana">
+                <div class="help-text">
+                    <h3>Tu semana y cada día</h3>
+                    <p>En <strong>Semana</strong> ves los entrenamientos de lunes a domingo, los hechos y los que quedan. Toca un día para ver su calentamiento, sus bloques y cada ejercicio con sus series y descansos.</p>
+                    <p>En un día sin hacer puedes <strong>editar</strong> las series, las repeticiones y los descansos, <strong>cambiar</strong> un ejercicio por otro parecido, añadir o quitar ejercicios y elegir el descanso entre bloques.</p>
+                </div>
+                <figure class="help-shot is-phone">
+                    <a href="<%: ResolveUrl("~/Content/help/movil-semana.jpg") %>"><img src="<%: ResolveUrl("~/Content/help/movil-semana.jpg") %>" alt="La semana en el móvil con los días hechos y pendientes" loading="lazy" width="390" height="844" /></a>
+                </figure>
+                <figure class="help-shot is-phone">
+                    <a href="<%: ResolveUrl("~/Content/help/movil-dia.jpg") %>"><img src="<%: ResolveUrl("~/Content/help/movil-dia.jpg") %>" alt="Detalle de un día con el botón Comenzar" loading="lazy" width="390" height="844" /></a>
+                </figure>
+            </div>
+
+            <div class="help-item" id="movil-entrenar">
+                <div class="help-text">
+                    <h3>Hacer un entrenamiento</h3>
+                    <p>En el día, pulsa <strong>Comenzar</strong>. El temporizador te va guiando ejercicio a ejercicio:</p>
+                    <ul>
+                        <li>En los ejercicios por repeticiones, pulsa <strong>Serie completada</strong> al acabar cada serie.</li>
+                        <li>Los descansos y los ejercicios por tiempo cuentan solos, con avisos por voz (el altavoz de arriba los activa o los quita).</li>
+                        <li>Puedes <strong>pausar</strong>, <strong>saltar</strong> una serie o un bloque, o <strong>parar</strong>: se guarda lo que hayas hecho.</li>
+                        <li>Al terminar, valora el esfuerzo y añade una nota. Con <strong>Cerrar y ver resumen</strong> ves el entrenamiento entero de un vistazo.</li>
+                    </ul>
+                    <p>La pantalla no se apaga mientras entrenas. Si te quedas sin conexión, la sesión se guarda en cuanto vuelva.</p>
+                </div>
+                <figure class="help-shot is-phone">
+                    <a href="<%: ResolveUrl("~/Content/help/movil-reproductor.jpg") %>"><img src="<%: ResolveUrl("~/Content/help/movil-reproductor.jpg") %>" alt="Temporizador del entrenamiento en el móvil" loading="lazy" width="390" height="844" /></a>
+                </figure>
+            </div>
+
+            <div class="help-item" id="movil-cambios">
+                <div class="help-text">
+                    <h3>Mover, copiar, suspender o eliminar</h3>
+                    <p>En cada día (y en las tarjetas de la semana) tienes:</p>
+                    <ul>
+                        <li><strong>Mover a otro día:</strong> si el día nuevo es de descanso de la misma semana, se intercambian.</li>
+                        <li><strong>Copiar a otro día:</strong> crea otro entrenamiento igual, también de uno ya hecho, para repetirlo.</li>
+                        <li><strong>Suspender:</strong> queda tachado y no cuenta como pendiente. Puedes reactivarlo.</li>
+                        <li><strong>Eliminar:</strong> por si lo creaste por error (solo si no está hecho).</li>
+                    </ul>
+                    <p>En <strong>Semana</strong>, «Copiar semana» copia toda la semana a la que elijas.</p>
+                </div>
+                <figure class="help-shot is-phone">
+                    <a href="<%: ResolveUrl("~/Content/help/movil-copiar.jpg") %>"><img src="<%: ResolveUrl("~/Content/help/movil-copiar.jpg") %>" alt="Ventana para copiar un entrenamiento a otro día" loading="lazy" width="390" height="844" /></a>
+                </figure>
+            </div>
+
+            <div class="help-item" id="movil-calendario">
+                <div class="help-text">
+                    <h3>Calendario e historial</h3>
+                    <p>En <strong>Calendario</strong> ves el mes con tus entrenamientos (la mancuerna) y tus sesiones de surf. Toca un entrenamiento hecho para ver su resumen: duración, series, calorías, esfuerzo, nota y ejercicios.</p>
+                    <p>Con el <strong>+</strong> de un día añades un entrenamiento suelto, y con «Mover» llevas uno a otra fecha. En la pestaña <strong>Surf</strong> apuntas tus baños.</p>
+                </div>
+                <figure class="help-shot is-phone">
+                    <a href="<%: ResolveUrl("~/Content/help/movil-calendario.jpg") %>"><img src="<%: ResolveUrl("~/Content/help/movil-calendario.jpg") %>" alt="Calendario del mes en el móvil" loading="lazy" width="390" height="844" /></a>
+                </figure>
+                <figure class="help-shot is-phone">
+                    <a href="<%: ResolveUrl("~/Content/help/movil-resumen.jpg") %>"><img src="<%: ResolveUrl("~/Content/help/movil-resumen.jpg") %>" alt="Resumen de un entrenamiento hecho" loading="lazy" width="390" height="844" /></a>
+                </figure>
+            </div>
+
+            <div class="help-item" id="movil-mando">
+                <div class="help-text">
+                    <h3>Usar el móvil como mando del proyector</h3>
+                    <ol>
+                        <li>En el inicio de sesión del móvil (o en el pie de la página), abre <strong>Mando del proyector</strong>.</li>
+                        <li>Escribe el <strong>código de 4 cifras</strong> que se ve en el proyector.</li>
+                        <li>Con tu sesión iniciada, pulsa <strong>Comenzar entrenamiento del…</strong> (el de hoy) o elige otro: el proyector abre tu cuenta y empieza solo.</li>
+                        <li>Mientras entrenas, el móvil muestra el tiempo y los botones del proyector: pausar, saltar, parar…</li>
+                    </ol>
+                </div>
+                <figure class="help-shot is-phone">
+                    <a href="<%: ResolveUrl("~/Content/help/movil-mando.jpg") %>"><img src="<%: ResolveUrl("~/Content/help/movil-mando.jpg") %>" alt="Mando del proyector en el móvil con los entrenamientos para empezar" loading="lazy" width="390" height="844" /></a>
+                </figure>
+                <figure class="help-shot is-phone">
+                    <a href="<%: ResolveUrl("~/Content/help/movil-mando-en-marcha.jpg") %>"><img src="<%: ResolveUrl("~/Content/help/movil-mando-en-marcha.jpg") %>" alt="Mando del proyector durante un entrenamiento" loading="lazy" width="390" height="844" /></a>
+                </figure>
+            </div>
+        </section>
+
+        <%-- ============================================================ PROYECTOR --%>
+        <section class="help-section" id="proyector" aria-labelledby="help-proyector">
+            <h2 id="help-proyector">Proyector</h2>
+            <p class="help-lead">En el club, el proyector muestra el entrenamiento en grande para todos y se maneja desde el móvil o con su mando.</p>
+            <ol class="help-index">
+                <li><a href="#proyector-activar">Activar el modo proyector</a></li>
+                <li><a href="#proyector-conectar">Conectar el móvil y empezar</a></li>
+                <li><a href="#proyector-entrenar">El entrenamiento en grande</a></li>
+                <li><a href="#proyector-bloques">Descanso entre bloques</a></li>
+                <li><a href="#proyector-mando">Con el mando del proyector</a></li>
+                <li><a href="#proyector-resumen">Resumen al terminar</a></li>
+            </ol>
+
+            <div class="help-item is-wide" id="proyector-activar">
+                <div class="help-text">
+                    <h3>Activar el modo proyector</h3>
+                    <p>En el ordenador del proyector, abre la web y elige <strong>Pantalla: Proyector</strong> en el pie de la página. Se queda guardado en ese equipo.</p>
+                    <p>En el inicio de sesión verás en grande el <strong>código para el móvil</strong> y, arriba a la izquierda, el entrenamiento de prueba y el temporizador para usarlos sin cuenta.</p>
+                </div>
+                <figure class="help-shot is-screen">
+                    <a href="<%: ResolveUrl("~/Content/help/proyector-inicio.jpg") %>"><img src="<%: ResolveUrl("~/Content/help/proyector-inicio.jpg") %>" alt="Inicio de sesión en modo proyector con el código de 4 cifras" loading="lazy" width="1920" height="1080" /></a>
+                </figure>
+            </div>
+
+            <div class="help-item is-wide" id="proyector-conectar">
+                <div class="help-text">
+                    <h3>Conectar el móvil y empezar</h3>
+                    <p>En tu móvil, abre <strong>Mando del proyector</strong> y escribe el código. Si en el móvil tienes la sesión iniciada, con <strong>Comenzar entrenamiento del…</strong> el proyector abre tu cuenta, carga ese día y empieza solo. No hace falta tocar el ordenador.</p>
+                    <p>La cuenta del proyector se cierra al cerrar el navegador o con «Cerrar sesión en el proyector» desde el móvil.</p>
+                </div>
+            </div>
+
+            <div class="help-item is-wide" id="proyector-entrenar">
+                <div class="help-text">
+                    <h3>El entrenamiento en grande</h3>
+                    <p>El temporizador, el ejercicio y los botones se ven en grande para leerlos desde lejos. Arriba se ve la hora y el código del mando, y la voz anuncia cada ejercicio y cada descanso.</p>
+                </div>
+                <figure class="help-shot is-screen">
+                    <a href="<%: ResolveUrl("~/Content/help/proyector-reproductor.jpg") %>"><img src="<%: ResolveUrl("~/Content/help/proyector-reproductor.jpg") %>" alt="Entrenamiento en marcha en el proyector" loading="lazy" width="1920" height="1080" /></a>
+                </figure>
+            </div>
+
+            <div class="help-item is-wide" id="proyector-bloques">
+                <div class="help-text">
+                    <h3>Descanso entre bloques</h3>
+                    <p>Entre un bloque y el siguiente hay un descanso (2 minutos si no lo cambias en el día). Durante ese descanso, a la izquierda se ve el <strong>material</strong> que hay que preparar y a la derecha los <strong>ejercicios</strong> del siguiente bloque. La voz también los dice.</p>
+                </div>
+                <figure class="help-shot is-screen">
+                    <a href="<%: ResolveUrl("~/Content/help/proyector-entre-bloques.jpg") %>"><img src="<%: ResolveUrl("~/Content/help/proyector-entre-bloques.jpg") %>" alt="Descanso entre bloques con material a la izquierda y ejercicios a la derecha" loading="lazy" width="1920" height="1080" /></a>
+                </figure>
+            </div>
+
+            <div class="help-item is-wide" id="proyector-mando">
+                <div class="help-text">
+                    <h3>Con el mando del proyector</h3>
+                    <p>Si usas el mando físico del proyector, las <strong>flechas</strong> mueven la selección por la pantalla y <strong>Enter</strong> pulsa el botón elegido. Al mover el ratón vuelve el puntero.</p>
+                </div>
+            </div>
+
+            <div class="help-item is-wide" id="proyector-resumen">
+                <div class="help-text">
+                    <h3>Resumen al terminar</h3>
+                    <p>Al acabar, <strong>Cerrar y ver resumen</strong> muestra el entrenamiento completo en una sola pantalla: duración, series, esfuerzo y los ejercicios de cada bloque.</p>
+                </div>
+                <figure class="help-shot is-screen">
+                    <a href="<%: ResolveUrl("~/Content/help/proyector-resumen.jpg") %>"><img src="<%: ResolveUrl("~/Content/help/proyector-resumen.jpg") %>" alt="Resumen del entrenamiento en el proyector" loading="lazy" width="1920" height="1080" /></a>
+                </figure>
+            </div>
+        </section>
+
+        <%-- ============================================================ ESCRITORIO --%>
+        <section class="help-section" id="escritorio" aria-labelledby="help-escritorio">
+            <h2 id="help-escritorio">Escritorio</h2>
+            <p class="help-lead">En el ordenador tienes más espacio para preparar la semana, ajustar los ejercicios y repasar tu historial.</p>
+            <ol class="help-index">
+                <li><a href="#escritorio-inicio">El inicio</a></li>
+                <li><a href="#escritorio-crear">Crear la semana</a></li>
+                <li><a href="#escritorio-semana">La semana</a></li>
+                <li><a href="#escritorio-editar">Ajustar los ejercicios de un día</a></li>
+                <li><a href="#escritorio-calendario">Calendario</a></li>
+                <li><a href="#escritorio-temporizador">Temporizador</a></li>
+                <li><a href="#escritorio-invitado">Entrenar sin cuenta</a></li>
+            </ol>
+
+            <div class="help-item is-wide" id="escritorio-inicio">
+                <div class="help-text">
+                    <h3>El inicio</h3>
+                    <p>Muestra tu semana actual con los días hechos y pendientes, el botón para continuar con el siguiente entrenamiento, tus sesiones, minutos y racha, y lo último que has hecho.</p>
+                </div>
+                <figure class="help-shot is-screen">
+                    <a href="<%: ResolveUrl("~/Content/help/escritorio-inicio.jpg") %>"><img src="<%: ResolveUrl("~/Content/help/escritorio-inicio.jpg") %>" alt="Página de inicio en el ordenador" loading="lazy" width="1440" height="900" /></a>
+                </figure>
+            </div>
+
+            <div class="help-item is-wide" id="escritorio-crear">
+                <div class="help-text">
+                    <h3>Crear la semana</h3>
+                    <p>Con <strong>Nueva semana</strong> eliges material, días de entrenamiento, días de boxeo y duración. En el segundo paso revisas todos los ejercicios y quitas los que no quieras. La app ajusta la intensidad según cómo te fue la semana anterior.</p>
+                </div>
+                <figure class="help-shot is-screen">
+                    <a href="<%: ResolveUrl("~/Content/help/escritorio-crear.jpg") %>"><img src="<%: ResolveUrl("~/Content/help/escritorio-crear.jpg") %>" alt="Asistente para crear la semana en el ordenador" loading="lazy" width="1440" height="900" /></a>
+                </figure>
+            </div>
+
+            <div class="help-item is-wide" id="escritorio-semana">
+                <div class="help-text">
+                    <h3>La semana</h3>
+                    <p>Cada día lleva sus botones: <strong>Copiar</strong>, <strong>Mover</strong>, <strong>Suspender</strong> y <strong>Eliminar</strong>. Arriba, «Copiar semana» la copia entera a la semana que elijas.</p>
+                </div>
+                <figure class="help-shot is-screen">
+                    <a href="<%: ResolveUrl("~/Content/help/escritorio-semana.jpg") %>"><img src="<%: ResolveUrl("~/Content/help/escritorio-semana.jpg") %>" alt="Semana en el ordenador con los días y sus botones" loading="lazy" width="1440" height="900" /></a>
+                </figure>
+            </div>
+
+            <div class="help-item is-wide" id="escritorio-editar">
+                <div class="help-text">
+                    <h3>Ajustar los ejercicios de un día</h3>
+                    <ul>
+                        <li><strong>Arrastra</strong> el asa de la izquierda para cambiar el orden.</li>
+                        <li><strong>Editar</strong>: series, repeticiones o segundos y descanso.</li>
+                        <li><strong>Cambiar</strong>: otro ejercicio del mismo tipo y con tu material.</li>
+                        <li><strong>Quitar</strong>, o <strong>añadir</strong> uno del catálogo con el buscador.</li>
+                        <li>Entre bloques, el desplegable fija el descanso entre uno y otro.</li>
+                    </ul>
+                    <p>En el ordenador, el temporizador muestra al lado la animación o la explicación de cada ejercicio.</p>
+                </div>
+                <figure class="help-shot is-screen">
+                    <a href="<%: ResolveUrl("~/Content/help/escritorio-editar.jpg") %>"><img src="<%: ResolveUrl("~/Content/help/escritorio-editar.jpg") %>" alt="Ejercicios de un día con los botones para editarlos" loading="lazy" width="1440" height="900" /></a>
+                </figure>
+            </div>
+
+            <div class="help-item is-wide" id="escritorio-calendario">
+                <div class="help-text">
+                    <h3>Calendario</h3>
+                    <p>Arrastra un entrenamiento a otro día para moverlo, pulsa <strong>+</strong> en un día libre para añadir uno y toca uno hecho para ver su resumen. Abajo tienes el historial con el esfuerzo y las notas de cada sesión.</p>
+                </div>
+                <figure class="help-shot is-screen">
+                    <a href="<%: ResolveUrl("~/Content/help/escritorio-calendario.jpg") %>"><img src="<%: ResolveUrl("~/Content/help/escritorio-calendario.jpg") %>" alt="Calendario mensual en el ordenador" loading="lazy" width="1440" height="900" /></a>
+                </figure>
+            </div>
+
+            <div class="help-item is-wide" id="escritorio-temporizador">
+                <div class="help-text">
+                    <h3>Temporizador</h3>
+                    <p>Un temporizador por intervalos independiente de tus planes: preparación, trabajo, rondas y descanso. Recuerda tu última configuración y tiene ajustes rápidos.</p>
+                </div>
+                <figure class="help-shot is-screen">
+                    <a href="<%: ResolveUrl("~/Content/help/escritorio-temporizador.jpg") %>"><img src="<%: ResolveUrl("~/Content/help/escritorio-temporizador.jpg") %>" alt="Temporizador por intervalos" loading="lazy" width="1440" height="900" /></a>
+                </figure>
+            </div>
+
+            <div class="help-item is-wide" id="escritorio-invitado">
+                <div class="help-text">
+                    <h3>Entrenar sin cuenta</h3>
+                    <p>Desde el inicio de sesión, <strong>Entrenamiento de prueba</strong> te deja elegir duración, si entrenas solo, en pareja o en grupo, y un entrenamiento ya preparado. Sin cuenta no se guarda nada.</p>
+                </div>
+                <figure class="help-shot is-screen">
+                    <a href="<%: ResolveUrl("~/Content/help/escritorio-invitado.jpg") %>"><img src="<%: ResolveUrl("~/Content/help/escritorio-invitado.jpg") %>" alt="Entrenamiento de prueba sin cuenta" loading="lazy" width="1440" height="900" /></a>
+                </figure>
+            </div>
+        </section>
+
+        <p class="help-back"><a href="#movil" class="link-btn" onclick="window.scrollTo({ top: 0, behavior: 'smooth' }); return false;">Volver arriba</a></p>
+    </article>
+
+</asp:Content>

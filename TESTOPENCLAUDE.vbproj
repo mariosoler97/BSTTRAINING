@@ -135,6 +135,27 @@
     <Content Include="Timer.aspx" />
     <Content Include="Guest.aspx" />
     <Content Include="Remote.aspx" />
+    <Content Include="Help.aspx" />
+    <Content Include="Content\help\escritorio-calendario.jpg" />
+    <Content Include="Content\help\escritorio-crear.jpg" />
+    <Content Include="Content\help\escritorio-editar.jpg" />
+    <Content Include="Content\help\escritorio-inicio.jpg" />
+    <Content Include="Content\help\escritorio-invitado.jpg" />
+    <Content Include="Content\help\escritorio-semana.jpg" />
+    <Content Include="Content\help\escritorio-temporizador.jpg" />
+    <Content Include="Content\help\movil-calendario.jpg" />
+    <Content Include="Content\help\movil-copiar.jpg" />
+    <Content Include="Content\help\movil-crear.jpg" />
+    <Content Include="Content\help\movil-dia.jpg" />
+    <Content Include="Content\help\movil-mando-en-marcha.jpg" />
+    <Content Include="Content\help\movil-mando.jpg" />
+    <Content Include="Content\help\movil-reproductor.jpg" />
+    <Content Include="Content\help\movil-resumen.jpg" />
+    <Content Include="Content\help\movil-semana.jpg" />
+    <Content Include="Content\help\proyector-entre-bloques.jpg" />
+    <Content Include="Content\help\proyector-inicio.jpg" />
+    <Content Include="Content\help\proyector-reproductor.jpg" />
+    <Content Include="Content\help\proyector-resumen.jpg" />
     <Content Include="News.aspx" />
     <Content Include="AdminChallenges.aspx" />
     <Content Include="AdminAnnouncements.aspx" />
@@ -455,6 +476,13 @@
     </Compile>
     <Compile Include="News.aspx.designer.vb">
       <DependentUpon>News.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Help.aspx.vb">
+      <DependentUpon>Help.aspx</DependentUpon>
+      <SubType>ASPXCodebehind</SubType>
+    </Compile>
+    <Compile Include="Help.aspx.designer.vb">
+      <DependentUpon>Help.aspx</DependentUpon>
     </Compile>
     <Compile Include="Remote.aspx.vb">
       <DependentUpon>Remote.aspx</DependentUpon>

@@ -10208,3 +10208,220 @@ html.is-projector .wp-clock {
     opacity: .01;
     pointer-events: none;
 }
+
+/* ------------------------------------- Guía de uso (Help.aspx, 0.104) */
+.guest-entry-pair {
+    display: flex;
+    gap: 8px;
+    min-width: 0;
+}
+
+.guest-entry-actions .guest-entry-pair .btn:first-child {
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
+}
+
+.guest-entry-actions .help-entry {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: auto;
+    padding-inline: 12px;
+}
+
+html.is-projector .projector-guest-row {
+    display: flex;
+    gap: 1vw;
+}
+
+html.is-projector .projector-guest-row > .projector-guest-btn:first-child {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+html.is-projector .projector-guest-btn.projector-help {
+    flex: 0 0 auto;
+    justify-content: center;
+    width: clamp(64px, 9.5vh, 110px);
+    padding: 0;
+    color: var(--accent);
+}
+
+.help-doc {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding-bottom: 32px;
+}
+
+.help-head h1 {
+    margin: 6px 0 10px;
+}
+
+.help-head > p {
+    max-width: 720px;
+    color: var(--muted);
+    font-size: 1.02rem;
+    line-height: 1.55;
+}
+
+.help-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+.help-tab {
+    display: inline-flex;
+    flex: 1 1 160px;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 52px;
+    padding: 10px 18px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    color: var(--text);
+    background: var(--surface);
+    font-weight: 800;
+    text-decoration: none;
+}
+
+.help-tab:hover,
+.help-tab:focus-visible {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.help-section {
+    margin-top: 40px;
+    padding-top: 28px;
+    border-top: 1px solid var(--border);
+    scroll-margin-top: 90px;
+}
+
+.help-section h2 {
+    margin: 0 0 6px;
+    font-size: 1.7rem;
+}
+
+.help-lead {
+    max-width: 720px;
+    margin: 0 0 14px;
+    color: var(--muted);
+    line-height: 1.5;
+}
+
+.help-index {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 4px 20px;
+    margin: 0 0 8px;
+    padding: 14px 18px 14px 36px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface-2);
+}
+
+.help-index a {
+    font-weight: 700;
+}
+
+.help-item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) repeat(2, auto);
+    align-items: start;
+    gap: 20px;
+    margin-top: 26px;
+    scroll-margin-top: 90px;
+}
+
+.help-item.is-wide {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.help-text h3 {
+    margin: 0 0 8px;
+    font-size: 1.2rem;
+}
+
+.help-text p,
+.help-text li {
+    line-height: 1.55;
+}
+
+.help-text ul,
+.help-text ol {
+    padding-left: 1.2rem;
+}
+
+.help-shot {
+    margin: 0;
+}
+
+.help-shot a {
+    display: block;
+}
+
+.help-shot img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    background: var(--surface-2);
+    box-shadow: 0 10px 28px rgba(var(--shadow-rgb), .12);
+}
+
+.help-shot.is-phone {
+    width: 220px;
+}
+
+.help-shot.is-phone img {
+    border-radius: 22px;
+}
+
+.help-shot.is-screen {
+    max-width: 960px;
+}
+
+.help-back {
+    margin-top: 32px;
+    text-align: center;
+}
+
+/* Móvil: todo en una columna; las capturas del móvil, de dos en dos. */
+body.view-mobile .help-section h2 {
+    font-size: 1.45rem;
+}
+
+body.view-mobile .help-item {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+body.view-mobile .help-item > .help-text,
+body.view-mobile .help-item.is-wide > .help-shot {
+    grid-column: 1 / -1;
+}
+
+body.view-mobile .help-item.is-wide {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+body.view-mobile .help-shot.is-phone {
+    width: auto;
+    max-width: 240px;
+}
+
+body.view-mobile .help-shot.is-phone img {
+    border-radius: 16px;
+}
+
+body.view-mobile .help-tab {
+    flex-basis: 30%;
+    min-height: 46px;
+    padding: 8px 10px;
+}
