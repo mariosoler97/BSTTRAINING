@@ -207,6 +207,13 @@ Public Class Day
         Return Result(TrainingService.MoveExercise(CurrentUser.RequireId(), trainingExerciseId, direction))
     End Function
 
+    ''' <summary>Pone el ejercicio en esa posición de su bloque (1 = primero); al arrastrarlo en el listado.</summary>
+    <WebMethod(EnableSession:=False)>
+    <ScriptMethod(ResponseFormat:=ResponseFormat.Json)>
+    Public Shared Function PlaceExercise(trainingExerciseId As Integer, position As Integer) As Object
+        Return Result(TrainingService.PlaceExercise(CurrentUser.RequireId(), trainingExerciseId, position))
+    End Function
+
     <WebMethod(EnableSession:=False)>
     <ScriptMethod(ResponseFormat:=ResponseFormat.Json)>
     Public Shared Function GetAdditions(blockId As Integer) As Object

@@ -5659,6 +5659,52 @@ body.view-mobile .news-page .news-item {
     border-color: var(--red);
 }
 
+/* Asa para ordenar arrastrando (0.96): el número del ejercicio con unos puntos de agarre. */
+.ex-index.ex-drag {
+    display: inline-flex;
+    flex-direction: column;
+    gap: 2px;
+    width: 30px;
+    height: auto;
+    min-height: 44px;
+    flex-basis: 30px;
+    padding: 5px 0;
+    background: var(--surface);
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.ex-drag-grip {
+    opacity: .55;
+}
+
+.ex-index.ex-drag:hover,
+.ex-index.ex-drag:focus-visible {
+    color: var(--accent);
+    border-color: var(--accent);
+}
+
+.exercise-list.is-sorting {
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.exercise-row.is-dragging {
+    position: relative;
+    z-index: 5;
+    box-shadow: 0 14px 34px rgba(var(--shadow-rgb), .28);
+    outline: 1px solid var(--accent);
+    cursor: grabbing;
+}
+
+.exercise-row.is-dragging .ex-drag {
+    cursor: grabbing;
+    color: var(--accent);
+    border-color: var(--accent);
+}
+
 .swap-modal .modal-content {
     border: 1px solid var(--border);
     border-radius: var(--radius);
