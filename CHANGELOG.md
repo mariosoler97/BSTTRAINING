@@ -11,6 +11,13 @@ Mientras la aplicación esté en beta, las versiones son `0.MENOR.PARCHE-beta`:
 
 > Nota: las versiones 0.1.0 a 0.7.0 se numeraron después, al reconstruir el historial; las fechas salen de los archivos. Los commits `a302303` y `68d6af6` se registraron como "0.1.0-beta" y "0.2.0-beta" antes de renumerar: corresponden a **0.8.0-beta** y **0.9.0-beta**.
 
+## [0.96.0-beta] - 2026-12-19
+
+### Cambiado
+- **Ordenar los ejercicios arrastrando.** En un entrenamiento sin hacer, la parte izquierda de cada ejercicio (su número, con unos puntos de agarre) se arrastra con el dedo o el ratón para cambiarlo de puesto dentro de su bloque; cerca del borde de la pantalla, la página se desplaza sola. Al soltar se guarda y la página se queda donde estabas. Con el teclado, las flechas ↑ y ↓ sobre el número lo suben o bajan.
+- La ventana «Editar» ya no tiene «Subir» ni «Bajar».
+- Sin cambios en la base de datos.
+
 ## [0.95.0-beta] - 2026-12-19
 
 ### Añadido

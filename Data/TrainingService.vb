@@ -571,6 +571,34 @@ Public NotInheritable Class TrainingService
     End Function
 
     ''' <summary>
+    ''' Coloca un ejercicio en la posición indicada (1 = primero) de su bloque, corriendo los demás; es lo
+    ''' que hace arrastrarlo en el listado del día (0.96). Una posición fuera de rango va al extremo.
+    ''' Devuelve el error o "".
+    ''' </summary>
+    Public Shared Function PlaceExercise(userId As Integer, trainingExerciseId As Integer, position As Integer) As String
+        Dim problem As String = ""
+        Dim context = GetEditableExercise(userId, trainingExerciseId, problem)
+        If context Is Nothing Then Return problem
+        Db.Execute(
+            "SET XACT_ABORT ON; BEGIN TRAN; " &
+            "WITH o AS (SELECT ExerciseOrder, ROW_NUMBER() OVER (ORDER BY ExerciseOrder, TrainingExerciseId) AS n FROM dbo.TrainingExercises WHERE BlockId = @BlockId) " &
+            "UPDATE o SET ExerciseOrder = n; " &
+            "DECLARE @Current INT = (SELECT ExerciseOrder FROM dbo.TrainingExercises WHERE TrainingExerciseId = @Id); " &
+            "DECLARE @Count INT = (SELECT COUNT(*) FROM dbo.TrainingExercises WHERE BlockId = @BlockId); " &
+            "DECLARE @Target INT = CASE WHEN @Position < 1 THEN 1 WHEN @Position > @Count THEN @Count ELSE @Position END; " &
+            "IF @Target < @Current " &
+            "  UPDATE dbo.TrainingExercises SET ExerciseOrder = ExerciseOrder + 1 WHERE BlockId = @BlockId AND ExerciseOrder >= @Target AND ExerciseOrder < @Current; " &
+            "IF @Target > @Current " &
+            "  UPDATE dbo.TrainingExercises SET ExerciseOrder = ExerciseOrder - 1 WHERE BlockId = @BlockId AND ExerciseOrder > @Current AND ExerciseOrder <= @Target; " &
+            "UPDATE dbo.TrainingExercises SET ExerciseOrder = @Target WHERE TrainingExerciseId = @Id; " &
+            "COMMIT;",
+            Db.Param("@Id", trainingExerciseId),
+            Db.Param("@BlockId", context.BlockId),
+            Db.Param("@Position", position))
+        Return ""
+    End Function
+
+    ''' <summary>
     ''' Ejercicios que se pueden añadir a un bloque: misma categoría, material de esa semana, activos y que no
     ''' estén ya en el día. Nothing si el bloque no es del usuario o el día no se puede editar.
     ''' </summary>

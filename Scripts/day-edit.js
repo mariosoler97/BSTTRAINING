@@ -1,7 +1,9 @@
 /*
  * Editar los ejercicios de un día (Day.aspx), solo si todavía no está hecho.
- * - [data-edit-ex]   abre una ventana para cambiar series, repeticiones o segundos y descanso, subirlo,
- *                    bajarlo o quitarlo (UpdateExercise, MoveExercise, RemoveExercise).
+ * - [data-edit-ex]   abre una ventana para cambiar series, repeticiones o segundos y descanso, o quitarlo
+ *                    (UpdateExercise, RemoveExercise).
+ * - [data-drag-ex]   asa (el número) para ordenar arrastrando dentro del bloque (PlaceExercise) o con ↑/↓
+ *                    (MoveExercise) (0.96).
  * - [data-remove-ex] quita el ejercicio desde el listado, tras confirmar (RemoveExercise, 0.95).
  * - [data-add-block] lista los ejercicios que se pueden añadir a ese bloque (GetAdditions, AddExercise),
  *                    con una búsqueda que filtra al momento por nombre, zona o material (0.94).
@@ -85,8 +87,6 @@
             '  </div>' +
             '  <p class="ex-edit-error" role="alert"></p>' +
             '  <div class="ex-edit-tools">' +
-            '    <button type="button" class="day-move-chip" data-move="-1" title="Subir en el bloque">↑ Subir</button>' +
-            '    <button type="button" class="day-move-chip" data-move="1" title="Bajar en el bloque">↓ Bajar</button>' +
             '    <button type="button" class="day-move-chip is-danger" data-remove>Quitar del entrenamiento</button>' +
             '  </div>' +
             '  <div class="day-move-actions">' +
@@ -107,14 +107,6 @@
                 amount: parseInt(form.elements.amount.value, 10),
                 restSeconds: parseInt(form.elements.rest.value, 10)
             }, "«" + current.name + "» actualizado.", function (message) { error.textContent = message; });
-        });
-        Array.prototype.forEach.call(editDialog.querySelectorAll("[data-move]"), function (button) {
-            button.addEventListener("click", function () {
-                var direction = parseInt(button.getAttribute("data-move"), 10);
-                run("MoveExercise", { trainingExerciseId: current.id, direction: direction },
-                    "«" + current.name + "» " + (direction < 0 ? "sube" : "baja") + " un puesto.",
-                    function (message) { error.textContent = message; });
-            });
         });
         editDialog.querySelector("[data-remove]").addEventListener("click", function () {
             if (!window.confirm("¿Quitar «" + current.name + "» de este entrenamiento?")) { return; }
@@ -233,6 +225,132 @@
             state.textContent = "No se han podido cargar. Revisa la conexión.";
         });
     }
+
+    // ---------------------------------------------------------------- Ordenar arrastrando (0.96)
+    // El número de cada ejercicio ([data-drag-ex]) es el asa: se arrastra con el ratón o el dedo dentro de
+    // su bloque y al soltar se guarda la posición (PlaceExercise). Con el asa enfocada, ↑/↓ lo suben o bajan.
+
+    var drag = null;
+    var DRAG_THRESHOLD = 4;
+    var EDGE = 70;
+
+    function rowsOf(list) {
+        return Array.prototype.filter.call(list.children, function (el) { return el.classList.contains("exercise-row"); });
+    }
+
+    function renumber(list) {
+        rowsOf(list).forEach(function (row, index) {
+            var label = row.querySelector("[data-drag-number]");
+            if (label) { label.textContent = String(index + 1); }
+        });
+    }
+
+    function placeRow(pointerY) {
+        var rows = rowsOf(drag.list);
+        for (var i = 0; i < rows.length; i += 1) {
+            var other = rows[i];
+            if (other === drag.row) { continue; }
+            var box = other.getBoundingClientRect();
+            var middle = box.top + box.height / 2;
+            var before = rows.indexOf(drag.row) > i;
+            if (before && pointerY < middle) { drag.list.insertBefore(drag.row, other); return; }
+            if (!before && pointerY > middle) { drag.list.insertBefore(drag.row, other.nextSibling); }
+        }
+    }
+
+    function paintDrag() {
+        if (!drag) { return; }
+        // Desplazamiento del dedo menos lo que la fila ya se ha movido en la lista y en la página.
+        var moved = (drag.row.offsetTop - drag.startTop) - ((window.scrollY || 0) - drag.startScroll);
+        drag.row.style.transform = "translateY(" + (drag.lastY - drag.startY - moved) + "px)";
+    }
+
+    function autoScroll() {
+        if (!drag || !drag.active) { return; }
+        var speed = 0;
+        if (drag.lastY < EDGE) { speed = -Math.ceil((EDGE - drag.lastY) / 6); }
+        else if (drag.lastY > window.innerHeight - EDGE) { speed = Math.ceil((drag.lastY - (window.innerHeight - EDGE)) / 6); }
+        if (speed) {
+            window.scrollBy(0, speed);
+            placeRow(drag.lastY);
+            paintDrag();
+        }
+        drag.frame = window.requestAnimationFrame(autoScroll);
+    }
+
+    function startDrag(event, handle) {
+        if (busy || (event.pointerType === "mouse" && event.button !== 0)) { return; }
+        var row = handle.closest(".exercise-row");
+        var list = row && row.parentElement;
+        if (!row || !list || rowsOf(list).length < 2) { return; }
+        event.preventDefault();
+        drag = {
+            handle: handle,
+            row: row,
+            list: list,
+            id: parseInt(handle.getAttribute("data-drag-ex"), 10),
+            name: handle.getAttribute("data-ex-name") || "Ejercicio",
+            from: rowsOf(list).indexOf(row),
+            startY: event.clientY,
+            lastY: event.clientY,
+            startTop: row.offsetTop,
+            startScroll: window.scrollY || 0,
+            active: false,
+            frame: 0
+        };
+        try { handle.setPointerCapture(event.pointerId); } catch (e) { /* opcional */ }
+    }
+
+    function moveDrag(event) {
+        if (!drag) { return; }
+        drag.lastY = event.clientY;
+        if (!drag.active) {
+            if (Math.abs(drag.lastY - drag.startY) < DRAG_THRESHOLD) { return; }
+            drag.active = true;
+            drag.row.classList.add("is-dragging");
+            drag.list.classList.add("is-sorting");
+            drag.frame = window.requestAnimationFrame(autoScroll);
+        }
+        event.preventDefault();
+        placeRow(drag.lastY);
+        paintDrag();
+    }
+
+    function endDrag() {
+        if (!drag) { return; }
+        var d = drag;
+        drag = null;
+        window.cancelAnimationFrame(d.frame);
+        d.row.classList.remove("is-dragging");
+        d.list.classList.remove("is-sorting");
+        d.row.style.transform = "";
+        if (!d.active) { return; }
+        var to = rowsOf(d.list).indexOf(d.row);
+        renumber(d.list);
+        if (to === d.from) { return; }
+        run("PlaceExercise", { trainingExerciseId: d.id, position: to + 1 }, "«" + d.name + "» pasa al puesto " + (to + 1) + ".", function (message) {
+            toast(message || "No se ha podido cambiar el orden.", true);
+            window.location.reload();
+        });
+    }
+
+    document.addEventListener("pointerdown", function (event) {
+        var handle = event.target.closest ? event.target.closest("[data-drag-ex]") : null;
+        if (handle) { startDrag(event, handle); }
+    });
+    document.addEventListener("pointermove", moveDrag, { passive: false });
+    document.addEventListener("pointerup", endDrag);
+    document.addEventListener("pointercancel", endDrag);
+
+    document.addEventListener("keydown", function (event) {
+        var handle = event.target.closest ? event.target.closest("[data-drag-ex]") : null;
+        if (!handle || (event.key !== "ArrowUp" && event.key !== "ArrowDown")) { return; }
+        event.preventDefault();
+        var direction = event.key === "ArrowUp" ? -1 : 1;
+        var name = handle.getAttribute("data-ex-name") || "Ejercicio";
+        run("MoveExercise", { trainingExerciseId: parseInt(handle.getAttribute("data-drag-ex"), 10), direction: direction },
+            "«" + name + "» " + (direction < 0 ? "sube" : "baja") + " un puesto.");
+    });
 
     // ---------------------------------------------------------------- Quitar desde el listado
 

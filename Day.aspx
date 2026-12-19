@@ -101,7 +101,16 @@
                             <asp:Repeater ID="rptExercises" runat="server" DataSource='<%# Eval("Exercises") %>'>
                                 <ItemTemplate>
                                     <article class="exercise-row">
-                                        <div class="ex-index"><%# Container.ItemIndex + 1 %></div>
+                                        <asp:PlaceHolder runat="server" Visible='<%# Not CanEditExercises %>'>
+                                            <div class="ex-index"><%# Container.ItemIndex + 1 %></div>
+                                        </asp:PlaceHolder>
+                                        <asp:PlaceHolder runat="server" Visible='<%# CanEditExercises %>'>
+                                            <button type="button" class="ex-index ex-drag" data-drag-ex="<%# Eval("TrainingExerciseId") %>" data-ex-name="<%#: Eval("Name") %>"
+                                                    title="Arrastra para cambiar el orden" aria-label="Cambiar el orden de <%#: Eval("Name") %>: arrastra o usa las flechas arriba y abajo">
+                                                <svg class="ex-drag-grip" viewBox="0 0 10 16" width="8" height="13" fill="currentColor" aria-hidden="true"><circle cx="2.5" cy="3" r="1.4"></circle><circle cx="7.5" cy="3" r="1.4"></circle><circle cx="2.5" cy="8" r="1.4"></circle><circle cx="7.5" cy="8" r="1.4"></circle><circle cx="2.5" cy="13" r="1.4"></circle><circle cx="7.5" cy="13" r="1.4"></circle></svg>
+                                                <span data-drag-number><%# Container.ItemIndex + 1 %></span>
+                                            </button>
+                                        </asp:PlaceHolder>
                                         <div class="ex-main">
                                             <div class="ex-title-row">
                                                 <h3><%#: Eval("Name") %></h3>
@@ -121,7 +130,7 @@
                                                     <button type="button" class="ex-swap ex-edit" data-edit-ex="<%# Eval("TrainingExerciseId") %>" data-ex-name="<%#: Eval("Name") %>"
                                                             data-ex-timed='<%# If(CBool(Eval("IsTimed")), "1", "0") %>' data-ex-sets="<%# Eval("Sets") %>"
                                                             data-ex-amount="<%# If(CBool(Eval("IsTimed")), Eval("Seconds"), Eval("Reps")) %>" data-ex-rest="<%# Eval("RestSeconds") %>"
-                                                            title="Cambiar series, repeticiones, descanso u orden, o quitarlo">
+                                                            title="Cambiar series, repeticiones o descanso">
                                                         <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-4-4L4 16v4z"></path><path d="m13.5 6.5 4 4"></path></svg>
                                                         <span class="ex-btn-text">Editar</span>
                                                     </button>
