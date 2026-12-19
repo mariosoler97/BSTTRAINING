@@ -10265,24 +10265,7 @@ html.is-projector .wp-clock {
     padding-inline: 12px;
 }
 
-html.is-projector .projector-guest-row {
-    display: flex;
-    gap: 1vw;
-}
-
-html.is-projector .projector-guest-row > .projector-guest-btn:first-child {
-    flex: 1 1 auto;
-    min-width: 0;
-}
-
-html.is-projector .projector-guest-btn.projector-help {
-    flex: 0 0 auto;
-    justify-content: center;
-    width: clamp(64px, 9.5vh, 110px);
-    padding: 0;
-    color: var(--accent);
-}
-
+>>>
 .help-doc {
     max-width: 1080px;
     margin: 0 auto;

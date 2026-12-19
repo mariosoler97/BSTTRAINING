@@ -163,7 +163,7 @@
                 <div class="help-text">
                     <h3>Activar el modo proyector</h3>
                     <p>En el ordenador del proyector, abre la web y elige <strong>Pantalla: Proyector</strong> en el pie de la página. Se queda guardado en ese equipo.</p>
-                    <p>En el inicio de sesión verás en grande el <strong>código para el móvil</strong> y, arriba a la izquierda, el entrenamiento de prueba y el temporizador para usarlos sin cuenta.</p>
+                    <p>En el inicio de sesión verás en grande el <strong>código para el móvil</strong> y, arriba a la izquierda, esta guía («Cómo usar la app»), el entrenamiento de prueba y el temporizador para usarlos sin cuenta.</p>
                 </div>
                 <figure class="help-shot is-screen">
                     <a href="<%: ResolveUrl("~/Content/help/proyector-inicio.jpg") %>"><img src="<%: ResolveUrl("~/Content/help/proyector-inicio.jpg") %>" alt="Inicio de sesión en modo proyector con el código de 4 cifras" loading="lazy" width="1920" height="1080" /></a>
