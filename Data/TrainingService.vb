@@ -110,6 +110,25 @@ Public NotInheritable Class TrainingService
         Return result
     End Function
 
+    ''' <summary>Sesiones completadas de un día del usuario (la última primero), con calorías. Vacía si no es suyo.</summary>
+    Public Shared Function GetDaySessions(userId As Integer, dayId As Integer) As List(Of SessionSummary)
+        Dim table = Db.Query(
+            "SELECT TOP (20) s.SessionId, s.TrainingDayId, s.CompletedAt, s.DurationSeconds, s.TotalSets, s.ExercisesCompleted, s.Participants, s.Effort, s.Notes, " &
+            "d.Title, d.Focus, d.TrainingDate, t.WeekStart " &
+            "FROM dbo.WorkoutSessions s " &
+            "INNER JOIN dbo.TrainingDays d ON d.TrainingDayId = s.TrainingDayId " &
+            "INNER JOIN dbo.Trainings t ON t.TrainingId = d.TrainingId " &
+            "WHERE t.UserId = @UserId AND s.TrainingDayId = @DayId AND s.Status = N'Completed' ORDER BY s.CompletedAt DESC",
+            Db.Param("@UserId", userId),
+            Db.Param("@DayId", dayId))
+        Dim result As New List(Of SessionSummary)
+        For Each row As DataRow In table.Rows
+            result.Add(MapSession(row))
+        Next
+        ApplyCalories(userId, result)
+        Return result
+    End Function
+
     ''' <summary>Sesiones completadas del usuario entre dos fechas (fin exclusivo), con calorías. Máximo 2000.</summary>
     Public Shared Function GetSessionsBetween(userId As Integer, fromDate As Date, toDateExclusive As Date) As List(Of SessionSummary)
         Dim table = Db.Query(

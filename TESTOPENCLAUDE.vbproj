@@ -151,6 +151,7 @@
     <Content Include="Scripts\day-actions.js" />
     <Content Include="Scripts\day-edit.js" />
     <Content Include="Scripts\calendar-add.js" />
+    <Content Include="Scripts\calendar-day.js" />
     <Content Include="Scripts\surf-spots.js" />
     <Content Include="Scripts\surf-calendar.js" />
     <Content Include="Scripts\leaflet\leaflet.js" />
