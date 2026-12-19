@@ -7451,6 +7451,114 @@ body.view-mobile .guest-chip span {
     .app-main .guest-groups > :nth-child(n+7) { animation-delay: .38s; }
 }
 
+/* ------------------------------------- Descanso entre bloques: material y ejercicios del siguiente (0.98) */
+.wp-dial-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    width: 100%;
+}
+
+.wp-preview {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+    padding: 14px 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    text-align: left;
+}
+
+.wp-preview[hidden] {
+    display: none;
+}
+
+.wp-preview-label {
+    color: var(--sand-ink);
+    font-size: .72rem;
+    font-weight: 800;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+
+.wp-preview-ex .wp-preview-label {
+    color: var(--accent);
+}
+
+.wp-preview-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+    padding-left: 1.1em;
+    color: var(--text);
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+.wp-preview-list li::marker {
+    color: var(--sand);
+}
+
+.wp-preview-ex .wp-preview-list li::marker {
+    color: var(--accent);
+}
+
+.wp-preview-detail {
+    display: block;
+    color: var(--muted);
+    font-size: .82em;
+    font-weight: 600;
+}
+
+.wp-preview-gear.is-empty .wp-preview-list {
+    color: var(--muted);
+}
+
+/* Escritorio: tres columnas, material | anillo | ejercicios. */
+body.view-desktop .wp-main.has-preview .wp-dial-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    column-gap: 3vw;
+    max-width: 1280px;
+}
+
+body.view-desktop .wp-main.has-preview .wp-preview-gear {
+    justify-self: end;
+    width: min(100%, 300px);
+}
+
+body.view-desktop .wp-main.has-preview .wp-preview-ex {
+    justify-self: start;
+    width: min(100%, 420px);
+}
+
+/* Móvil: el anillo arriba y debajo, en dos columnas, material y ejercicios. */
+body.view-mobile .wp-main.has-preview .wp-dial-row {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    align-items: stretch;
+    gap: 8px;
+}
+
+body.view-mobile .wp-main.has-preview .wp-dial {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    justify-self: center;
+}
+
+body.view-mobile .wp-preview {
+    padding: 10px 12px;
+    font-size: .82rem;
+}
+
+body.view-mobile .wp-preview-list {
+    gap: 4px;
+}
+
 /* ------------------------------------- Reproductor en escritorio: animación o descripción al lado (0.38.0) */
 .wp-side {
     display: none;
@@ -7678,6 +7786,54 @@ html.is-projector .wp-side-img {
 html.is-projector .wp-side-text {
     font-size: clamp(1.1rem, 3vh, 2.1rem);
     line-height: 1.45;
+}
+
+/* Descanso entre bloques (0.98): material a la izquierda del anillo y ejercicios a la derecha, a tamaño de proyector. */
+html.is-projector .wp-main.has-preview .wp-dial-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    column-gap: 3vw;
+    max-width: none;
+}
+
+html.is-projector .wp-main.has-preview .wp-dial {
+    width: min(46vh, 30vw);
+}
+
+html.is-projector .wp-main.has-preview .wp-preview-gear,
+html.is-projector .wp-main.has-preview .wp-preview-ex {
+    width: 100%;
+    max-width: 36vw;
+    max-height: 56vh;
+    overflow: hidden;
+}
+
+html.is-projector .wp-main.has-preview .wp-preview-gear {
+    justify-self: end;
+}
+
+html.is-projector .wp-main.has-preview .wp-preview-ex {
+    justify-self: start;
+}
+
+html.is-projector .wp-preview {
+    gap: 1.6vh;
+    padding: 2.4vh 1.8vw;
+    border-radius: 2vh;
+}
+
+html.is-projector .wp-preview-label {
+    font-size: clamp(.85rem, 2vh, 1.4rem);
+}
+
+html.is-projector .wp-preview-list {
+    gap: 1.4vh;
+    font-size: clamp(1.1rem, 3.3vh, 2.4rem);
+}
+
+html.is-projector .wp-preview-detail {
+    margin-top: .3vh;
+    font-size: .7em;
 }
 
 /* Botones de control: siempre abajo y a la vista */

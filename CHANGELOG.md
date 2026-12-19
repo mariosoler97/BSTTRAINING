@@ -11,6 +11,12 @@ Mientras la aplicación esté en beta, las versiones son `0.MENOR.PARCHE-beta`:
 
 > Nota: las versiones 0.1.0 a 0.7.0 se numeraron después, al reconstruir el historial; las fechas salen de los archivos. Los commits `a302303` y `68d6af6` se registraron como "0.1.0-beta" y "0.2.0-beta" antes de renumerar: corresponden a **0.8.0-beta** y **0.9.0-beta**.
 
+## [0.98.0-beta] - 2026-12-19
+
+### Cambiado
+- **Descanso entre bloques: material y ejercicios del siguiente.** En el reproductor, durante el descanso antes de un bloque nuevo se ve la lista del material que hay que preparar y la de los ejercicios de ese bloque (con sus series y repeticiones o tiempo). En modo proyector, el material va a la izquierda del temporizador y los ejercicios a la derecha; en el móvil, debajo del temporizador. La voz dice el material y todos los ejercicios del bloque.
+- Sin cambios en la base de datos.
+
 ## [0.97.0-beta] - 2026-12-19
 
 ### Añadido

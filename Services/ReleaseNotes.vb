@@ -70,6 +70,8 @@ Public NotInheritable Class ReleaseNotes
 
     Private Shared Function Build() As List(Of ReleaseNote)
         Return New List(Of ReleaseNote) From {
+            Note("0.98.0-beta", 2026, 12, 19, "Qué viene en el siguiente bloque",
+                 "En el descanso entre bloques verás y oirás el material que tienes que preparar y los ejercicios que vas a hacer."),
             Note("0.97.0-beta", 2026, 12, 19, "Descanso entre bloques",
                  "Entre un bloque y el siguiente hay un descanso de 2 minutos. Puedes cambiarlo en el entrenamiento del día, justo entre los dos bloques."),
             Note("0.96.0-beta", 2026, 12, 19, "Ordena arrastrando",
