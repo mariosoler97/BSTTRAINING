@@ -5659,6 +5659,37 @@ body.view-mobile .news-page .news-item {
     border-color: var(--red);
 }
 
+/* Descanso entre bloques (0.97), entre dos tarjetas de bloque de Day.aspx. */
+.block-rest {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: -6px auto;
+    padding: 6px 12px;
+    color: var(--muted);
+    font-size: .8rem;
+    font-weight: 700;
+}
+
+.block-rest svg {
+    color: var(--sand-ink);
+}
+
+.block-rest-select {
+    width: auto;
+    min-width: 0;
+    padding-top: 4px;
+    padding-bottom: 4px;
+    font-size: .8rem;
+    font-weight: 700;
+}
+
+.block-rest-value {
+    color: var(--text);
+}
+
 /* Asa para ordenar arrastrando (0.96): el número del ejercicio con unos puntos de agarre. */
 .ex-index.ex-drag {
     display: inline-flex;

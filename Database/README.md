@@ -56,6 +56,7 @@ sqlcmd -S SERVIDOR -d NOMBRE_BD -E -I -b -i "Database\FORJA_completo.sql"
 | 018 | `018_condiciones_surf.sql` | Tablas `SurfConditions` (olas, mar de fondo, viento y agua del día en el spot, Open-Meteo) y `SurfTides` (pleamares y bajamares), en cascada con `SurfSessions`. |
 | 019 | `019_food_trucker.sql` | Tablas de MA'S FOOD TRUCKER: `FoodProducts` (productos por 100 g: copias de Open Food Facts y de la lista propia, y alimentos de cada usuario), `FoodEntries` (lo que apunta cada usuario en cada comida) y `FoodGoals` (objetivo diario y macros), en cascada con `Users`. Índices sin filtro. |
 | 020 | `020_ejercicios_eliminados.sql` | Tabla `DeletedExercises`: copia de cada ejercicio que un administrador elimina del catálogo (con en cuántos planes estaba, cuándo y quién). Los planes se quedan como estaban; solo se pone `TrainingExercises.ExerciseId` a NULL. |
+| 021 | `021_descanso_entre_bloques.sql` | Columna `TrainingBlocks.RestAfterSeconds`: descanso después de cada bloque, antes del siguiente (0-600 s, por defecto 120 = 2 min; `CK_TrainingBlocks_RestAfter`). Los bloques que ya hay toman 2 min. |
 
 ## Datos que no van en los scripts
 

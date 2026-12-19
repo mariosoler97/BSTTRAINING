@@ -279,6 +279,7 @@
     <None Include="Database\Scripts\018_condiciones_surf.sql" />
     <None Include="Database\Scripts\019_food_trucker.sql" />
     <None Include="Database\Scripts\020_ejercicios_eliminados.sql" />
+    <None Include="Database\Scripts\021_descanso_entre_bloques.sql" />
     <None Include="My Project\PublishProfiles\site106870-WebDeploy.pubxml" />
     <None Include="Scripts\jquery-3.7.0.intellisense.js" />
     <Content Include="Scripts\jquery-3.7.0.js" />

@@ -451,8 +451,16 @@ Public Class TrainingBlock
     Public Property BlockType As String
     Public Property Rounds As Integer
     Public Property RestSeconds As Integer
+    ''' <summary>Descanso después de este bloque, antes del siguiente (0.97; 2 min por defecto).</summary>
+    Public Property RestAfterSeconds As Integer = WorkoutGenerator.DefaultBlockRestSeconds
     Public Property Notes As String
     Public Property Exercises As New List(Of TrainingExercise)
+
+    Public ReadOnly Property RestAfterText As String
+        Get
+            Return If(RestAfterSeconds <= 0, "Sin descanso", AppDates.FormatSeconds(RestAfterSeconds))
+        End Get
+    End Property
 
     Public ReadOnly Property BlockTypeCss As String
         Get

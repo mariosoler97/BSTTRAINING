@@ -136,6 +136,7 @@ Public Class GuestPage
                 .type = block.BlockType,
                 .rounds = block.Rounds,
                 .restSeconds = block.RestSeconds,
+                .restAfterSeconds = WorkoutGenerator.ClampBlockRest(block.RestAfterSeconds),
                 .exercises = exercisesData
             })
         Next

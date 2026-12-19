@@ -77,7 +77,7 @@ Public NotInheritable Class TrainingService
 
         Dim day = MapDay(table.Rows(0))
         Dim blocksTable = Db.Query(
-            "SELECT BlockId, TrainingDayId, BlockOrder, Title, BlockType, Rounds, RestSeconds, Notes " &
+            "SELECT BlockId, TrainingDayId, BlockOrder, Title, BlockType, Rounds, RestSeconds, RestAfterSeconds, Notes " &
             "FROM dbo.TrainingBlocks WHERE TrainingDayId = @DayId ORDER BY BlockOrder",
             Db.Param("@DayId", dayId))
 
@@ -599,6 +599,26 @@ Public NotInheritable Class TrainingService
     End Function
 
     ''' <summary>
+    ''' Descanso después de un bloque, antes del siguiente (0.97; 0 a 10 min, WorkoutGenerator.ClampBlockRest).
+    ''' Solo en días del usuario todavía sin hacer. Devuelve el error o "".
+    ''' </summary>
+    Public Shared Function SetBlockRestAfter(userId As Integer, blockId As Integer, seconds As Integer) As String
+        Dim info = Db.Query(
+            "SELECT b.TrainingDayId, " &
+            "(SELECT COUNT(*) FROM dbo.WorkoutSessions s WHERE s.TrainingDayId = b.TrainingDayId AND s.Status = N'Completed') AS Completed " &
+            "FROM dbo.TrainingBlocks b " &
+            "INNER JOIN dbo.TrainingDays d ON d.TrainingDayId = b.TrainingDayId " &
+            "INNER JOIN dbo.Trainings t ON t.TrainingId = d.TrainingId " &
+            "WHERE b.BlockId = @BlockId AND t.UserId = @UserId",
+            Db.Param("@BlockId", blockId), Db.Param("@UserId", userId))
+        If info.Rows.Count = 0 OrElse Db.IntValue(info.Rows(0), "Completed") > 0 Then Return "No se puede editar este entrenamiento."
+        Db.Execute("UPDATE dbo.TrainingBlocks SET RestAfterSeconds = @Seconds WHERE BlockId = @BlockId",
+                   Db.Param("@Seconds", WorkoutGenerator.ClampBlockRest(seconds)), Db.Param("@BlockId", blockId))
+        RefreshDayTotals(userId, Db.IntValue(info.Rows(0), "TrainingDayId"))
+        Return ""
+    End Function
+
+    ''' <summary>
     ''' Ejercicios que se pueden añadir a un bloque: misma categoría, material de esa semana, activos y que no
     ''' estén ya en el día. Nothing si el bloque no es del usuario o el día no se puede editar.
     ''' </summary>
@@ -970,8 +990,8 @@ Public NotInheritable Class TrainingService
 
     Private Shared Function InsertBlock(connection As SqlConnection, transaction As SqlTransaction, dayId As Integer, block As TrainingBlock) As Integer
         Using command As New SqlCommand(
-            "INSERT INTO dbo.TrainingBlocks (TrainingDayId, BlockOrder, Title, BlockType, Rounds, RestSeconds, Notes) " &
-            "VALUES (@TrainingDayId, @BlockOrder, @Title, @BlockType, @Rounds, @RestSeconds, @Notes); " &
+            "INSERT INTO dbo.TrainingBlocks (TrainingDayId, BlockOrder, Title, BlockType, Rounds, RestSeconds, RestAfterSeconds, Notes) " &
+            "VALUES (@TrainingDayId, @BlockOrder, @Title, @BlockType, @Rounds, @RestSeconds, @RestAfterSeconds, @Notes); " &
             "SELECT CAST(SCOPE_IDENTITY() AS INT);", connection, transaction)
             command.Parameters.AddWithValue("@TrainingDayId", dayId)
             command.Parameters.AddWithValue("@BlockOrder", block.BlockOrder)
@@ -979,6 +999,7 @@ Public NotInheritable Class TrainingService
             command.Parameters.AddWithValue("@BlockType", If(block.BlockType, ""))
             command.Parameters.AddWithValue("@Rounds", Math.Max(1, block.Rounds))
             command.Parameters.AddWithValue("@RestSeconds", WorkoutGenerator.ClampRest(block.RestSeconds))
+            command.Parameters.AddWithValue("@RestAfterSeconds", WorkoutGenerator.ClampBlockRest(block.RestAfterSeconds))
             command.Parameters.AddWithValue("@Notes", If(block.Notes, CObj(DBNull.Value)))
             Return Convert.ToInt32(command.ExecuteScalar(), CultureInfo.InvariantCulture)
         End Using
@@ -1134,6 +1155,7 @@ Public NotInheritable Class TrainingService
             .BlockType = Db.StringValue(row, "BlockType"),
             .Rounds = Db.IntValue(row, "Rounds", 1),
             .RestSeconds = WorkoutGenerator.ClampRest(Db.IntValue(row, "RestSeconds")),
+            .RestAfterSeconds = WorkoutGenerator.ClampBlockRest(Db.IntValue(row, "RestAfterSeconds", WorkoutGenerator.DefaultBlockRestSeconds)),
             .Notes = Db.StringValue(row, "Notes")
         }
     End Function

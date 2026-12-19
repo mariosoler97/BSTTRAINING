@@ -11,6 +11,16 @@ Mientras la aplicación esté en beta, las versiones son `0.MENOR.PARCHE-beta`:
 
 > Nota: las versiones 0.1.0 a 0.7.0 se numeraron después, al reconstruir el historial; las fechas salen de los archivos. Los commits `a302303` y `68d6af6` se registraron como "0.1.0-beta" y "0.2.0-beta" antes de renumerar: corresponden a **0.8.0-beta** y **0.9.0-beta**.
 
+## [0.97.0-beta] - 2026-12-19
+
+### Añadido
+- **Descanso entre bloques.** En el entrenamiento del día, entre cada bloque y el siguiente aparece «Descanso entre bloques» con un desplegable (sin descanso, de 30 s a 10 min; **2 min por defecto**). Se guarda al cambiarlo y la página se queda donde estabas. En un entrenamiento ya hecho solo se ve el valor.
+- El reproductor usa ese descanso al pasar de un bloque al siguiente (antes era el de la última serie, como mucho 1 min) y la voz lo dice en minutos («Descanso, 2 minutos»).
+- Los descansos entre bloques cuentan dentro de la duración: al crear la semana y en el modo invitado, los entrenamientos llevan algo menos de ejercicios para que la sesión dure lo elegido; los minutos de cada día los incluyen.
+
+### Base de datos
+- Script **021_descanso_entre_bloques.sql**: columna `TrainingBlocks.RestAfterSeconds` (0-600 s, por defecto 120). Los bloques que ya hay toman 2 min. La app lo aplica sola al arrancar.
+
 ## [0.96.0-beta] - 2026-12-19
 
 ### Cambiado
