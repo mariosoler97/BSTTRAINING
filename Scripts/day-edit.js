@@ -2,7 +2,8 @@
  * Editar los ejercicios de un día (Day.aspx), solo si todavía no está hecho.
  * - [data-edit-ex]   abre una ventana para cambiar series, repeticiones o segundos y descanso, subirlo,
  *                    bajarlo o quitarlo (UpdateExercise, MoveExercise, RemoveExercise).
- * - [data-add-block] lista los ejercicios que se pueden añadir a ese bloque (GetAdditions, AddExercise).
+ * - [data-add-block] lista los ejercicios que se pueden añadir a ese bloque (GetAdditions, AddExercise),
+ *                    con una búsqueda que filtra al momento por nombre, zona o material (0.94).
  * Tras cada cambio se recarga la página; el aviso lo muestra day-actions.js (sessionStorage bst_day_action).
  */
 (function () {
@@ -149,11 +150,42 @@
             '<div class="day-move-form">' +
             '  <span class="eyebrow">Añadir ejercicio</span>' +
             '  <h2 class="day-move-title" data-add-title></h2>' +
+            '  <label class="visually-hidden" for="exAddSearch">Buscar ejercicio</label>' +
+            '  <input type="search" id="exAddSearch" class="form-control ex-add-search" data-add-search placeholder="Buscar ejercicio" autocomplete="off" hidden />' +
             '  <p class="swap-state" data-add-state aria-live="polite">Cargando ejercicios…</p>' +
+            '  <p class="swap-state" data-add-none hidden>Ningún ejercicio coincide con la búsqueda.</p>' +
             '  <div class="swap-list ex-add-list" data-add-list></div>' +
             '  <div class="day-move-actions"><button type="button" class="btn btn-ghost" data-close>Cerrar</button></div>' +
             '</div>');
+        var search = addDialog.querySelector("[data-add-search]");
+        search.addEventListener("input", filterAdd);
+        search.addEventListener("keydown", function (event) {
+            if (event.key !== "Enter") { return; }
+            event.preventDefault();
+            // Enter con un solo resultado: se añade ese.
+            var visible = Array.prototype.filter.call(addDialog.querySelectorAll("[data-add-list] .swap-option"), function (o) { return !o.hidden; });
+            if (visible.length === 1) { visible[0].click(); }
+        });
         return addDialog;
+    }
+
+    // Sin tildes ni mayúsculas; todas las palabras tienen que aparecer (nombre, zona o material).
+    function normalize(text) {
+        var clean = String(text || "").toLowerCase();
+        return clean.normalize ? clean.normalize("NFD").replace(/[\u0300-\u036f]/g, "") : clean;
+    }
+
+    function filterAdd() {
+        if (!addDialog) { return; }
+        var words = normalize(addDialog.querySelector("[data-add-search]").value).split(/\s+/).filter(Boolean);
+        var options = addDialog.querySelectorAll("[data-add-list] .swap-option");
+        var shown = 0;
+        Array.prototype.forEach.call(options, function (option) {
+            var text = option.getAttribute("data-search") || "";
+            option.hidden = !words.every(function (word) { return text.indexOf(word) >= 0; });
+            if (!option.hidden) { shown += 1; }
+        });
+        addDialog.querySelector("[data-add-none]").hidden = shown > 0 || !options.length;
     }
 
     function openAdd(trigger) {
@@ -163,19 +195,27 @@
         d.querySelector("[data-add-title]").textContent = "A «" + blockTitle + "»";
         var state = d.querySelector("[data-add-state]");
         var list = d.querySelector("[data-add-list]");
+        var search = d.querySelector("[data-add-search]");
         state.textContent = "Cargando ejercicios…";
         state.hidden = false;
         list.textContent = "";
+        search.value = "";
+        search.hidden = true;
+        d.querySelector("[data-add-none]").hidden = true;
         show(d);
 
         call("GetAdditions", { blockId: addBlockId }).then(function (result) {
             if (!result.ok) { state.textContent = result.message; return; }
             if (!result.items.length) { state.textContent = "No quedan más ejercicios de este tipo con tu material."; return; }
             state.hidden = true;
+            search.hidden = false;
+            // En el móvil no se enfoca solo, para no abrir el teclado encima de la lista.
+            if (!document.body.classList.contains("view-mobile")) { search.focus(); }
             result.items.forEach(function (item) {
                 var option = document.createElement("button");
                 option.type = "button";
                 option.className = "swap-option";
+                option.setAttribute("data-search", normalize([item.name, item.focus, item.equipment].join(" ")));
                 var name = document.createElement("strong");
                 name.textContent = item.name;
                 var meta = document.createElement("span");
