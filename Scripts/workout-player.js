@@ -184,6 +184,63 @@
         if (wpGear) { wpGear.hidden = true; }
     }
 
+    // ------------------------------------------------ Avance del bloque siguiente (0.98)
+    // En el descanso entre bloques: material a la izquierda del anillo y ejercicios a la derecha.
+    var wpPrevGear = document.getElementById("wpPrevGear");
+    var wpPrevGearList = document.getElementById("wpPrevGearList");
+    var wpPrevEx = document.getElementById("wpPrevEx");
+    var wpPrevExLabel = document.getElementById("wpPrevExLabel");
+    var wpPrevExList = document.getElementById("wpPrevExList");
+
+    function fillList(list, items) {
+        list.innerHTML = "";
+        items.forEach(function (item) {
+            var li = document.createElement("li");
+            var name = document.createElement("span");
+            name.className = "wp-preview-name";
+            name.textContent = item.name;
+            li.appendChild(name);
+            if (item.detail) {
+                var detail = document.createElement("span");
+                detail.className = "wp-preview-detail";
+                detail.textContent = item.detail;
+                li.appendChild(detail);
+            }
+            list.appendChild(li);
+        });
+    }
+
+    function shortAmount(exercise) {
+        var sets = Math.max(1, parseInt(exercise.sets, 10) || 1);
+        var amount = exercise.metric === "time"
+            ? amountText(exercise)
+            : Math.max(1, parseInt(exercise.reps, 10) || 10) + " reps";
+        return sets > 1 ? sets + " × " + amount : amount;
+    }
+
+    function showPreview(block) {
+        if (!wpPrevGear || !wpPrevEx) { return; }
+        var gear = blockGear(block);
+        fillList(wpPrevGearList, gear.length ? gear.map(function (g) { return { name: g }; }) : [{ name: "Sin material" }]);
+        wpPrevGear.classList.toggle("is-empty", !gear.length);
+        wpPrevExLabel.textContent = "Ejercicios";
+        fillList(wpPrevExList, (block.exercises || []).map(function (e) { return { name: e.name, detail: shortAmount(e) }; }));
+        wpPrevGear.hidden = false;
+        wpPrevEx.hidden = false;
+        wpMain.classList.add("has-preview");
+    }
+
+    function hidePreview() {
+        if (wpPrevGear) { wpPrevGear.hidden = true; }
+        if (wpPrevEx) { wpPrevEx.hidden = true; }
+        wpMain.classList.remove("has-preview");
+    }
+
+    function listSentence(names) {
+        if (names.length <= 1) { return names.join(""); }
+        return names.slice(0, -1).join(", ") + " y " + names[names.length - 1];
+    }
+
     // Antes de un bloque nuevo: el descanso entre bloques o, si no lo hay, el primer paso del bloque.
     function isBlockChangeRest(step) {
         return step && step.kind === "rest" && step.next && step.previous && step.next.blockIndex !== step.previous.blockIndex;
@@ -413,6 +470,7 @@
             return;
         }
 
+        hidePreview();
         wpPhase.classList.remove("is-rest", "is-done");
         wpTimer.classList.remove("is-rest", "is-reps");
         wpMain.classList.remove("is-done");
@@ -575,13 +633,19 @@
         if (next) { renderDots(next, next.set); } else { wpDots.innerHTML = ""; }
         setProgress();
         if (isBlockChangeRest(step)) {
-            // Descanso antes de un bloque nuevo: se avisa del material para tenerlo preparado.
+            // Descanso antes de un bloque nuevo (0.98): material y ejercicios de ese bloque, en pantalla
+            // (material a la izquierda del anillo, ejercicios a la derecha) y por voz.
             wpTitle.textContent = "Prepara el material";
-            wpSubtitle.textContent = "Siguiente bloque: " + (next.block.title || "");
-            showGear(next.block, "Para «" + (next.block.title || "el siguiente bloque") + "»:");
+            wpSubtitle.textContent = ""; // lo dice la línea de debajo del anillo
+            hideGear();
+            setSide(null, "");
+            showPreview(next.block);
+            wpInstructions.textContent = "Siguiente bloque: " + (next.block.title || "") + ".";
+            wpNext.innerHTML = "";
             gearAnnouncedBlock = next.blockIndex;
+            var names = (next.block.exercises || []).map(function (e) { return e.name; });
             speak("Descanso, " + restSpeech(step.seconds) + ". Siguiente bloque: " + (next.block.title || "") + ". " +
-                gearSentence(blockGear(next.block)) + " Empieza con " + next.exercise.name + ", " + amountSpeech(next.exercise) + ".");
+                gearSentence(blockGear(next.block)) + (names.length ? " Ejercicios: " + listSentence(names) + "." : ""));
         } else {
             showGear(step.block, "Material del bloque:");
             speak("Descanso, " + restSpeech(step.seconds) + "." + (next ? " Siguiente: " + next.exercise.name + ", " + amountSpeech(next.exercise) + "." : ""));
@@ -683,6 +747,7 @@
 
     function finishWorkout(stopped) {
         hideGear();
+        hidePreview();
         setMedia("");
         setSide(null);
         finished = true;

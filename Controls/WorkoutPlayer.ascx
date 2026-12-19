@@ -31,6 +31,12 @@
             <h2 id="wpTitle">Prepárate</h2>
             <p class="wp-subtitle" id="wpSubtitle"></p>
             <p class="wp-gear" id="wpGear" hidden><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"></path></svg><span id="wpGearText"></span></p>
+            <%-- 0.98: en el descanso antes de un bloque nuevo, material (izquierda) y ejercicios (derecha) de ese bloque. --%>
+            <div class="wp-dial-row" id="wpDialRow">
+            <aside class="wp-preview wp-preview-gear" id="wpPrevGear" hidden aria-live="polite">
+                <span class="wp-preview-label">Material</span>
+                <ul class="wp-preview-list" id="wpPrevGearList"></ul>
+            </aside>
             <div class="it-dial wp-dial" id="wpDial">
                 <!-- Anillo grueso: serie o descanso actual (o series hechas si es por repeticiones). Fino exterior: entrenamiento completo. -->
                 <svg class="it-ring" viewBox="0 0 220 220" aria-hidden="true" focusable="false">
@@ -43,6 +49,11 @@
                     <div class="wp-timer" id="wpTimer">00:30</div>
                     <span class="wp-timer-unit" id="wpTimerUnit">segundos</span>
                 </div>
+            </div>
+            <aside class="wp-preview wp-preview-ex" id="wpPrevEx" hidden aria-live="polite">
+                <span class="wp-preview-label" id="wpPrevExLabel">Ejercicios</span>
+                <ul class="wp-preview-list" id="wpPrevExList"></ul>
+            </aside>
             </div>
             <div class="wp-round" id="wpRound"></div>
             <div class="wp-dots" id="wpDots"></div>
