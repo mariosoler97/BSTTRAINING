@@ -1620,7 +1620,8 @@ textarea {
     gap: 6px;
 }
 
-.tag[hidden] {
+.tag[hidden],
+.empty-state[hidden] {
     display: none;
 }
 

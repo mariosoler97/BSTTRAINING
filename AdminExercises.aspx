@@ -120,19 +120,20 @@
         </div>
     </asp:Panel>
 
-    <asp:Panel ID="pnlFilters" runat="server" CssClass="admin-toolbar" DefaultButton="btnFilter">
+    <asp:Panel ID="pnlFilters" runat="server" CssClass="admin-toolbar">
         <div class="admin-search">
             <label class="visually-hidden" for="<%= txtSearch.ClientID %>">Buscar ejercicio</label>
-            <asp:TextBox ID="txtSearch" runat="server" CssClass="form-control" MaxLength="100" placeholder="Buscar ejercicio" />
+            <asp:TextBox ID="txtSearch" runat="server" CssClass="form-control" MaxLength="100" placeholder="Buscar por nombre" TextMode="Search" data-ex-filter="search" autocomplete="off" />
             <label class="visually-hidden" for="<%= ddlFilterType.ClientID %>">Tipo</label>
-            <asp:DropDownList ID="ddlFilterType" runat="server" CssClass="form-select" />
+            <asp:DropDownList ID="ddlFilterType" runat="server" CssClass="form-select" data-ex-filter="type" />
+            <label class="visually-hidden" for="<%= ddlFilterEquipment.ClientID %>">Material</label>
+            <asp:DropDownList ID="ddlFilterEquipment" runat="server" CssClass="form-select" data-ex-filter="equipment" />
             <label class="visually-hidden" for="<%= ddlFilterStatus.ClientID %>">Estado</label>
-            <asp:DropDownList ID="ddlFilterStatus" runat="server" CssClass="form-select">
+            <asp:DropDownList ID="ddlFilterStatus" runat="server" CssClass="form-select" data-ex-filter="status">
                 <asp:ListItem Value="" Text="Todos los estados" />
                 <asp:ListItem Value="active" Text="Activos" />
                 <asp:ListItem Value="inactive" Text="Inactivos" />
             </asp:DropDownList>
-            <asp:Button ID="btnFilter" runat="server" Text="Filtrar" CssClass="btn btn-ghost" OnClick="btnFilter_Click" CausesValidation="false" />
         </div>
         <span class="admin-count small muted" data-ex-count><asp:Literal ID="litCount" runat="server" /></span>
     </asp:Panel>
@@ -140,7 +141,8 @@
     <asp:Repeater ID="rptExercises" runat="server" OnItemCommand="rptExercises_ItemCommand">
         <HeaderTemplate><div class="admin-list"></HeaderTemplate>
         <ItemTemplate>
-            <article class="admin-row exercise-admin-row<%# If(CBool(Eval("IsActive")), "", " is-disabled") %>" data-ex-row="<%# Eval("ExerciseId") %>">
+            <article class="admin-row exercise-admin-row<%# If(CBool(Eval("IsActive")), "", " is-disabled") %>" data-ex-row="<%# Eval("ExerciseId") %>"
+                data-name="<%#: Eval("Name") %>" data-type="<%#: TypeKey(Container.DataItem) %>" data-mask="<%# Eval("EquipmentMask") %>">
                 <div class="admin-row-id">
                     <strong>
                         <%#: Eval("Name") %>
@@ -161,10 +163,15 @@
         <FooterTemplate></div></FooterTemplate>
     </asp:Repeater>
 
+    <div class="empty-state" data-ex-empty hidden>
+        <h2>Ningún ejercicio coincide</h2>
+        <p>Cambia la búsqueda o los filtros.</p>
+    </div>
+
     <asp:Panel ID="pnlEmpty" runat="server" Visible="false">
         <div class="empty-state">
-            <h2>No hay ejercicios con esos filtros</h2>
-            <p>Cambia la búsqueda o crea uno nuevo.</p>
+            <h2>Todavía no hay ejercicios</h2>
+            <p>Crea el primero con «Nuevo ejercicio».</p>
         </div>
     </asp:Panel>
 

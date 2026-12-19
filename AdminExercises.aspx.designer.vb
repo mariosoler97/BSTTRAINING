@@ -35,7 +35,7 @@ Partial Public Class AdminExercises
     Protected WithEvents txtSearch As Global.System.Web.UI.WebControls.TextBox
     Protected WithEvents ddlFilterType As Global.System.Web.UI.WebControls.DropDownList
     Protected WithEvents ddlFilterStatus As Global.System.Web.UI.WebControls.DropDownList
-    Protected WithEvents btnFilter As Global.System.Web.UI.WebControls.Button
+    Protected WithEvents ddlFilterEquipment As Global.System.Web.UI.WebControls.DropDownList
     Protected WithEvents litCount As Global.System.Web.UI.WebControls.Literal
     Protected WithEvents rptExercises As Global.System.Web.UI.WebControls.Repeater
     Protected WithEvents pnlEmpty As Global.System.Web.UI.WebControls.Panel
