@@ -63,7 +63,7 @@ document.addEventListener("DOMContentLoaded", function () {
         Array.prototype.forEach.call(listEl.children, function (b) { b.disabled = true; });
         setState("Cambiando…", false);
         PageMethods.SwapExercise(currentId, parseInt(option.getAttribute("data-exercise"), 10) || 0, function () {
-            window.location.reload();
+            if (window.bstDayReload) { window.bstDayReload(""); } else { window.location.reload(); }
         }, function (error) {
             Array.prototype.forEach.call(listEl.children, function (b) { b.disabled = false; });
             setState("No se pudo cambiar: " + errorText(error), true);

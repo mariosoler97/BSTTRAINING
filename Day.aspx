@@ -125,6 +125,11 @@
                                                         <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-4-4L4 16v4z"></path><path d="m13.5 6.5 4 4"></path></svg>
                                                         <span class="ex-btn-text">Editar</span>
                                                     </button>
+                                                    <button type="button" class="ex-swap ex-remove" data-remove-ex="<%# Eval("TrainingExerciseId") %>" data-ex-name="<%#: Eval("Name") %>"
+                                                            title="Quitar este ejercicio del entrenamiento" aria-label="Quitar <%#: Eval("Name") %> del entrenamiento">
+                                                        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"></path></svg>
+                                                        <span class="ex-btn-text">Quitar</span>
+                                                    </button>
                                                 </asp:PlaceHolder>
                                             </div>
                                             <p><%#: Eval("Instructions") %></p>

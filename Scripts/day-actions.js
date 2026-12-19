@@ -31,11 +31,36 @@
         if (window.forjaToast) { window.forjaToast(message, isError ? "error" : ""); } else { window.alert(message); }
     }
 
-    // Tras un cambio se recarga la página; el aviso se enseña al volver.
+    // Tras un cambio se recarga la página; el aviso se enseña al volver y se vuelve al mismo punto de la
+    // página (0.95: el navegador no siempre lo recuerda, sobre todo en el iPhone). La usan también
+    // day-edit.js y day-swap.js (window.bstDayReload).
+    var SCROLL_KEY = "bst_day_scroll";
+
     function done(message) {
-        try { window.sessionStorage.setItem("bst_day_action", message); } catch (e) { /* sin almacenamiento */ }
+        try {
+            if (message) { window.sessionStorage.setItem("bst_day_action", message); }
+            window.sessionStorage.setItem(SCROLL_KEY, JSON.stringify({ url: window.location.pathname + window.location.search, y: Math.round(window.scrollY || window.pageYOffset || 0) }));
+        } catch (e) { /* sin almacenamiento */ }
         window.location.reload();
     }
+
+    window.bstDayReload = done;
+
+    function restoreScroll() {
+        var saved = null;
+        try {
+            saved = JSON.parse(window.sessionStorage.getItem(SCROLL_KEY) || "null");
+            window.sessionStorage.removeItem(SCROLL_KEY);
+        } catch (e) { saved = null; }
+        if (!saved || saved.url !== window.location.pathname + window.location.search || !(saved.y > 0)) { return; }
+        if ("scrollRestoration" in window.history) { window.history.scrollRestoration = "manual"; }
+        var go = function () { window.scrollTo(0, saved.y); };
+        if (document.readyState === "loading") { document.addEventListener("DOMContentLoaded", go); } else { go(); }
+        // Otra vez al terminar de cargar (imágenes y fuentes pueden cambiar la altura).
+        window.addEventListener("load", go);
+    }
+
+    restoreScroll();
 
     function run(method, data, success) {
         if (busy) { return; }

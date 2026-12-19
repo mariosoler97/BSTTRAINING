@@ -2,6 +2,7 @@
  * Editar los ejercicios de un día (Day.aspx), solo si todavía no está hecho.
  * - [data-edit-ex]   abre una ventana para cambiar series, repeticiones o segundos y descanso, subirlo,
  *                    bajarlo o quitarlo (UpdateExercise, MoveExercise, RemoveExercise).
+ * - [data-remove-ex] quita el ejercicio desde el listado, tras confirmar (RemoveExercise, 0.95).
  * - [data-add-block] lista los ejercicios que se pueden añadir a ese bloque (GetAdditions, AddExercise),
  *                    con una búsqueda que filtra al momento por nombre, zona o material (0.94).
  * Tras cada cambio se recarga la página; el aviso lo muestra day-actions.js (sessionStorage bst_day_action).
@@ -35,6 +36,7 @@
         busy = true;
         call(method, data).then(function (result) {
             if (result.ok) {
+                if (window.bstDayReload) { window.bstDayReload(success); return; } // vuelve al mismo punto
                 try { window.sessionStorage.setItem("bst_day_action", success); } catch (e) { /* sin almacenamiento */ }
                 window.location.reload();
                 return;
@@ -232,7 +234,18 @@
         });
     }
 
+    // ---------------------------------------------------------------- Quitar desde el listado
+
+    function removeFromList(trigger) {
+        var id = parseInt(trigger.getAttribute("data-remove-ex"), 10);
+        var name = trigger.getAttribute("data-ex-name") || "este ejercicio";
+        if (!id || !window.confirm("¿Quitar «" + name + "» de este entrenamiento?")) { return; }
+        run("RemoveExercise", { trainingExerciseId: id }, "«" + name + "» quitado.");
+    }
+
     document.addEventListener("click", function (event) {
+        var remove = event.target.closest("[data-remove-ex]");
+        if (remove) { event.preventDefault(); removeFromList(remove); return; }
         var edit = event.target.closest("[data-edit-ex]");
         if (edit) { event.preventDefault(); openEdit(edit); return; }
         var add = event.target.closest("[data-add-block]");
