@@ -3,6 +3,10 @@
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
 
     <div class="auth-shell auth-login">
+        <%-- 0.104.1: en el móvil la guía va en la esquina superior izquierda (sin la barra superior). --%>
+        <a class="login-help-corner" href="<%: ResolveUrl("~/Help.aspx#movil") %>" title="Cómo usar la app" aria-label="Cómo usar la app">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5.5"></path><circle cx="12" cy="7.6" r=".6" fill="currentColor"></circle></svg>
+        </a>
         <section class="auth-intro">
             <%-- Solo en modo proyector: entrar sin cuenta, arriba y a la vista junto al código (0.90.0). --%>
             <nav class="projector-guest" aria-label="Sin cuenta">

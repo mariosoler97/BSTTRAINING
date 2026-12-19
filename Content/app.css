@@ -8340,6 +8340,40 @@ html.is-projector body.page-login .site-header {
     display: none;
 }
 
+/* Inicio de sesión en el móvil (0.104.1): sin la barra superior y con la guía (ⓘ) en la esquina superior izquierda. */
+.login-help-corner {
+    display: none;
+}
+
+body.view-mobile.page-login .site-header {
+    display: none;
+}
+
+html:not(.is-projector) body.view-mobile.page-login .auth-login {
+    position: relative;
+    padding-top: calc(env(safe-area-inset-top, 0px) + 6px);
+}
+
+html:not(.is-projector) body.view-mobile.page-login .login-help-corner {
+    position: absolute;
+    top: calc(env(safe-area-inset-top, 0px) + 4px);
+    left: 0;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--border-strong);
+    border-radius: 50%;
+    color: var(--accent);
+    background: var(--surface);
+}
+
+html:not(.is-projector) body.view-mobile.page-login .guest-entry-actions .help-entry {
+    display: none;
+}
+
 .projector-guest-btn {
     display: flex;
     align-items: center;
