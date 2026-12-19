@@ -1136,9 +1136,24 @@
 
     wpStop.addEventListener("click", stopWorkout);
 
+    // 0.103: en modo proyector y en el móvil, «Cerrar y ver resumen» abre el resumen compacto del día
+    // (calendar-day.js, el mismo del calendario) en lugar de volver a la página entera; al cerrarlo se recarga.
+    function openCompactSummary() {
+        if (isGuest || queuedId || !window.bstDaySummary || !workout.dayId) { return false; }
+        var root = document.documentElement;
+        if (!root.classList.contains("is-projector") && !document.body.classList.contains("view-mobile")) { return false; }
+        closePlayer(false);
+        return window.bstDaySummary.open(workout.dayId, {
+            title: workout.dayTitle || "",
+            href: window.location.pathname + window.location.search,
+            onClose: function () { window.location.reload(); }
+        });
+    }
+
     wpDone.addEventListener("click", function () {
         if (finished) {
             if (saved) {
+                if (openCompactSummary()) { return; }
                 closePlayer(!isGuest && !queuedId);
             } else {
                 var step = steps[currentIndex];

@@ -5,6 +5,8 @@
  * calorías, esfuerzo, nota y los ejercicios de cada bloque en líneas cortas (Calendar.aspx/GetDaySummary).
  * «Ver completo» lleva a Day.aspx. Ctrl/Cmd + clic sigue abriendo Day.aspx directamente.
  * En el modo «Mover» del calendario (day-actions.js) el clic ya llega cancelado y no se abre nada.
+ * 0.103: la ventana la crea este script (también en Day.aspx) y window.bstDaySummary.open(dayId, { onClose })
+ * la abre desde el reproductor al terminar («Cerrar y ver resumen» en modo proyector y en el móvil).
  */
 (function () {
     "use strict";
@@ -13,7 +15,35 @@
     var endpoint = script && script.src ? script.src.replace(/\/Scripts\/calendar-day\.js.*$/i, "/Calendar.aspx") : "Calendar.aspx";
 
     var dialog = document.querySelector("[data-day-summary-dialog]");
-    if (!dialog) { return; }
+    if (!dialog) {
+        dialog = document.createElement("dialog");
+        dialog.className = "day-move-dialog day-summary-dialog";
+        dialog.setAttribute("data-day-summary-dialog", "");
+        dialog.setAttribute("aria-labelledby", "daySummaryTitle");
+        dialog.innerHTML =
+            '<div class="day-summary">' +
+            '  <div class="day-summary-head">' +
+            '    <div>' +
+            '      <span class="eyebrow" data-ds-date></span>' +
+            '      <h2 class="day-summary-title" id="daySummaryTitle" data-ds-title>Entrenamiento</h2>' +
+            '    </div>' +
+            '    <button type="button" class="day-summary-close" data-ds-close aria-label="Cerrar">' +
+            '      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>' +
+            '    </button>' +
+            '  </div>' +
+            '  <div class="day-summary-stats" data-ds-stats></div>' +
+            '  <p class="day-summary-note" data-ds-note hidden></p>' +
+            '  <div class="day-summary-blocks" data-ds-blocks></div>' +
+            '  <p class="day-summary-state" data-ds-state hidden></p>' +
+            '  <div class="day-summary-actions">' +
+            '    <a class="btn btn-ghost btn-sm" href="#" data-ds-link>Ver completo</a>' +
+            '    <button type="button" class="btn btn-ghost btn-sm" data-day-copy data-ds-copy>Copiar a otro día</button>' +
+            '    <button type="button" class="btn btn-accent btn-sm" data-ds-close>Cerrar</button>' +
+            '  </div>' +
+            '</div>';
+        document.body.appendChild(dialog);
+    }
+    var onClose = null;
 
     var dateEl = dialog.querySelector("[data-ds-date]");
     var titleEl = dialog.querySelector("[data-ds-title]");
@@ -95,13 +125,18 @@
     function open(trigger) {
         var dayId = parseInt(trigger.getAttribute("data-day-summary"), 10);
         if (!dayId) { return false; }
+        onClose = null;
+        return show(dayId, trigger.getAttribute("data-day-title"), trigger.getAttribute("href"));
+    }
+
+    function show(dayId, title, href) {
         var id = ++requestId;
         dateEl.textContent = "";
-        titleEl.textContent = trigger.getAttribute("data-day-title") || "Entrenamiento";
+        titleEl.textContent = title || "Entrenamiento";
         statsEl.innerHTML = "";
         noteEl.hidden = true;
         blocksEl.innerHTML = "";
-        linkEl.href = trigger.getAttribute("href") || "#";
+        linkEl.href = href || "#";
         showState("Cargando…");
         if (typeof dialog.showModal === "function") { dialog.showModal(); } else { dialog.setAttribute("open", ""); }
 
@@ -127,8 +162,27 @@
 
     function close() {
         requestId += 1;
-        if (typeof dialog.close === "function") { dialog.close(); } else { dialog.removeAttribute("open"); }
+        if (typeof dialog.close === "function") { dialog.close(); } else { dialog.removeAttribute("open"); finishClose(); }
     }
+
+    // Tras cerrar (botón, X, fuera o Esc) se avisa a quien la abrió (el reproductor recarga el día).
+    function finishClose() {
+        var callback = onClose;
+        onClose = null;
+        if (callback) { callback(); }
+    }
+
+    dialog.addEventListener("close", finishClose);
+
+    window.bstDaySummary = {
+        open: function (dayId, options) {
+            dayId = parseInt(dayId, 10);
+            if (!dayId) { return false; }
+            options = options || {};
+            onClose = typeof options.onClose === "function" ? options.onClose : null;
+            return show(dayId, options.title, options.href);
+        }
+    };
 
     document.addEventListener("click", function (event) {
         if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) { return; }
