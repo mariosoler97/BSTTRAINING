@@ -192,6 +192,7 @@
                         <a href="<%: ResolveUrl("~/Stats.aspx") %>">Estadísticas</a>
                         <a href="<%: ResolveUrl("~/CreatePlan.aspx") %>">Crear plan</a>
                         <a href="<%: ResolveUrl("~/News.aspx") %>">Novedades</a>
+                        <a href="<%: ResolveUrl("~/Help.aspx") %>">Cómo se usa</a>
                         <% If IsAdmin Then %><a href="<%: ResolveUrl("~/AdminUsers.aspx") %>">Administración</a><% End If %>
                         <% If CanUseFood Then %><a href="<%: ResolveUrl("~/Food/Default.aspx") %>">MA'S FOOD TRACKER</a><% End If %>
                     </div>
