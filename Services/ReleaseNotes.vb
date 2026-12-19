@@ -70,6 +70,8 @@ Public NotInheritable Class ReleaseNotes
 
     Private Shared Function Build() As List(Of ReleaseNote)
         Return New List(Of ReleaseNote) From {
+            Note("0.104.1-beta", 2026, 12, 19, "Inicio de sesión en el móvil",
+                 "En el móvil, el inicio de sesión ya no tiene la barra de arriba y la guía está en la esquina superior izquierda."),
             Note("0.104.0-beta", 2026, 12, 19, "Guía de uso",
                  "Nueva guía con capturas para aprender a usar la app en el móvil, en el proyector y en el ordenador. Está en el pie («Cómo se usa») y en el inicio de sesión (icono de información)."),
             Note("0.103.1-beta", 2026, 12, 19, "Inicio de sesión más limpio",
