@@ -118,6 +118,23 @@ Public Class AdminExercises
         }
     End Function
 
+    ''' <summary>Elimina el ejercicio del catálogo; los planes que lo tenían no cambian. Devuelve { ok, message }.</summary>
+    <WebMethod(EnableSession:=False)>
+    <ScriptMethod(ResponseFormat:=ResponseFormat.Json)>
+    Public Shared Function Delete(exerciseId As Integer) As Object
+        If Not IsAdminRequest() Then Return New With {.ok = False, .message = "No tienes permiso para hacer esto."}
+        Dim item = CatalogService.GetById(exerciseId)
+        If item Is Nothing Then Return New With {.ok = False, .message = "Ese ejercicio ya no existe."}
+        Try
+            Dim plans = CatalogService.Delete(exerciseId, CurrentUser.RequireId())
+            Dim kept = If(plans = 0, "", If(plans = 1, " Se queda en el plan donde ya estaba.",
+                " Se queda en los " & plans.ToString(CultureInfo.InvariantCulture) & " planes donde ya estaba."))
+            Return New With {.ok = True, .message = item.Name & " eliminado del catálogo." & kept}
+        Catch ex As InvalidOperationException
+            Return New With {.ok = False, .message = ex.Message}
+        End Try
+    End Function
+
     Private Sub OpenForm(item As ExerciseCatalogItem)
         EditingId = item.ExerciseId
         BindEquipment(item.EquipmentMask)

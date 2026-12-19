@@ -116,6 +116,46 @@ Public NotInheritable Class CatalogService
                    Db.Param("@Active", active), Db.Param("@Id", exerciseId))
     End Sub
 
+    ''' <summary>
+    ''' Elimina un ejercicio del catálogo (0.92). Guarda su copia en DeletedExercises y los planes que lo
+    ''' tenían se quedan como estaban: guardan su propia copia y solo se suelta TrainingExercises.ExerciseId.
+    ''' Se quita de los entrenos del club, salvo que sea el único ejercicio de alguno (entonces no se borra).
+    ''' Devuelve en cuántos planes estaba; lanza InvalidOperationException si no se puede.
+    ''' </summary>
+    Public Shared Function Delete(exerciseId As Integer, adminUserId As Integer) As Integer
+        Dim lonely = Db.Query(
+            "SELECT w.Title FROM dbo.ClubWorkouts w " &
+            "WHERE EXISTS (SELECT 1 FROM dbo.ClubWorkoutExercises x WHERE x.ClubWorkoutId = w.ClubWorkoutId AND x.ExerciseId = @Id) " &
+            "  AND (SELECT COUNT(*) FROM dbo.ClubWorkoutExercises x WHERE x.ClubWorkoutId = w.ClubWorkoutId) = 1 " &
+            "ORDER BY w.WorkoutDate DESC",
+            Db.Param("@Id", exerciseId))
+        If lonely.Rows.Count > 0 Then
+            Throw New InvalidOperationException("Es el único ejercicio del entreno del club «" & Db.StringValue(lonely.Rows(0), "Title") &
+                "». Añade otro a ese entreno o bórralo antes de eliminar este ejercicio.")
+        End If
+
+        Dim plans = Db.Scalar(Of Integer)(
+            "SET XACT_ABORT ON; " &
+            "BEGIN TRANSACTION; " &
+            "INSERT INTO dbo.DeletedExercises (ExerciseId, Name, SeedKey, Description, Category, FocusArea, EquipmentMask, MetricType, " &
+            "  DefaultSets, DefaultReps, DefaultSeconds, DefaultRestSeconds, IsWarmup, IsBoxing, Difficulty, Instructions, MediaUrl, " &
+            "  TimesUsed, DeletedAt, DeletedByUserId) " &
+            "SELECT e.ExerciseId, e.Name, e.SeedKey, e.Description, e.Category, e.FocusArea, e.EquipmentMask, e.MetricType, " &
+            "  e.DefaultSets, e.DefaultReps, e.DefaultSeconds, e.DefaultRestSeconds, e.IsWarmup, e.IsBoxing, e.Difficulty, e.Instructions, e.MediaUrl, " &
+            "  (SELECT COUNT(*) FROM dbo.TrainingExercises te WHERE te.ExerciseId = e.ExerciseId), SYSDATETIME(), @AdminId " &
+            "FROM dbo.Exercises e WHERE e.ExerciseId = @Id; " &
+            "IF @@ROWCOUNT = 0 BEGIN ROLLBACK TRANSACTION; SELECT -1; RETURN; END " &
+            "DELETE FROM dbo.ClubWorkoutExercises WHERE ExerciseId = @Id; " &
+            "UPDATE dbo.TrainingExercises SET ExerciseId = NULL WHERE ExerciseId = @Id; " &
+            "DECLARE @Plans INT = @@ROWCOUNT; " &
+            "DELETE FROM dbo.Exercises WHERE ExerciseId = @Id; " &
+            "COMMIT TRANSACTION; " &
+            "SELECT @Plans;",
+            Db.Param("@Id", exerciseId), Db.Param("@AdminId", adminUserId))
+        If plans < 0 Then Throw New InvalidOperationException("Ese ejercicio ya no existe.")
+        Return plans
+    End Function
+
     Private Shared Sub Validate(item As ExerciseCatalogItem)
         If item Is Nothing Then Throw New ArgumentNullException(NameOf(item))
         item.Name = If(item.Name, "").Trim()
