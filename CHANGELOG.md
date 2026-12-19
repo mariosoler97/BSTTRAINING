@@ -11,6 +11,12 @@ Mientras la aplicación esté en beta, las versiones son `0.MENOR.PARCHE-beta`:
 
 > Nota: las versiones 0.1.0 a 0.7.0 se numeraron después, al reconstruir el historial; las fechas salen de los archivos. Los commits `a302303` y `68d6af6` se registraron como "0.1.0-beta" y "0.2.0-beta" antes de renumerar: corresponden a **0.8.0-beta** y **0.9.0-beta**.
 
+## [0.101.0-beta] - 2026-12-19
+
+### Añadido
+- **Empieza tu entrenamiento en el proyector desde el móvil.** En «Mando del proyector», con la sesión iniciada en el móvil, sale un botón grande «Comenzar entrenamiento del sábado» (el día de hoy) y, debajo, «Elegir otro entrenamiento» con los que te quedan de esta semana y los de los próximos 7 días. Al pulsarlo, el proyector abre ese día y empieza solo: ya no hay que buscarlo con el mando del proyector. Si el proyector no tenía tu cuenta abierta, la abre antes.
+- Sin cambios en la base de datos.
+
 ## [0.100.1-beta] - 2026-12-19
 
 ### Corregido

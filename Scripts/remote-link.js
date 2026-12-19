@@ -8,6 +8,7 @@
  *   izquierda o, en el inicio de sesión, en la tarjeta [data-remote-code].
  * - Inicio de sesión desde el móvil: si el móvil lo pide (SyncLink devuelve login), el proyector lo recoge
  *   con ClaimLogin (necesita su clave secreta) y abre la app con esa cuenta. La orden «logout» la cierra.
+ * - Empezar desde el móvil (0.101): la orden «openDay:id» abre Day.aspx?id=…&play=1, que empieza solo.
  * Nada se guarda en la base de datos.
  */
 (function () {
@@ -125,6 +126,15 @@
             call("SignOutProjector", {}).then(function (result) {
                 window.location.href = result.url;
             }, function () { leaving = false; });
+            return true;
+        }
+        // El móvil ha elegido uno de sus entrenamientos: se abre y empieza solo (workout-player.js, ?play=1).
+        // El servidor solo la manda si el proyector está con la cuenta del móvil (si no, va por ClaimLogin).
+        var openDay = /^openDay:(\d{1,9})$/.exec(command);
+        if (openDay) {
+            if (!isSignedIn() || leaving) { return false; }
+            leaving = true;
+            window.location.href = endpoint.replace(/Remote\.aspx$/i, "Day.aspx") + "?id=" + openDay[1] + "&play=1";
             return true;
         }
         var button = document.getElementById(command);

@@ -1100,6 +1100,18 @@
 
     startButton.addEventListener("click", openPlayer);
 
+    // Empezado desde el mando del móvil (remote-link.js, 0.101): Day.aspx?id=…&play=1 en modo proyector
+    // abre el reproductor solo. Se quita ?play=1 para que al recargar no vuelva a empezar.
+    if (!workout.guest && /[?&]play=1(?:&|$)/.test(window.location.search) &&
+        document.documentElement.classList.contains("is-projector")) {
+        if (window.history && window.history.replaceState) {
+            window.history.replaceState(null, "", window.location.pathname + window.location.search.replace(/([?&])play=1(&|$)/, function (m, a, b) { return b ? a : ""; }));
+        }
+        window.setTimeout(function () {
+            if (player.hidden && !startButton.disabled) { startButton.click(); }
+        }, 400);
+    }
+
     wpPause.addEventListener("click", function () {
         if (finished) { return; }
         if (running) { pauseTimer(); } else { resumeTimer(); }

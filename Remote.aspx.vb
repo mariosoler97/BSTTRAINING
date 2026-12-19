@@ -23,7 +23,7 @@ Public Class RemotePage
     <WebMethod(EnableSession:=False)>
     <ScriptMethod(ResponseFormat:=ResponseFormat.Json)>
     Public Shared Function SyncLink(code As String, token As String, state As String) As Object
-        Dim result = RemoteControl.Sync(code, token, state)
+        Dim result = RemoteControl.Sync(code, token, state, CurrentUser.Id)
         Return New With {.ok = result.Ok, .commands = result.Commands, .remote = result.RemoteConnected, .login = result.Login}
     End Function
 
@@ -34,11 +34,18 @@ Public Class RemotePage
     <WebMethod(EnableSession:=False)>
     <ScriptMethod(ResponseFormat:=ResponseFormat.Json)>
     Public Shared Function ClaimLogin(code As String, token As String) As Object
-        Dim userId = RemoteControl.ClaimLogin(code, token)
+        Dim startDayId As Integer
+        Dim userId = RemoteControl.ClaimLogin(code, token, startDayId)
         Dim user = If(userId > 0, UserService.GetById(userId), Nothing)
         If user Is Nothing OrElse user.IsDisabled Then Return New With {.ok = False, .url = ""}
         CurrentUser.SignIn(user.UserId, False)
-        Return New With {.ok = True, .url = VirtualPathUtility.ToAbsolute("~/Default.aspx")}
+        Dim url = If(startDayId > 0, StartUrl(startDayId), VirtualPathUtility.ToAbsolute("~/Default.aspx"))
+        Return New With {.ok = True, .url = url}
+    End Function
+
+    ''' <summary>Día que el proyector abre y empieza solo (workout-player.js con ?play=1).</summary>
+    Private Shared Function StartUrl(dayId As Integer) As String
+        Return VirtualPathUtility.ToAbsolute("~/Day.aspx") & "?id=" & dayId.ToString(System.Globalization.CultureInfo.InvariantCulture) & "&play=1"
     End Function
 
     ''' <summary>El proyector cierra su sesión porque se lo han pedido desde el móvil (orden «logout»).</summary>
@@ -80,6 +87,53 @@ Public Class RemotePage
             Return New With {.ok = False, .reason = "auth", .online = False, .state = ""}
         End If
         Return ToJson(RemoteControl.RequestLogin(code, user.UserId, ClientKey()))
+    End Function
+
+    ''' <summary>
+    ''' Entrenamientos del usuario del móvil que se pueden empezar en el proyector: los de esta semana que
+    ''' quedan sin hacer (también los de días pasados), el de hoy aunque ya esté hecho y los de los próximos
+    ''' 7 días. Sin descansos ni suspendidos. Solo los suyos (filtrado por su UserId).
+    ''' </summary>
+    <WebMethod(EnableSession:=False)>
+    <ScriptMethod(ResponseFormat:=ResponseFormat.Json)>
+    Public Shared Function GetMyWorkouts() As Object
+        Dim userId = CurrentUser.Id
+        If userId <= 0 Then Return New With {.ok = False, .workouts = New List(Of Object)}
+        Dim today = Date.Today
+        Dim days = TrainingService.GetTrainingDaysBetween(userId, AppDates.GetMondayOfWeek(today), today.AddDays(8))
+        Dim list As New List(Of Object)
+        For Each day In days
+            If day.IsRestDay OrElse day.IsSuspended Then Continue For
+            Dim isToday = day.TrainingDate.Date = today
+            If day.IsCompleted AndAlso Not isToday Then Continue For
+            Dim dayName = AppDates.DayName(day.TrainingDate)
+            list.Add(New With {
+                .id = day.TrainingDayId,
+                .today = isToday,
+                .done = day.IsCompleted,
+                .dayName = dayName.ToLowerInvariant(),
+                .dateText = dayName & " " & AppDates.FormatShortDate(day.TrainingDate),
+                .title = day.Title,
+                .minutes = day.EstimatedMinutes
+            })
+        Next
+        Return New With {.ok = True, .workouts = list}
+    End Function
+
+    ''' <summary>El móvil abre y empieza en el proyector uno de sus entrenamientos.</summary>
+    <WebMethod(EnableSession:=False)>
+    <ScriptMethod(ResponseFormat:=ResponseFormat.Json)>
+    Public Shared Function StartOnProjector(code As String, dayId As Integer) As Object
+        Dim userId = CurrentUser.Id
+        Dim user = If(userId > 0, UserService.GetById(userId), Nothing)
+        If user Is Nothing OrElse user.IsDisabled Then
+            Return New With {.ok = False, .reason = "auth", .online = False, .state = ""}
+        End If
+        Dim day = TrainingService.GetTrainingDay(user.UserId, dayId)
+        If day Is Nothing OrElse day.IsRestDay OrElse day.IsSuspended OrElse day.Blocks.Count = 0 Then
+            Return New With {.ok = False, .reason = "day", .online = False, .state = ""}
+        End If
+        Return ToJson(RemoteControl.RequestStart(code, user.UserId, day.TrainingDayId, ClientKey()))
     End Function
 
     ' ---- Página ----
