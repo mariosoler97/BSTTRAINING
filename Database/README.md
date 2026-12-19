@@ -55,8 +55,9 @@ sqlcmd -S SERVIDOR -d NOMBRE_BD -E -I -b -i "Database\FORJA_completo.sql"
 | 017 | `017_spot_surf.sql` | Columnas `SurfSessions.SpotKey`, `SpotLatitude` y `SpotLongitude` (spot elegido en el mapa; `CK_SurfSessions_Coords`). |
 | 018 | `018_condiciones_surf.sql` | Tablas `SurfConditions` (olas, mar de fondo, viento y agua del día en el spot, Open-Meteo) y `SurfTides` (pleamares y bajamares), en cascada con `SurfSessions`. |
 | 019 | `019_food_trucker.sql` | Tablas de MA'S FOOD TRUCKER: `FoodProducts` (productos por 100 g: copias de Open Food Facts y de la lista propia, y alimentos de cada usuario), `FoodEntries` (lo que apunta cada usuario en cada comida) y `FoodGoals` (objetivo diario y macros), en cascada con `Users`. Índices sin filtro. |
+| 020 | `020_ejercicios_eliminados.sql` | Tabla `DeletedExercises`: copia de cada ejercicio que un administrador elimina del catálogo (con en cuántos planes estaba, cuándo y quién). Los planes se quedan como estaban; solo se pone `TrainingExercises.ExerciseId` a NULL. |
 
 ## Datos que no van en los scripts
 
-- **Catálogo de ejercicios** (`dbo.Exercises`): lo inserta/actualiza la aplicación en cada arranque desde `Data/SeedExercises.vb`. Desde la 003 no toca los ejercicios que un administrador ha editado (`UpdatedAt`) ni su estado activo, y reconoce los renombrados por `SeedKey`.
+- **Catálogo de ejercicios** (`dbo.Exercises`): lo inserta/actualiza la aplicación en cada arranque desde `Data/SeedExercises.vb`. Desde la 003 no toca los ejercicios que un administrador ha editado (`UpdatedAt`) ni su estado activo, y reconoce los renombrados por `SeedKey`. Desde la 020 no vuelve a crear los que un administrador ha eliminado (`DeletedExercises`).
 - **Material** (`dbo.Equipment`): los 5 tipos iniciales los cargan tanto el script 003 como la aplicación; los que añade un administrador viven solo en la base de datos.

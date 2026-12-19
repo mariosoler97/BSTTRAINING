@@ -2,6 +2,8 @@
  * Catálogo de ejercicios del admin (AdminExercises.aspx).
  * - [data-ex-toggle] activa o desactiva el ejercicio sin recargar (AdminExercises.aspx/SetActive): la
  *   fila se queda donde está, marcada como «Inactivo», y no se pierde el scroll.
+ * - [data-ex-delete] lo elimina del catálogo tras confirmar (AdminExercises.aspx/Delete, 0.92): los
+ *   planes donde ya estaba no cambian.
  */
 (function () {
     "use strict";
@@ -69,6 +71,34 @@
             toast(result.message);
         }).catch(function () {
             toast("No se pudo cambiar el ejercicio. Revisa la conexión.", true);
+        }).then(function () {
+            button.disabled = false;
+        });
+    });
+
+    // Eliminar del todo (AdminExercises.aspx/Delete): se pide confirmación y la fila desaparece.
+    document.addEventListener("click", function (event) {
+        var button = event.target.closest ? event.target.closest("[data-ex-delete]") : null;
+        if (!button || button.disabled) { return; }
+        event.preventDefault();
+        var row = button.closest("[data-ex-row]");
+        var id = parseInt(button.getAttribute("data-id"), 10);
+        if (!row || !id) { return; }
+        var name = button.getAttribute("data-name") || "este ejercicio";
+        var used = parseInt(button.getAttribute("data-used"), 10) || 0;
+        var question = "¿Eliminar «" + name + "» del catálogo? No se puede deshacer." +
+            (used === 1 ? "\n\nEl plan donde ya está no cambia: lo sigue teniendo." : "") +
+            (used > 1 ? "\n\nLos " + used + " planes donde ya está no cambian: lo siguen teniendo." : "") +
+            "\n\nSi solo quieres que no salga en los planes nuevos, usa «Desactivar».";
+        if (!window.confirm(question)) { return; }
+        button.disabled = true;
+        call("Delete", { exerciseId: id }).then(function (result) {
+            if (!result.ok) { toast(result.message || "No se pudo eliminar el ejercicio.", true); return; }
+            row.remove();
+            updateCount();
+            toast(result.message);
+        }).catch(function () {
+            toast("No se pudo eliminar el ejercicio. Revisa la conexión.", true);
         }).then(function () {
             button.disabled = false;
         });

@@ -153,6 +153,8 @@
                     <asp:LinkButton runat="server" CssClass="btn btn-ghost btn-sm" CommandName="Edit" CommandArgument='<%# Eval("ExerciseId") %>' CausesValidation="false" Text="Editar" />
                     <button type="button" class="btn btn-ghost btn-sm<%# If(CBool(Eval("IsActive")), " btn-danger-ghost", "") %>" data-ex-toggle
                         data-id="<%# Eval("ExerciseId") %>" data-active="<%# If(CBool(Eval("IsActive")), "1", "0") %>"><%# If(CBool(Eval("IsActive")), "Desactivar", "Activar") %></button>
+                    <button type="button" class="btn btn-ghost btn-sm btn-danger-ghost" data-ex-delete data-id="<%# Eval("ExerciseId") %>"
+                        data-name="<%#: Eval("Name") %>" data-used="<%# Eval("TimesUsed") %>">Eliminar</button>
                 </div>
             </article>
         </ItemTemplate>

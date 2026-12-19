@@ -11,6 +11,17 @@ Mientras la aplicación esté en beta, las versiones son `0.MENOR.PARCHE-beta`:
 
 > Nota: las versiones 0.1.0 a 0.7.0 se numeraron después, al reconstruir el historial; las fechas salen de los archivos. Los commits `a302303` y `68d6af6` se registraron como "0.1.0-beta" y "0.2.0-beta" antes de renumerar: corresponden a **0.8.0-beta** y **0.9.0-beta**.
 
+## [0.92.0-beta] - 2026-12-19
+
+### Añadido
+- **Admin · Ejercicios: eliminar un ejercicio del todo.** Nuevo botón «Eliminar» en cada ejercicio (pide confirmación). El ejercicio sale del catálogo y ya no aparece en el admin ni en los planes nuevos, pero **los entrenamientos donde ya estaba no cambian**: cada plan guarda su propia copia (nombre, series, repeticiones, descripción y material).
+  - Se guarda una copia en la tabla nueva `DeletedExercises`, con en cuántos planes estaba, cuándo y quién lo eliminó.
+  - Los ejercicios del catálogo inicial que se eliminan no vuelven a aparecer al reiniciar la aplicación.
+  - También se quita de los entrenos del club; si es el único ejercicio de alguno, no se deja eliminar (avisa de cuál).
+  - Si solo quieres que no salga en los planes nuevos, sigue estando «Desactivar».
+- Solo lo ven los administradores: sin nota en las novedades.
+- **Base de datos: aplicar en producción `Database/Scripts/020_ejercicios_eliminados.sql`** (o el script completo). La aplicación también crea la tabla sola al arrancar.
+
 ## [0.91.0-beta] - 2026-12-19
 
 ### Cambiado

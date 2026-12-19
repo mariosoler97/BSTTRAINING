@@ -512,6 +512,43 @@ Public NotInheritable Class DatabaseInitializer
             "  ALTER TABLE dbo.Exercises ADD UpdatedAt DATETIME2 NULL;")
 
         CreateFoodSchema()
+        CreateDeletedExercisesSchema()
+    End Sub
+
+    ''' <summary>
+    ''' Ejercicios eliminados del catálogo (0.92, script 020): copia de cómo era cada uno, quién y cuándo lo
+    ''' borró y en cuántos planes estaba. Los planes guardan su propia copia (TrainingExercises.Name, series,
+    ''' instrucciones…), así que al borrar solo se suelta su ExerciseId. SeedCatalog no vuelve a crear los
+    ''' del catálogo inicial que estén aquí (por SeedKey).
+    ''' </summary>
+    Private Shared Sub CreateDeletedExercisesSchema()
+        ExecuteBatch(
+            "IF OBJECT_ID(N'dbo.DeletedExercises', N'U') IS NULL " &
+            "BEGIN " &
+            "  CREATE TABLE dbo.DeletedExercises ( " &
+            "    ExerciseId INT NOT NULL CONSTRAINT PK_DeletedExercises PRIMARY KEY, " &
+            "    Name NVARCHAR(120) NOT NULL, " &
+            "    SeedKey NVARCHAR(120) NULL, " &
+            "    Description NVARCHAR(1000) NULL, " &
+            "    Category NVARCHAR(40) NOT NULL, " &
+            "    FocusArea NVARCHAR(40) NOT NULL, " &
+            "    EquipmentMask INT NOT NULL, " &
+            "    MetricType NVARCHAR(10) NOT NULL, " &
+            "    DefaultSets INT NOT NULL, " &
+            "    DefaultReps INT NULL, " &
+            "    DefaultSeconds INT NULL, " &
+            "    DefaultRestSeconds INT NOT NULL, " &
+            "    IsWarmup BIT NOT NULL, " &
+            "    IsBoxing BIT NOT NULL, " &
+            "    Difficulty TINYINT NOT NULL, " &
+            "    Instructions NVARCHAR(1000) NULL, " &
+            "    MediaUrl NVARCHAR(400) NULL, " &
+            "    TimesUsed INT NOT NULL CONSTRAINT DF_DeletedExercises_TimesUsed DEFAULT (0), " &
+            "    DeletedAt DATETIME2 NOT NULL CONSTRAINT DF_DeletedExercises_DeletedAt DEFAULT (SYSDATETIME()), " &
+            "    DeletedByUserId INT NULL CONSTRAINT FK_DeletedExercises_Users REFERENCES dbo.Users(UserId) ON DELETE SET NULL " &
+            "  ); " &
+            "  CREATE INDEX IX_DeletedExercises_SeedKey ON dbo.DeletedExercises(SeedKey); " &
+            "END")
     End Sub
 
     ''' <summary>
@@ -611,11 +648,13 @@ Public NotInheritable Class DatabaseInitializer
 
     ''' <summary>
     ''' Inserta o actualiza el catálogo inicial. Respeta los cambios del administrador: no toca los
-    ''' ejercicios editados (UpdatedAt) ni su estado activo, y localiza los renombrados por SeedKey.
+    ''' ejercicios editados (UpdatedAt) ni su estado activo, y localiza los renombrados por SeedKey. Los que un
+    ''' administrador ha eliminado (DeletedExercises, 0.92) no se vuelven a crear.
     ''' </summary>
     Private Shared Sub SeedCatalog()
         For Each item In SeedExercises.All()
             Db.Execute(
+                "IF EXISTS (SELECT 1 FROM dbo.DeletedExercises WHERE SeedKey = @Name OR (SeedKey IS NULL AND Name = @Name)) RETURN; " &
                 "DECLARE @Id INT = (SELECT TOP 1 ExerciseId FROM dbo.Exercises WHERE SeedKey = @Name ORDER BY ExerciseId); " &
                 "IF @Id IS NULL SET @Id = (SELECT TOP 1 ExerciseId FROM dbo.Exercises WHERE Name = @Name AND SeedKey IS NULL); " &
                 "IF @Id IS NULL " &
