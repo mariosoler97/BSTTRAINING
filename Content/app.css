@@ -1620,6 +1620,10 @@ textarea {
     gap: 6px;
 }
 
+.tag[hidden] {
+    display: none;
+}
+
 .tag {
     display: inline-flex;
     align-items: center;
