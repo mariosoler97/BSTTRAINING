@@ -119,6 +119,10 @@ Public Class GuestWorkout
                                                              exercise.Reps.GetValueOrDefault(10), exercise.Seconds.GetValueOrDefault(30), exercise.RestSeconds)
                 Next
             Next
+            ' Descansos entre bloques (0.97).
+            For i = 0 To Blocks.Count - 2
+                seconds += WorkoutGenerator.ClampBlockRest(Blocks(i).RestAfterSeconds)
+            Next
             Return Math.Max(5, CInt(Math.Round(seconds / 60.0)))
         End Get
     End Property
@@ -788,8 +792,10 @@ Public NotInheritable Class GuestWorkouts
         }
     End Function
 
+    ''' <summary>Trabajo + descansos de las series + descansos entre bloques (0.97: 2 min por defecto).</summary>
     Private Shared Function TotalSeconds(blocks As List(Of WorkBlock)) As Integer
-        Return blocks.Sum(Function(b) b.Exercises.Sum(Function(x) x.TotalSeconds(IsTimed(x))))
+        Return blocks.Sum(Function(b) b.Exercises.Sum(Function(x) x.TotalSeconds(IsTimed(x)))) +
+            Math.Max(0, blocks.Count - 1) * WorkoutGenerator.DefaultBlockRestSeconds
     End Function
 
     ''' <summary>

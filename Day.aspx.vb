@@ -32,6 +32,23 @@ Public Class Day
         End Get
     End Property
     Private _dayDateParam As String = ""
+    Private _blockCount As Integer
+
+    ''' <summary>Hay otro bloque detrás (para pintar el descanso entre bloques).</summary>
+    Protected Function HasNextBlock(index As Integer) As Boolean
+        Return index < _blockCount - 1
+    End Function
+
+    ''' <summary>Opciones del desplegable de descanso entre bloques, con la actual marcada.</summary>
+    Protected Shared Function BlockRestOptionsHtml(current As Integer) As String
+        Dim values = WorkoutGenerator.BlockRestOptions.ToList()
+        If Not values.Contains(current) Then
+            values.Add(current)
+            values.Sort()
+        End If
+        Return String.Join("", values.Select(Function(v) "<option value=""" & v.ToString(System.Globalization.CultureInfo.InvariantCulture) & """" &
+            If(v = current, " selected", "") & ">" & HttpUtility.HtmlEncode(If(v <= 0, "Sin descanso", AppDates.FormatSeconds(v))) & "</option>"))
+    End Function
 
     ''' <summary>Título y fecha del día para los botones de mover y suspender (day-actions.js).</summary>
     Public ReadOnly Property DayTitle As String
@@ -122,6 +139,7 @@ Public Class Day
                                                                  End Function))
         End If
 
+        _blockCount = day.Blocks.Count
         rptBlocks.DataSource = day.Blocks
         rptBlocks.DataBind()
 
@@ -164,6 +182,7 @@ Public Class Day
                 .type = block.BlockType,
                 .rounds = block.Rounds,
                 .restSeconds = block.RestSeconds,
+                .restAfterSeconds = WorkoutGenerator.ClampBlockRest(block.RestAfterSeconds),
                 .exercises = exercisesData
             })
         Next
@@ -205,6 +224,13 @@ Public Class Day
     <ScriptMethod(ResponseFormat:=ResponseFormat.Json)>
     Public Shared Function MoveExercise(trainingExerciseId As Integer, direction As Integer) As Object
         Return Result(TrainingService.MoveExercise(CurrentUser.RequireId(), trainingExerciseId, direction))
+    End Function
+
+    ''' <summary>Descanso después del bloque, antes del siguiente (0-600 s).</summary>
+    <WebMethod(EnableSession:=False)>
+    <ScriptMethod(ResponseFormat:=ResponseFormat.Json)>
+    Public Shared Function SetBlockRest(blockId As Integer, seconds As Integer) As Object
+        Return Result(TrainingService.SetBlockRestAfter(CurrentUser.RequireId(), blockId, seconds))
     End Function
 
     ''' <summary>Pone el ejercicio en esa posición de su bloque (1 = primero); al arrastrarlo en el listado.</summary>

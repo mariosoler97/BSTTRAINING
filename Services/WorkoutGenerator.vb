@@ -12,6 +12,17 @@ Public NotInheritable Class WorkoutGenerator
         Return Math.Max(0, Math.Min(MaxRestSeconds, seconds))
     End Function
 
+    ' Descanso entre bloques (0.97): aparte del de las series (MaxRestSeconds no se aplica aquí).
+    Public Const DefaultBlockRestSeconds As Integer = 120
+    Public Const MaxBlockRestSeconds As Integer = 600
+
+    ''' <summary>Opciones del desplegable «Descanso entre bloques» de Day.aspx.</summary>
+    Public Shared ReadOnly BlockRestOptions As Integer() = {0, 30, 60, 90, 120, 150, 180, 240, 300, 420, 600}
+
+    Public Shared Function ClampBlockRest(seconds As Integer) As Integer
+        Return Math.Max(0, Math.Min(MaxBlockRestSeconds, seconds))
+    End Function
+
     ''' <summary>Duraciones que se pueden elegir al planificar (de 5 en 5, hasta 75 min).</summary>
     Public Const MinSessionMinutes As Integer = 20
     Public Const MaxSessionMinutes As Integer = 75
@@ -762,6 +773,10 @@ Public NotInheritable Class WorkoutGenerator
                 Dim sets = Math.Max(1, exercise.Sets)
                 totalSeconds += sets * (workSeconds + exercise.RestSeconds)
             Next
+        Next
+        ' Descansos entre bloques (0.97): cuentan dentro de la duración elegida al planificar.
+        For i = 0 To blocks.Count - 2
+            totalSeconds += ClampBlockRest(blocks(i).RestAfterSeconds)
         Next
         If totalSeconds <= 0 Then Return 0
         Return Math.Max(1, CInt(Math.Ceiling(totalSeconds / 60.0)))

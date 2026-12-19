@@ -5,6 +5,7 @@
  * - [data-drag-ex]   asa (el número) para ordenar arrastrando dentro del bloque (PlaceExercise) o con ↑/↓
  *                    (MoveExercise) (0.96).
  * - [data-remove-ex] quita el ejercicio desde el listado, tras confirmar (RemoveExercise, 0.95).
+ * - [data-block-rest] (select entre bloques) cambia el descanso después del bloque (SetBlockRest, 0.97).
  * - [data-add-block] lista los ejercicios que se pueden añadir a ese bloque (GetAdditions, AddExercise),
  *                    con una búsqueda que filtra al momento por nombre, zona o material (0.94).
  * Tras cada cambio se recarga la página; el aviso lo muestra day-actions.js (sessionStorage bst_day_action).
@@ -360,6 +361,19 @@
         if (!id || !window.confirm("¿Quitar «" + name + "» de este entrenamiento?")) { return; }
         run("RemoveExercise", { trainingExerciseId: id }, "«" + name + "» quitado.");
     }
+
+    // ---------------------------------------------------------------- Descanso entre bloques (0.97)
+
+    document.addEventListener("change", function (event) {
+        var select = event.target.closest ? event.target.closest("[data-block-rest]") : null;
+        if (!select) { return; }
+        var seconds = parseInt(select.value, 10) || 0;
+        var label = select.options[select.selectedIndex] ? select.options[select.selectedIndex].text : "";
+        select.disabled = true;
+        run("SetBlockRest", { blockId: parseInt(select.getAttribute("data-block-rest"), 10), seconds: seconds },
+            seconds > 0 ? "Descanso entre bloques: " + label + "." : "Sin descanso entre esos bloques.",
+            function (message) { select.disabled = false; toast(message || "No se ha podido guardar.", true); });
+    });
 
     document.addEventListener("click", function (event) {
         var remove = event.target.closest("[data-remove-ex]");

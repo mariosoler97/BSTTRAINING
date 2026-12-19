@@ -119,14 +119,24 @@
         return withRests(workSteps);
     }
 
-    // Descanso después de cada serie (el del ejercicio que se acaba de hacer), salvo tras la última.
+    // Descanso después de cada serie (el del ejercicio que se acaba de hacer), salvo tras la última. Al
+    // cambiar de bloque, el descanso entre bloques (0.97: block.restAfterSeconds, 2 min si no viene).
+    function blockRest(block) {
+        var value = parseInt(block && block.restAfterSeconds, 10);
+        if (isNaN(value)) { value = 120; }
+        return Math.min(600, Math.max(0, value));
+    }
+
     function withRests(workSteps) {
         var result = [];
         for (var i = 0; i < workSteps.length; i += 1) {
             result.push(workSteps[i]);
             if (i < workSteps.length - 1) {
-                // Nunca más de 1 minuto de descanso (WorkoutGenerator.MaxRestSeconds).
-                var restSeconds = Math.min(60, Math.max(0, parseInt(workSteps[i].exercise.restSeconds, 10) || 0));
+                var changesBlock = workSteps[i + 1].blockIndex !== workSteps[i].blockIndex;
+                // Entre series, nunca más de 1 minuto (WorkoutGenerator.MaxRestSeconds).
+                var restSeconds = changesBlock
+                    ? blockRest(workSteps[i].block)
+                    : Math.min(60, Math.max(0, parseInt(workSteps[i].exercise.restSeconds, 10) || 0));
                 if (restSeconds > 0) {
                     result.push({
                         kind: "rest",
@@ -309,6 +319,16 @@
         }
         var reps = Math.max(1, parseInt(exercise.reps, 10) || 10);
         return reps + (reps === 1 ? " repetición" : " repeticiones");
+    }
+
+    // «2 minutos», «1 minuto y 30 segundos», «45 segundos» (para la voz del descanso).
+    function restSpeech(seconds) {
+        var m = Math.floor(seconds / 60);
+        var r = seconds % 60;
+        var parts = [];
+        if (m) { parts.push(m + (m === 1 ? " minuto" : " minutos")); }
+        if (r) { parts.push(r + " segundos"); }
+        return parts.join(" y ");
     }
 
     function nextHtml(next) {
@@ -560,11 +580,11 @@
             wpSubtitle.textContent = "Siguiente bloque: " + (next.block.title || "");
             showGear(next.block, "Para «" + (next.block.title || "el siguiente bloque") + "»:");
             gearAnnouncedBlock = next.blockIndex;
-            speak("Descanso, " + step.seconds + " segundos. Siguiente bloque: " + (next.block.title || "") + ". " +
+            speak("Descanso, " + restSpeech(step.seconds) + ". Siguiente bloque: " + (next.block.title || "") + ". " +
                 gearSentence(blockGear(next.block)) + " Empieza con " + next.exercise.name + ", " + amountSpeech(next.exercise) + ".");
         } else {
             showGear(step.block, "Material del bloque:");
-            speak("Descanso, " + step.seconds + " segundos." + (next ? " Siguiente: " + next.exercise.name + ", " + amountSpeech(next.exercise) + "." : ""));
+            speak("Descanso, " + restSpeech(step.seconds) + "." + (next ? " Siguiente: " + next.exercise.name + ", " + amountSpeech(next.exercise) + "." : ""));
         }
         setControls({ pause: true, skip: true, skipText: "Saltar descanso", skipExercise: false, skipBlock: canSkipBlock, skipBlockText: isWarmup ? "Saltar calentamiento" : "Saltar bloque", stop: true, done: false });
         startTimer(Math.max(1, step.seconds));

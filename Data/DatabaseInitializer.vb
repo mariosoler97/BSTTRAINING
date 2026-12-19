@@ -513,6 +513,13 @@ Public NotInheritable Class DatabaseInitializer
 
         CreateFoodSchema()
         CreateDeletedExercisesSchema()
+
+        ' Descanso después de cada bloque, antes del siguiente (0.97, script 021): 0-10 min, 2 min por defecto.
+        ExecuteBatch(
+            "IF COL_LENGTH(N'dbo.TrainingBlocks', N'RestAfterSeconds') IS NULL " &
+            "  ALTER TABLE dbo.TrainingBlocks ADD RestAfterSeconds INT NOT NULL " &
+            "    CONSTRAINT DF_TrainingBlocks_RestAfter DEFAULT (120) " &
+            "    CONSTRAINT CK_TrainingBlocks_RestAfter CHECK (RestAfterSeconds BETWEEN 0 AND 600);")
     End Sub
 
     ''' <summary>
