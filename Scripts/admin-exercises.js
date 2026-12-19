@@ -4,6 +4,8 @@
  *   fila se queda donde está, marcada como «Inactivo», y no se pierde el scroll.
  * - [data-ex-delete] lo elimina del catálogo tras confirmar (AdminExercises.aspx/Delete, 0.92): los
  *   planes donde ya estaba no cambian.
+ * - [data-ex-filter] filtran la lista al momento, sin recargar (0.93): búsqueda por nombre, tipo,
+ *   material y estado.
  */
 (function () {
     "use strict";
@@ -103,4 +105,59 @@
             button.disabled = false;
         });
     });
+
+    // Filtros al momento (0.93): nombre (sin tildes ni mayúsculas), tipo, material y estado. Los valores
+    // de los desplegables los conserva el servidor entre postbacks, así que se aplican también al cargar.
+    function normalize(text) {
+        var clean = String(text || "").toLowerCase();
+        return clean.normalize ? clean.normalize("NFD").replace(/[\u0300-\u036f]/g, "") : clean;
+    }
+
+    function value(selector) {
+        var field = document.querySelector(selector);
+        return field ? field.value : "";
+    }
+
+    function applyFilters() {
+        var words = normalize(value("[data-ex-filter='search']")).split(/\s+/).filter(Boolean);
+        var type = value("[data-ex-filter='type']");
+        var material = value("[data-ex-filter='equipment']");
+        var status = value("[data-ex-filter='status']");
+        var materialMask = parseInt(material, 10);
+        var shown = 0;
+        Array.prototype.forEach.call(document.querySelectorAll("[data-ex-row]"), function (row) {
+            var name = normalize(row.getAttribute("data-name"));
+            var mask = parseInt(row.getAttribute("data-mask"), 10) || 0;
+            var active = !row.classList.contains("is-disabled");
+            var visible = words.every(function (word) { return name.indexOf(word) >= 0; }) &&
+                (!type || row.getAttribute("data-type") === type) &&
+                (material === "" || (materialMask === 0 ? mask === 0 : (mask & materialMask) === materialMask)) &&
+                (!status || (status === "active") === active);
+            row.hidden = !visible;
+            if (visible) { shown += 1; }
+        });
+        var empty = document.querySelector("[data-ex-empty]");
+        if (empty) { empty.hidden = shown > 0; }
+        updateCount();
+    }
+
+    function initFilters() {
+        Array.prototype.forEach.call(document.querySelectorAll("[data-ex-filter]"), function (field) {
+            field.addEventListener(field.tagName === "SELECT" ? "change" : "input", applyFilters);
+        });
+        // Enter en la búsqueda no envía el formulario: ya está filtrado.
+        var search = document.querySelector("[data-ex-filter='search']");
+        if (search) {
+            search.addEventListener("keydown", function (event) {
+                if (event.key === "Enter") { event.preventDefault(); }
+            });
+        }
+        applyFilters();
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initFilters);
+    } else {
+        initFilters();
+    }
 })();

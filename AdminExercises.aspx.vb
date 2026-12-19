@@ -26,10 +26,14 @@ Public Class AdminExercises
             ddlType.Items.Add(New ListItem(type.Label, type.Key))
             ddlFilterType.Items.Add(New ListItem(type.Label, type.Key))
         Next
-        BindList()
-    End Sub
-
-    Protected Sub btnFilter_Click(sender As Object, e As EventArgs)
+        ' Material: «sin material» = peso corporal (máscara 0); el resto, los que ese ejercicio necesita.
+        ddlFilterEquipment.Items.Clear()
+        ddlFilterEquipment.Items.Add(New ListItem("Todo el material", ""))
+        ddlFilterEquipment.Items.Add(New ListItem("Sin material", "0"))
+        For Each equipment In EquipmentInfo.All()
+            ddlFilterEquipment.Items.Add(New ListItem(equipment.Name & If(equipment.IsActive, "", " (inactivo)"),
+                                                      equipment.Mask.ToString(CultureInfo.InvariantCulture)))
+        Next
         BindList()
     End Sub
 
@@ -193,7 +197,8 @@ Public Class AdminExercises
     End Function
 
     Private Sub BindList()
-        Dim items = CatalogService.Search(txtSearch.Text, ddlFilterType.SelectedValue, ddlFilterStatus.SelectedValue)
+        ' Se listan todos: los filtros (nombre, tipo, material, estado) los aplica Scripts/admin-exercises.js al momento.
+        Dim items = CatalogService.Search("", "", "")
         rptExercises.DataSource = items
         rptExercises.DataBind()
         pnlEmpty.Visible = items.Count = 0
@@ -201,6 +206,12 @@ Public Class AdminExercises
         litCount.Text = HttpUtility.HtmlEncode(items.Count.ToString(CultureInfo.InvariantCulture) & " ejercicios" &
             If(inactive > 0, " · " & inactive.ToString(CultureInfo.InvariantCulture) & " inactivos", ""))
     End Sub
+
+    ''' <summary>Clave del tipo (ExerciseTypes) para el filtro de la lista.</summary>
+    Protected Shared Function TypeKey(dataItem As Object) As String
+        Dim item = TryCast(dataItem, ExerciseCatalogItem)
+        Return If(item Is Nothing, "", ExerciseTypes.KeyFor(item.Category, item.FocusArea))
+    End Function
 
     Private Shared Function ReadInt(text As String, fallback As Integer) As Integer
         Dim value As Integer

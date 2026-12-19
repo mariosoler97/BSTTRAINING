@@ -11,6 +11,13 @@ Mientras la aplicación esté en beta, las versiones son `0.MENOR.PARCHE-beta`:
 
 > Nota: las versiones 0.1.0 a 0.7.0 se numeraron después, al reconstruir el historial; las fechas salen de los archivos. Los commits `a302303` y `68d6af6` se registraron como "0.1.0-beta" y "0.2.0-beta" antes de renumerar: corresponden a **0.8.0-beta** y **0.9.0-beta**.
 
+## [0.93.0-beta] - 2026-12-19
+
+### Añadido
+- **Admin · Ejercicios: filtro por material y búsqueda al momento.** Nuevo desplegable de material («Todo el material», «Sin material» o un tipo concreto: salen los ejercicios que lo necesitan). La barra de búsqueda filtra por nombre mientras escribes, sin tener en cuenta tildes ni mayúsculas. El tipo, el material y el estado también filtran al momento, sin recargar la página (ya no hace falta el botón «Filtrar»), y se mantienen al editar un ejercicio.
+- Solo lo ven los administradores: sin nota en las novedades.
+- Sin cambios en la base de datos.
+
 ## [0.92.0-beta] - 2026-12-19
 
 ### Añadido
