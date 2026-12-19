@@ -463,6 +463,47 @@ Public NotInheritable Class TrainingService
         Return ""
     End Function
 
+    ''' <summary>
+    ''' Elimina un entrenamiento del usuario que todavía no está hecho (por si se creó por error), con sus bloques y
+    ''' ejercicios (0.100). Si es uno de los 7 días del plan semanal (DayIndex 0-6) se queda como día de descanso,
+    ''' para que la semana siga completa; si es un día añadido aparte (DayIndex ≥ 7: del calendario o del club) se
+    ''' borra, y también el plan si se queda sin días. Devuelve el error o "" y en weekStart la semana del plan.
+    ''' </summary>
+    Public Shared Function DeleteDay(userId As Integer, dayId As Integer, ByRef weekStart As Date) As String
+        Dim day = GetDayHeader(userId, dayId)
+        If day Is Nothing Then Return "No se ha encontrado ese entrenamiento."
+        If day.IsRestDay Then Return "Los días de descanso no se eliminan."
+        If day.IsCompleted Then Return "Este entrenamiento ya está hecho y forma parte de tu historial: no se puede eliminar."
+        weekStart = Db.Scalar(Of Date)("SELECT WeekStart FROM dbo.Trainings WHERE TrainingId = @TrainingId AND UserId = @UserId",
+                                       Db.Param("@TrainingId", day.TrainingId), Db.Param("@UserId", userId))
+        Dim restTitle = If(day.TrainingDate.DayOfWeek = DayOfWeek.Sunday, "Descanso total", "Descanso activo")
+        Dim restFocus = If(day.TrainingDate.DayOfWeek = DayOfWeek.Sunday, "Recuperación y sueño de calidad", "Movilidad, paseo suave y estiramientos")
+        ' Todo en una transacción y comprobando otra vez (dentro) que es del usuario y no tiene sesiones completadas.
+        Dim affected = Db.Scalar(Of Integer)(
+            "SET XACT_ABORT ON; BEGIN TRAN; " &
+            "DECLARE @Ok INT = (SELECT COUNT(*) FROM dbo.TrainingDays d INNER JOIN dbo.Trainings t ON t.TrainingId = d.TrainingId " &
+            "  WHERE d.TrainingDayId = @DayId AND t.UserId = @UserId AND d.IsRestDay = 0 " &
+            "  AND NOT EXISTS (SELECT 1 FROM dbo.WorkoutSessions s WHERE s.TrainingDayId = d.TrainingDayId AND s.Status = N'Completed')); " &
+            "IF @Ok = 1 BEGIN " &
+            "  IF (SELECT DayIndex FROM dbo.TrainingDays WHERE TrainingDayId = @DayId) <= 6 BEGIN " &
+            "    DELETE FROM dbo.TrainingBlocks WHERE TrainingDayId = @DayId; " &
+            "    DELETE FROM dbo.WorkoutSessions WHERE TrainingDayId = @DayId; " &
+            "    UPDATE dbo.TrainingDays SET IsRestDay = 1, IsSuspended = 0, Title = @RestTitle, Focus = @RestFocus, EstimatedMinutes = 0, Participants = 1, ClubWorkoutId = NULL WHERE TrainingDayId = @DayId; " &
+            "  END ELSE BEGIN " &
+            "    DELETE FROM dbo.TrainingDays WHERE TrainingDayId = @DayId; " &
+            "    DELETE FROM dbo.Trainings WHERE TrainingId = @TrainingId AND UserId = @UserId AND NOT EXISTS (SELECT 1 FROM dbo.TrainingDays WHERE TrainingId = @TrainingId); " &
+            "  END " &
+            "END; " &
+            "COMMIT; SELECT @Ok;",
+            Db.Param("@DayId", dayId),
+            Db.Param("@UserId", userId),
+            Db.Param("@TrainingId", day.TrainingId),
+            Db.Param("@RestTitle", restTitle),
+            Db.Param("@RestFocus", restFocus))
+        If affected <> 1 Then Return "No se ha podido eliminar este entrenamiento."
+        Return ""
+    End Function
+
     ''' <summary>Suspende o reactiva un entrenamiento del usuario (sin hacer). Devuelve el mensaje de error o "".</summary>
     Public Shared Function SetDaySuspended(userId As Integer, dayId As Integer, suspended As Boolean) As String
         Dim day = GetDayHeader(userId, dayId)

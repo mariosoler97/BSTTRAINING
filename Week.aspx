@@ -90,6 +90,9 @@
                             <button type="button" class="day-tool" data-day-suspend='<%# If(CBool(Eval("IsSuspended")), "0", "1") %>' data-day-id="<%# Eval("TrainingDayId") %>" data-day-title="<%#: Eval("Title") %>">
                                 <%# If(CBool(Eval("IsSuspended")), "Reactivar", "Suspender") %>
                             </button>
+                            <button type="button" class="day-tool day-tool-danger" data-day-delete data-day-id="<%# Eval("TrainingDayId") %>" data-day-title="<%#: Eval("Title") %>">
+                                Eliminar
+                            </button>
                         </div>
                     </asp:PlaceHolder>
                     </div>

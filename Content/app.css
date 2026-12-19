@@ -8507,6 +8507,13 @@ html.is-projector body.page-login .site-header {
     background: var(--accent-soft);
 }
 
+/* Eliminar (0.100): en rojo al pasar por encima. */
+.day-tool.day-tool-danger:hover,
+.day-tool.day-tool-danger:focus-visible {
+    color: var(--ink-red);
+    background: var(--surface-2);
+}
+
 /* Suspendido: tachado suave y atenuado. */
 .day-card.is-suspended {
     opacity: .7;

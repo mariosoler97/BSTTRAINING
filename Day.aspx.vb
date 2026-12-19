@@ -280,6 +280,23 @@ Public Class Day
         Return New With {.ok = problem.Length = 0, .message = problem}
     End Function
 
+    ''' <summary>Elimina el entrenamiento (sin hacer). Devuelve { ok, message, url } (url: la semana del plan).</summary>
+    <WebMethod(EnableSession:=False)>
+    <ScriptMethod(ResponseFormat:=ResponseFormat.Json)>
+    Public Shared Function DeleteDay(dayId As Integer) As Object
+        Dim weekStart As Date
+        Dim userId = CurrentUser.RequireId()
+        Dim problem = TrainingService.DeleteDay(userId, dayId, weekStart)
+        Dim url = ""
+        If problem.Length = 0 Then
+            ' A su semana; si el plan se ha quedado sin días (y se ha borrado), al calendario de ese mes.
+            url = If(TrainingService.GetTrainingByWeekStart(userId, weekStart) IsNot Nothing,
+                     VirtualPathUtility.ToAbsolute("~/Week.aspx") & "?week=" & AppDates.WeekStartParam(weekStart),
+                     VirtualPathUtility.ToAbsolute("~/Calendar.aspx") & "?month=" & weekStart.ToString("yyyy-MM", System.Globalization.CultureInfo.InvariantCulture))
+        End If
+        Return New With {.ok = problem.Length = 0, .message = problem, .url = url}
+    End Function
+
     ''' <summary>Suspende (true) o reactiva (false) el entrenamiento. Devuelve { ok, message }.</summary>
     <WebMethod(EnableSession:=False)>
     <ScriptMethod(ResponseFormat:=ResponseFormat.Json)>
