@@ -3,7 +3,7 @@
  * Ventana «Añadir»: buscar (alimentos básicos, guardados y Open Food Facts), recientes, escanear el código
  * de barras (BarcodeDetector del navegador o, si no lo tiene, como en iPhone, ZXing cargado al usarlo)
  * y crear un alimento propio; después se elige la cantidad (gramos o raciones) y se apunta.
- * Ventana «Editar»: cambiar los gramos o la comida, o quitarlo. Todo va por PageMethods de Food/Default.aspx;
+ * Ventana «Editar»: cambiar los gramos o la comida, o quitarlo. Deslizar un alimento a la izquierda (0.116) muestra «Eliminar»; pasada la mitad, lo elimina. Todo va por PageMethods de Food/Default.aspx;
  * los valores nutricionales se calculan siempre en el servidor (aquí solo se muestran).
  */
 (function () {
@@ -173,11 +173,23 @@
         return letter ? letter.toUpperCase() : "?";
     }
 
-    // quick (opcional): con lastGrams, un botón aparte «+ N g» que apunta directamente (lo que sueles tomar).
-    function renderList(list, items, quick) {
+    // Cantidad que apunta el «+» sin abrir la ventana (0.117): la de la última vez o, si no hay, 1 ración o 100 g.
+    function quickGrams(item) {
+        return item.lastGrams || item.servingGrams || 100;
+    }
+
+    function quickText(item) {
+        if (item.lastGrams) { return "+ " + app.number(item.lastGrams, 1) + " g, como la última vez"; }
+        if (item.servingGrams) { return "+ " + (item.servingText || "1 ración") + " (" + app.number(item.servingGrams, 1) + " g)"; }
+        return "+ 100 g";
+    }
+
+    // Cada fila: tocar el alimento abre la cantidad; el «+» lo apunta directamente con quickGrams (0.117).
+    function renderList(list, items) {
         list.innerHTML = "";
         items.forEach(function (item) {
             var li = document.createElement("li");
+            li.className = "ft-result-row";
             var button = document.createElement("button");
             button.type = "button";
             button.className = "ft-result is-" + (item.source || "off");
@@ -203,28 +215,23 @@
             var sub = document.createElement("span");
             sub.className = "ft-result-sub";
             sub.textContent = productLine(item);
+            var qtyLine = document.createElement("span");
+            qtyLine.className = "ft-result-qty";
+            qtyLine.textContent = quickText(item);
             main.appendChild(name);
             main.appendChild(sub);
-            var plus = document.createElement("span");
-            plus.className = "ft-result-add";
-            plus.setAttribute("aria-hidden", "true");
-            plus.textContent = "+";
+            main.appendChild(qtyLine);
             button.appendChild(avatar);
             button.appendChild(main);
-            button.appendChild(plus);
             button.addEventListener("click", function () { showAmount(item); });
+            var plus = document.createElement("button");
+            plus.type = "button";
+            plus.className = "ft-result-add";
+            plus.textContent = "+";
+            plus.setAttribute("aria-label", "Apuntar " + app.number(quickGrams(item), 1) + " g de " + item.name);
+            plus.addEventListener("click", function () { quickAdd(item, plus); });
             li.appendChild(button);
-            if (quick && item.lastGrams) {
-                plus.remove();
-                li.className = "ft-result-row";
-                var fast = document.createElement("button");
-                fast.type = "button";
-                fast.className = "ft-result-quick";
-                fast.textContent = "+ " + app.number(item.lastGrams) + " g";
-                fast.setAttribute("aria-label", "Apuntar " + app.number(item.lastGrams) + " g de " + item.name);
-                fast.addEventListener("click", function () { quick(item, fast); });
-                li.appendChild(fast);
-            }
+            li.appendChild(plus);
             list.appendChild(li);
         });
     }
@@ -274,7 +281,7 @@
     var usualList = $("[data-ft-usual]");
     var usualCache = {};
 
-    // Con el buscador vacío, lo más repetido en esta comida; «+ 150 g» lo apunta sin pasar por la cantidad.
+    // Con el buscador vacío, lo más repetido en esta comida; su «+» lo apunta con los gramos de la última vez.
     function showUsual() {
         if (searchInput.value.trim().length >= 2) { usualBox.hidden = true; return; }
         var meal = state.meal;
@@ -282,7 +289,7 @@
         var render = function (items) {
             if (meal !== state.meal || searchInput.value.trim().length >= 2) { return; }
             usualBox.hidden = items.length === 0;
-            renderList(usualList, items, quickAdd);
+            renderList(usualList, items);
         };
         if (usualCache[meal]) { render(usualCache[meal]); return; }
         usualBox.hidden = true;
@@ -293,11 +300,11 @@
     }
 
     function quickAdd(item, button) {
-        if (state.busy || !item.lastGrams) { return; }
+        if (state.busy) { return; }
         state.busy = true;
         button.disabled = true;
         var meal = state.meal;
-        app.call(endpoint, "AddEntry", { day: day, meal: meal, key: item.key, grams: item.lastGrams }).then(function (result) {
+        app.call(endpoint, "AddEntry", { day: day, meal: meal, key: item.key, grams: quickGrams(item) }).then(function (result) {
             state.busy = false;
             if (!result.ok) { button.disabled = false; app.toast(result.message); return; }
             closeDialog(addDialog);
@@ -636,6 +643,7 @@
 
     Array.prototype.forEach.call(document.querySelectorAll("[data-ft-entry]"), function (button) {
         button.addEventListener("click", function () {
+            if (swipeBlocksClick(button)) { return; }
             editing = {
                 id: parseInt(button.getAttribute("data-ft-entry"), 10),
                 grams: parseNumber(button.getAttribute("data-grams")),
@@ -677,6 +685,123 @@
             closeDialog(editDialog);
             app.reloadWith(result.message, diaryUrl(), "meal-" + meal);
         }).catch(function (e) { state.busy = false; editError.textContent = e.message; });
+    });
+
+    // ------------------------------------------------------------------ Deslizar a la izquierda para eliminar (0.116)
+    // Arrastrar un alimento a la izquierda deja ver «Eliminar»; si se suelta pasada la mitad, se elimina directamente.
+    // El desplazamiento vertical sigue siendo del navegador (touch-action: pan-y).
+
+    var SWIPE_REVEAL = 104;
+    var openSwipe = null;
+    var swipeClickUntil = 0;
+
+    function swipeBlocksClick(button) {
+        if (Date.now() < swipeClickUntil) { return true; }
+        var row = button.closest("[data-ft-swipe]");
+        if (row && row.classList.contains("is-open")) { closeSwipe(row); return true; }
+        return false;
+    }
+
+    function setSwipeX(row, x) {
+        row.querySelector("[data-ft-entry]").style.transform = x ? "translateX(" + x + "px)" : "";
+    }
+
+    function setSwipeDelete(row, visible) {
+        var del = row.querySelector("[data-ft-swipe-delete]");
+        del.tabIndex = visible ? 0 : -1;
+        if (visible) { del.removeAttribute("aria-hidden"); } else { del.setAttribute("aria-hidden", "true"); }
+    }
+
+    function closeSwipe(row) {
+        if (!row) { return; }
+        row.classList.remove("is-open", "is-armed", "is-dragging");
+        setSwipeX(row, 0);
+        setSwipeDelete(row, false);
+        if (openSwipe === row) { openSwipe = null; }
+    }
+
+    function openSwipeRow(row) {
+        if (openSwipe && openSwipe !== row) { closeSwipe(openSwipe); }
+        row.classList.remove("is-armed");
+        row.classList.add("is-open");
+        setSwipeX(row, -SWIPE_REVEAL);
+        setSwipeDelete(row, true);
+        openSwipe = row;
+    }
+
+    function swipeDelete(row) {
+        if (state.busy) { closeSwipe(row); return; }
+        var button = row.querySelector("[data-ft-entry]");
+        var meal = button.getAttribute("data-meal");
+        state.busy = true;
+        row.style.maxHeight = row.offsetHeight + "px";
+        row.classList.add("is-removing");
+        setSwipeX(row, -row.offsetWidth);
+        window.requestAnimationFrame(function () { row.style.maxHeight = "0px"; });
+        function undo(message) {
+            state.busy = false;
+            row.classList.remove("is-removing");
+            row.style.maxHeight = "";
+            closeSwipe(row);
+            app.toast(message);
+        }
+        app.call(endpoint, "DeleteEntry", { entryId: parseInt(button.getAttribute("data-ft-entry"), 10) }).then(function (result) {
+            if (!result.ok) { undo(result.message); return; }
+            app.reloadWith(result.message, diaryUrl(), "meal-" + meal);
+        }).catch(function (e) { undo(e.message); });
+    }
+
+    Array.prototype.forEach.call(document.querySelectorAll("[data-ft-swipe]"), function (row) {
+        var entry = row.querySelector("[data-ft-entry]");
+        var del = row.querySelector("[data-ft-swipe-delete]");
+        var pointer = null, startX = 0, startY = 0, base = 0, dx = 0, mode = null;
+
+        entry.addEventListener("pointerdown", function (e) {
+            if (state.busy || (e.pointerType === "mouse" && e.button !== 0)) { return; }
+            if (openSwipe && openSwipe !== row) { closeSwipe(openSwipe); }
+            pointer = e.pointerId;
+            startX = e.clientX;
+            startY = e.clientY;
+            base = row.classList.contains("is-open") ? -SWIPE_REVEAL : 0;
+            dx = base;
+            mode = null;
+        });
+
+        entry.addEventListener("pointermove", function (e) {
+            if (e.pointerId !== pointer || mode === "scroll") { return; }
+            var mx = e.clientX - startX, my = e.clientY - startY;
+            if (!mode) {
+                if (Math.abs(mx) < 8 && Math.abs(my) < 8) { return; }
+                if (Math.abs(my) >= Math.abs(mx)) { mode = "scroll"; return; }
+                mode = "swipe";
+                row.classList.add("is-dragging");
+                try { entry.setPointerCapture(pointer); } catch (err) { }
+            }
+            dx = Math.min(0, base + mx);
+            setSwipeX(row, dx);
+            row.classList.toggle("is-armed", -dx > row.offsetWidth * 0.5);
+        });
+
+        function finish(e, cancelled) {
+            if (e.pointerId !== pointer) { return; }
+            pointer = null;
+            if (mode !== "swipe") { mode = null; return; }
+            mode = null;
+            swipeClickUntil = Date.now() + 400;
+            row.classList.remove("is-dragging");
+            if (cancelled) { if (base) { openSwipeRow(row); } else { closeSwipe(row); } return; }
+            if (-dx > row.offsetWidth * 0.5) { swipeDelete(row); }
+            else if (-dx > SWIPE_REVEAL / 2) { openSwipeRow(row); }
+            else { closeSwipe(row); }
+        }
+        entry.addEventListener("pointerup", function (e) { finish(e, false); });
+        entry.addEventListener("pointercancel", function (e) { finish(e, true); });
+
+        del.addEventListener("click", function () { swipeDelete(row); });
+    });
+
+    document.addEventListener("pointerdown", function (e) {
+        if (openSwipe && !openSwipe.contains(e.target)) { closeSwipe(openSwipe); }
     });
 
     // ------------------------------------------------------------------ Repetir lo del día anterior

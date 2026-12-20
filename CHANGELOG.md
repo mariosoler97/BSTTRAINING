@@ -11,6 +11,16 @@ Mientras la aplicación esté en beta, las versiones son `0.MENOR.PARCHE-beta`:
 
 > Nota: las versiones 0.1.0 a 0.7.0 se numeraron después, al reconstruir el historial; las fechas salen de los archivos. Los commits `a302303` y `68d6af6` se registraron como "0.1.0-beta" y "0.2.0-beta" antes de renumerar: corresponden a **0.8.0-beta** y **0.9.0-beta**.
 
+## [0.117.0-beta] - 2026-12-20
+
+### Cambiado
+- MA'S FOOD TRACKER: **el «+» del buscador apunta directamente**. En los resultados de búsqueda, en «Recientes» y en «Lo que sueles tomar», el «+» añade el alimento a ese día y esa comida sin abrir la ventana de cantidad: con la cantidad de la última vez que lo apuntaste (o, si es la primera, 1 ración o 100 g). Esa cantidad se ve debajo del alimento. Tocando el resto del alimento se sigue abriendo la ventana para elegir la cantidad.
+
+## [0.116.0-beta] - 2026-12-20
+
+### Añadido
+- MA'S FOOD TRACKER: **deslizar para eliminar**. En el diario, arrastra un alimento hacia la izquierda: aparece «Eliminar» para tocarlo, y si lo sueltas pasada la mitad se elimina directamente. Tocar el alimento sigue abriendo la ventana para cambiar la cantidad o quitarlo.
+
 ## [0.115.0-beta] - 2026-12-20
 
 ### Cambiado

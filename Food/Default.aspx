@@ -103,7 +103,8 @@
         <% If mealEntries.Count > 0 Then %>
         <ul class="ft-entries">
             <% For Each entry In mealEntries %>
-            <li>
+            <li class="ft-swipe" data-ft-swipe>
+                <button type="button" class="ft-swipe-delete" data-ft-swipe-delete tabindex="-1" aria-hidden="true">Eliminar</button>
                 <button type="button" class="ft-entry" data-ft-entry="<%= entry.FoodEntryId %>" data-name="<%: entry.Name %>"
                         data-grams="<%= Inv(entry.Grams) %>" data-meal="<%= entry.Meal %>" data-kcal="<%= Inv(entry.Kcal) %>"
                         data-protein="<%= Inv(entry.Protein) %>" data-carbs="<%= Inv(entry.Carbs) %>" data-fat="<%= Inv(entry.Fat) %>">
