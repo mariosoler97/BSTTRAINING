@@ -11,6 +11,11 @@ Mientras la aplicación esté en beta, las versiones son `0.MENOR.PARCHE-beta`:
 
 > Nota: las versiones 0.1.0 a 0.7.0 se numeraron después, al reconstruir el historial; las fechas salen de los archivos. Los commits `a302303` y `68d6af6` se registraron como "0.1.0-beta" y "0.2.0-beta" antes de renumerar: corresponden a **0.8.0-beta** y **0.9.0-beta**.
 
+## [0.118.0-beta] - 2026-12-20
+
+### Añadido
+- MA'S FOOD TRACKER: **16 gatos nuevos en la colección** (ya son 28), ahora separada en Comida, Surf y Entreno. Comida: Gato verde (7 días con 25 g de fibra), Gato desayunador (desayuno apuntado 30 días), Gato leyenda (100 días seguidos) y Gato del año (365 días apuntados). Surf: Primera ola, Gato del mar (25 sesiones), Gato viajero (5 spots distintos), Gato valiente (olas de 2 m o más), Gato friolero (agua por debajo de 14 °C) y Gato incansable (sesión de 3 horas). Entreno: Primer sudor, Gato de gimnasio (50 entrenos), Gato a tope (4 entrenos en una semana), Gato doblete (surf y entreno el mismo día), Gato constante (8 semanas seguidas con surf o entreno) y Gato quemacalorías (10.000 kcal de ejercicio). Los de surf y entreno cuentan aunque no apuntes la comida. Cada uno con su dibujo.
+
 ## [0.117.0-beta] - 2026-12-20
 
 ### Cambiado

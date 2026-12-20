@@ -10,11 +10,14 @@
 
     <div class="ft-cats-progress ft-card">
         <div class="ft-bar"><span style="width:<%= CInt(Math.Round(UnlockedCount * 100.0 / Math.Max(1, Cats.Count))) %>%"></span></div>
-        <p class="ft-hint">Se consiguen apuntando lo que comes. Los que faltan salen en sombra con lo que te queda.</p>
+        <p class="ft-hint">Se consiguen apuntando lo que comes, surfeando y entrenando con BST Training. Los que faltan salen en sombra con lo que te queda.</p>
     </div>
 
+    <% For Each group In TESTOPENCLAUDE.FoodCats.Groups %>
+    <% Dim groupCats = Cats.Where(Function(c) c.Group = group).ToList() %>
+    <h2 class="ft-cat-group"><%: TESTOPENCLAUDE.FoodCats.GroupTitle(group) %> <span><%: groupCats.Where(Function(c) c.Unlocked).Count() %> / <%: groupCats.Count %></span></h2>
     <ul class="ft-cat-grid">
-        <% For Each cat In Cats %>
+        <% For Each cat In groupCats %>
         <li class="ft-cat-card<%= If(cat.Unlocked, " is-unlocked", " is-locked") %>">
             <span class="ft-cat-pic">
                 <img src="<%: TESTOPENCLAUDE.AppAssets.Url(cat.Image) %>" alt="" width="96" height="96" loading="lazy" />
@@ -25,12 +28,13 @@
             <% If cat.Unlocked Then %>
             <span class="ft-cat-state">¡Conseguido!</span>
             <% Else %>
-            <span class="ft-bar" role="img" aria-label="<%: cat.Progress %> de <%: cat.Target %>"><span style="width:<%= cat.Percent %>%"></span></span>
-            <span class="ft-cat-state"><%: cat.Progress %> / <%: cat.Target %></span>
+            <span class="ft-bar" role="img" aria-label="<%: cat.ProgressText %>"><span style="width:<%= cat.Percent %>%"></span></span>
+            <span class="ft-cat-state"><%: cat.ProgressText %></span>
             <% End If %>
         </li>
         <% Next %>
     </ul>
+    <% Next %>
 </div>
 </asp:Content>
 

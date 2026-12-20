@@ -1301,6 +1301,8 @@ a.ft-cal-cell:hover { background: var(--ft-bg-deep); }
 .ft-cats-progress .ft-bar span { background: var(--ft-tomato); }
 .ft-cats-progress .ft-hint { margin: 10px 0 0; }
 .ft-cat-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.ft-cat-group { display: flex; align-items: baseline; justify-content: space-between; margin: 22px 4px 10px; font-family: var(--ft-font-display); font-size: 19px; }
+.ft-cat-group span { font-family: var(--ft-font); font-size: 13px; font-weight: 700; color: var(--ft-muted); }
 @media (min-width: 640px) { .ft-cat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (min-width: 900px) { .ft-cat-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .ft-cat-card {
