@@ -1233,24 +1233,16 @@ a.ft-cal-cell:hover { background: var(--ft-bg-deep); }
     background: var(--ft-card);
 }
 .ft-ring-cat img { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
-.ft-ring-cat::after { position: absolute; pointer-events: none; line-height: 1; }
 .ft-ring-cat.is-happy { border-color: var(--ft-green); animation: ft-cat-happy 2.4s ease-in-out infinite; }
-.ft-ring-cat.is-happy::after { content: "✨"; top: -10px; left: -10px; font-size: 18px; animation: ft-cat-sparkle 2.4s ease-in-out infinite; }
 .ft-ring-cat.is-worried { border-color: var(--ft-tomato); animation: ft-cat-worried 3s ease-in-out infinite; }
-.ft-ring-cat.is-worried::after { content: "💧"; top: -4px; left: -8px; font-size: 15px; animation: ft-cat-drop 3s ease-in infinite; }
-.ft-ring-cat.is-sleepy img { filter: grayscale(.55) brightness(.95); }
 .ft-ring-cat.is-sleepy { animation: ft-cat-breathe 4s ease-in-out infinite; }
-.ft-ring-cat.is-sleepy::after { content: "z"; top: -14px; left: -4px; font-size: 16px; font-weight: 700; color: var(--ft-muted); animation: ft-cat-zzz 3s ease-in-out infinite; }
 
 @keyframes ft-cat-happy { 0%, 60%, 100% { transform: translateY(0) rotate(0); } 70% { transform: translateY(-6px) rotate(-6deg); } 80% { transform: translateY(0) rotate(0); } 88% { transform: translateY(-3px) rotate(4deg); } }
-@keyframes ft-cat-sparkle { 0%, 55%, 100% { opacity: 0; transform: scale(.5); } 72% { opacity: 1; transform: scale(1.1); } 90% { opacity: 0; transform: scale(.8); } }
 @keyframes ft-cat-worried { 0%, 70%, 100% { transform: rotate(0); } 74% { transform: rotate(-7deg); } 78% { transform: rotate(6deg); } 82% { transform: rotate(-5deg); } 86% { transform: rotate(3deg); } 90% { transform: rotate(0); } }
-@keyframes ft-cat-drop { 0%, 40% { opacity: 0; transform: translateY(0); } 50% { opacity: 1; } 85% { opacity: 1; transform: translateY(14px); } 100% { opacity: 0; transform: translateY(18px); } }
 @keyframes ft-cat-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(.94); } }
-@keyframes ft-cat-zzz { 0% { opacity: 0; transform: translate(0, 4px) scale(.7); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(-10px, -12px) scale(1.2); } }
 
 @media (prefers-reduced-motion: reduce) {
-    .ft-ring-cat, .ft-ring-cat::after { animation: none; }
+    .ft-ring-cat { animation: none; }
 }
 
 /* ---------------------------------------------------------------- Herramientas del día (0.111 copiar día, 0.112 ideas) */

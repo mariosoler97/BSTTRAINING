@@ -36,10 +36,10 @@ Public NotInheritable Class FoodCats
     Private Sub New()
     End Sub
 
-    Private Const CatLogo As String = "~/Content/Images/logo-food-truck.png"
     Private Const CatLifting As String = "~/Content/Images/food-cat-lifting.png"
     Private Const CatSushi As String = "~/Content/Images/food-cheat-cat.png"
     Private Const CatSurf As String = "~/Content/Images/food-cat-surf.png"
+    Private Const Img As String = "~/Content/Images/food-cat-{0}.png"
 
     Public Shared Function Compute(userId As Integer) As List(Of FoodCat)
         Dim today = Date.Today
@@ -68,18 +68,18 @@ Public NotInheritable Class FoodCats
         Dim distinct = Db.IntValue(counts, "DistinctProducts")
 
         Return New List(Of FoodCat) From {
-            Cat("first", "Primer bocado", "Apunta tu primera comida.", CatLogo, "🍜", logged.Count, 1),
-            Cat("streak7", "Siete vidas", "Apunta 7 días seguidos.", CatLifting, "🔥", streak.Best, 7),
-            Cat("great", "Semanaza", "Una semana con casi todos los días en tu objetivo.", CatLifting, "🏆", greatWeeks, 1),
+            Cat("first", "Primer bocado", "Apunta tu primera comida.", String.Format(Img, "first"), "🍜", logged.Count, 1),
+            Cat("streak7", "Siete vidas", "Apunta 7 días seguidos.", String.Format(Img, "streak7"), "🔥", streak.Best, 7),
+            Cat("great", "Semanaza", "Una semana con casi todos los días en tu objetivo.", String.Format(Img, "great"), "🏆", greatWeeks, 1),
             Cat("cheat", "Gato goloso", "Date tu primer cheat day.", CatSushi, "🍣", logged.Where(Function(d) d.IsCheat).Count(), 1),
             Cat("surf", "Gato surfero", "5 días de surf con la comida apuntada.", CatSurf, "🏄", surfDays, 5),
             Cat("workout", "Gato atleta", "10 días de entreno de BST Training con la comida apuntada.", CatLifting, "💪", workoutDays, 10),
-            Cat("protein", "Gato proteico", "Llega a tu objetivo de proteínas 7 días.", CatLogo, "🥩", proteinDays, 7),
-            Cat("balance", "Gato equilibrista", "20 días dentro de tu objetivo de kcal.", CatLogo, "⚖️", onTarget, 20),
-            Cat("chef", "Gato chef", "Crea 3 alimentos propios.", CatLogo, "🧑‍🍳", custom, 3),
-            Cat("explorer", "Gato explorador", "Apunta 40 alimentos distintos.", CatLogo, "🧭", distinct, 40),
-            Cat("streak30", "Gato de hierro", "Apunta 30 días seguidos.", CatLifting, "🛡️", streak.Best, 30),
-            Cat("hundred", "Gato centenario", "100 días apuntados.", CatLogo, "💯", logged.Count, 100)
+            Cat("protein", "Gato proteico", "Llega a tu objetivo de proteínas 7 días.", String.Format(Img, "protein"), "🥩", proteinDays, 7),
+            Cat("balance", "Gato equilibrista", "20 días dentro de tu objetivo de kcal.", String.Format(Img, "balance"), "⚖️", onTarget, 20),
+            Cat("chef", "Gato chef", "Crea 3 alimentos propios.", String.Format(Img, "chef"), "🧑‍🍳", custom, 3),
+            Cat("explorer", "Gato explorador", "Apunta 40 alimentos distintos.", String.Format(Img, "explorer"), "🧭", distinct, 40),
+            Cat("streak30", "Gato de hierro", "Apunta 30 días seguidos.", String.Format(Img, "iron"), "🛡️", streak.Best, 30),
+            Cat("hundred", "Gato centenario", "100 días apuntados.", String.Format(Img, "hundred"), "💯", logged.Count, 100)
         }
     End Function
 

@@ -44,7 +44,7 @@
                 <span><%: If(IsOver, "de más", "restantes") %></span>
             </div>
             <%-- El gato reacciona al día (0.110): contento, preocupado si te pasas, dormido si no hay nada. --%>
-            <span class="ft-ring-cat is-<%: CatMood %>" title="<%: CatMoodText %>"><img src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Content/Images/logo-food-truck.png") %>" alt="" width="46" height="46" /></span>
+            <span class="ft-ring-cat is-<%: CatMood %>" title="<%: CatMoodText %>"><img src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Content/Images/food-cat-" & CatMood & ".png") %>" alt="" width="46" height="46" /></span>
         </div>
         <div class="ft-macros" aria-label="Macros del día">
             <div class="ft-macro ft-macro-protein">

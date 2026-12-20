@@ -95,7 +95,8 @@ Public Class FoodCalendarPage
             Case "great" : Return AppAssets.Url("~/Content/Images/food-cat-lifting.png")
             Case "sweet" : Return AppAssets.Url("~/Content/Images/food-cheat-cat.png")
             Case "active" : Return AppAssets.Url("~/Content/Images/food-cat-surf.png")
-            Case Else : Return AppAssets.Url("~/Content/Images/logo-food-truck.png")
+            Case "empty" : Return AppAssets.Url("~/Content/Images/food-cat-sleepy.png")
+            Case Else : Return AppAssets.Url("~/Content/Images/food-cat-happy.png")
         End Select
     End Function
 

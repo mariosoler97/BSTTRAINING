@@ -11,6 +11,11 @@ Mientras la aplicación esté en beta, las versiones son `0.MENOR.PARCHE-beta`:
 
 > Nota: las versiones 0.1.0 a 0.7.0 se numeraron después, al reconstruir el historial; las fechas salen de los archivos. Los commits `a302303` y `68d6af6` se registraron como "0.1.0-beta" y "0.2.0-beta" antes de renumerar: corresponden a **0.8.0-beta** y **0.9.0-beta**.
 
+## [0.115.0-beta] - 2026-12-20
+
+### Cambiado
+- MA'S FOOD TRACKER: **dibujos nuevos del gato**. El gato del anillo del diario tiene su propia cara según cómo va el día (contento, preocupado si te pasas, dormido si aún no has apuntado nada), cada gato de la colección tiene su dibujo (primer bocado con fideos, racha de 7, trofeo, proteínas, equilibrista, chef, explorador, armadura y tarta de 100) y el resumen de la semana usa el gato contento o el dormido cuando no hay otro.
+
 ## [0.114.0-beta] - 2026-12-20
 
 ### Añadido
