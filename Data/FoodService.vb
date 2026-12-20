@@ -72,7 +72,7 @@ Public NotInheritable Class FoodService
 
     Public Shared Function GetEntries(userId As Integer, day As Date) As List(Of FoodEntry)
         Dim table = Db.Query(
-            "SELECT FoodEntryId, EntryDate, Meal, FoodProductId, Name, Brand, Grams, Kcal, Protein, Carbs, Fat " &
+            "SELECT FoodEntryId, EntryDate, Meal, FoodProductId, Name, Brand, Grams, Kcal, Protein, Carbs, Fat, Fiber, Sugar, Salt " &
             "FROM dbo.FoodEntries WHERE UserId = @UserId AND EntryDate = @Day ORDER BY Meal, FoodEntryId",
             Db.Param("@UserId", userId), DateParam("@Day", day))
         Return (From row In table.AsEnumerable() Select MapEntry(row)).ToList()
@@ -232,8 +232,8 @@ Public NotInheritable Class FoodService
         If grams < MinGrams OrElse grams > MaxGrams Then Return "La cantidad tiene que estar entre 1 y 5.000 g."
         Dim factor = grams / 100D
         Db.Execute(
-            "INSERT INTO dbo.FoodEntries (UserId, EntryDate, Meal, FoodProductId, Name, Brand, Grams, Kcal, Protein, Carbs, Fat) " &
-            "VALUES (@UserId, @Day, @Meal, @ProductId, @Name, @Brand, @Grams, @Kcal, @P, @C, @F)",
+            "INSERT INTO dbo.FoodEntries (UserId, EntryDate, Meal, FoodProductId, Name, Brand, Grams, Kcal, Protein, Carbs, Fat, Fiber, Sugar, Salt) " &
+            "VALUES (@UserId, @Day, @Meal, @ProductId, @Name, @Brand, @Grams, @Kcal, @P, @C, @F, @Fiber, @Sugar, @Salt)",
             Db.Param("@UserId", userId), DateParam("@Day", day), Db.Param("@Meal", CByte(meal)),
             Db.Param("@ProductId", If(product.FoodProductId > 0, CObj(product.FoodProductId), Nothing)),
             Db.Param("@Name", Truncate(product.Name, MaxNameLength)),
@@ -242,7 +242,10 @@ Public NotInheritable Class FoodService
             Db.Param("@Kcal", Math.Round(product.Kcal * factor, 1)),
             Db.Param("@P", Math.Round(product.Protein * factor, 1)),
             Db.Param("@C", Math.Round(product.Carbs * factor, 1)),
-            Db.Param("@F", Math.Round(product.Fat * factor, 1)))
+            Db.Param("@F", Math.Round(product.Fat * factor, 1)),
+            Db.Param("@Fiber", Scaled(product.Fiber, factor, 1)),
+            Db.Param("@Sugar", Scaled(product.Sugar, factor, 1)),
+            Db.Param("@Salt", Scaled(product.Salt, factor, 2)))
         Return ""
     End Function
 
@@ -253,7 +256,8 @@ Public NotInheritable Class FoodService
         Dim changed = Db.Execute(
             "UPDATE dbo.FoodEntries SET Meal = @Meal, " &
             "Kcal = ROUND(Kcal * @Grams / Grams, 1), Protein = ROUND(Protein * @Grams / Grams, 1), " &
-            "Carbs = ROUND(Carbs * @Grams / Grams, 1), Fat = ROUND(Fat * @Grams / Grams, 1), Grams = @Grams " &
+            "Carbs = ROUND(Carbs * @Grams / Grams, 1), Fat = ROUND(Fat * @Grams / Grams, 1), " &
+            "Fiber = ROUND(Fiber * @Grams / Grams, 1), Sugar = ROUND(Sugar * @Grams / Grams, 1), Salt = ROUND(Salt * @Grams / Grams, 2), Grams = @Grams " &
             "WHERE FoodEntryId = @Id AND UserId = @UserId",
             Db.Param("@Meal", CByte(meal)), Db.Param("@Grams", Math.Round(grams, 1)),
             Db.Param("@Id", entryId), Db.Param("@UserId", userId))
@@ -270,10 +274,32 @@ Public NotInheritable Class FoodService
     Public Shared Function CopyMeal(userId As Integer, fromDay As Date, toDay As Date, meal As Integer) As Integer
         If Not FoodMeals.IsValid(meal) OrElse Not IsAllowedDate(toDay) OrElse IsCheatDay(userId, toDay) Then Return 0
         Return Db.Execute(
-            "INSERT INTO dbo.FoodEntries (UserId, EntryDate, Meal, FoodProductId, Name, Brand, Grams, Kcal, Protein, Carbs, Fat) " &
-            "SELECT UserId, @To, Meal, FoodProductId, Name, Brand, Grams, Kcal, Protein, Carbs, Fat FROM dbo.FoodEntries " &
+            "INSERT INTO dbo.FoodEntries (UserId, EntryDate, Meal, FoodProductId, Name, Brand, Grams, Kcal, Protein, Carbs, Fat, Fiber, Sugar, Salt) " &
+            "SELECT UserId, @To, Meal, FoodProductId, Name, Brand, Grams, Kcal, Protein, Carbs, Fat, Fiber, Sugar, Salt FROM dbo.FoodEntries " &
             "WHERE UserId = @UserId AND EntryDate = @From AND Meal = @Meal ORDER BY FoodEntryId",
             Db.Param("@UserId", userId), DateParam("@From", fromDay), DateParam("@To", toDay), Db.Param("@Meal", CByte(meal)))
+    End Function
+
+    ''' <summary>
+    ''' Copia todo lo apuntado en un día (las cuatro comidas) a otro (0.111). No copia a un cheat day ni al mismo día.
+    ''' Devuelve cuántos alimentos se copian (0 si no se puede o no había nada).
+    ''' </summary>
+    Public Shared Function CopyDay(userId As Integer, fromDay As Date, toDay As Date) As Integer
+        If fromDay.Date = toDay.Date OrElse Not IsAllowedDate(fromDay) OrElse Not IsAllowedDate(toDay) OrElse IsCheatDay(userId, toDay) Then Return 0
+        Return Db.Execute(
+            "INSERT INTO dbo.FoodEntries (UserId, EntryDate, Meal, FoodProductId, Name, Brand, Grams, Kcal, Protein, Carbs, Fat, Fiber, Sugar, Salt) " &
+            "SELECT UserId, @To, Meal, FoodProductId, Name, Brand, Grams, Kcal, Protein, Carbs, Fat, Fiber, Sugar, Salt FROM dbo.FoodEntries " &
+            "WHERE UserId = @UserId AND EntryDate = @From ORDER BY Meal, FoodEntryId",
+            Db.Param("@UserId", userId), DateParam("@From", fromDay), DateParam("@To", toDay))
+    End Function
+
+    ''' <summary>Último día anterior a este con algo apuntado (para proponerlo al copiar un día, 0.111).</summary>
+    Public Shared Function LastLoggedDayBefore(userId As Integer, day As Date) As Date?
+        Dim value = Db.Scalar(Of Object)(
+            "SELECT MAX(EntryDate) FROM dbo.FoodEntries WHERE UserId = @UserId AND EntryDate < @Day AND EntryDate >= @Min",
+            Db.Param("@UserId", userId), DateParam("@Day", day), DateParam("@Min", Date.Today.AddDays(-MaxDaysBack)))
+        If value Is Nothing OrElse IsDBNull(value) Then Return Nothing
+        Return CDate(value).Date
     End Function
 
     ' ---------------------------------------------------------------- Productos
@@ -290,14 +316,39 @@ Public NotInheritable Class FoodService
     End Function
 
     ''' <summary>
+    ''' Lo que el usuario suele tomar en una comida (0.109): productos apuntados en esa comida en los últimos
+    ''' 120 días, los más repetidos primero, con los gramos de la última vez en esa comida y UseCount = veces en ella.
+    ''' </summary>
+    Public Shared Function GetUsual(userId As Integer, meal As Integer, take As Integer) As List(Of FoodProduct)
+        If Not FoodMeals.IsValid(meal) Then Return New List(Of FoodProduct)
+        Dim table = Db.Query(
+            "SELECT TOP (@Take) " & ProductColumns("p") & ", u.Uses, last.Grams AS LastMealGrams FROM dbo.FoodProducts p " &
+            "INNER JOIN (SELECT FoodProductId, COUNT(*) AS Uses, MAX(FoodEntryId) AS LastEntry FROM dbo.FoodEntries " &
+            "            WHERE UserId = @UserId AND Meal = @Meal AND FoodProductId IS NOT NULL AND EntryDate >= @Since " &
+            "            GROUP BY FoodProductId) u ON u.FoodProductId = p.FoodProductId " &
+            "INNER JOIN dbo.FoodEntries last ON last.FoodEntryId = u.LastEntry " &
+            "WHERE p.UserId IS NULL OR p.UserId = @UserId ORDER BY u.Uses DESC, u.LastEntry DESC",
+            Db.Param("@Take", take), Db.Param("@UserId", userId), Db.Param("@Meal", CByte(meal)),
+            DateParam("@Since", Date.Today.AddDays(-120)))
+        Return (From row In table.AsEnumerable()
+                Let product = WithUses(MapProduct(row), Db.IntValue(row, "Uses"))
+                Select WithGrams(product, NullableDec(row, "LastMealGrams"))).ToList()
+    End Function
+
+    Private Shared Function WithGrams(product As FoodProduct, grams As Decimal?) As FoodProduct
+        product.LastGrams = grams
+        Return product
+    End Function
+
+    ''' <summary>
     ''' Productos que el usuario ya ha apuntado alguna vez y cuyo nombre o marca contiene todas las palabras
     ''' (sin distinguir tildes ni mayúsculas): los más usados primero y, a igualdad, los más recientes.
     ''' Solo cuenta sus propias entradas.
     ''' </summary>
-    Public Shared Function SearchUsed(userId As Integer, query As String, take As Integer) As List(Of FoodProduct)
+    Public Shared Function SearchUsed(userId As Integer, query As String, take As Integer, Optional meal As Integer = 0) As List(Of FoodProduct)
         Dim words = If(query, "").Split(New Char() {" "c}, StringSplitOptions.RemoveEmptyEntries).Where(Function(w) w.Length >= 2).Take(5).ToList()
         If words.Count = 0 Then Return New List(Of FoodProduct)
-        Dim parameters As New List(Of SqlParameter) From {Db.Param("@UserId", userId), Db.Param("@Take", take)}
+        Dim parameters As New List(Of SqlParameter) From {Db.Param("@UserId", userId), Db.Param("@Take", take), Db.Param("@Meal", meal)}
         Dim conditions As New List(Of String)
         For i = 0 To words.Count - 1
             Dim name = "@W" & i.ToString(CultureInfo.InvariantCulture)
@@ -306,10 +357,10 @@ Public NotInheritable Class FoodService
         Next
         Dim table = Db.Query(
             "SELECT TOP (@Take) " & ProductColumns("p") & ", u.Uses FROM dbo.FoodProducts p " &
-            "INNER JOIN (SELECT FoodProductId, COUNT(*) AS Uses, MAX(FoodEntryId) AS LastEntry FROM dbo.FoodEntries " &
+            "INNER JOIN (SELECT FoodProductId, COUNT(*) AS Uses, SUM(CASE WHEN Meal = @Meal THEN 1 ELSE 0 END) AS MealUses, MAX(FoodEntryId) AS LastEntry FROM dbo.FoodEntries " &
             "            WHERE UserId = @UserId AND FoodProductId IS NOT NULL GROUP BY FoodProductId) u ON u.FoodProductId = p.FoodProductId " &
             "WHERE (p.UserId IS NULL OR p.UserId = @UserId) AND " & String.Join(" AND ", conditions) & " " &
-            "ORDER BY u.Uses DESC, u.LastEntry DESC",
+            "ORDER BY u.MealUses DESC, u.Uses DESC, u.LastEntry DESC",
             parameters.ToArray())
         Return (From row In table.AsEnumerable()
                 Let product = MapProduct(row)
@@ -399,7 +450,14 @@ Public NotInheritable Class FoodService
         Dim table = Db.Query(
             "SELECT " & ProductColumns("p") & " FROM dbo.FoodProducts p WHERE p.FoodProductId = @Id AND (p.UserId IS NULL OR p.UserId = @UserId)",
             Db.Param("@Id", productId), Db.Param("@UserId", userId))
-        Return If(table.Rows.Count = 0, Nothing, MapProduct(table.Rows(0)))
+        If table.Rows.Count = 0 Then Return Nothing
+        Dim product = MapProduct(table.Rows(0))
+        ' Las copias de alimentos básicos guardadas antes de la 0.114 no tenían azúcares ni sal: se ponen al día.
+        If product.Source = GenericFoods.Source AndAlso (Not product.Sugar.HasValue OrElse Not product.Salt.HasValue) Then
+            Dim fresh = GenericFoods.Find(product.SourceKey)
+            If fresh IsNot Nothing AndAlso fresh.Sugar.HasValue Then Return SaveShared(fresh)
+        End If
+        Return product
     End Function
 
     ''' <summary>Producto por código de barras: primero un alimento propio del usuario, luego la copia de Open Food Facts.</summary>
@@ -548,7 +606,8 @@ Public NotInheritable Class FoodService
             .FoodProductId = Db.NullableInt(row, "FoodProductId"),
             .Name = Db.StringValue(row, "Name"),
             .Brand = Db.StringValue(row, "Brand"),
-            .Grams = Dec(row, "Grams"), .Kcal = Dec(row, "Kcal"), .Protein = Dec(row, "Protein"), .Carbs = Dec(row, "Carbs"), .Fat = Dec(row, "Fat")
+            .Grams = Dec(row, "Grams"), .Kcal = Dec(row, "Kcal"), .Protein = Dec(row, "Protein"), .Carbs = Dec(row, "Carbs"), .Fat = Dec(row, "Fat"),
+            .Fiber = NullableDec(row, "Fiber"), .Sugar = NullableDec(row, "Sugar"), .Salt = NullableDec(row, "Salt")
         }
     End Function
 
@@ -560,6 +619,12 @@ Public NotInheritable Class FoodService
             .Kcal = product.Kcal, .Protein = product.Protein, .Carbs = product.Carbs, .Fat = product.Fat,
             .Sugar = product.Sugar, .Fiber = product.Fiber, .Salt = product.Salt,
             .ServingGrams = product.ServingGrams, .ServingText = product.ServingText, .UpdatedAt = DateTime.Now}
+    End Function
+
+    ''' <summary>Valor por 100 g × factor, redondeado; DBNull (Nothing) si el producto no lo tiene.</summary>
+    Private Shared Function Scaled(value As Decimal?, factor As Decimal, decimals As Integer) As Object
+        If Not value.HasValue Then Return Nothing
+        Return Math.Round(value.Value * factor, decimals)
     End Function
 
     Private Shared Function DateParam(name As String, value As Date) As SqlParameter

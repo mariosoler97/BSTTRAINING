@@ -530,6 +530,11 @@ Public NotInheritable Class DatabaseInitializer
             "    CreatedAt DATETIME2 NOT NULL CONSTRAINT DF_FoodCheatDays_Created DEFAULT (SYSDATETIME()), " &
             "    CONSTRAINT PK_FoodCheatDays PRIMARY KEY (UserId, CheatDate) " &
             "  );")
+
+        ' Fibra, azúcares y sal de lo apuntado (0.114, script 023): copia por cantidad, como kcal y macros; NULL si el producto no los tenía.
+        ExecuteBatch("IF COL_LENGTH(N'dbo.FoodEntries', N'Fiber') IS NULL ALTER TABLE dbo.FoodEntries ADD Fiber DECIMAL(6,1) NULL;")
+        ExecuteBatch("IF COL_LENGTH(N'dbo.FoodEntries', N'Sugar') IS NULL ALTER TABLE dbo.FoodEntries ADD Sugar DECIMAL(6,1) NULL;")
+        ExecuteBatch("IF COL_LENGTH(N'dbo.FoodEntries', N'Salt') IS NULL ALTER TABLE dbo.FoodEntries ADD Salt DECIMAL(6,2) NULL;")
     End Sub
 
     ''' <summary>

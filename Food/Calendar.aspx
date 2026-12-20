@@ -36,6 +36,18 @@
         <p class="ft-week-prev"><span>La semana pasada:</span> <%: WeekLine(LastWeek) %></p>
     </section>
 
+    <%-- Colección de gatos (0.113): cuántos llevas y los últimos conseguidos; «¡Nuevo!» lo pone Scripts/food-cats.js. --%>
+    <a class="ft-card ft-cats-card" href="<%: ResolveUrl("~/Food/Cats.aspx") %>" data-ft-cats-card data-unlocked="<%= CatsUnlocked.Count %>">
+        <span class="ft-cats-thumbs" aria-hidden="true">
+            <% For Each cat In CatsPreview %><img class="<%= If(cat.Unlocked, "", "is-locked") %>" src="<%: TESTOPENCLAUDE.AppAssets.Url(cat.Image) %>" alt="" width="40" height="40" /><% Next %>
+        </span>
+        <span class="ft-cats-text">
+            <strong>Colección de gatos <em class="ft-cats-new" data-ft-cats-new hidden>¡Nuevo!</em></strong>
+            <span><%: CatsUnlocked.Count %> de <%: AllCats.Count %> conseguidos</span>
+        </span>
+        <svg class="ft-cats-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"></path></svg>
+    </a>
+
     <section class="ft-card ft-cal" aria-label="Calendario de comidas">
         <div class="ft-cal-head" aria-hidden="true"><span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
         <div class="ft-cal-grid">
@@ -79,4 +91,8 @@
         <% End If %>
     </section>
 </div>
+</asp:Content>
+
+<asp:Content ID="ScriptsContent" ContentPlaceHolderID="PageScripts" runat="server">
+    <script src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/food-cats.js") %>"></script>
 </asp:Content>

@@ -43,6 +43,8 @@
                 <strong><%: Kcal(Math.Abs(Remaining)) %></strong>
                 <span><%: If(IsOver, "de más", "restantes") %></span>
             </div>
+            <%-- El gato reacciona al día (0.110): contento, preocupado si te pasas, dormido si no hay nada. --%>
+            <span class="ft-ring-cat is-<%: CatMood %>" title="<%: CatMoodText %>"><img src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Content/Images/logo-food-truck.png") %>" alt="" width="46" height="46" /></span>
         </div>
         <div class="ft-macros" aria-label="Macros del día">
             <div class="ft-macro ft-macro-protein">
@@ -58,6 +60,15 @@
                 <div class="ft-bar"><span style="width:<%= Percent(Totals.Fat, Goal.FatGrams) %>%"></span></div>
             </div>
         </div>
+        <% If Totals.ExtrasCount > 0 Then %>
+        <%-- Fibra, azúcares y sal del día (0.114) frente a las referencias habituales (EFSA / OMS). --%>
+        <div class="ft-extras-day" aria-label="Fibra, azúcares y sal del día">
+            <span class="<%= If(Totals.Fiber >= FiberGoal, "is-good", "") %>" title="Se recomiendan al menos <%: FiberGoal %> g de fibra al día">Fibra <strong><%: Macro(Totals.Fiber) %></strong> / <%: FiberGoal %> g</span>
+            <span class="<%= If(Totals.Sugar > SugarLimit, "is-high", "") %>" title="Mejor no pasar de unos <%: SugarLimit %> g de azúcares al día">Azúcares <strong><%: Macro(Totals.Sugar) %></strong> / <%: SugarLimit %> g</span>
+            <span class="<%= If(Totals.Salt > SaltLimit, "is-high", "") %>" title="Mejor no pasar de <%: SaltLimit %> g de sal al día">Sal <strong><%: SaltText(Totals.Salt) %></strong> / <%: SaltLimit %> g</span>
+        </div>
+        <% If Totals.ExtrasCount < Totals.EntryCount Then %><p class="ft-hint ft-extras-note">Con datos de <%: Totals.ExtrasCount %> de <%: Totals.EntryCount %> alimentos.</p><% End If %>
+        <% End If %>
         <dl class="ft-equation">
             <div><dt>Objetivo</dt><dd><%: Kcal(Goal.DailyKcal) %></dd></div>
             <div class="is-minus"><dt>Comida</dt><dd><%: Kcal(Totals.Kcal) %></dd></div>
@@ -118,6 +129,14 @@
     </section>
     <% Next %>
 
+    <% If Not IsCheat Then %>
+    <%-- Herramientas del día (Scripts/food-tools.js): ideas para una comida (0.112) y copiar un día entero aquí (0.111). --%>
+    <div class="ft-day-tools">
+        <button type="button" class="ft-btn ft-btn-soft" data-ft-ideas-open><span aria-hidden="true">💡</span> <%: IdeaQuestion(DefaultMeal) %></button>
+        <button type="button" class="ft-btn ft-btn-soft" data-ft-copyday-open><span aria-hidden="true">📋</span> Copiar un día entero aquí</button>
+    </div>
+    <% End If %>
+
     <section class="ft-card ft-exercise" aria-label="Ejercicio">
         <header class="ft-meal-head">
             <span class="ft-meal-emoji" aria-hidden="true">⚡</span>
@@ -170,6 +189,11 @@
                 <input type="search" data-ft-search placeholder="Plátano, yogur griego, Cola Cao…" autocomplete="off" enterkeyhint="search" aria-label="Buscar alimento" maxlength="80" />
             </label>
             <p class="ft-status" data-ft-search-status>Escribe al menos 2 letras. Busca en alimentos básicos y en miles de productos del súper.</p>
+            <%-- Lo que sueles tomar en esta comida (0.109): sale con el buscador vacío; «+» lo apunta con los gramos de la última vez. --%>
+            <div class="ft-usual" data-ft-usual-box hidden>
+                <h3 class="ft-usual-title">Sueles tomar en <span data-ft-usual-meal>desayuno</span></h3>
+                <ul class="ft-results" data-ft-usual></ul>
+            </div>
             <ul class="ft-results" data-ft-results></ul>
         </div>
 
@@ -220,6 +244,7 @@
                 <div class="is-c"><strong data-ft-amount-carbs>0</strong><span>Hidratos</span></div>
                 <div class="is-f"><strong data-ft-amount-fat>0</strong><span>Grasas</span></div>
             </div>
+            <p class="ft-extras" data-ft-amount-extras hidden></p>
             <div class="ft-amount-row">
                 <label class="ft-field"><span>Cantidad</span><input type="number" inputmode="decimal" min="0.1" step="any" data-ft-amount-qty /></label>
                 <label class="ft-field"><span>Unidad</span><select data-ft-amount-unit></select></label>
@@ -257,6 +282,42 @@
     </div>
 </dialog>
 
+<%-- «¿Qué ceno?» (0.112, Scripts/food-tools.js): ideas con lo que ya sueles comer. --%>
+<dialog class="ft-sheet ft-sheet-small ft-ideas-sheet" data-ft-ideas-dialog aria-labelledby="ftIdeasTitle">
+    <div class="ft-sheet-inner">
+        <div class="ft-sheet-head">
+            <h2 id="ftIdeasTitle" data-ft-ideas-title><%: IdeaQuestion(DefaultMeal) %></h2>
+            <button type="button" class="ft-round-btn" data-ft-close aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
+        </div>
+        <div class="ft-segment" role="group" aria-label="Comida">
+            <% For Each meal In TESTOPENCLAUDE.FoodMeals.All %>
+            <button type="button" class="ft-segment-btn" data-ft-ideas-meal="<%= meal %>" data-question="<%: IdeaQuestion(meal) %>" aria-pressed="<%= If(meal = DefaultMeal, "true", "false") %>"><%: TESTOPENCLAUDE.FoodMeals.Name(meal) %></button>
+            <% Next %>
+        </div>
+        <p class="ft-status" data-ft-ideas-status>Pensando…</p>
+        <ul class="ft-ideas" data-ft-ideas-list></ul>
+        <p class="ft-hint">Ideas con lo que ya has comido otras veces, con las cantidades ajustadas a lo que te queda.</p>
+    </div>
+</dialog>
+
+<%-- Copiar un día entero (0.111, Scripts/food-tools.js). --%>
+<dialog class="ft-sheet ft-sheet-small" data-ft-copyday-dialog aria-labelledby="ftCopyDayTitle">
+    <div class="ft-sheet-inner">
+        <div class="ft-sheet-head">
+            <h2 id="ftCopyDayTitle">Copiar un día entero</h2>
+            <button type="button" class="ft-round-btn" data-ft-close aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
+        </div>
+        <p class="ft-status">Todo lo apuntado ese día (desayuno, comida, cena y aperitivos) se añade a <strong><%: If(IsToday, "hoy", DayTitle.ToLowerInvariant() & ", " & DaySubtitle) %></strong>. Lo que ya tengas aquí se queda.</p>
+        <label class="ft-field"><span>Copiar desde</span><input type="date" data-ft-copyday-from value="<%: CopySourceKey %>" min="<%: MinDateKey %>" max="<%: MaxDateKey %>" /></label>
+        <p class="ft-status ft-copyday-preview" data-ft-copyday-preview></p>
+        <p class="ft-error" data-ft-copyday-error role="alert"></p>
+        <div class="ft-sheet-actions">
+            <button type="button" class="ft-btn ft-btn-link" data-ft-close>Cancelar</button>
+            <button type="button" class="ft-btn ft-btn-primary" data-ft-copyday-go>Copiar</button>
+        </div>
+    </div>
+</dialog>
+
 <%-- Confirmar el cheat day (Scripts/food-cheat.js); al confirmar, la animación del gato y se recarga. --%>
 <dialog class="ft-sheet ft-sheet-small ft-cheat-sheet" data-ft-cheat-dialog aria-labelledby="ftCheatTitle">
     <div class="ft-sheet-inner">
@@ -279,4 +340,5 @@
     <script src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/food-icons.js") %>"></script>
     <script src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/food-diary.js") %>" data-zxing="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/zxing/index.min.js") %>"></script>
     <script src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/food-cheat.js") %>"></script>
+    <script src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/food-tools.js") %>"></script>
 </asp:Content>

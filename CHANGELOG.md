@@ -11,6 +11,39 @@ Mientras la aplicación esté en beta, las versiones son `0.MENOR.PARCHE-beta`:
 
 > Nota: las versiones 0.1.0 a 0.7.0 se numeraron después, al reconstruir el historial; las fechas salen de los archivos. Los commits `a302303` y `68d6af6` se registraron como "0.1.0-beta" y "0.2.0-beta" antes de renumerar: corresponden a **0.8.0-beta** y **0.9.0-beta**.
 
+## [0.114.0-beta] - 2026-12-20
+
+### Añadido
+- MA'S FOOD TRACKER: **fibra, azúcares y sal**. Cada alimento apuntado guarda también su fibra, azúcares y sal (si el producto los tiene: Open Food Facts y los alimentos básicos, que ahora traen azúcares y sal). El resumen del día los muestra frente a las referencias habituales (fibra, al menos 25 g; azúcares, unos 50 g; sal, 5 g) y avisa si solo hay datos de una parte de lo apuntado. También se ven al elegir la cantidad.
+
+### Base de datos
+- Script **`023_food_fiber_sugar_salt.sql`**: columnas `Fiber`, `Sugar` y `Salt` (NULL) en `FoodEntries`. La app las crea sola al arrancar; para aplicarlo a mano en producción, ejecutar solo el 023 (o el script completo, que lo incluye). Lo apuntado antes queda sin dato.
+
+## [0.113.0-beta] - 2026-12-20
+
+### Añadido
+- MA'S FOOD TRACKER: **colección de gatos** (`Food/Cats.aspx`, con una tarjeta en el calendario que avisa de los nuevos). 12 gatos que se consiguen apuntando: primer bocado, 7 y 30 días seguidos, una semanaza, el primer cheat day, días de surf o de entreno con la comida apuntada, objetivo de proteínas, días en el objetivo, alimentos propios, alimentos distintos y 100 días. Los que faltan salen en sombra con su progreso. Se calculan con tus propios datos, sin cambios en la base de datos.
+
+## [0.112.0-beta] - 2026-12-20
+
+### Añadido
+- MA'S FOOD TRACKER: **«¿Qué ceno?»** (o desayuno, como, picoteo) en el diario: ideas con comidas que ya hiciste otros días o con lo que sueles tomar, con las cantidades ajustadas a lo que te queda (y a lo que le toca a esa comida). «Apuntar» las añade de una vez. Todo se calcula en el servidor con tus datos; no se consulta ningún servicio externo.
+
+## [0.111.0-beta] - 2026-12-20
+
+### Añadido
+- MA'S FOOD TRACKER: **copiar un día entero**. «Copiar un día entero aquí» propone el último día con algo apuntado (o el que elijas), enseña lo que tiene y lo copia con sus cuatro comidas. No se copia a un cheat day.
+
+## [0.110.0-beta] - 2026-12-20
+
+### Añadido
+- MA'S FOOD TRACKER: el **gato del anillo** del diario reacciona al día: contento si vas dentro del objetivo, preocupado (con una gota de sudor) si te pasas y dormido si aún no has apuntado nada. Sin animación si el sistema pide reducir el movimiento.
+
+## [0.109.0-beta] - 2026-12-20
+
+### Añadido
+- MA'S FOOD TRACKER: **lo que sueles tomar en cada comida**. Con el buscador vacío salen tus alimentos más repetidos en esa comida (últimos 120 días) con un botón «+ 150 g» que lo apunta con la cantidad de la última vez, sin pasar por la pantalla de cantidad. Al buscar, lo que ya tomas en esa comida sale antes.
+
 ## [0.108.0-beta] - 2026-12-20
 
 ### Añadido

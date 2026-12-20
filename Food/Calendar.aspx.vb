@@ -60,6 +60,31 @@ Public Class FoodCalendarPage
         TotalExerciseKcal = month.ExerciseKcal
     End Sub
 
+    ''' <summary>Colección de gatos (0.113) para la tarjeta del calendario.</summary>
+    Private _cats As List(Of FoodCat)
+
+    Protected ReadOnly Property AllCats As List(Of FoodCat)
+        Get
+            If _cats Is Nothing Then _cats = FoodCats.Compute(CurrentUser.Id)
+            Return _cats
+        End Get
+    End Property
+
+    Protected ReadOnly Property CatsUnlocked As List(Of FoodCat)
+        Get
+            Return AllCats.Where(Function(c) c.Unlocked).ToList()
+        End Get
+    End Property
+
+    ''' <summary>Hasta 4 miniaturas: los conseguidos y, si faltan, el siguiente que está más cerca.</summary>
+    Protected ReadOnly Property CatsPreview As List(Of FoodCat)
+        Get
+            Dim shown = CatsUnlocked.Take(3).ToList()
+            shown.AddRange(AllCats.Where(Function(c) Not c.Unlocked).OrderByDescending(Function(c) c.Percent).Take(4 - shown.Count))
+            Return shown
+        End Get
+    End Property
+
     ''' <summary>Resumen de la semana actual y de la anterior (0.107).</summary>
     Protected Property ThisWeek As New FoodPeriodSummary
     Protected Property LastWeek As New FoodPeriodSummary

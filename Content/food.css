@@ -1195,3 +1195,160 @@ a.ft-cal-cell:hover { background: var(--ft-bg-deep); }
     .ft-top-inner:has(.ft-streak) { gap: 10px; }
     .ft-top-inner:has(.ft-streak) .ft-nav-link { padding: 8px 12px; }
 }
+
+/* ---------------------------------------------------------------- Lo que sueles tomar (0.109, buscador vacío) */
+
+.ft-usual { margin-top: 4px; }
+.ft-usual-title { margin: 6px 2px 4px; font-size: 14px; font-weight: 700; color: var(--ft-muted); }
+.ft-result-row { display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--ft-line); }
+.ft-result-row .ft-result { flex: 1; min-width: 0; border-bottom: 0; }
+.ft-result-quick {
+    flex: 0 0 auto;
+    min-height: 36px;
+    padding: 6px 12px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--ft-tomato-soft);
+    color: var(--ft-tomato-deep);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+}
+.ft-result-quick:hover { background: var(--ft-tomato); color: var(--ft-on-accent); }
+.ft-result-quick:disabled { opacity: .5; cursor: default; }
+
+/* ---------------------------------------------------------------- Gato del anillo (0.110, diario) */
+
+.ft-ring-cat {
+    position: absolute;
+    top: -8px;
+    right: -10px;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    border: 3px solid var(--ft-card);
+    box-shadow: 0 6px 14px -6px rgba(var(--ft-shadow-rgb), .45);
+    background: var(--ft-card);
+}
+.ft-ring-cat img { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+.ft-ring-cat::after { position: absolute; pointer-events: none; line-height: 1; }
+.ft-ring-cat.is-happy { border-color: var(--ft-green); animation: ft-cat-happy 2.4s ease-in-out infinite; }
+.ft-ring-cat.is-happy::after { content: "✨"; top: -10px; left: -10px; font-size: 18px; animation: ft-cat-sparkle 2.4s ease-in-out infinite; }
+.ft-ring-cat.is-worried { border-color: var(--ft-tomato); animation: ft-cat-worried 3s ease-in-out infinite; }
+.ft-ring-cat.is-worried::after { content: "💧"; top: -4px; left: -8px; font-size: 15px; animation: ft-cat-drop 3s ease-in infinite; }
+.ft-ring-cat.is-sleepy img { filter: grayscale(.55) brightness(.95); }
+.ft-ring-cat.is-sleepy { animation: ft-cat-breathe 4s ease-in-out infinite; }
+.ft-ring-cat.is-sleepy::after { content: "z"; top: -14px; left: -4px; font-size: 16px; font-weight: 700; color: var(--ft-muted); animation: ft-cat-zzz 3s ease-in-out infinite; }
+
+@keyframes ft-cat-happy { 0%, 60%, 100% { transform: translateY(0) rotate(0); } 70% { transform: translateY(-6px) rotate(-6deg); } 80% { transform: translateY(0) rotate(0); } 88% { transform: translateY(-3px) rotate(4deg); } }
+@keyframes ft-cat-sparkle { 0%, 55%, 100% { opacity: 0; transform: scale(.5); } 72% { opacity: 1; transform: scale(1.1); } 90% { opacity: 0; transform: scale(.8); } }
+@keyframes ft-cat-worried { 0%, 70%, 100% { transform: rotate(0); } 74% { transform: rotate(-7deg); } 78% { transform: rotate(6deg); } 82% { transform: rotate(-5deg); } 86% { transform: rotate(3deg); } 90% { transform: rotate(0); } }
+@keyframes ft-cat-drop { 0%, 40% { opacity: 0; transform: translateY(0); } 50% { opacity: 1; } 85% { opacity: 1; transform: translateY(14px); } 100% { opacity: 0; transform: translateY(18px); } }
+@keyframes ft-cat-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(.94); } }
+@keyframes ft-cat-zzz { 0% { opacity: 0; transform: translate(0, 4px) scale(.7); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(-10px, -12px) scale(1.2); } }
+
+@media (prefers-reduced-motion: reduce) {
+    .ft-ring-cat, .ft-ring-cat::after { animation: none; }
+}
+
+/* ---------------------------------------------------------------- Herramientas del día (0.111 copiar día, 0.112 ideas) */
+
+.ft-day-tools { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 4px 0 14px; }
+.ft-copyday-preview { min-height: 1.4em; font-weight: 600; color: var(--ft-ink); }
+
+/* «¿Qué ceno?» (0.112) */
+.ft-ideas { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 10px; }
+.ft-idea { padding: 12px 14px; border: 1px solid var(--ft-line); border-radius: 16px; background: var(--ft-card-alt); }
+.ft-idea-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.ft-idea-head strong { font-size: 15px; }
+.ft-idea-kcal { font-weight: 700; color: var(--ft-tomato-deep); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ft-idea-items { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 3px; font-size: 14px; }
+.ft-idea-items li { display: flex; justify-content: space-between; gap: 10px; }
+.ft-idea-items span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ft-idea-items em { font-style: normal; color: var(--ft-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ft-idea-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.ft-idea-foot .ft-btn { min-height: 38px; padding: 6px 14px; }
+.ft-ideas-sheet .ft-segment { margin-bottom: 6px; }
+
+/* ---------------------------------------------------------------- Colección de gatos (0.113, Food/Cats.aspx y calendario) */
+
+.ft-cats-card { display: flex; align-items: center; gap: 12px; color: var(--ft-ink); text-decoration: none; }
+.ft-cats-card:hover { background: var(--ft-card-alt); }
+.ft-cats-thumbs { display: flex; flex: 0 0 auto; }
+.ft-cats-thumbs img { width: 40px; height: 40px; object-fit: contain; border-radius: 50%; background: var(--ft-card-alt); border: 2px solid var(--ft-card); margin-left: -10px; }
+.ft-cats-thumbs img:first-child { margin-left: 0; }
+.ft-cats-thumbs img.is-locked { filter: grayscale(1) brightness(.6); opacity: .45; }
+.ft-cats-text { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.ft-cats-text strong { font-size: 16px; }
+.ft-cats-text span { font-size: 13px; color: var(--ft-muted); }
+.ft-cats-new { margin-left: 6px; padding: 2px 8px; border-radius: 999px; background: var(--ft-tomato); color: var(--ft-on-accent); font-style: normal; font-size: 12px; font-weight: 700; }
+.ft-cats-go { width: 22px; height: 22px; flex: 0 0 auto; fill: none; stroke: var(--ft-muted); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+.ft-cats-progress .ft-bar { height: 10px; }
+.ft-cats-progress .ft-bar span { background: var(--ft-tomato); }
+.ft-cats-progress .ft-hint { margin: 10px 0 0; }
+.ft-cat-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (min-width: 640px) { .ft-cat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 900px) { .ft-cat-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.ft-cat-card {
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    gap: 6px;
+    padding: 16px 12px 14px;
+    border: 1px solid var(--ft-line);
+    border-radius: 20px;
+    background: var(--ft-card);
+    text-align: center;
+}
+.ft-cat-card.is-unlocked {
+    background: radial-gradient(140px 110px at 50% 0%, var(--ft-tomato-soft), transparent 75%), var(--ft-card);
+    box-shadow: 0 14px 26px -20px rgba(var(--ft-shadow-rgb), .55);
+}
+.ft-cat-pic { position: relative; width: 96px; height: 96px; }
+.ft-cat-pic img { width: 100%; height: 100%; object-fit: contain; border-radius: 22px; }
+.ft-cat-card.is-locked .ft-cat-pic img { filter: grayscale(1) brightness(.35); opacity: .35; }
+.ft-cat-badge {
+    position: absolute;
+    right: -6px;
+    bottom: -4px;
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--ft-card);
+    border: 2px solid var(--ft-line);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--ft-muted);
+}
+.ft-cat-card.is-unlocked .ft-cat-badge { border-color: var(--ft-tomato); }
+.ft-cat-card strong { font-size: 15px; }
+.ft-cat-desc { font-size: 13px; color: var(--ft-muted); line-height: 1.3; }
+.ft-cat-card .ft-bar { width: 100%; margin-top: 4px; }
+.ft-cat-card .ft-bar span { background: var(--ft-tomato); }
+.ft-cat-state { font-size: 13px; font-weight: 700; color: var(--ft-tomato-deep); font-variant-numeric: tabular-nums; }
+.ft-cat-card.is-locked .ft-cat-state { color: var(--ft-muted); }
+
+/* ---------------------------------------------------------------- Fibra, azúcares y sal (0.114, diario) */
+
+.ft-extras-day { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.ft-extras-day span {
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: var(--ft-card-alt);
+    border: 1px solid var(--ft-line);
+    font-size: 13px;
+    color: var(--ft-muted);
+    font-variant-numeric: tabular-nums;
+}
+.ft-extras-day strong { color: var(--ft-ink); }
+.ft-extras-day .is-good { border-color: var(--ft-green); }
+.ft-extras-day .is-good strong { color: var(--ft-green); }
+.ft-extras-day .is-high { border-color: var(--ft-tomato); }
+.ft-extras-day .is-high strong { color: var(--ft-tomato-deep); }
+.ft-extras-note { grid-column: 1 / -1; margin: 2px 0 0; }
+.ft-extras { margin: 6px 2px 0; text-align: center; font-size: 13px; color: var(--ft-muted); }

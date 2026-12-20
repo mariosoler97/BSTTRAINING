@@ -92,6 +92,10 @@ Public Class FoodEntry
     Public Property Protein As Decimal
     Public Property Carbs As Decimal
     Public Property Fat As Decimal
+    ''' <summary>Fibra, azúcares y sal de la cantidad (0.114); Nothing si el producto no los tenía.</summary>
+    Public Property Fiber As Decimal?
+    Public Property Sugar As Decimal?
+    Public Property Salt As Decimal?
 
     Public ReadOnly Property GramsText As String
         Get
@@ -107,6 +111,11 @@ Public Class FoodTotals
     Public Property Carbs As Decimal
     Public Property Fat As Decimal
     Public Property EntryCount As Integer
+    ''' <summary>Fibra, azúcares y sal (0.114) de lo que tiene el dato; ExtrasCount = cuántos lo tienen.</summary>
+    Public Property Fiber As Decimal
+    Public Property Sugar As Decimal
+    Public Property Salt As Decimal
+    Public Property ExtrasCount As Integer
 
     Public Sub Add(entry As FoodEntry)
         Kcal += entry.Kcal
@@ -114,6 +123,12 @@ Public Class FoodTotals
         Carbs += entry.Carbs
         Fat += entry.Fat
         EntryCount += 1
+        If entry.Fiber.HasValue OrElse entry.Sugar.HasValue OrElse entry.Salt.HasValue Then
+            ExtrasCount += 1
+            Fiber += entry.Fiber.GetValueOrDefault()
+            Sugar += entry.Sugar.GetValueOrDefault()
+            Salt += entry.Salt.GetValueOrDefault()
+        End If
     End Sub
 End Class
 

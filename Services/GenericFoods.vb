@@ -334,8 +334,53 @@ Public NotInheritable Class GenericFoods
         add("cafe-cortado", "Café cortado", 15D, 0.8D, 1.2D, 0.6D, 0D, 70D, "1 taza")
         add("cafe-capuchino", "Capuchino", 45D, 2.5D, 4D, 2D, 0D, 200D, "1 taza")
 
+        ApplySugarSalt(list)
         Return list
     End Function
+
+    ''' <summary>
+    ''' Azúcares y sal por 100 g de cada alimento básico (0.114), valores medios aproximados (BEDCA / USDA;
+    ''' la sal de embutidos, quesos, conservas y platos es la habitual de lo que se vende). Formato «clave:azúcares/sal».
+    ''' </summary>
+    Private Const SugarSalt As String =
+        "manzana:10.4/0;platano:12.2/0;naranja:9.4/0;mandarina:10.6/0;pera:9.8/0;fresas:4.9/0;uvas:16/0;kiwi:9/0;sandia:6.2/0;melon:8/0.04;" &
+        "pina:9.9/0;melocoton:8.4/0;arandanos:10/0;aguacate:0.7/0.02;datiles:63/0;tomate:2.6/0.01;lechuga:1.2/0.03;zanahoria:4.7/0.17;brocoli:1.4/0.1;calabacin:2.5/0.02;" &
+        "espinacas:0.4/0.2;pimiento-rojo:4.2/0.01;cebolla:4.2/0.01;pepino:1.7/0.01;champinones:2/0.01;judias-verdes:1.6/0.01;patata-cocida:0.9/0.01;patatas-fritas:0.3/0.5;boniato:6.5/0.1;arroz-cocido:0.1/0;" &
+        "arroz-crudo:0.1/0.01;arroz-integral-cocido:0.4/0.01;pasta-cocida:0.6/0;pasta-cruda:2.7/0.01;pan-blanco:2.5/1.3;pan-integral:4/1.2;pan-molde:5/1.1;avena:1/0.01;quinoa-cocida:0.9/0.02;cuscus-cocido:0.1/0.02;" &
+        "tortita-maiz:0.8/0.6;lentejas-cocidas:1.8/0.01;garbanzos-cocidos:4.8/0.02;alubias-cocidas:0.3/0.01;hummus:0.3/1;pechuga-pollo:0/0.18;muslo-pollo:0/0.25;pavo:0/0.15;ternera:0/0.15;carne-picada:0/0.2;" &
+        "lomo-cerdo:0/0.15;jamon-serrano:0.5/4.5;jamon-cocido:1/2;huevo:0.4/0.35;clara-huevo:0.7/0.42;tortilla-patata:1/0.8;salmon:0/0.15;merluza:0/0.25;atun-natural:0/0.9;atun-aceite:0/0.9;" &
+        "gambas:0/1;sardinas:0/0.3;leche-entera:4.7/0.1;leche-semi:4.8/0.1;leche-desnatada:4.9/0.1;bebida-avena:4/0.1;yogur-natural:4.7/0.13;yogur-griego:4/0.1;skyr:3.5/0.1;queso-fresco:3/0.9;" &
+        "queso-curado:0/1.8;requeson:3/0.6;aceite-oliva:0/0;mantequilla:0.6/0.1;almendras:4.4/0;nueces:2.6/0;cacahuetes:4/0.5;crema-cacahuete:6/0.4;chocolate-negro:24/0.02;miel:82/0;" &
+        "azucar:100/0;proteina-suero:6/0.4;cafe-solo:0/0;cafe-con-leche:2.5/0.05;zumo-naranja:8.4/0;refresco-cola:10.6/0.01;cerveza:0.2/0.01;vino-tinto:0.6/0.01;pizza:3.5/1.3;hamburguesa:5/1.2;" &
+        "croquetas:2/1.2;paella:0.8/0.8;ensalada-mixta:1.5/0.4;bocadillo-jamon:2/2.2;galletas-maria:22/0.6;croissant:11/1;cerezas:12.8/0;mango:13.7/0;ciruela:9.9/0;higos:16/0;" &
+        "granada:13.7/0;frambuesas:4.4/0;nectarina:7.9/0;caqui:12.5/0;pimiento-verde:2.4/0.01;berenjena:3.5/0.01;coliflor:1.9/0.04;alcachofa:1/0.2;esparragos-trigueros:1.9/0.01;esparragos-bote:1.5/0.9;" &
+        "guisantes:5.9/0.01;maiz-dulce:4.5/0.6;ensalada-bolsa:1.5/0.05;tomate-frito:8/1.2;pisto:4/0.8;aceitunas:0/4;pepinillos:2/2.5;pan-pueblo:1.5/1.3;pan-molde-integral:5/1.1;picos:2/1.8;" &
+        "pan-tostado:5/1.4;tortilla-trigo:3/1.2;arroz-basmati-cocido:0.1/0;fideos-cocidos:0.6/0;gnocchi:1/1;cereales-maiz:8/1.1;cereales-chocolate:25/0.5;muesli:20/0.1;granola:20/0.3;magdalenas:30/0.7;" &
+        "donut:22/0.8;palmera-chocolate:28/0.6;ensaimada:18/0.6;churros:2/0.8;galletas-digestive:17/1.2;galletas-chocolate:35/0.6;bizcocho:28/0.5;cacao-soluble:75/0.1;mermelada:55/0.05;crema-cacao:57/0.1;" &
+        "lentejas-bote:1/0.6;garbanzos-bote:1/0.6;alubias-bote:1/0.6;caballa-aceite:0/1;sardinillas-aceite:0/1;mejillones-escabeche:1/1.5;berberechos:0/1.5;bonito-aceite:0/1;surimi:6/1.8;gulas:2/2;" &
+        "pechuga-pavo-fiambre:1.5/1.8;chorizo:1/4;salchichon:1/4;fuet:1/4.5;lomo-embuchado:0.5/4.2;jamon-iberico:0.5/4.2;mortadela:1/2.2;bacon:0.5/2.5;salchichas-frankfurt:1/2;salchichas-frescas:0.5/1.6;" &
+        "hamburguesa-vacuno:0.5/1.2;hamburguesa-pollo:1/1.2;albondigas:2/1.1;secreto-iberico:0/0.2;chuleta-cerdo:0/0.15;cordero:0/0.2;conejo:0.5/0.6;pollo-asado:0/0.6;nuggets:1/1.3;san-jacobo:1.5/1.6;" &
+        "bacalao:0/0.5;dorada:0/0.25;lubina:0/0.2;calamares-romana:1/0.9;pulpo:0/0.6;boquerones-vinagre:0/2;mejillones:0/0.9;langostinos:0/1.3;salmon-ahumado:0/3;queso-manchego:0.5/1.8;" &
+        "queso-tierno:0.5/1.5;queso-lonchas:4/2.3;queso-cabra:1/1.4;mozzarella:1/0.5;queso-rallado:0.5/2;queso-untar:4/0.8;queso-batido:4/0.1;yogur-desnatado:5/0.13;yogur-azucarado:13/0.13;yogur-proteico:4/0.12;" &
+        "kefir:4/0.1;natillas:15/0.2;flan:20/0.2;arroz-leche:13/0.1;cuajada:4.5/0.1;helado:21/0.2;bebida-soja:2.5/0.1;bebida-almendras:3/0.1;gazpacho:2.5/0.8;salmorejo:3/0.8;" &
+        "ensaladilla-rusa:1.5/0.8;empanadilla:2/1;empanada-gallega:2.5/1;lasana:3/0.9;canelones:3/0.9;pizza-congelada:3/1.3;croquetas-pollo:2/1.1;cocido:0.8/0.9;fabada:0.5/1.2;lentejas-chorizo:1.2/0.9;" &
+        "arroz-cubana:3/0.5;macarrones-tomate:3/0.8;sandwich-mixto:3/1.8;hummus-bote:0.5/1;guacamole:1.5/0.8;mayonesa:1.5/1.4;mayonesa-ligera:4/1.5;ketchup:22/1.8;alioli:0.5/1.2;aceite-girasol:0/0;" &
+        "patatas-chips:0.5/1.3;nachos:1.5/1.2;pipas:2.6/1.2;frutos-secos-mezcla:4/0.3;pistachos:7.7/0.3;anacardos:6/0.1;chocolate-leche:52/0.2;barrita-cereales:28/0.4;barrita-proteina:6/0.5;turron-duro:40/0.1;" &
+        "turron-blando:40/0.1;polvoron:30/0.2;membrillo:60/0.02;cerveza-sin:3/0.01;cerveza-cana:0.2/0.01;tinto-verano:6/0.01;vino-blanco:1/0.01;refresco-zero:0/0.02;refresco-naranja:10/0.02;bebida-isotonica:6/0.3;" &
+        "zumo-envasado:9/0.02;horchata:12/0.05;batido-cacao:10.5/0.15;cafe-cortado:1.2/0.03;cafe-capuchino:4/0.1"
+
+    Private Shared Sub ApplySugarSalt(list As List(Of FoodProduct))
+        Dim byKey = list.ToDictionary(Function(f) f.SourceKey, StringComparer.OrdinalIgnoreCase)
+        For Each item In SugarSalt.Split(";"c)
+            Dim parts = item.Split(":"c)
+            Dim values = parts(1).Split("/"c)
+            Dim food As FoodProduct = Nothing
+            If byKey.TryGetValue(parts(0), food) Then
+                food.Sugar = Decimal.Parse(values(0), CultureInfo.InvariantCulture)
+                food.Salt = Decimal.Parse(values(1), CultureInfo.InvariantCulture)
+            End If
+        Next
+    End Sub
 
 End Class
 

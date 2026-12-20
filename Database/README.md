@@ -58,6 +58,7 @@ sqlcmd -S SERVIDOR -d NOMBRE_BD -E -I -b -i "Database\FORJA_completo.sql"
 | 020 | `020_ejercicios_eliminados.sql` | Tabla `DeletedExercises`: copia de cada ejercicio que un administrador elimina del catálogo (con en cuántos planes estaba, cuándo y quién). Los planes se quedan como estaban; solo se pone `TrainingExercises.ExerciseId` a NULL. |
 | 021 | `021_descanso_entre_bloques.sql` | Columna `TrainingBlocks.RestAfterSeconds`: descanso después de cada bloque, antes del siguiente (0-600 s, por defecto 120 = 2 min; `CK_TrainingBlocks_RestAfter`). Los bloques que ya hay toman 2 min. |
 | 022 | `022_food_cheat_days.sql` | Tabla `FoodCheatDays` (MA'S FOOD TRACKER): días que cada usuario marca como «cheat day» (cuentan como 3.500 kcal, sin macros); PK `(UserId, CheatDate)`, en cascada con `Users`. |
+| 023 | `023_food_fiber_sugar_salt.sql` | Columnas `Fiber`, `Sugar` y `Salt` (NULL) en `FoodEntries` (MA'S FOOD TRACKER): fibra, azúcares y sal de lo apuntado, copia por cantidad como kcal y macros. |
 
 ## Datos que no van en los scripts
 

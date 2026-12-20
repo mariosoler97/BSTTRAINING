@@ -60,6 +60,8 @@
         });
         var save = $("[data-ft-amount-save]");
         if (save) { save.textContent = "Añadir a " + MEALS[state.meal].toLowerCase(); }
+        // Al cambiar de comida, lo sugerido y el orden de la búsqueda cambian con ella (0.109).
+        if (typeof runSearch === "function" && addDialog.open) { runSearch(); }
     }
 
     function showPanel(name) {
@@ -94,6 +96,7 @@
         state.recentLoaded = false;
         openDialog(addDialog);
         selectTab("search");
+        runSearch();
     }
 
     // Los botones «Añadir alimento» de cada comida están en la página, no dentro de la ventana.
@@ -170,7 +173,8 @@
         return letter ? letter.toUpperCase() : "?";
     }
 
-    function renderList(list, items) {
+    // quick (opcional): con lastGrams, un botón aparte «+ N g» que apunta directamente (lo que sueles tomar).
+    function renderList(list, items, quick) {
         list.innerHTML = "";
         items.forEach(function (item) {
             var li = document.createElement("li");
@@ -210,6 +214,17 @@
             button.appendChild(plus);
             button.addEventListener("click", function () { showAmount(item); });
             li.appendChild(button);
+            if (quick && item.lastGrams) {
+                plus.remove();
+                li.className = "ft-result-row";
+                var fast = document.createElement("button");
+                fast.type = "button";
+                fast.className = "ft-result-quick";
+                fast.textContent = "+ " + app.number(item.lastGrams) + " g";
+                fast.setAttribute("aria-label", "Apuntar " + app.number(item.lastGrams) + " g de " + item.name);
+                fast.addEventListener("click", function () { quick(item, fast); });
+                li.appendChild(fast);
+            }
             list.appendChild(li);
         });
     }
@@ -228,10 +243,12 @@
         if (query.length < 2) {
             searchList.innerHTML = "";
             searchStatus.textContent = "Escribe al menos 2 letras. Busca en alimentos básicos y en miles de productos del súper.";
+            showUsual();
             return;
         }
+        usualBox.hidden = true;
         searchStatus.textContent = "Buscando…";
-        app.call(endpoint, "Search", { query: query }).then(function (result) {
+        app.call(endpoint, "Search", { query: query, meal: state.meal }).then(function (result) {
             if (seq !== state.searchSeq) { return; }
             var items = result.items || [];
             renderList(searchList, items);
@@ -246,9 +263,47 @@
 
     searchInput.addEventListener("input", function () {
         window.clearTimeout(searchTimer);
+        if (searchInput.value.trim().length < 2) { runSearch(); return; }
         searchTimer = window.setTimeout(runSearch, 350);
     });
     searchInput.addEventListener("ft-enter", runSearch);
+
+    // ------------------------------------------------------------------ Lo que sueles tomar (0.109)
+
+    var usualBox = $("[data-ft-usual-box]");
+    var usualList = $("[data-ft-usual]");
+    var usualCache = {};
+
+    // Con el buscador vacío, lo más repetido en esta comida; «+ 150 g» lo apunta sin pasar por la cantidad.
+    function showUsual() {
+        if (searchInput.value.trim().length >= 2) { usualBox.hidden = true; return; }
+        var meal = state.meal;
+        $("[data-ft-usual-meal]").textContent = MEALS[meal].toLowerCase();
+        var render = function (items) {
+            if (meal !== state.meal || searchInput.value.trim().length >= 2) { return; }
+            usualBox.hidden = items.length === 0;
+            renderList(usualList, items, quickAdd);
+        };
+        if (usualCache[meal]) { render(usualCache[meal]); return; }
+        usualBox.hidden = true;
+        app.call(endpoint, "Usual", { meal: meal }).then(function (result) {
+            usualCache[meal] = result.items || [];
+            render(usualCache[meal]);
+        }).catch(function () { usualBox.hidden = true; });
+    }
+
+    function quickAdd(item, button) {
+        if (state.busy || !item.lastGrams) { return; }
+        state.busy = true;
+        button.disabled = true;
+        var meal = state.meal;
+        app.call(endpoint, "AddEntry", { day: day, meal: meal, key: item.key, grams: item.lastGrams }).then(function (result) {
+            state.busy = false;
+            if (!result.ok) { button.disabled = false; app.toast(result.message); return; }
+            closeDialog(addDialog);
+            app.reloadWith(result.message, diaryUrl(), "meal-" + meal);
+        }).catch(function (e) { state.busy = false; button.disabled = false; app.toast(e.message); });
+    }
 
     // ------------------------------------------------------------------ Recientes
 
@@ -474,6 +529,14 @@
         $("[data-ft-amount-protein]").textContent = app.number(p.protein * factor, 1) + " g";
         $("[data-ft-amount-carbs]").textContent = app.number(p.carbs * factor, 1) + " g";
         $("[data-ft-amount-fat]").textContent = app.number(p.fat * factor, 1) + " g";
+        // Fibra, azúcares y sal (0.114), solo los que tiene el producto.
+        var extras = [];
+        if (p.fiber !== null && p.fiber !== undefined) { extras.push("Fibra " + app.number(p.fiber * factor, 1) + " g"); }
+        if (p.sugar !== null && p.sugar !== undefined) { extras.push("Azúcares " + app.number(p.sugar * factor, 1) + " g"); }
+        if (p.salt !== null && p.salt !== undefined) { extras.push("Sal " + app.number(p.salt * factor, 2) + " g"); }
+        var extrasLine = $("[data-ft-amount-extras]");
+        extrasLine.textContent = extras.join(" · ");
+        extrasLine.hidden = extras.length === 0;
         $("[data-ft-amount-error]").textContent = "";
         renderQuick();
     }

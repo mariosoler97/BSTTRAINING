@@ -142,6 +142,24 @@ Public Class FoodDiaryPage
         End Get
     End Property
 
+    ''' <summary>Cara del gato del anillo (0.110): sleepy (nada apuntado), worried (te has pasado) o happy.</summary>
+    Protected ReadOnly Property CatMood As String
+        Get
+            If Totals.EntryCount = 0 Then Return "sleepy"
+            Return If(IsOver, "worried", "happy")
+        End Get
+    End Property
+
+    Protected ReadOnly Property CatMoodText As String
+        Get
+            Select Case CatMood
+                Case "sleepy" : Return "El gato se aburre: aún no has apuntado nada."
+                Case "worried" : Return "El gato se preocupa: te has pasado del objetivo."
+                Case Else : Return "El gato está contento: vas dentro de tu objetivo."
+            End Select
+        End Get
+    End Property
+
     ''' <summary>Longitud del arco del anillo (0-1).</summary>
     Protected ReadOnly Property RingProgress As Double
         Get
@@ -173,6 +191,45 @@ Public Class FoodDiaryPage
             Return Day.AddDays(-1).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
         End Get
     End Property
+
+    ''' <summary>Día que se propone copiar (0.111): el último anterior con algo apuntado o, si no hay, el de antes.</summary>
+    Protected ReadOnly Property CopySourceKey As String
+        Get
+            Dim last = FoodService.LastLoggedDayBefore(CurrentUser.Id, Day)
+            Return If(last, Day.AddDays(-1)).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
+        End Get
+    End Property
+
+    Protected Shared ReadOnly Property MinDateKey As String
+        Get
+            Return Date.Today.AddDays(-FoodService.MaxDaysBack).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
+        End Get
+    End Property
+
+    Protected Shared ReadOnly Property MaxDateKey As String
+        Get
+            Return Date.Today.AddDays(FoodService.MaxDaysAhead).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
+        End Get
+    End Property
+
+    ''' <summary>Pregunta del botón de ideas según la comida (0.112).</summary>
+    Protected Shared Function IdeaQuestion(meal As Integer) As String
+        Select Case meal
+            Case FoodMeals.Breakfast : Return "¿Qué desayuno?"
+            Case FoodMeals.Lunch : Return "¿Qué como?"
+            Case FoodMeals.Dinner : Return "¿Qué ceno?"
+            Case Else : Return "¿Qué picoteo?"
+        End Select
+    End Function
+
+    ''' <summary>Referencias diarias (0.114): fibra, al menos 25 g (EFSA); azúcares, no más de unos 50 g; sal, menos de 5 g (OMS).</summary>
+    Protected Shared ReadOnly Property FiberGoal As Integer = 25
+    Protected Shared ReadOnly Property SugarLimit As Integer = 50
+    Protected Shared ReadOnly Property SaltLimit As Integer = 5
+
+    Protected Shared Function SaltText(value As Decimal) As String
+        Return Math.Round(value, 1).ToString("0.#", Es)
+    End Function
 
     ''' <summary>Porcentaje (0-100) de un macro respecto a su objetivo, para la barra.</summary>
     Protected Shared Function Percent(value As Decimal, target As Integer) As String
@@ -208,7 +265,7 @@ Public Class FoodDiaryPage
     ''' <summary>Busca en los alimentos propios y guardados, en la lista de básicos y en Open Food Facts.</summary>
     <WebMethod(EnableSession:=False)>
     <ScriptMethod(ResponseFormat:=ResponseFormat.Json)>
-    Public Shared Function Search(query As String) As Object
+    Public Shared Function Search(query As String, meal As Integer) As Object
         Dim userId = FoodAccess.RequireUserId()
         Dim text = If(query, "").Trim()
         If text.Length > 80 Then text = text.Substring(0, 80)
@@ -226,7 +283,7 @@ Public Class FoodDiaryPage
                           If Not String.IsNullOrEmpty(product.Barcode) AndAlso Not seenBarcodes.Add(product.Barcode) Then Return
                           items.Add(product)
                       End Sub
-        FoodService.SearchUsed(userId, text, 15).ForEach(addItem)
+        FoodService.SearchUsed(userId, text, 15, meal).ForEach(addItem)
         FoodService.SearchSaved(userId, text, 10).ForEach(addItem)
         GenericFoods.Search(text, 8).ForEach(addItem)
         Dim notice = ""
@@ -239,6 +296,15 @@ Public Class FoodDiaryPage
         Dim shown = items.Take(45).ToList()
         FoodService.FillLastGrams(userId, shown)
         Return New With {.ok = True, .message = "", .items = shown.Select(AddressOf ToJson).ToList(), .notice = notice}
+    End Function
+
+    ''' <summary>Lo que el usuario suele tomar en esa comida (0.109), con los gramos de la última vez en ella.</summary>
+    <WebMethod(EnableSession:=False)>
+    <ScriptMethod(ResponseFormat:=ResponseFormat.Json)>
+    Public Shared Function Usual(meal As Integer) As Object
+        Dim userId = FoodAccess.RequireUserId()
+        Dim products = FoodService.GetUsual(userId, meal, 8)
+        Return New With {.ok = True, .message = "", .items = products.Select(AddressOf ToJson).ToList()}
     End Function
 
     <WebMethod(EnableSession:=False)>
@@ -331,6 +397,114 @@ Public Class FoodDiaryPage
         Return New With {.ok = copied > 0, .message = If(copied > 0, copied.ToString(Es) & If(copied = 1, " alimento copiado.", " alimentos copiados."), "No había nada que copiar.")}
     End Function
 
+    ''' <summary>Cuánto hay apuntado en un día, para enseñarlo antes de copiarlo (0.111).</summary>
+    <WebMethod(EnableSession:=False)>
+    <ScriptMethod(ResponseFormat:=ResponseFormat.Json)>
+    Public Shared Function DayPreview(day As String) As Object
+        Dim userId = FoodAccess.RequireUserId()
+        Dim source As Date
+        If Not Date.TryParseExact(If(day, ""), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, source) OrElse Not FoodService.IsAllowedDate(source) Then
+            Return New With {.ok = False, .message = "Esa fecha no está disponible.", .count = 0}
+        End If
+        Dim totals = FoodService.GetDailyTotals(userId, source, source.AddDays(1))
+        If Not totals.ContainsKey(source) Then Return New With {.ok = True, .message = "Ese día no tiene nada apuntado.", .count = 0}
+        Dim t = totals(source)
+        Return New With {.ok = True, .count = t.EntryCount,
+                         .message = t.EntryCount.ToString(Es) & If(t.EntryCount = 1, " alimento · ", " alimentos · ") & FoodFormat.Kcal(t.Kcal) & " kcal · P " & FoodFormat.Macro(t.Protein) & " · H " & FoodFormat.Macro(t.Carbs) & " · G " & FoodFormat.Macro(t.Fat)}
+    End Function
+
+    ''' <summary>Copia un día entero a este (0.111); lo que ya hubiera apuntado se queda.</summary>
+    <WebMethod(EnableSession:=False)>
+    <ScriptMethod(ResponseFormat:=ResponseFormat.Json)>
+    Public Shared Function CopyDay(fromDay As String, toDay As String) As Object
+        Dim userId = FoodAccess.RequireUserId()
+        Dim source, target As Date
+        If Not Date.TryParseExact(If(fromDay, ""), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, source) OrElse
+           Not Date.TryParseExact(If(toDay, ""), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, target) Then
+            Return New With {.ok = False, .message = "Fecha no válida."}
+        End If
+        If source = target Then Return New With {.ok = False, .message = "Elige otro día distinto de este."}
+        If Not FoodService.IsAllowedDate(source) OrElse Not FoodService.IsAllowedDate(target) Then Return New With {.ok = False, .message = "Esa fecha no está disponible."}
+        If FoodService.IsCheatDay(userId, target) Then Return New With {.ok = False, .message = FoodService.CheatDayNoEntries}
+        Dim copied = FoodService.CopyDay(userId, source, target)
+        Return New With {.ok = copied > 0, .message = If(copied > 0, copied.ToString(Es) & If(copied = 1, " alimento copiado.", " alimentos copiados."), "Ese día no tiene nada apuntado.")}
+    End Function
+
+    ''' <summary>«¿Qué ceno?» (0.112): ideas con lo que ya sueles comer que caben en lo que te queda del día.</summary>
+    <WebMethod(EnableSession:=False)>
+    <ScriptMethod(ResponseFormat:=ResponseFormat.Json)>
+    Public Shared Function Suggest(day As String, meal As Integer) As Object
+        Dim userId = FoodAccess.RequireUserId()
+        Dim target As Date
+        If Not Date.TryParseExact(If(day, ""), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, target) OrElse Not FoodService.IsAllowedDate(target) Then
+            Return New With {.ok = False, .message = "Fecha no válida.", .target = 0, .ideas = New List(Of Object)()}
+        End If
+        If Not FoodMeals.IsValid(meal) Then Return New With {.ok = False, .message = "Elige una comida.", .target = 0, .ideas = New List(Of Object)()}
+        If FoodService.IsCheatDay(userId, target) Then Return New With {.ok = False, .message = FoodService.CheatDayNoEntries, .target = 0, .ideas = New List(Of Object)()}
+
+        ' Lo que queda del día, como en el resumen: objetivo (+ ejercicio si se resta) − lo apuntado.
+        Dim goal = FoodService.GetGoal(userId)
+        Dim entries = FoodService.GetEntries(userId, target)
+        Dim totals As New FoodTotals
+        entries.ForEach(Sub(x) totals.Add(x))
+        Dim exercise = FoodService.GetExercise(userId, target, target.AddDays(1))
+        Dim exerciseKcal = If(exercise.ContainsKey(target), exercise(target).Sum(Function(x) x.Calories), 0)
+        Dim remaining = goal.DailyKcal + If(goal.SubtractExercise, exerciseKcal, 0) - CDbl(totals.Kcal)
+        Dim share = FoodIdeas.Share(meal, entries)
+        ' Sin pasar de 1,5 veces lo normal de esa comida (si solo queda la cena, no toca todo el día de golpe).
+        Dim kcal = Math.Min(remaining * share, goal.DailyKcal * FoodIdeas.Weight(meal) * 1.5)
+        Dim portion = If(remaining > 0, kcal / remaining, 0)
+        Dim mealName = FoodMeals.Name(meal).ToLowerInvariant()
+        If kcal < FoodIdeas.MinKcal Then
+            Return New With {.ok = True, .target = 0, .ideas = New List(Of Object)(),
+                             .message = If(remaining < FoodIdeas.MinKcal, "Ya casi no te queda margen hoy: si tienes hambre, algo ligero de verdura o fruta.", "Para " & mealName & " te queda poco margen.")}
+        End If
+        Dim ideas = FoodIdeas.Suggest(userId, target, meal, kcal,
+                                      Math.Max(0D, goal.ProteinGrams - totals.Protein) * portion,
+                                      Math.Max(0D, goal.CarbsGrams - totals.Carbs) * portion,
+                                      Math.Max(0D, goal.FatGrams - totals.Fat) * portion, 4)
+        Dim message = If(ideas.Count = 0, "Aún no hay ideas: cuando apuntes unas cuantas " & If(meal = FoodMeals.Snacks, "veces aperitivos", mealName & "s") & ", te propondré combinaciones con lo que sueles tomar.", "")
+        Return New With {.ok = True, .message = message, .target = CInt(Math.Round(kcal)),
+                         .ideas = ideas.Select(Function(i) New With {
+                             .title = i.Title,
+                             .kcal = Math.Round(i.Kcal), .protein = Math.Round(i.Protein, 1), .carbs = Math.Round(i.Carbs, 1), .fat = Math.Round(i.Fat, 1),
+                             .items = i.Items.Select(Function(x) New With {.key = x.Product.Key, .name = x.Product.Name, .brand = If(x.Product.Brand, ""),
+                                                                            .grams = x.Grams, .kcal = Math.Round(x.Kcal)}).ToList()}).ToList()}
+    End Function
+
+    ''' <summary>Apunta de una vez los alimentos de una idea (0.112). Solo productos guardados que ve el usuario; los valores, del servidor.</summary>
+    <WebMethod(EnableSession:=False)>
+    <ScriptMethod(ResponseFormat:=ResponseFormat.Json)>
+    Public Shared Function AddIdea(day As String, meal As Integer, keys As String(), grams As Decimal()) As Object
+        Dim userId = FoodAccess.RequireUserId()
+        Dim target As Date
+        If Not Date.TryParseExact(If(day, ""), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, target) Then
+            Return New With {.ok = False, .message = "Fecha no válida."}
+        End If
+        If keys Is Nothing OrElse grams Is Nothing OrElse keys.Length = 0 OrElse keys.Length <> grams.Length OrElse keys.Length > 6 Then
+            Return New With {.ok = False, .message = "La idea no es válida."}
+        End If
+        If FoodService.IsCheatDay(userId, target) Then Return New With {.ok = False, .message = FoodService.CheatDayNoEntries}
+        ' Primero se comprueba todo, para no apuntar media idea.
+        Dim products As New List(Of FoodProduct)
+        For i = 0 To keys.Length - 1
+            Dim key = If(keys(i), "")
+            Dim id As Integer
+            If Not key.StartsWith("p:", StringComparison.Ordinal) OrElse Not Integer.TryParse(key.Substring(2), NumberStyles.None, CultureInfo.InvariantCulture, id) Then
+                Return New With {.ok = False, .message = "La idea no es válida."}
+            End If
+            Dim product = FoodService.GetProduct(userId, id)
+            If product Is Nothing Then Return New With {.ok = False, .message = "No se ha encontrado uno de los alimentos."}
+            If grams(i) < FoodService.MinGrams OrElse grams(i) > FoodService.MaxGrams Then Return New With {.ok = False, .message = "La cantidad tiene que estar entre 1 y 5.000 g."}
+            products.Add(product)
+        Next
+        For i = 0 To products.Count - 1
+            Dim problem = FoodService.AddEntry(userId, target, meal, products(i), grams(i))
+            If problem.Length > 0 Then Return New With {.ok = False, .message = problem}
+        Next
+        Return New With {.ok = True, .message = "Idea apuntada en " & FoodMeals.Name(meal).ToLowerInvariant() & "."}
+    End Function
+
     ''' <summary>Crea un alimento propio con los datos de la etiqueta (por 100 g).</summary>
     <WebMethod(EnableSession:=False)>
     <ScriptMethod(ResponseFormat:=ResponseFormat.Json)>
@@ -384,6 +558,9 @@ Public Class FoodDiaryPage
             .protein = product.Protein,
             .carbs = product.Carbs,
             .fat = product.Fat,
+            .fiber = product.Fiber,
+            .sugar = product.Sugar,
+            .salt = product.Salt,
             .servingGrams = product.ServingGrams,
             .servingText = If(product.ServingText, ""),
             .used = product.UseCount,
