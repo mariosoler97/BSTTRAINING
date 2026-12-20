@@ -120,7 +120,7 @@
 
     <section class="ft-card ft-exercise" aria-label="Ejercicio">
         <header class="ft-meal-head">
-            <span class="ft-meal-emoji" aria-hidden="true">🏄</span>
+            <span class="ft-meal-emoji" aria-hidden="true">⚡</span>
             <h2>Ejercicio</h2>
             <span class="ft-meal-kcal is-plus"><%: If(ExerciseKcal > 0, "+", "") %><%: Kcal(ExerciseKcal) %> <small>kcal</small></span>
         </header>
@@ -130,6 +130,7 @@
         <ul class="ft-entries">
             <% For Each item In Exercise %>
             <li class="ft-entry is-static">
+                <img class="ft-exercise-cat" src="<%: ExerciseCatUrl(item) %>" alt="" width="48" height="48" />
                 <span class="ft-entry-main">
                     <span class="ft-entry-name"><%: item.Title %></span>
                     <span class="ft-entry-sub"><%: item.Minutes %> min · BST Training</span>

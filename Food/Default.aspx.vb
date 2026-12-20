@@ -112,6 +112,11 @@ Public Class FoodDiaryPage
         End Get
     End Property
 
+    ''' <summary>Gato de cada ejercicio (0.106): surfeando si es surf; levantando la barra si es de BST Training.</summary>
+    Protected Shared Function ExerciseCatUrl(item As FoodExerciseItem) As String
+        Return AppAssets.Url(If(item.Kind = "surf", "~/Content/Images/food-cat-surf.png", "~/Content/Images/food-cat-lifting.png"))
+    End Function
+
     Protected ReadOnly Property CheatCatUrl As String
         Get
             Return AppAssets.Url("~/Content/Images/food-cheat-cat.png")

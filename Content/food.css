@@ -1143,3 +1143,6 @@ a.ft-cal-cell:hover { background: var(--ft-bg-deep); }
 .ft-stat-grid.has-four { grid-template-columns: repeat(4, 1fr); }
 @media (max-width: 420px) { .ft-stat-grid.has-four strong { font-size: 17px; } }
 .ft-cheat-note { margin: 0 0 14px; padding: 14px 18px; text-align: center; font-size: 14px; font-weight: 600; color: var(--ft-muted); background: var(--ft-card-alt); }
+
+/* Gato de cada ejercicio (0.106): surfeando (surf) o levantando la barra (BST Training). */
+.ft-exercise-cat { flex: 0 0 auto; width: 48px; height: 48px; object-fit: contain; filter: drop-shadow(0 4px 6px rgba(var(--ft-shadow-rgb), .22)); }

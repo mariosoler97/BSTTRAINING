@@ -193,6 +193,8 @@
     <Content Include="Content\Images\icon-food-maskable-512.png" />
     <Content Include="Content\Images\logo-food-truck.png" />
     <Content Include="Content\Images\food-cheat-cat.png" />
+    <Content Include="Content\Images\food-cat-lifting.png" />
+    <Content Include="Content\Images\food-cat-surf.png" />
     <Content Include="Scripts\food-app.js" />
     <Content Include="Scripts\food-diary.js" />
     <Content Include="Scripts\food-cheat.js" />
