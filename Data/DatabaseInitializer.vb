@@ -520,6 +520,16 @@ Public NotInheritable Class DatabaseInitializer
             "  ALTER TABLE dbo.TrainingBlocks ADD RestAfterSeconds INT NOT NULL " &
             "    CONSTRAINT DF_TrainingBlocks_RestAfter DEFAULT (120) " &
             "    CONSTRAINT CK_TrainingBlocks_RestAfter CHECK (RestAfterSeconds BETWEEN 0 AND 600);")
+
+        ' Cheat days de MA'S FOOD TRACKER (0.105, script 022): un día marcado cuenta como 3.500 kcal, sin macros.
+        ExecuteBatch(
+            "IF OBJECT_ID(N'dbo.FoodCheatDays', N'U') IS NULL " &
+            "  CREATE TABLE dbo.FoodCheatDays ( " &
+            "    UserId INT NOT NULL CONSTRAINT FK_FoodCheatDays_Users REFERENCES dbo.Users(UserId) ON DELETE CASCADE, " &
+            "    CheatDate DATE NOT NULL, " &
+            "    CreatedAt DATETIME2 NOT NULL CONSTRAINT DF_FoodCheatDays_Created DEFAULT (SYSDATETIME()), " &
+            "    CONSTRAINT PK_FoodCheatDays PRIMARY KEY (UserId, CheatDate) " &
+            "  );")
     End Sub
 
     ''' <summary>

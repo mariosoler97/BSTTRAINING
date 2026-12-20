@@ -84,6 +84,11 @@
     }
 
     function openAdd(meal) {
+        // Un cheat day (0.105.1) no admite comidas nuevas: el servidor también las rechaza.
+        if (root.classList.contains("is-cheat")) {
+            app.toast("Es cheat day: no se pueden añadir comidas. Quita el cheat day si quieres apuntar algo.");
+            return;
+        }
         setMeal(meal);
         state.product = null;
         state.recentLoaded = false;

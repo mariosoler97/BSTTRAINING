@@ -998,3 +998,148 @@ a.ft-cal-cell:hover { background: var(--ft-bg-deep); }
 .ft-login-links { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin: 0; font-size: 14px; font-weight: 700; }
 .ft-account { display: flex; align-items: center; justify-content: center; gap: 4px; margin-bottom: 8px !important; font-size: 13px; }
 .ft-account .ft-btn-link { color: var(--ft-tomato-deep); }
+
+/* ---------------------------------------------------------------- Cheat day (0.105, Scripts/food-cheat.js) */
+
+.ft-cheat-actions { grid-column: 1 / -1; display: flex; justify-content: center; margin: -6px 0 -8px; }
+.ft-cheat-on { display: inline-flex; align-items: center; gap: 8px; color: var(--ft-tomato-deep); }
+.ft-cheat-on img { width: 26px; height: 26px; object-fit: contain; }
+
+.ft-summary.ft-cheat {
+    background:
+        radial-gradient(220px 180px at 0% 100%, color-mix(in srgb, var(--ft-noodle) 45%, transparent), transparent 72%),
+        radial-gradient(200px 160px at 100% 0%, var(--ft-tomato-soft), transparent 70%),
+        var(--ft-card);
+}
+.ft-cheat-cat {
+    width: 132px;
+    height: 132px;
+    object-fit: contain;
+    filter: drop-shadow(0 10px 14px rgba(var(--ft-shadow-rgb), .3));
+    transform-origin: 50% 90%;
+    animation: ft-cheat-idle 3.2s ease-in-out infinite;
+}
+.ft-cheat-text { display: grid; gap: 4px; min-width: 0; }
+.ft-cheat-text .ft-cheat-badge {
+    justify-self: start;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--ft-tomato);
+    color: var(--ft-on-accent);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+.ft-cheat-text strong { font-family: var(--ft-font-display); font-size: 30px; font-weight: 700; line-height: 1.05; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.ft-cheat-text strong small { font-size: 14px; color: var(--ft-muted); font-weight: 700; letter-spacing: 0; }
+.ft-cheat-text > span { font-size: 14px; color: var(--ft-muted); font-weight: 600; }
+.ft-cheat-text .ft-cheat-left { color: var(--ft-green); font-weight: 700; }
+.ft-summary.ft-cheat.is-over .ft-cheat-left { color: var(--ft-tomato); }
+.ft-cheat .ft-equation .is-minus dt { color: var(--ft-tomato-deep); }
+/* Un cheat day no lleva macros: tampoco las de cada alimento. */
+.ft-diary.is-cheat .ft-entry-macros { display: none; }
+
+.ft-cheat-sheet .ft-cheat-preview { display: block; width: 150px; height: 150px; margin: 0 auto 8px; object-fit: contain; }
+.ft-cheat-explain { margin: 0; text-align: center; color: var(--ft-muted); line-height: 1.45; }
+.ft-cheat-explain strong { color: var(--ft-ink); }
+
+@keyframes ft-cheat-idle {
+    0%, 100% { transform: rotate(-2deg); }
+    50% { transform: rotate(2deg) translateY(-2px); }
+}
+
+/* Celebración al confirmar: el gato cae y rebota, confeti y el rótulo. */
+.ft-party {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    display: grid;
+    place-items: center;
+    background: rgba(var(--ft-ink-rgb), .42);
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+    animation: ft-party-in .25s ease-out both;
+    overflow: hidden;
+}
+.ft-party-stage { position: relative; display: grid; justify-items: center; width: min(300px, 80vw); }
+.ft-party-cat {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    object-fit: contain;
+    filter: drop-shadow(0 18px 24px rgba(var(--ft-shadow-rgb), .45));
+    transform-origin: 50% 92%;
+    animation: ft-party-drop .9s cubic-bezier(.3, 1.4, .5, 1) both, ft-party-wiggle .5s ease-in-out .95s 3;
+}
+.ft-party-burst { position: absolute; z-index: 1; left: 50%; top: 55%; width: 0; height: 0; }
+.ft-party-burst i {
+    position: absolute;
+    width: 10px;
+    height: 16px;
+    margin: -8px 0 0 -5px;
+    border-radius: 3px;
+    background: var(--ft-tomato);
+    opacity: 0;
+    animation: ft-party-confetti 1.6s cubic-bezier(.15, .7, .3, 1) .55s both;
+}
+.ft-party-burst i.is-round { width: 11px; height: 11px; border-radius: 50%; }
+.ft-party-burst i.is-orange { background: var(--ft-orange); }
+.ft-party-burst i.is-noodle { background: var(--ft-noodle); }
+.ft-party-burst i.is-green { background: var(--ft-green); }
+.ft-party-burst i.is-pink { background: var(--ft-protein); }
+.ft-party-title {
+    position: relative;
+    z-index: 3;
+    margin: -6px 0 0;
+    padding: 8px 22px;
+    border-radius: 999px;
+    background: var(--ft-tomato);
+    color: var(--ft-on-accent);
+    font-family: var(--ft-font-display);
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: .02em;
+    box-shadow: 0 14px 30px -14px rgba(var(--ft-shadow-rgb), .7);
+    animation: ft-party-pop .45s cubic-bezier(.3, 1.6, .5, 1) .85s both;
+}
+
+@keyframes ft-party-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ft-party-drop {
+    0% { opacity: 0; transform: translateY(-75vh) rotate(-14deg); }
+    45% { opacity: 1; transform: translateY(0) rotate(4deg) scale(1.08, .86); }
+    65% { transform: translateY(-34px) rotate(-3deg) scale(.96, 1.05); }
+    82% { transform: translateY(0) scale(1.04, .95); }
+    100% { opacity: 1; transform: none; }
+}
+@keyframes ft-party-wiggle {
+    0%, 100% { transform: rotate(0); }
+    25% { transform: rotate(-5deg); }
+    75% { transform: rotate(5deg); }
+}
+@keyframes ft-party-confetti {
+    0% { opacity: 1; transform: translate(0, 0) rotate(0) scale(.6); }
+    70% { opacity: 1; }
+    100% { opacity: 0; transform: translate(var(--x), calc(var(--y) + 90px)) rotate(var(--r)) scale(1); }
+}
+@keyframes ft-party-pop {
+    from { opacity: 0; transform: scale(.3) rotate(-6deg); }
+    to { opacity: 1; transform: rotate(-3deg); }
+}
+
+@media (max-width: 420px) {
+    .ft-cheat-cat { width: 112px; height: 112px; }
+    .ft-cheat-text strong { font-size: 26px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ft-cheat-cat, .ft-party, .ft-party-cat, .ft-party-title { animation: none; }
+    .ft-party-burst { display: none; }
+}
+.ft-cal-cheat { width: 26px; height: 26px; object-fit: contain; }
+.ft-legend-cheat { width: 16px; height: 16px; object-fit: contain; margin-right: 2px; vertical-align: -3px; }
+.ft-stat-grid.has-four { grid-template-columns: repeat(4, 1fr); }
+@media (max-width: 420px) { .ft-stat-grid.has-four strong { font-size: 17px; } }
+.ft-cheat-note { margin: 0 0 14px; padding: 14px 18px; text-align: center; font-size: 14px; font-weight: 600; color: var(--ft-muted); background: var(--ft-card-alt); }

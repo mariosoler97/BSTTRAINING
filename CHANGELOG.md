@@ -11,6 +11,20 @@ Mientras la aplicación esté en beta, las versiones son `0.MENOR.PARCHE-beta`:
 
 > Nota: las versiones 0.1.0 a 0.7.0 se numeraron después, al reconstruir el historial; las fechas salen de los archivos. Los commits `a302303` y `68d6af6` se registraron como "0.1.0-beta" y "0.2.0-beta" antes de renumerar: corresponden a **0.8.0-beta** y **0.9.0-beta**.
 
+## [0.105.1-beta] - 2026-12-20
+
+### Cambiado
+- MA'S FOOD TRACKER: en un **cheat day ya no se pueden añadir comidas** (ni con «Añadir alimento», ni con el «+», ni con «Repetir lo del día anterior»; el servidor también lo rechaza). Las comidas vacías no se muestran y lo ya apuntado se conserva, sin contar.
+- En un cheat day **el ejercicio de BST Training siempre se resta** de las 3.500 kcal, aunque en Objetivos esté desactivado (también en el calendario).
+- Sin cambios en la base de datos.
+
+## [0.105.0-beta] - 2026-12-20
+
+### Añadido
+- MA'S FOOD TRACKER: **cheat day**. En el resumen del día, «Marcar como cheat day» abre una ventana para confirmarlo; al confirmar, el gato cae sobre su montaña de sushi con confeti y el día pasa a contar como **3.500 kcal**, apuntes lo que apuntes, sin resumen de macros (tampoco las de cada alimento). Se quita con «Quitar cheat day».
+- En el calendario de comidas, los cheat days llevan el gato, cuentan como 3.500 kcal en la media del mes (no en la de macros) y aparece cuántos ha habido.
+- **Base de datos:** tabla nueva `FoodCheatDays`. En producción, aplicar `Database/Scripts/022_food_cheat_days.sql` (la app también la crea sola al arrancar).
+
 ## [0.104.2-beta] - 2026-12-19
 
 ### Cambiado

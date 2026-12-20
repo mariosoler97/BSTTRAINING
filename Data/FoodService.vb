@@ -93,10 +93,47 @@ Public NotInheritable Class FoodService
         Return result
     End Function
 
+    ' ---------------------------------------------------------------- Cheat days (0.105)
+
+    ''' <summary>Lo que cuenta como comido un cheat day, sea lo que sea lo apuntado (y sin macros).</summary>
+    Public Const CheatDayKcal As Integer = 3500
+
+    Public Const CheatDayNoEntries As String = "Es cheat day: no se pueden añadir comidas. Quita el cheat day si quieres apuntar algo."
+
+    Public Shared Function IsCheatDay(userId As Integer, day As Date) As Boolean
+        Return Db.Scalar(Of Integer)(
+            "SELECT COUNT(*) FROM dbo.FoodCheatDays WHERE UserId = @UserId AND CheatDate = @Day",
+            Db.Param("@UserId", userId), DateParam("@Day", day)) > 0
+    End Function
+
+    ''' <summary>Cheat days del usuario entre dos fechas (fin exclusivo).</summary>
+    Public Shared Function GetCheatDays(userId As Integer, fromDate As Date, toDateExclusive As Date) As HashSet(Of Date)
+        Dim table = Db.Query(
+            "SELECT CheatDate FROM dbo.FoodCheatDays WHERE UserId = @UserId AND CheatDate >= @From AND CheatDate < @To",
+            Db.Param("@UserId", userId), DateParam("@From", fromDate), DateParam("@To", toDateExclusive))
+        Return New HashSet(Of Date)(From row In table.AsEnumerable() Select Db.DateValue(row, "CheatDate").Date)
+    End Function
+
+    ''' <summary>Marca o desmarca un día como cheat day. Devuelve el error o "".</summary>
+    Public Shared Function SetCheatDay(userId As Integer, day As Date, isCheat As Boolean) As String
+        If Not IsAllowedDate(day) Then Return "Esa fecha no está disponible."
+        If isCheat Then
+            Db.Execute(
+                "IF NOT EXISTS (SELECT 1 FROM dbo.FoodCheatDays WHERE UserId = @UserId AND CheatDate = @Day) " &
+                "  INSERT INTO dbo.FoodCheatDays (UserId, CheatDate) VALUES (@UserId, @Day);",
+                Db.Param("@UserId", userId), DateParam("@Day", day))
+        Else
+            Db.Execute("DELETE FROM dbo.FoodCheatDays WHERE UserId = @UserId AND CheatDate = @Day",
+                       Db.Param("@UserId", userId), DateParam("@Day", day))
+        End If
+        Return ""
+    End Function
+
     ''' <summary>Apunta una cantidad de un producto. Devuelve el error o "".</summary>
     Public Shared Function AddEntry(userId As Integer, day As Date, meal As Integer, product As FoodProduct, grams As Decimal) As String
         If product Is Nothing Then Return "No se ha encontrado el alimento."
         If Not IsAllowedDate(day) Then Return "Esa fecha no está disponible."
+        If IsCheatDay(userId, day) Then Return CheatDayNoEntries
         If Not FoodMeals.IsValid(meal) Then Return "Elige desayuno, comida, cena o aperitivos."
         If grams < MinGrams OrElse grams > MaxGrams Then Return "La cantidad tiene que estar entre 1 y 5.000 g."
         Dim factor = grams / 100D
@@ -137,7 +174,7 @@ Public NotInheritable Class FoodService
 
     ''' <summary>Copia lo apuntado en una comida de otro día a la misma comida de este. Devuelve cuántos se copian.</summary>
     Public Shared Function CopyMeal(userId As Integer, fromDay As Date, toDay As Date, meal As Integer) As Integer
-        If Not FoodMeals.IsValid(meal) OrElse Not IsAllowedDate(toDay) Then Return 0
+        If Not FoodMeals.IsValid(meal) OrElse Not IsAllowedDate(toDay) OrElse IsCheatDay(userId, toDay) Then Return 0
         Return Db.Execute(
             "INSERT INTO dbo.FoodEntries (UserId, EntryDate, Meal, FoodProductId, Name, Brand, Grams, Kcal, Protein, Carbs, Fat) " &
             "SELECT UserId, @To, Meal, FoodProductId, Name, Brand, Grams, Kcal, Protein, Carbs, Fat FROM dbo.FoodEntries " &

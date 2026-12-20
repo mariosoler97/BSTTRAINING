@@ -17,6 +17,7 @@ Public Class FoodDiaryPage
     Protected Property Entries As New List(Of FoodEntry)
     Protected Property Totals As New FoodTotals
     Protected Property Exercise As New List(Of FoodExerciseItem)
+    Protected Property IsCheat As Boolean
     Private _previousEntries As New List(Of FoodEntry)
 
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As EventArgs) Handles Me.Load
@@ -28,6 +29,7 @@ Public Class FoodDiaryPage
         End If
         Goal = FoodService.GetGoal(userId)
         Entries = FoodService.GetEntries(userId, Day)
+        IsCheat = FoodService.IsCheatDay(userId, Day)
         For Each entry In Entries
             Totals.Add(entry)
         Next
@@ -97,10 +99,10 @@ Public Class FoodDiaryPage
         End Get
     End Property
 
-    ''' <summary>Calorías del ejercicio que se suman al objetivo (0 si el usuario no lo quiere).</summary>
+    ''' <summary>Calorías del ejercicio que se suman al objetivo (0 si el usuario no lo quiere; en un cheat day, siempre).</summary>
     Protected ReadOnly Property ExerciseCredit As Integer
         Get
-            Return If(Goal.SubtractExercise, ExerciseKcal, 0)
+            Return If(Goal.SubtractExercise OrElse IsCheat, ExerciseKcal, 0)
         End Get
     End Property
 
@@ -110,9 +112,22 @@ Public Class FoodDiaryPage
         End Get
     End Property
 
+    Protected ReadOnly Property CheatCatUrl As String
+        Get
+            Return AppAssets.Url("~/Content/Images/food-cheat-cat.png")
+        End Get
+    End Property
+
+    ''' <summary>Lo que cuenta como comido: lo apuntado o, si es cheat day, FoodService.CheatDayKcal.</summary>
+    Protected ReadOnly Property ConsumedKcal As Integer
+        Get
+            Return If(IsCheat, FoodService.CheatDayKcal, CInt(Math.Round(Totals.Kcal)))
+        End Get
+    End Property
+
     Protected ReadOnly Property Remaining As Integer
         Get
-            Return Budget - CInt(Math.Round(Totals.Kcal))
+            Return Budget - ConsumedKcal
         End Get
     End Property
 
@@ -126,7 +141,7 @@ Public Class FoodDiaryPage
     Protected ReadOnly Property RingProgress As Double
         Get
             If Budget <= 0 Then Return 0
-            Return Math.Min(1.0, CDbl(Totals.Kcal) / Budget)
+            Return Math.Min(1.0, CDbl(ConsumedKcal) / Budget)
         End Get
     End Property
 
@@ -282,6 +297,20 @@ Public Class FoodDiaryPage
         Return New With {.ok = problem.Length = 0, .message = If(problem.Length = 0, "Quitado del diario.", problem)}
     End Function
 
+    ''' <summary>Marca o desmarca el día como cheat day (cuenta como 3.500 kcal y sin macros).</summary>
+    <WebMethod(EnableSession:=False)>
+    <ScriptMethod(ResponseFormat:=ResponseFormat.Json)>
+    Public Shared Function SetCheatDay(day As String, isCheat As Boolean) As Object
+        Dim userId = FoodAccess.RequireUserId()
+        Dim target As Date
+        If Not Date.TryParseExact(If(day, ""), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, target) Then
+            Return New With {.ok = False, .message = "Fecha no válida."}
+        End If
+        Dim problem = FoodService.SetCheatDay(userId, target, isCheat)
+        If problem.Length > 0 Then Return New With {.ok = False, .message = problem}
+        Return New With {.ok = True, .message = If(isCheat, "¡Cheat day! El día cuenta como " & FoodFormat.Kcal(FoodService.CheatDayKcal) & " kcal.", "Ya no es cheat day: vuelven a contar tus comidas.")}
+    End Function
+
     ''' <summary>Repite en este día lo que se apuntó en la misma comida del día anterior.</summary>
     <WebMethod(EnableSession:=False)>
     <ScriptMethod(ResponseFormat:=ResponseFormat.Json)>
@@ -292,6 +321,7 @@ Public Class FoodDiaryPage
            Not Date.TryParseExact(If(toDay, ""), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, target) Then
             Return New With {.ok = False, .message = "Fecha no válida."}
         End If
+        If FoodService.IsCheatDay(userId, target) Then Return New With {.ok = False, .message = FoodService.CheatDayNoEntries}
         Dim copied = FoodService.CopyMeal(userId, source, target, meal)
         Return New With {.ok = copied > 0, .message = If(copied > 0, copied.ToString(Es) & If(copied = 1, " alimento copiado.", " alimentos copiados."), "No había nada que copiar.")}
     End Function

@@ -162,6 +162,8 @@ Public Class FoodCalendarCell
     Public Property Kcal As Integer
     Public Property ExerciseKcal As Integer
     Public Property HasEntries As Boolean
+    ''' <summary>Cheat day (0.105): cuenta como FoodService.CheatDayKcal.</summary>
+    Public Property IsCheat As Boolean
     ''' <summary>Objetivo del día con el ejercicio sumado si el usuario lo resta.</summary>
     Public Property Budget As Integer
 End Class

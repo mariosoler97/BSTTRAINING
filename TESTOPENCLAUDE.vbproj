@@ -192,8 +192,10 @@
     <Content Include="Content\Images\icon-food-512.png" />
     <Content Include="Content\Images\icon-food-maskable-512.png" />
     <Content Include="Content\Images\logo-food-truck.png" />
+    <Content Include="Content\Images\food-cheat-cat.png" />
     <Content Include="Scripts\food-app.js" />
     <Content Include="Scripts\food-diary.js" />
+    <Content Include="Scripts\food-cheat.js" />
     <Content Include="Scripts\food-icons.js" />
     <Content Include="Scripts\food-goals.js" />
     <Content Include="Scripts\zxing\index.min.js" />
@@ -302,6 +304,7 @@
     <None Include="Database\Scripts\019_food_trucker.sql" />
     <None Include="Database\Scripts\020_ejercicios_eliminados.sql" />
     <None Include="Database\Scripts\021_descanso_entre_bloques.sql" />
+    <None Include="Database\Scripts\022_food_cheat_days.sql" />
     <None Include="My Project\PublishProfiles\site106870-WebDeploy.pubxml" />
     <None Include="Scripts\jquery-3.7.0.intellisense.js" />
     <Content Include="Scripts\jquery-3.7.0.js" />

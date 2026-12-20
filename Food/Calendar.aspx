@@ -15,7 +15,7 @@
             <% Dim url = DayUrl(cell) %>
             <% If url.Length > 0 Then %><a class="<%: CellCss(cell) %>" href="<%: url %>" aria-label="<%: CellLabel(cell) %>"><% Else %><span class="<%: CellCss(cell) %>"><% End If %>
                 <span class="ft-cal-num"><%: cell.CellDate.Day %></span>
-                <span class="ft-cal-ring" style="--fill:<%= Fill(cell) %>" aria-hidden="true"></span>
+                <% If cell.IsCheat Then %><img class="ft-cal-cheat" src="<%: CheatCatUrl %>" alt="" width="26" height="26" /><% Else %><span class="ft-cal-ring" style="--fill:<%= Fill(cell) %>" aria-hidden="true"></span><% End If %>
                 <% If cell.HasEntries Then %><span class="ft-cal-kcal"><%: Kcal(cell.Kcal) %></span><% End If %>
                 <% If cell.ExerciseKcal > 0 Then %><span class="ft-cal-ex" aria-hidden="true">+<%: Kcal(cell.ExerciseKcal) %></span><% End If %>
             <% If url.Length > 0 Then %></a><% Else %></span><% End If %>
@@ -26,6 +26,7 @@
             <li><span class="ft-dot is-high"></span>Por encima</li>
             <li><span class="ft-dot is-low"></span>Muy por debajo</li>
             <li><span class="ft-legend-ex">+kcal</span>Ejercicio de BST Training</li>
+            <li><img class="ft-legend-cheat" src="<%: CheatCatUrl %>" alt="" width="16" height="16" />Cheat day (cuenta como <%: Kcal(TESTOPENCLAUDE.FoodService.CheatDayKcal) %> kcal)</li>
         </ul>
     </section>
 
@@ -34,16 +35,19 @@
         <% If LoggedDays = 0 Then %>
         <p class="ft-empty">Aún no hay comidas apuntadas este mes.</p>
         <% Else %>
-        <div class="ft-stat-grid">
+        <div class="ft-stat-grid<%= If(CheatDayCount > 0, " has-four", "") %>">
             <div><strong><%: Kcal(AverageKcal) %></strong><span>kcal de media al día</span></div>
             <div><strong><%: DaysOnTarget %> / <%: LoggedDays %></strong><span>días en tu objetivo</span></div>
+            <% If CheatDayCount > 0 Then %><div><strong><%: CheatDayCount %></strong><span><%: If(CheatDayCount = 1, "cheat day", "cheat days") %></span></div><% End If %>
             <div><strong><%: Kcal(TotalExerciseKcal) %></strong><span>kcal de ejercicio</span></div>
         </div>
+        <% If MacroDayCount > 0 Then %>
         <div class="ft-amount-macros">
             <div class="is-p"><strong><%: Macro(AverageProtein) %> g</strong><span>Proteínas/día</span></div>
             <div class="is-c"><strong><%: Macro(AverageCarbs) %> g</strong><span>Hidratos/día</span></div>
             <div class="is-f"><strong><%: Macro(AverageFat) %> g</strong><span>Grasas/día</span></div>
         </div>
+        <% End If %>
         <% End If %>
     </section>
 </div>

@@ -1,7 +1,7 @@
 <%@ Page Title="Diario" Language="VB" MasterPageFile="~/Food/Food.Master" AutoEventWireup="true" CodeBehind="Default.aspx.vb" Inherits="TESTOPENCLAUDE.FoodDiaryPage" %>
 
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
-<div class="ft-diary" data-ft-diary data-day="<%: DayKey %>" data-default-meal="<%= DefaultMeal %>" data-open-add="<%= If(OpenAdd, "1", "0") %>">
+<div class="ft-diary<%= If(IsCheat, " is-cheat", "") %>" data-ft-diary data-day="<%: DayKey %>" data-default-meal="<%= DefaultMeal %>" data-open-add="<%= If(OpenAdd, "1", "0") %>">
 
     <div class="ft-daybar">
         <% If DayUrl(-1).Length > 0 Then %><a class="ft-round-btn" href="<%: DayUrl(-1) %>" aria-label="Día anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"></path></svg></a><% Else %><span class="ft-round-btn is-disabled"></span><% End If %>
@@ -13,6 +13,26 @@
     </div>
     <% If Not IsToday Then %><p class="ft-center"><a class="ft-chip" href="<%: ResolveUrl("~/Food/Default.aspx") %>">Volver a hoy</a></p><% End If %>
 
+    <% If IsCheat Then %>
+    <%-- Cheat day (0.105): cuenta como FoodService.CheatDayKcal, sin macros; se puede quitar. --%>
+    <section class="ft-card ft-summary ft-cheat<%= If(IsOver, " is-over", "") %>" aria-label="Resumen del día: cheat day">
+        <img class="ft-cheat-cat" src="<%: CheatCatUrl %>" alt="El gato, feliz encima de una montaña de sushi" width="132" height="132" />
+        <div class="ft-cheat-text">
+            <span class="ft-cheat-badge">Cheat day</span>
+            <strong><%: Kcal(TESTOPENCLAUDE.FoodService.CheatDayKcal) %> <small>kcal</small></strong>
+            <span>Sin macros: ¡a disfrutar!</span>
+            <span class="ft-cheat-left"><%: If(IsOver, "Te has pasado " & Kcal(-Remaining) & " kcal", "Te quedan " & Kcal(Remaining) & " kcal") %></span>
+        </div>
+        <dl class="ft-equation">
+            <div><dt>Objetivo</dt><dd><%: Kcal(Goal.DailyKcal) %></dd></div>
+            <div class="is-minus"><dt>Cheat day</dt><dd><%: Kcal(ConsumedKcal) %></dd></div>
+            <div class="is-plus"><dt>Ejercicio</dt><dd><%: Kcal(ExerciseKcal) %></dd></div>
+        </dl>
+        <div class="ft-cheat-actions">
+            <button type="button" class="ft-btn ft-btn-link" data-ft-cheat-off>Quitar cheat day</button>
+        </div>
+    </section>
+    <% Else %>
     <section class="ft-card ft-summary<%= If(IsOver, " is-over", "") %>" aria-label="Resumen del día">
         <div class="ft-ring" role="img" aria-label="<%: If(IsOver, "Te has pasado " & Kcal(-Remaining) & " kcal", "Te quedan " & Kcal(Remaining) & " kcal") %>">
             <svg viewBox="0 0 120 120" aria-hidden="true">
@@ -48,10 +68,20 @@
         <% ElseIf Not Goal.SubtractExercise AndAlso ExerciseKcal > 0 Then %>
         <p class="ft-hint">El ejercicio no se suma a tu objetivo (lo puedes cambiar en <a href="<%: ResolveUrl("~/Food/Goals.aspx") %>">Objetivos</a>).</p>
         <% End If %>
+        <div class="ft-cheat-actions">
+            <button type="button" class="ft-btn ft-btn-link ft-cheat-on" data-ft-cheat-open>
+                <img src="<%: CheatCatUrl %>" alt="" width="26" height="26" /> Marcar como cheat day
+            </button>
+        </div>
     </section>
+    <% End If %>
 
 
+    <% If IsCheat Then %>
+    <p class="ft-card ft-cheat-note">Es cheat day: no se pueden añadir comidas.<%: If(Entries.Count > 0, " Lo que ya habías apuntado se guarda, pero no cuenta; vuelve a contar si quitas el cheat day.", "") %></p>
+    <% End If %>
     <% For Each meal In TESTOPENCLAUDE.FoodMeals.All %>
+    <% If IsCheat AndAlso EntriesOf(meal).Count = 0 Then Continue For %>
     <section class="ft-card ft-meal" id="meal-<%= meal %>">
         <header class="ft-meal-head">
             <span class="ft-meal-emoji" aria-hidden="true"><%: TESTOPENCLAUDE.FoodMeals.Emoji(meal) %></span>
@@ -77,12 +107,14 @@
             <% Next %>
         </ul>
         <% End If %>
+        <% If Not IsCheat Then %>
         <div class="ft-meal-actions">
             <button type="button" class="ft-btn ft-btn-soft" data-ft-add="<%= meal %>"><span aria-hidden="true">+</span> Añadir alimento</button>
             <% If CanCopyPrevious(meal) Then %>
             <button type="button" class="ft-btn ft-btn-link" data-ft-copy="<%= meal %>" data-from="<%: PreviousDayKey %>">Repetir lo del día anterior</button>
             <% End If %>
         </div>
+        <% End If %>
     </section>
     <% Next %>
 
@@ -223,9 +255,27 @@
         </div>
     </div>
 </dialog>
+
+<%-- Confirmar el cheat day (Scripts/food-cheat.js); al confirmar, la animación del gato y se recarga. --%>
+<dialog class="ft-sheet ft-sheet-small ft-cheat-sheet" data-ft-cheat-dialog aria-labelledby="ftCheatTitle">
+    <div class="ft-sheet-inner">
+        <div class="ft-sheet-head">
+            <h2 id="ftCheatTitle">¿Cheat day?</h2>
+            <button type="button" class="ft-round-btn" data-ft-close aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
+        </div>
+        <img class="ft-cheat-preview" src="<%: CheatCatUrl %>" alt="" width="150" height="150" />
+        <p class="ft-cheat-explain"><strong><%: If(IsToday, "Hoy", DayTitle & ", " & DaySubtitle) %></strong> contará como <strong><%: Kcal(TESTOPENCLAUDE.FoodService.CheatDayKcal) %> kcal</strong>, sin macros y sin poder añadir comidas. El ejercicio de BST Training sí se resta. Lo puedes quitar cuando quieras.</p>
+        <p class="ft-error" data-ft-cheat-error role="alert"></p>
+        <div class="ft-sheet-actions">
+            <button type="button" class="ft-btn ft-btn-link" data-ft-close>Cancelar</button>
+            <button type="button" class="ft-btn ft-btn-primary" data-ft-cheat-confirm>Confirmar cheat day</button>
+        </div>
+    </div>
+</dialog>
 </asp:Content>
 
 <asp:Content ID="ScriptsContent" ContentPlaceHolderID="PageScripts" runat="server">
     <script src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/food-icons.js") %>"></script>
     <script src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/food-diary.js") %>" data-zxing="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/zxing/index.min.js") %>"></script>
+    <script src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/food-cheat.js") %>"></script>
 </asp:Content>
