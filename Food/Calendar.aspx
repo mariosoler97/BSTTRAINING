@@ -8,6 +8,34 @@
         <% If MonthUrl(1).Length > 0 Then %><a class="ft-round-btn" href="<%: MonthUrl(1) %>" aria-label="Mes siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"></path></svg></a><% Else %><span class="ft-round-btn is-disabled"></span><% End If %>
     </div>
 
+    <%-- Resumen de la semana (0.107): un gato según cómo ha ido y la comparación con la anterior. --%>
+    <section class="ft-card ft-week is-<%: ThisWeek.Mood %>" aria-label="Esta semana">
+        <div class="ft-week-head">
+            <img class="ft-week-cat" src="<%: WeekCatUrl(ThisWeek) %>" alt="" width="84" height="84" />
+            <div class="ft-week-text">
+                <h2>Esta semana</h2>
+                <span class="ft-week-range"><%: ThisWeekTitle %></span>
+                <strong><%: WeekHeadline(ThisWeek) %></strong>
+            </div>
+        </div>
+        <% If ThisWeek.LoggedDays > 0 Then %>
+        <div class="ft-stat-grid has-four">
+            <div><strong><%: Kcal(ThisWeek.AverageKcal) %></strong><span>kcal de media al día</span></div>
+            <div><strong><%: ThisWeek.DaysOnTarget %> / <%: ThisWeek.LoggedDays %></strong><span>días en tu objetivo</span></div>
+            <div><strong><%: ThisWeek.CheatDays %></strong><span><%: If(ThisWeek.CheatDays = 1, "cheat day", "cheat days") %></span></div>
+            <div><strong><%: Kcal(ThisWeek.ExerciseKcal) %></strong><span>kcal de ejercicio</span></div>
+        </div>
+        <% If ThisWeek.MacroDays > 0 Then %>
+        <div class="ft-amount-macros">
+            <div class="is-p"><strong><%: Macro(ThisWeek.AverageProtein) %> g</strong><span>Proteínas/día</span></div>
+            <div class="is-c"><strong><%: Macro(ThisWeek.AverageCarbs) %> g</strong><span>Hidratos/día</span></div>
+            <div class="is-f"><strong><%: Macro(ThisWeek.AverageFat) %> g</strong><span>Grasas/día</span></div>
+        </div>
+        <% End If %>
+        <% End If %>
+        <p class="ft-week-prev"><span>La semana pasada:</span> <%: WeekLine(LastWeek) %></p>
+    </section>
+
     <section class="ft-card ft-cal" aria-label="Calendario de comidas">
         <div class="ft-cal-head" aria-hidden="true"><span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
         <div class="ft-cal-grid">

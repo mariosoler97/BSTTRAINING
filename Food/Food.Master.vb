@@ -71,6 +71,8 @@ Public Class FoodMaster
 
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As EventArgs) Handles Me.Load
         phAccount.Visible = ShowAppChrome AndAlso _user IsNot Nothing
+        ' Racha de días apuntados (0.108) en la cabecera.
+        If ShowAppChrome AndAlso _user IsNot Nothing Then Streak = FoodService.GetStreak(_user.UserId)
     End Sub
 
     ''' <summary>Cierra la sesión y vuelve al inicio de sesión de la app (no al de BST Training).</summary>
@@ -79,6 +81,18 @@ Public Class FoodMaster
         Response.Redirect("~/Food/Login.aspx?out=1", False)
         Context.ApplicationInstance.CompleteRequest()
     End Sub
+
+    ''' <summary>Racha del usuario (0.108); Nothing en el inicio de sesión.</summary>
+    Public Property Streak As FoodStreak
+
+    Public ReadOnly Property StreakTitle As String
+        Get
+            If Streak Is Nothing Then Return ""
+            Dim text = "Llevas " & Streak.Current & If(Streak.Current = 1, " día", " días seguidos") & " apuntando. Tu mejor racha: " & Streak.Best & If(Streak.Best = 1, " día.", " días.")
+            If Not Streak.TodayLogged Then text &= " Apunta algo hoy para no perderla."
+            Return text
+        End Get
+    End Property
 
     Public ReadOnly Property UserName As String
         Get

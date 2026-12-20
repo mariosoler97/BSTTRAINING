@@ -166,6 +166,48 @@ Public Class FoodCalendarCell
     Public Property IsCheat As Boolean
     ''' <summary>Objetivo del día con el ejercicio sumado si el usuario lo resta.</summary>
     Public Property Budget As Integer
+    ''' <summary>Macros del día (0 en un cheat day, que no las cuenta).</summary>
+    Public Property Protein As Decimal
+    Public Property Carbs As Decimal
+    Public Property Fat As Decimal
+
+    ''' <summary>ok: dentro del objetivo (del 60 % al 110 %); low: muy por debajo; high: por encima; "" sin datos.</summary>
+    Public ReadOnly Property Status As String
+        Get
+            If Not HasEntries OrElse Budget <= 0 Then Return ""
+            Dim ratio = Kcal / CDbl(Budget)
+            If ratio > 1.1 Then Return "high"
+            If ratio < 0.6 Then Return "low"
+            Return "ok"
+        End Get
+    End Property
+End Class
+
+''' <summary>Resumen de varios días (una semana o un mes) del calendario de comidas (0.107).</summary>
+Public Class FoodPeriodSummary
+    ''' <summary>Días con algo apuntado o cheat day.</summary>
+    Public Property LoggedDays As Integer
+    Public Property CheatDays As Integer
+    Public Property DaysOnTarget As Integer
+    Public Property DaysOver As Integer
+    Public Property AverageKcal As Integer
+    ''' <summary>Días que cuentan en la media de macros (con algo apuntado y sin cheat day).</summary>
+    Public Property MacroDays As Integer
+    Public Property AverageProtein As Decimal
+    Public Property AverageCarbs As Decimal
+    Public Property AverageFat As Decimal
+    Public Property ExerciseKcal As Integer
+    ''' <summary>Cómo ha ido (elige el gato): empty, great, sweet, active u ok.</summary>
+    Public Property Mood As String = "empty"
+End Class
+
+''' <summary>Racha de días seguidos con algo apuntado o cheat day (0.108).</summary>
+Public Class FoodStreak
+    ''' <summary>Días seguidos hasta hoy (o hasta ayer si hoy aún no hay nada).</summary>
+    Public Property Current As Integer
+    Public Property Best As Integer
+    ''' <summary>Hoy ya está apuntado (si no, la racha sigue viva pero hay que apuntar hoy).</summary>
+    Public Property TodayLogged As Boolean
 End Class
 
 ''' <summary>Formatos en español para cantidades de comida.</summary>

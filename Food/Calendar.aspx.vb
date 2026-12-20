@@ -32,50 +32,73 @@ Public Class FoodCalendarPage
         End If
         Goal = FoodService.GetGoal(userId)
 
+        ' Rejilla del mes (de lunes a domingo) y, en la misma consulta, la semana actual y la anterior (0.107).
         Dim gridStart = AppDates.GetMondayOfWeek(ShownMonth)
         Dim gridEnd = AppDates.GetMondayOfWeek(ShownMonth.AddMonths(1).AddDays(-1)).AddDays(7)
-        Dim totals = FoodService.GetDailyTotals(userId, gridStart, gridEnd)
-        Dim exercise = FoodService.GetExercise(userId, gridStart, gridEnd)
-        Dim cheatDays = FoodService.GetCheatDays(userId, gridStart, gridEnd)
+        Dim thisMonday = AppDates.GetMondayOfWeek(Date.Today)
+        Dim fromDate = If(thisMonday.AddDays(-7) < gridStart, thisMonday.AddDays(-7), gridStart)
+        Dim toDate = If(thisMonday.AddDays(7) > gridEnd, thisMonday.AddDays(7), gridEnd)
+        Dim days = FoodService.GetDays(userId, Goal, fromDate, toDate)
 
-        Dim day = gridStart
-        While day < gridEnd
-            Dim cell As New FoodCalendarCell With {
-                .CellDate = day, .InMonth = day.Month = ShownMonth.Month, .IsToday = day = Date.Today, .IsFuture = day > Date.Today}
-            Dim found As FoodTotals = Nothing
-            If totals.TryGetValue(day, found) Then
-                cell.Kcal = CInt(Math.Round(found.Kcal))
-                cell.HasEntries = found.EntryCount > 0
-            End If
-            ' Un cheat day cuenta como FoodService.CheatDayKcal, haya lo que haya apuntado.
-            If cheatDays.Contains(day) Then
-                cell.IsCheat = True
-                cell.HasEntries = True
-                cell.Kcal = FoodService.CheatDayKcal
-            End If
-            If exercise.ContainsKey(day) Then cell.ExerciseKcal = exercise(day).Sum(Function(x) x.Calories)
-            cell.Budget = Goal.DailyKcal + If(Goal.SubtractExercise OrElse cell.IsCheat, cell.ExerciseKcal, 0)
-            Cells.Add(cell)
-            day = day.AddDays(1)
-        End While
+        Cells = days.Where(Function(c) c.CellDate >= gridStart AndAlso c.CellDate < gridEnd).ToList()
+        For Each cell In Cells
+            cell.InMonth = cell.CellDate.Month = ShownMonth.Month
+        Next
+        ThisWeek = FoodService.Summarize(days.Where(Function(c) c.CellDate >= thisMonday AndAlso c.CellDate < thisMonday.AddDays(7)))
+        LastWeek = FoodService.Summarize(days.Where(Function(c) c.CellDate >= thisMonday.AddDays(-7) AndAlso c.CellDate < thisMonday))
 
-        ' Medias del mes (solo días con algo apuntado o cheat days). Los cheat days cuentan en las kcal
-        ' (como CheatDayKcal) pero no en las macros, que ese día no se cuentan.
-        Dim monthEnd = ShownMonth.AddMonths(1)
-        Dim loggedCells = Cells.Where(Function(c) c.InMonth AndAlso c.HasEntries).ToList()
-        LoggedDays = loggedCells.Count
-        If LoggedDays > 0 Then AverageKcal = CInt(Math.Round(loggedCells.Average(Function(c) c.Kcal)))
-        Dim macroDays = totals.Where(Function(p) p.Key >= ShownMonth AndAlso p.Key < monthEnd AndAlso p.Value.EntryCount > 0 AndAlso Not cheatDays.Contains(p.Key)).ToList()
-        MacroDayCount = macroDays.Count
-        If macroDays.Count > 0 Then
-            AverageProtein = macroDays.Average(Function(p) p.Value.Protein)
-            AverageCarbs = macroDays.Average(Function(p) p.Value.Carbs)
-            AverageFat = macroDays.Average(Function(p) p.Value.Fat)
-        End If
-        CheatDayCount = loggedCells.Where(Function(c) c.IsCheat).Count()
-        DaysOnTarget = Cells.Where(Function(c) c.InMonth AndAlso c.HasEntries).Count(Function(c) Status(c) = "ok")
-        TotalExerciseKcal = Cells.Where(Function(c) c.InMonth).Sum(Function(c) c.ExerciseKcal)
+        ' Medias del mes (solo días con algo apuntado o cheat days; las macros, sin los cheat days).
+        Dim month = FoodService.Summarize(Cells.Where(Function(c) c.InMonth))
+        LoggedDays = month.LoggedDays
+        AverageKcal = month.AverageKcal
+        AverageProtein = month.AverageProtein
+        AverageCarbs = month.AverageCarbs
+        AverageFat = month.AverageFat
+        MacroDayCount = month.MacroDays
+        CheatDayCount = month.CheatDays
+        DaysOnTarget = month.DaysOnTarget
+        TotalExerciseKcal = month.ExerciseKcal
     End Sub
+
+    ''' <summary>Resumen de la semana actual y de la anterior (0.107).</summary>
+    Protected Property ThisWeek As New FoodPeriodSummary
+    Protected Property LastWeek As New FoodPeriodSummary
+
+    ''' <summary>Gato y frase de la semana según cómo ha ido.</summary>
+    Protected Function WeekCatUrl(summary As FoodPeriodSummary) As String
+        Select Case summary.Mood
+            Case "great" : Return AppAssets.Url("~/Content/Images/food-cat-lifting.png")
+            Case "sweet" : Return AppAssets.Url("~/Content/Images/food-cheat-cat.png")
+            Case "active" : Return AppAssets.Url("~/Content/Images/food-cat-surf.png")
+            Case Else : Return AppAssets.Url("~/Content/Images/logo-food-truck.png")
+        End Select
+    End Function
+
+    Protected Shared Function WeekHeadline(summary As FoodPeriodSummary) As String
+        Select Case summary.Mood
+            Case "empty" : Return "Aún no has apuntado nada esta semana."
+            Case "great" : Return "¡Semanaza! Vas clavando tu objetivo."
+            Case "sweet" : Return "Semana golosa. La próxima, a por ello."
+            Case "active" : Return "Mucho movimiento esta semana."
+            Case Else : Return "Vas bien: sigue apuntando."
+        End Select
+    End Function
+
+    Protected Shared Function WeekLine(summary As FoodPeriodSummary) As String
+        If summary.LoggedDays = 0 Then Return "Sin días apuntados."
+        Dim parts As New List(Of String) From {
+            "media de " & FoodFormat.Kcal(summary.AverageKcal) & " kcal",
+            summary.DaysOnTarget.ToString(Es) & " de " & summary.LoggedDays.ToString(Es) & If(summary.LoggedDays = 1, " día", " días") & " en tu objetivo"}
+        If summary.CheatDays > 0 Then parts.Add(summary.CheatDays.ToString(Es) & If(summary.CheatDays = 1, " cheat day", " cheat days"))
+        Return String.Join(" · ", parts)
+    End Function
+
+    Protected ReadOnly Property ThisWeekTitle As String
+        Get
+            Dim monday = AppDates.GetMondayOfWeek(Date.Today)
+            Return "Del " & monday.ToString("d 'de' MMMM", Es) & " al " & monday.AddDays(6).ToString("d 'de' MMMM", Es)
+        End Get
+    End Property
 
     Protected ReadOnly Property MonthTitle As String
         Get
@@ -94,22 +117,13 @@ Public Class FoodCalendarPage
         Return ResolveUrl("~/Food/Default.aspx") & "?d=" & cell.CellDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
     End Function
 
-    ''' <summary>ok: dentro del objetivo (±10 %); low: muy por debajo; high: por encima.</summary>
-    Protected Shared Function Status(cell As FoodCalendarCell) As String
-        If Not cell.HasEntries OrElse cell.Budget <= 0 Then Return ""
-        Dim ratio = cell.Kcal / CDbl(cell.Budget)
-        If ratio > 1.1 Then Return "high"
-        If ratio < 0.6 Then Return "low"
-        Return "ok"
-    End Function
-
     Protected Shared Function CellCss(cell As FoodCalendarCell) As String
         Dim css As New List(Of String) From {"ft-cal-cell"}
         If Not cell.InMonth Then css.Add("is-out")
         If cell.IsToday Then css.Add("is-today")
         If cell.IsFuture Then css.Add("is-future")
         If cell.IsCheat Then css.Add("is-cheat")
-        Dim s = Status(cell)
+        Dim s = cell.Status
         If s.Length > 0 Then css.Add("is-" & s)
         Return String.Join(" ", css)
     End Function

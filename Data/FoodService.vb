@@ -129,6 +129,100 @@ Public NotInheritable Class FoodService
         Return ""
     End Function
 
+    ' ---------------------------------------------------------------- Días, resúmenes y racha (0.107, 0.108)
+
+    ''' <summary>
+    ''' Un FoodCalendarCell por día entre dos fechas (fin exclusivo): kcal (un cheat day cuenta CheatDayKcal y sin
+    ''' macros), ejercicio y objetivo del día (con el ejercicio si el usuario lo resta; en un cheat day, siempre).
+    ''' </summary>
+    Public Shared Function GetDays(userId As Integer, goal As FoodGoal, fromDate As Date, toDateExclusive As Date) As List(Of FoodCalendarCell)
+        Dim totals = GetDailyTotals(userId, fromDate, toDateExclusive)
+        Dim exercise = GetExercise(userId, fromDate, toDateExclusive)
+        Dim cheatDays = GetCheatDays(userId, fromDate, toDateExclusive)
+        Dim today = Date.Today
+        Dim result As New List(Of FoodCalendarCell)
+        Dim day = fromDate.Date
+        While day < toDateExclusive
+            Dim cell As New FoodCalendarCell With {.CellDate = day, .InMonth = True, .IsToday = day = today, .IsFuture = day > today}
+            Dim found As FoodTotals = Nothing
+            If totals.TryGetValue(day, found) AndAlso found.EntryCount > 0 Then
+                cell.HasEntries = True
+                cell.Kcal = CInt(Math.Round(found.Kcal))
+                cell.Protein = found.Protein
+                cell.Carbs = found.Carbs
+                cell.Fat = found.Fat
+            End If
+            If cheatDays.Contains(day) Then
+                cell.IsCheat = True
+                cell.HasEntries = True
+                cell.Kcal = CheatDayKcal
+                cell.Protein = 0D
+                cell.Carbs = 0D
+                cell.Fat = 0D
+            End If
+            If exercise.ContainsKey(day) Then cell.ExerciseKcal = exercise(day).Sum(Function(x) x.Calories)
+            cell.Budget = goal.DailyKcal + If(goal.SubtractExercise OrElse cell.IsCheat, cell.ExerciseKcal, 0)
+            result.Add(cell)
+            day = day.AddDays(1)
+        End While
+        Return result
+    End Function
+
+    ''' <summary>Medias y recuentos de unos días; las macros solo de los días apuntados que no son cheat day.</summary>
+    Public Shared Function Summarize(days As IEnumerable(Of FoodCalendarCell)) As FoodPeriodSummary
+        Dim list = days.ToList()
+        Dim logged = list.Where(Function(c) c.HasEntries).ToList()
+        Dim macroDays = logged.Where(Function(c) Not c.IsCheat).ToList()
+        Dim summary As New FoodPeriodSummary With {
+            .LoggedDays = logged.Count,
+            .CheatDays = logged.Where(Function(c) c.IsCheat).Count(),
+            .DaysOnTarget = logged.Where(Function(c) c.Status = "ok").Count(),
+            .DaysOver = logged.Where(Function(c) c.Status = "high").Count(),
+            .MacroDays = macroDays.Count,
+            .ExerciseKcal = list.Sum(Function(c) c.ExerciseKcal)}
+        If logged.Count > 0 Then summary.AverageKcal = CInt(Math.Round(logged.Average(Function(c) c.Kcal)))
+        If macroDays.Count > 0 Then
+            summary.AverageProtein = macroDays.Average(Function(c) c.Protein)
+            summary.AverageCarbs = macroDays.Average(Function(c) c.Carbs)
+            summary.AverageFat = macroDays.Average(Function(c) c.Fat)
+        End If
+        If logged.Count = 0 Then
+            summary.Mood = "empty"
+        ElseIf logged.Count >= 3 AndAlso summary.DaysOnTarget >= Math.Ceiling(logged.Count * 0.7) Then
+            summary.Mood = "great"
+        ElseIf summary.CheatDays >= 2 OrElse summary.DaysOver * 2 > logged.Count Then
+            summary.Mood = "sweet"
+        ElseIf summary.ExerciseKcal >= 1500 Then
+            summary.Mood = "active"
+        Else
+            summary.Mood = "ok"
+        End If
+        Return summary
+    End Function
+
+    ''' <summary>Racha de días seguidos con algo apuntado o cheat day, y la mejor de los dos últimos años.</summary>
+    Public Shared Function GetStreak(userId As Integer) As FoodStreak
+        Dim today = Date.Today
+        Dim table = Db.Query(
+            "SELECT EntryDate AS D FROM dbo.FoodEntries WHERE UserId = @UserId AND EntryDate >= @From AND EntryDate <= @Today " &
+            "UNION SELECT CheatDate FROM dbo.FoodCheatDays WHERE UserId = @UserId AND CheatDate >= @From AND CheatDate <= @Today",
+            Db.Param("@UserId", userId), DateParam("@From", today.AddDays(-MaxDaysBack)), DateParam("@Today", today))
+        Dim days As New HashSet(Of Date)(From row In table.AsEnumerable() Select Db.DateValue(row, "D").Date)
+        Dim result As New FoodStreak With {.TodayLogged = days.Contains(today)}
+        ' Hoy sin apuntar todavía no rompe la racha: se cuenta hasta ayer.
+        Dim cursor = If(result.TodayLogged, today, today.AddDays(-1))
+        While days.Contains(cursor)
+            result.Current += 1
+            cursor = cursor.AddDays(-1)
+        End While
+        Dim run = 0
+        For Each d In days.OrderBy(Function(x) x)
+            run = If(days.Contains(d.AddDays(-1)), run + 1, 1)
+            If run > result.Best Then result.Best = run
+        Next
+        Return result
+    End Function
+
     ''' <summary>Apunta una cantidad de un producto. Devuelve el error o "".</summary>
     Public Shared Function AddEntry(userId As Integer, day As Date, meal As Integer, product As FoodProduct, grams As Decimal) As String
         If product Is Nothing Then Return "No se ha encontrado el alimento."

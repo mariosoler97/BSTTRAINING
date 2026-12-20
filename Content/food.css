@@ -1146,3 +1146,52 @@ a.ft-cal-cell:hover { background: var(--ft-bg-deep); }
 
 /* Gato de cada ejercicio (0.106): surfeando (surf) o levantando la barra (BST Training). */
 .ft-exercise-cat { flex: 0 0 auto; width: 48px; height: 48px; object-fit: contain; filter: drop-shadow(0 4px 6px rgba(var(--ft-shadow-rgb), .22)); }
+
+/* ---------------------------------------------------------------- Resumen de la semana (0.107, Food/Calendar.aspx) */
+
+.ft-week {
+    background:
+        radial-gradient(200px 160px at 0% 0%, var(--ft-tomato-soft), transparent 72%),
+        var(--ft-card);
+}
+.ft-week-head { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
+.ft-week-cat { flex: 0 0 auto; width: 84px; height: 84px; object-fit: contain; filter: drop-shadow(0 8px 12px rgba(var(--ft-shadow-rgb), .25)); }
+.ft-week.is-empty .ft-week-cat, .ft-week.is-ok .ft-week-cat { border-radius: 20px; }
+.ft-week.is-empty .ft-week-cat { opacity: .55; filter: grayscale(.6); }
+.ft-week-text { display: grid; gap: 2px; min-width: 0; }
+.ft-week-text h2 { margin: 0; }
+.ft-week-range { font-size: 13px; color: var(--ft-muted); font-weight: 600; }
+.ft-week-text strong { font-size: 16px; font-weight: 700; line-height: 1.25; }
+.ft-week.is-great .ft-week-text strong { color: var(--ft-green); }
+.ft-week.is-sweet .ft-week-text strong { color: var(--ft-tomato-deep); }
+.ft-week-prev { margin: 12px 0 0; padding-top: 10px; border-top: 1px dashed var(--ft-line); font-size: 13px; color: var(--ft-muted); }
+.ft-week-prev span { font-weight: 700; color: var(--ft-ink); }
+
+/* ---------------------------------------------------------------- Racha en la cabecera (0.108, Food/Food.Master) */
+
+.ft-streak {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+    padding: 4px 12px 4px 6px;
+    border-radius: 999px;
+    border: 1px solid var(--ft-line);
+    background: var(--ft-card);
+    color: var(--ft-ink);
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+}
+.ft-streak img { width: 30px; height: 30px; object-fit: contain; }
+.ft-streak strong { font-size: 16px; font-weight: 700; color: var(--ft-tomato-deep); font-variant-numeric: tabular-nums; }
+.ft-streak.is-pending { opacity: .7; border-style: dashed; }
+.ft-streak ~ .ft-nav, .ft-streak ~ .ft-back { margin-left: 8px; }
+@media (max-width: 420px) { .ft-streak { padding-right: 10px; } .ft-streak span { font-size: 12px; } }
+/* Con la racha, la cabecera de escritorio va justa: sin cortes de línea y algo más compacta. */
+.ft-wordmark, .ft-back { white-space: nowrap; }
+@media (min-width: 900px) {
+    .ft-top-inner:has(.ft-streak) { gap: 10px; }
+    .ft-top-inner:has(.ft-streak) .ft-nav-link { padding: 8px 12px; }
+}

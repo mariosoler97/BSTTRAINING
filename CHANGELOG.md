@@ -11,6 +11,18 @@ Mientras la aplicación esté en beta, las versiones son `0.MENOR.PARCHE-beta`:
 
 > Nota: las versiones 0.1.0 a 0.7.0 se numeraron después, al reconstruir el historial; las fechas salen de los archivos. Los commits `a302303` y `68d6af6` se registraron como "0.1.0-beta" y "0.2.0-beta" antes de renumerar: corresponden a **0.8.0-beta** y **0.9.0-beta**.
 
+## [0.108.0-beta] - 2026-12-20
+
+### Añadido
+- MA'S FOOD TRACKER: **racha de días apuntados** en la cabecera, con el gato levantando la barra: cuántos días seguidos llevas apuntando algo (un cheat day también cuenta). Si hoy aún no has apuntado nada, la racha sigue (contando hasta ayer) pero se ve atenuada. Al tocarla, el calendario; al pasar por encima, tu mejor racha.
+- Sin cambios en la base de datos.
+
+## [0.107.0-beta] - 2026-12-20
+
+### Añadido
+- MA'S FOOD TRACKER: **resumen de la semana** arriba del calendario: media de kcal, días en tu objetivo, cheat days, kcal de ejercicio y media de macros (sin los cheat days), con un gato según cómo vaya: levantando la barra (semanaza), sobre el sushi (semana golosa), surfeando (mucho ejercicio) o el del logo. Debajo, cómo fue la semana pasada.
+- Sin cambios en la base de datos.
+
 ## [0.106.0-beta] - 2026-12-20
 
 ### Cambiado

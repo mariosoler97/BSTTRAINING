@@ -27,6 +27,13 @@
                     <img class="ft-brand-logo" src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Content/Images/logo-food-truck.png") %>" alt="" width="44" height="44" />
                     <span class="ft-wordmark"><span>MA'S</span> FOOD TRACKER</span>
                 </a>
+                <% If Streak IsNot Nothing AndAlso Streak.Current > 0 Then %>
+                <%-- Racha (0.108): días seguidos con algo apuntado; atenuada si hoy aún no hay nada. --%>
+                <a class="ft-streak<%= If(Streak.TodayLogged, "", " is-pending") %>" href="<%: ResolveUrl("~/Food/Calendar.aspx") %>" title="<%: StreakTitle %>" aria-label="<%: StreakTitle %>">
+                    <img src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Content/Images/food-cat-lifting.png") %>" alt="" width="30" height="30" />
+                    <span><strong><%: Streak.Current %></strong> <%: If(Streak.Current = 1, "día", "días") %></span>
+                </a>
+                <% End If %>
                 <% If ShowAppChrome Then %>
                 <nav class="ft-nav" aria-label="Secciones">
                     <a class="ft-nav-link<%= NavClass("Default") %>" href="<%: ResolveUrl("~/Food/Default.aspx") %>">Diario</a>
