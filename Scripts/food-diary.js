@@ -241,6 +241,10 @@
     var searchInput = $("[data-ft-search]");
     var searchStatus = $("[data-ft-search-status]");
     var searchList = $("[data-ft-results]");
+    var searchCat = $("[data-ft-search-cat]");
+
+    // 0.122: el gato de la lupa mientras se busca.
+    function setSearching(on) { if (searchCat) { searchCat.hidden = !on; } }
     var searchTimer = null;
 
     function runSearch() {
@@ -250,20 +254,24 @@
         if (query.length < 2) {
             searchList.innerHTML = "";
             searchStatus.textContent = "Escribe al menos 2 letras. Busca en alimentos básicos y en miles de productos del súper.";
+            setSearching(false);
             showUsual();
             return;
         }
         usualBox.hidden = true;
         searchStatus.textContent = "Buscando…";
+        setSearching(true);
         app.call(endpoint, "Search", { query: query, meal: state.meal }).then(function (result) {
             if (seq !== state.searchSeq) { return; }
             var items = result.items || [];
+            setSearching(false);
             renderList(searchList, items);
             var text = items.length ? "" : "Sin resultados. Prueba con otras palabras, escanea el código o créalo tú.";
             if (result.notice) { text = (text ? text + " " : "") + result.notice; }
             searchStatus.textContent = text;
         }).catch(function (error) {
             if (seq !== state.searchSeq) { return; }
+            setSearching(false);
             searchStatus.textContent = error.message;
         });
     }

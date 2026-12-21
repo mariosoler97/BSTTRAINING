@@ -449,9 +449,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
 .ft-swipe.is-armed .ft-swipe-delete { filter: brightness(.9); }
 .ft-swipe.is-removing { transition: max-height .25s ease .15s, opacity .25s ease .15s; opacity: 0; }
 
-@media (prefers-reduced-motion: reduce) {
-    .ft-swipe .ft-entry, .ft-swipe.is-removing { transition: none; }
-}
+html.ft-no-motion .ft-swipe .ft-entry, html.ft-no-motion .ft-swipe.is-removing { transition: none; }
 
 .ft-meal-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 12px; }
 .ft-meal-actions .ft-btn-soft { min-height: 40px; padding: 8px 16px; font-size: 14px; }
@@ -710,7 +708,6 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
 }
 
 @keyframes ft-scan-line { 0%, 100% { transform: translateY(-36px); } 50% { transform: translateY(36px); } }
-@media (prefers-reduced-motion: reduce) { .ft-scan-frame span, .ft-sheet[open] { animation: none; } }
 
 .ft-inline-form { display: flex; gap: 8px; }
 .ft-inline-form input { flex: 1; min-width: 0; }
@@ -986,9 +983,6 @@ a.ft-cal-cell:hover { background: var(--ft-bg-deep); }
     animation: ft-eat 1.6s steps(8) infinite;
 }
 @keyframes ft-eat { to { background-position: -1056px 0; } }
-@media (prefers-reduced-motion: reduce) {
-    .ft-login-eat { animation: none; }
-}
 .ft-login-hero h1 { margin: 10px 0 4px; font-size: 30px; font-weight: 700; letter-spacing: -.01em; line-height: 1.05; }
 .ft-login-hero h1 span { display: block; color: var(--ft-tomato); font-size: 15px; letter-spacing: .2em; }
 .ft-login-hero p { margin: 0 auto; max-width: 300px; color: var(--ft-muted); }
@@ -1135,10 +1129,7 @@ a.ft-cal-cell:hover { background: var(--ft-bg-deep); }
     .ft-cheat-text strong { font-size: 26px; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-    .ft-cheat-cat, .ft-party, .ft-party-cat, .ft-party-title { animation: none; }
-    .ft-party-burst { display: none; }
-}
+html.ft-no-motion .ft-party-burst { display: none; }
 .ft-cal-cheat { width: 26px; height: 26px; object-fit: contain; }
 .ft-legend-cheat { width: 16px; height: 16px; object-fit: contain; margin-right: 2px; vertical-align: -3px; }
 .ft-stat-grid.has-four { grid-template-columns: repeat(4, 1fr); }
@@ -1222,15 +1213,10 @@ a.ft-cal-cell:hover { background: var(--ft-bg-deep); }
 .ft-ring-cat img { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
 .ft-ring-cat.is-happy { border-color: var(--ft-green); animation: ft-cat-happy 2.4s ease-in-out infinite; }
 .ft-ring-cat.is-worried { border-color: var(--ft-tomato); animation: ft-cat-worried 3s ease-in-out infinite; }
-.ft-ring-cat.is-sleepy { animation: ft-cat-breathe 4s ease-in-out infinite; }
 
 @keyframes ft-cat-happy { 0%, 60%, 100% { transform: translateY(0) rotate(0); } 70% { transform: translateY(-6px) rotate(-6deg); } 80% { transform: translateY(0) rotate(0); } 88% { transform: translateY(-3px) rotate(4deg); } }
 @keyframes ft-cat-worried { 0%, 70%, 100% { transform: rotate(0); } 74% { transform: rotate(-7deg); } 78% { transform: rotate(6deg); } 82% { transform: rotate(-5deg); } 86% { transform: rotate(3deg); } 90% { transform: rotate(0); } }
-@keyframes ft-cat-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(.94); } }
 
-@media (prefers-reduced-motion: reduce) {
-    .ft-ring-cat { animation: none; }
-}
 
 /* ---------------------------------------------------------------- Herramientas del día (0.111 copiar día, 0.112 ideas) */
 
@@ -1333,3 +1319,45 @@ a.ft-cal-cell:hover { background: var(--ft-bg-deep); }
 .ft-extras-day .is-high strong { color: var(--ft-tomato-deep); }
 .ft-extras-note { grid-column: 1 / -1; margin: 2px 0 0; }
 .ft-extras { margin: 6px 2px 0; text-align: center; font-size: 13px; color: var(--ft-muted); }
+
+/* ---------------------------------------------------------------- Animaciones sí / no (0.121) */
+/* html.ft-no-motion lo pone el script del <head> de Food.Master: preferencia ft_motion de este dispositivo
+   («off») o, si no se ha elegido, «reducir movimiento» del sistema. Para todas las animaciones de la app. */
+html.ft-no-motion *, html.ft-no-motion *::before, html.ft-no-motion *::after { animation: none !important; }
+.ft-motion { display: inline-flex; align-items: center; gap: 8px; margin: 0; color: var(--ft-muted); font-size: 13px; cursor: pointer; }
+.ft-motion input { width: 18px; height: 18px; margin: 0; accent-color: var(--ft-tomato); }
+
+/* ---------------------------------------------------------------- Animaciones de fotogramas (0.122) */
+/* Content/Images/food-anim-<nombre>.png: tira horizontal de 6 fotogramas cuadrados. background-position de 0 a 120 %
+   (= −6 anchos) con steps(6) enseña cada fotograma; con html.ft-no-motion se queda en el primero. */
+.ft-sprite {
+    display: block;
+    background-repeat: no-repeat;
+    background-size: 600% 100%;
+    background-position: 0 0;
+    animation: ft-sprite var(--ft-sprite-time, 1.2s) steps(6) infinite;
+}
+.ft-sprite[hidden] { display: none; }
+@keyframes ft-sprite { to { background-position: 120% 0; } }
+
+.ft-ring-cat .ft-sprite-sleep { width: 100%; height: 100%; border-radius: 50%; --ft-sprite-time: 3s; }
+.ft-exercise-cat.ft-sprite { --ft-sprite-time: 1.3s; }
+.ft-search-cat { width: 64px; height: 64px; margin: 12px auto 0; --ft-sprite-time: 1.5s; }
+.ft-scan-cat {
+    position: absolute;
+    right: 8px;
+    bottom: 8px;
+    z-index: 2;
+    width: 76px;
+    height: 76px;
+    filter: drop-shadow(0 6px 10px rgba(var(--ft-shadow-rgb), .4));
+    --ft-sprite-time: 1.6s;
+    pointer-events: none;
+}
+span.ft-party-cat { display: block; }
+.ft-party-cat .ft-sprite-sushi { width: 100%; height: 100%; --ft-sprite-time: 1.3s; }
+.ft-cats-party { display: flex; align-items: center; gap: 14px; }
+.ft-cats-party .ft-sprite-party { flex: 0 0 auto; width: 96px; height: 96px; --ft-sprite-time: 1.2s; }
+.ft-cats-party p { margin: 0; display: grid; gap: 2px; }
+.ft-cats-party strong { font-family: var(--ft-font-display); font-size: 20px; color: var(--ft-tomato-deep); }
+.ft-cats-party span { color: var(--ft-muted); font-size: 14px; }

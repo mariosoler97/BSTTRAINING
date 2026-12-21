@@ -44,7 +44,7 @@
                 <span><%: If(IsOver, "de más", "restantes") %></span>
             </div>
             <%-- El gato reacciona al día (0.110): contento, preocupado si te pasas, dormido si no hay nada. --%>
-            <span class="ft-ring-cat is-<%: CatMood %>" title="<%: CatMoodText %>"><img src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Content/Images/food-cat-" & CatMood & ".png") %>" alt="" width="46" height="46" /></span>
+            <span class="ft-ring-cat is-<%: CatMood %>" title="<%: CatMoodText %>"><% If CatMood = "sleepy" Then %><span class="ft-sprite ft-sprite-sleep" style="background-image: url('<%: AnimUrl("sleep") %>')"></span><% Else %><img src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Content/Images/food-cat-" & CatMood & ".png") %>" alt="" width="46" height="46" /><% End If %></span>
         </div>
         <div class="ft-macros" aria-label="Macros del día">
             <div class="ft-macro ft-macro-protein">
@@ -150,7 +150,7 @@
         <ul class="ft-entries">
             <% For Each item In Exercise %>
             <li class="ft-entry is-static">
-                <img class="ft-exercise-cat" src="<%: ExerciseCatUrl(item) %>" alt="" width="48" height="48" />
+                <span class="ft-sprite ft-exercise-cat" aria-hidden="true" style="background-image: url('<%: ExerciseAnimUrl(item) %>')"></span>
                 <span class="ft-entry-main">
                     <span class="ft-entry-name"><%: item.Title %></span>
                     <span class="ft-entry-sub"><%: item.Minutes %> min · BST Training</span>
@@ -189,6 +189,7 @@
                 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4.5 4.5"></path></svg>
                 <input type="search" data-ft-search placeholder="Plátano, yogur griego, Cola Cao…" autocomplete="off" enterkeyhint="search" aria-label="Buscar alimento" maxlength="80" />
             </label>
+            <span class="ft-sprite ft-search-cat" data-ft-search-cat aria-hidden="true" hidden style="background-image: url('<%: AnimUrl("search") %>')"></span>
             <p class="ft-status" data-ft-search-status>Escribe al menos 2 letras. Busca en alimentos básicos y en miles de productos del súper.</p>
             <%-- Lo que sueles tomar en esta comida (0.109): sale con el buscador vacío; «+» lo apunta con los gramos de la última vez. --%>
             <div class="ft-usual" data-ft-usual-box hidden>
@@ -207,6 +208,7 @@
             <div class="ft-scan" data-ft-scan-box>
                 <video data-ft-video playsinline muted></video>
                 <div class="ft-scan-frame" aria-hidden="true"><span></span></div>
+                <span class="ft-sprite ft-scan-cat" aria-hidden="true" style="background-image: url('<%: AnimUrl("scan") %>')"></span>
             </div>
             <p class="ft-status" data-ft-scan-status>Apunta la cámara al código de barras del envase.</p>
             <div class="ft-inline-form">
@@ -320,7 +322,7 @@
 </dialog>
 
 <%-- Confirmar el cheat day (Scripts/food-cheat.js); al confirmar, la animación del gato y se recarga. --%>
-<dialog class="ft-sheet ft-sheet-small ft-cheat-sheet" data-ft-cheat-dialog aria-labelledby="ftCheatTitle">
+<dialog class="ft-sheet ft-sheet-small ft-cheat-sheet" data-ft-cheat-dialog data-party="<%: AnimUrl("sushi") %>" aria-labelledby="ftCheatTitle">
     <div class="ft-sheet-inner">
         <div class="ft-sheet-head">
             <h2 id="ftCheatTitle">¿Cheat day?</h2>

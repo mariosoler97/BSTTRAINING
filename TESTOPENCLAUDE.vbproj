@@ -212,6 +212,13 @@
     <Content Include="Content\Images\food-cat-breakfast.png" />
     <Content Include="Content\Images\food-cat-double.png" />
     <Content Include="Content\Images\food-cat-eating.png" />
+    <Content Include="Content\Images\food-anim-lift.png" />
+    <Content Include="Content\Images\food-anim-party.png" />
+    <Content Include="Content\Images\food-anim-scan.png" />
+    <Content Include="Content\Images\food-anim-search.png" />
+    <Content Include="Content\Images\food-anim-sleep.png" />
+    <Content Include="Content\Images\food-anim-surf.png" />
+    <Content Include="Content\Images\food-anim-sushi.png" />
     <Content Include="Content\Images\food-cat-fiber.png" />
     <Content Include="Content\Images\food-cat-kcal.png" />
     <Content Include="Content\Images\food-cat-steady.png" />

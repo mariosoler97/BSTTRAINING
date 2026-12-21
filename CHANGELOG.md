@@ -11,6 +11,16 @@ Mientras la aplicación esté en beta, las versiones son `0.MENOR.PARCHE-beta`:
 
 > Nota: las versiones 0.1.0 a 0.7.0 se numeraron después, al reconstruir el historial; las fechas salen de los archivos. Los commits `a302303` y `68d6af6` se registraron como "0.1.0-beta" y "0.2.0-beta" antes de renumerar: corresponden a **0.8.0-beta** y **0.9.0-beta**.
 
+## [0.122.0-beta] - 2026-12-21
+
+### Añadido
+- MA'S FOOD TRACKER: **más gatos animados**. Al marcar un cheat day, el gato se come el sushi con su gorro de fiesta; en la colección, si has conseguido gatos nuevos desde la última vez, uno salta de alegría con confeti; mientras buscas un alimento, un gato mira con su lupa; en «Escanear», otro escanea el código de barras en la esquina de la cámara; en el diario, el gato del anillo duerme respirando cuando aún no has apuntado nada, y en el ejercicio el gato surfea la ola o levanta la barra. Todos se paran con el interruptor «Animaciones» del pie.
+
+## [0.121.0-beta] - 2026-12-21
+
+### Añadido
+- MA'S FOOD TRACKER: interruptor **«Animaciones»** en el pie de la app para activar o desactivar todas las animaciones (el gato comiendo, el del anillo, la fiesta del cheat day…). Se guarda en cada dispositivo; si no lo tocas, sigue el ajuste «reducir movimiento» del móvil.
+
 ## [0.120.0-beta] - 2026-12-21
 
 ### Cambiado

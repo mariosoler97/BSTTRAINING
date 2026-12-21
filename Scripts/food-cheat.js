@@ -20,7 +20,7 @@
     function diaryUrl() { return endpoint + "?d=" + encodeURIComponent(day); }
 
     function reducedMotion() {
-        return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        return document.documentElement.classList.contains("ft-no-motion");
     }
 
     function openDialog() {
@@ -61,10 +61,22 @@
             burst.appendChild(bit);
         }
 
-        var cat = document.createElement("img");
-        cat.className = "ft-party-cat";
-        cat.src = imageSrc;
-        cat.alt = "";
+        // 0.122: si el diario trae la animación del gato comiendo sushi (data-party), va con ella; si no, la imagen.
+        var sprite = dialog ? dialog.getAttribute("data-party") : "";
+        var cat;
+        if (sprite) {
+            cat = document.createElement("span");
+            cat.className = "ft-party-cat";
+            var frames = document.createElement("span");
+            frames.className = "ft-sprite ft-sprite-sushi";
+            frames.style.backgroundImage = "url('" + sprite + "')";
+            cat.appendChild(frames);
+        } else {
+            cat = document.createElement("img");
+            cat.className = "ft-party-cat";
+            cat.src = imageSrc;
+            cat.alt = "";
+        }
 
         var title = document.createElement("p");
         title.className = "ft-party-title";

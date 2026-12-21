@@ -8,6 +8,12 @@
         <span class="ft-round-btn is-disabled"></span>
     </div>
 
+    <%-- 0.122: celebración si hay gatos nuevos desde la última visita (food-cats.js). --%>
+    <div class="ft-cats-party ft-card" data-ft-cats-party hidden>
+        <span class="ft-sprite ft-sprite-party" aria-hidden="true" style="background-image: url('<%: TESTOPENCLAUDE.AppAssets.Url("~/Content/Images/food-anim-party.png") %>')"></span>
+        <p><strong data-ft-cats-party-title>¡Gato nuevo!</strong><span data-ft-cats-party-text></span></p>
+    </div>
+
     <div class="ft-cats-progress ft-card">
         <div class="ft-bar"><span style="width:<%= CInt(Math.Round(UnlockedCount * 100.0 / Math.Max(1, Cats.Count))) %>%"></span></div>
         <p class="ft-hint">Se consiguen apuntando lo que comes, surfeando y entrenando con BST Training. Los que faltan salen en sombra con lo que te queda.</p>

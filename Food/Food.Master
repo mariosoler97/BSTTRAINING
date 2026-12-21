@@ -9,6 +9,15 @@
     <meta name="theme-color" content="#1b1512" media="(prefers-color-scheme: dark)" />
     <meta name="color-scheme" content="light dark" />
     <title><%: Page.Title %> · MA'S FOOD TRACKER</title>
+    <script>
+        // 0.121: animaciones sí / no en este dispositivo (ft_motion); sin elegir, sigue «reducir movimiento» del sistema.
+        (function () {
+            var pref = null;
+            try { pref = window.localStorage.getItem("ft_motion"); } catch (e) { }
+            var off = pref === "off" || (pref !== "on" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+            if (off) { document.documentElement.classList.add("ft-no-motion"); }
+        })();
+    </script>
     <link href="<%: TESTOPENCLAUDE.AppAssets.Url("~/Content/food.css") %>" rel="stylesheet" />
     <link href="<%: TESTOPENCLAUDE.AppAssets.Url("~/Content/Images/icon-food-64.png") %>" rel="icon" type="image/png" />
     <link href="<%: TESTOPENCLAUDE.AppAssets.Url("~/Content/Images/icon-food-180.png") %>" rel="apple-touch-icon" sizes="180x180" />
@@ -57,6 +66,7 @@
                 <span data-ft-install-ios hidden>En iPhone: pulsa <strong>Compartir</strong> y luego <strong>«Añadir a pantalla de inicio»</strong> para tenerla como app.</span>
                 <button type="button" class="ft-btn ft-btn-soft ft-btn-sm" data-ft-install-button hidden>Instalar la app</button>
             </p>
+            <p class="ft-motion-row" data-ft-motion-row hidden><label class="ft-motion"><input type="checkbox" data-ft-motion /> Animaciones</label></p>
             <asp:PlaceHolder ID="phAccount" runat="server">
             <p class="ft-account">
                 <span><%: UserName %></span>

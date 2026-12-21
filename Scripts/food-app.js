@@ -90,6 +90,22 @@
 
     window.ftApp = { call: call, toast: toast, reloadWith: reloadWith, number: number };
 
+    // Animaciones sí / no (0.121): interruptor del pie; se guarda en este dispositivo (ft_motion = on | off).
+    // El script del <head> de Food.Master aplica html.ft-no-motion antes de pintar.
+    (function () {
+        var row = document.querySelector("[data-ft-motion-row]");
+        var input = document.querySelector("[data-ft-motion]");
+        if (!row || !input) { return; }
+        var html = document.documentElement;
+        input.checked = !html.classList.contains("ft-no-motion");
+        row.hidden = false;
+        input.addEventListener("change", function () {
+            html.classList.toggle("ft-no-motion", !input.checked);
+            try { window.localStorage.setItem("ft_motion", input.checked ? "on" : "off"); } catch (e) { }
+            toast(input.checked ? "Animaciones activadas." : "Animaciones desactivadas.");
+        });
+    })();
+
     // Intro en un campo de una ventana: nunca envía el formulario de Web Forms.
     document.addEventListener("keydown", function (event) {
         if (event.key !== "Enter") { return; }
