@@ -211,6 +211,7 @@
     <Content Include="Content\Images\food-cat-worried.png" />
     <Content Include="Content\Images\food-cat-breakfast.png" />
     <Content Include="Content\Images\food-cat-double.png" />
+    <Content Include="Content\Images\food-cat-eating.png" />
     <Content Include="Content\Images\food-cat-fiber.png" />
     <Content Include="Content\Images\food-cat-kcal.png" />
     <Content Include="Content\Images\food-cat-steady.png" />

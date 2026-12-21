@@ -78,7 +78,7 @@
                 <span>Calendario</span>
             </a>
             <a class="ft-tab ft-tab-add" href="<%: ResolveUrl("~/Food/Default.aspx") %>?add=1" data-ft-add-shortcut aria-label="Añadir alimento">
-                <span class="ft-tab-add-inner">+</span>
+                <span class="ft-tab-add-inner"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></span>
             </a>
             <a class="ft-tab<%= NavClass("Goals") %>" href="<%: ResolveUrl("~/Food/Goals.aspx") %>">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><circle cx="12" cy="12" r="4.5"></circle><circle cx="12" cy="12" r="1"></circle></svg>

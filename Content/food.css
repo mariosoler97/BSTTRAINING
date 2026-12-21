@@ -27,7 +27,6 @@
     --ft-fat: #4c9c86;
     --ft-on-accent: #fffaf2;
     --ft-shadow-rgb: 120, 72, 30;
-    --ft-steam-rgb: 150, 128, 110;
     --ft-ink-rgb: 43, 31, 25;
     --ft-scan-shade: rgba(20, 14, 10, .32);
     --ft-radius: 22px;
@@ -62,7 +61,6 @@
         --ft-fat: #66bba3;
         --ft-on-accent: #1b1512;
         --ft-shadow-rgb: 0, 0, 0;
-        --ft-steam-rgb: 236, 224, 210;
         --ft-ink-rgb: 248, 236, 220;
         color-scheme: dark;
     }
@@ -919,8 +917,8 @@ a.ft-cal-cell:hover { background: var(--ft-bg-deep); }
     font-weight: 600;
     line-height: 1;
     box-shadow: 0 10px 20px -8px var(--ft-tomato);
-    transform: rotate(-4deg);
 }
+.ft-tab .ft-tab-add-inner svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; }
 
 /* Aviso flotante */
 .ft-toast {
@@ -975,51 +973,21 @@ a.ft-cal-cell:hover { background: var(--ft-bg-deep); }
 .ft-page-login .ft-main { max-width: 440px; padding-top: 8px; padding-bottom: 32px; }
 .ft-page-login .ft-foot { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
 .ft-login-hero { text-align: center; margin: 14px 0 20px; }
-/* 0.88: el gato del logo «come»: se balancea y del cuenco sale vapor por detrás del icono. */
-.ft-login-mascot { position: relative; display: inline-block; margin-top: 34px; }
-.ft-login-logo {
-    position: relative;
-    z-index: 1;
+/* 0.120: el gato come fideos: 8 fotogramas en Content/Images/food-cat-eating.png (tira de 1600 × 200) animados con steps(). */
+.ft-login-mascot { position: relative; display: inline-block; margin-top: 18px; }
+.ft-login-eat {
     display: block;
     width: 132px;
     height: 132px;
+    background-repeat: no-repeat;
+    background-size: 1056px 132px;
+    background-position: 0 0;
     filter: drop-shadow(0 12px 18px rgba(var(--ft-shadow-rgb), .28));
-    transform: rotate(-3deg);
-    transform-origin: 50% 90%;
-    animation: ft-munch 2.4s ease-in-out infinite;
+    animation: ft-eat 1.6s steps(8) infinite;
 }
-.ft-steam { position: absolute; z-index: 0; left: 50%; top: 4px; width: 0; height: 0; }
-.ft-steam i {
-    position: absolute;
-    bottom: 0;
-    width: 14px;
-    height: 42px;
-    margin-left: -7px;
-    border-radius: 999px;
-    background: linear-gradient(to top, rgba(var(--ft-steam-rgb), 0), rgba(var(--ft-steam-rgb), .8) 50%, rgba(var(--ft-steam-rgb), 0));
-    filter: blur(3.5px);
-    opacity: 0;
-    animation: ft-steam 3s ease-out infinite;
-}
-.ft-steam i:nth-child(1) { left: -30px; animation-delay: .1s; }
-.ft-steam i:nth-child(2) { left: 0; width: 16px; height: 50px; margin-left: -8px; animation-delay: 1s; }
-.ft-steam i:nth-child(3) { left: 30px; animation-delay: 2s; }
-@keyframes ft-munch {
-    0%, 100% { transform: rotate(-3deg) translateY(0); }
-    20% { transform: rotate(-1deg) translateY(-3px); }
-    40% { transform: rotate(-3deg) translateY(0) scale(1.015, .985); }
-    60% { transform: rotate(-5deg) translateY(-2px); }
-    80% { transform: rotate(-3deg) translateY(0) scale(1.015, .985); }
-}
-@keyframes ft-steam {
-    0% { opacity: 0; transform: translateY(10px) scale(.7, .6) skewX(0); }
-    30% { opacity: 1; }
-    60% { transform: translateY(-18px) scale(1, 1) skewX(-10deg); }
-    100% { opacity: 0; transform: translateY(-44px) scale(1.4, 1.2) skewX(10deg); }
-}
+@keyframes ft-eat { to { background-position: -1056px 0; } }
 @media (prefers-reduced-motion: reduce) {
-    .ft-login-logo, .ft-steam i { animation: none; }
-    .ft-steam { display: none; }
+    .ft-login-eat { animation: none; }
 }
 .ft-login-hero h1 { margin: 10px 0 4px; font-size: 30px; font-weight: 700; letter-spacing: -.01em; line-height: 1.05; }
 .ft-login-hero h1 span { display: block; color: var(--ft-tomato); font-size: 15px; letter-spacing: .2em; }

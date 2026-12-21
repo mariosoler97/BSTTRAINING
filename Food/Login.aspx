@@ -4,8 +4,7 @@
 <div class="ft-login">
     <div class="ft-login-hero">
         <span class="ft-login-mascot" aria-hidden="true">
-            <span class="ft-steam"><i></i><i></i><i></i></span>
-            <img class="ft-login-logo" src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Content/Images/logo-food-truck.png") %>" alt="" width="132" height="132" />
+            <span class="ft-login-eat" style="background-image: url('<%: TESTOPENCLAUDE.AppAssets.Url("~/Content/Images/food-cat-eating.png") %>')"></span>
         </span>
         <h1><span>MA'S</span> FOOD TRACKER</h1>
         <p>Apunta lo que comes, controla tus macros y suma tus entrenamientos.</p>
