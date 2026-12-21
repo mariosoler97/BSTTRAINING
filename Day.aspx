@@ -191,6 +191,13 @@
                     </asp:PlaceHolder>
                 </ItemTemplate>
             </asp:Repeater>
+            <%-- 0.119: bloque nuevo al final, con el material elegido (day-edit.js → GetNewBlockCatalog / AddBlock). --%>
+            <asp:PlaceHolder ID="phAddNewBlock" runat="server" Visible="false">
+                <button type="button" class="new-block-btn" data-new-block="<%= DayId %>" data-week-mask="<%= WeekEquipmentMask %>" data-equipment="<%: NewBlockEquipmentJson %>">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3"></rect><path d="M12 8v8M8 12h8"></path></svg>
+                    Añadir bloque
+                </button>
+            </asp:PlaceHolder>
         </asp:Panel>
     </asp:Panel>
 

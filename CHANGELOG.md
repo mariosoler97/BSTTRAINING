@@ -11,6 +11,12 @@ Mientras la aplicación esté en beta, las versiones son `0.MENOR.PARCHE-beta`:
 
 > Nota: las versiones 0.1.0 a 0.7.0 se numeraron después, al reconstruir el historial; las fechas salen de los archivos. Los commits `a302303` y `68d6af6` se registraron como "0.1.0-beta" y "0.2.0-beta" antes de renumerar: corresponden a **0.8.0-beta** y **0.9.0-beta**.
 
+## [0.119.0-beta] - 2026-12-21
+
+### Añadido
+- **Añadir un bloque nuevo a un entrenamiento.** En un día sin hacer, debajo de los bloques, el botón **«Añadir bloque»** abre una ventana para poner el nombre del bloque, marcar el **material** (sale marcado el de tu semana) y elegir uno o varios ejercicios (hasta 12) de los que se pueden hacer con ese material; los que no necesitan material salen siempre y hay un buscador. El bloque se añade al final, con 2 minutos de descanso antes y con las series, repeticiones y descansos habituales de cada ejercicio (luego se pueden editar como los demás).
+- Sin cambios en la base de datos.
+
 ## [0.118.0-beta] - 2026-12-20
 
 ### Añadido

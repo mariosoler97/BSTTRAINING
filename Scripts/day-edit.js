@@ -8,6 +8,8 @@
  * - [data-block-rest] (select entre bloques) cambia el descanso después del bloque (SetBlockRest, 0.97).
  * - [data-add-block] lista los ejercicios que se pueden añadir a ese bloque (GetAdditions, AddExercise),
  *                    con una búsqueda que filtra al momento por nombre, zona o material (0.94).
+ * - [data-new-block] (0.119) crea un bloque nuevo al final: nombre, material (por defecto el de la semana) y
+ *                    los ejercicios que se pueden hacer con ese material (GetNewBlockCatalog, AddBlock).
  * Tras cada cambio se recarga la página; el aviso lo muestra day-actions.js (sessionStorage bst_day_action).
  */
 (function () {
@@ -227,6 +229,148 @@
         });
     }
 
+    // ---------------------------------------------------------------- Bloque nuevo (0.119)
+
+    var blockDialog = null;
+    var blockState = null; // { dayId, picked: [ids en el orden elegido], names: {id: nombre}, request }
+    var MAX_BLOCK_EXERCISES = 12;
+
+    function buildBlockDialog(equipment) {
+        var chips = equipment.map(function (item) {
+            return '<label class="new-block-chip"><input type="checkbox" value="' + item.mask + '" data-nb-mask /> <span></span></label>';
+        }).join("");
+        blockDialog = makeDialog("ex-add-dialog new-block-dialog",
+            '<div class="day-move-form">' +
+            '  <span class="eyebrow">Nuevo bloque</span>' +
+            '  <h2 class="day-move-title">Añadir bloque</h2>' +
+            '  <label class="day-move-label" for="newBlockTitle">Nombre del bloque</label>' +
+            '  <input type="text" id="newBlockTitle" class="form-control" maxlength="120" placeholder="Bloque extra" autocomplete="off" data-nb-title />' +
+            '  <span class="day-move-label new-block-label">Material</span>' +
+            '  <div class="new-block-chips" data-nb-chips>' + chips + '</div>' +
+            '  <p class="new-block-hint">Los ejercicios sin material salen siempre.</p>' +
+            '  <label class="visually-hidden" for="newBlockSearch">Buscar ejercicio</label>' +
+            '  <input type="search" id="newBlockSearch" class="form-control ex-add-search" placeholder="Buscar ejercicio" autocomplete="off" data-nb-search />' +
+            '  <p class="swap-state" data-nb-state aria-live="polite"></p>' +
+            '  <div class="swap-list ex-add-list new-block-list" data-nb-list></div>' +
+            '  <p class="ex-edit-error" role="alert" data-nb-error></p>' +
+            '  <div class="day-move-actions">' +
+            '    <button type="button" class="btn btn-ghost" data-close>Cancelar</button>' +
+            '    <button type="button" class="btn btn-accent" data-nb-ok disabled>Crear bloque</button>' +
+            '  </div>' +
+            '</div>');
+        // Los nombres del material van por textContent (no por HTML).
+        Array.prototype.forEach.call(blockDialog.querySelectorAll(".new-block-chip span"), function (span, i) {
+            span.textContent = equipment[i].name;
+        });
+        Array.prototype.forEach.call(blockDialog.querySelectorAll("[data-nb-mask]"), function (box) {
+            box.addEventListener("change", loadBlockCatalog);
+        });
+        blockDialog.querySelector("[data-nb-search]").addEventListener("input", filterBlockList);
+        blockDialog.querySelector("[data-nb-ok]").addEventListener("click", createBlock);
+        return blockDialog;
+    }
+
+    function selectedMask() {
+        return Array.prototype.reduce.call(blockDialog.querySelectorAll("[data-nb-mask]:checked"), function (acc, box) {
+            return acc | (parseInt(box.value, 10) || 0);
+        }, 0);
+    }
+
+    function refreshBlockButton() {
+        var ok = blockDialog.querySelector("[data-nb-ok]");
+        var count = blockState.picked.length;
+        ok.disabled = count === 0 || busy;
+        ok.textContent = count ? "Crear bloque (" + count + (count === 1 ? " ejercicio)" : " ejercicios)") : "Crear bloque";
+    }
+
+    function filterBlockList() {
+        var words = normalize(blockDialog.querySelector("[data-nb-search]").value).split(/\s+/).filter(Boolean);
+        var shown = 0;
+        var options = blockDialog.querySelectorAll("[data-nb-list] .swap-option");
+        Array.prototype.forEach.call(options, function (option) {
+            var text = option.getAttribute("data-search") || "";
+            option.hidden = !words.every(function (word) { return text.indexOf(word) >= 0; });
+            if (!option.hidden) { shown += 1; }
+        });
+        var state = blockDialog.querySelector("[data-nb-state]");
+        if (options.length && !shown) { state.textContent = "Ningún ejercicio coincide con la búsqueda."; state.hidden = false; }
+        else if (options.length) { state.hidden = true; }
+    }
+
+    function loadBlockCatalog() {
+        var state = blockDialog.querySelector("[data-nb-state]");
+        var list = blockDialog.querySelector("[data-nb-list]");
+        var request = ++blockState.request;
+        state.textContent = "Cargando ejercicios…";
+        state.hidden = false;
+        list.textContent = "";
+        call("GetNewBlockCatalog", { dayId: blockState.dayId, equipmentMask: selectedMask() }).then(function (result) {
+            if (request !== blockState.request) { return; }
+            if (!result.ok) { state.textContent = result.message; return; }
+            var available = {};
+            result.items.forEach(function (item) { available[item.id] = true; });
+            // Lo elegido que ya no se puede hacer con este material se quita.
+            blockState.picked = blockState.picked.filter(function (id) { return available[id]; });
+            if (!result.items.length) { state.textContent = "No hay ejercicios con ese material."; refreshBlockButton(); return; }
+            state.hidden = true;
+            result.items.forEach(function (item) {
+                var option = document.createElement("button");
+                option.type = "button";
+                option.className = "swap-option new-block-option";
+                option.setAttribute("aria-pressed", blockState.picked.indexOf(item.id) >= 0 ? "true" : "false");
+                option.setAttribute("data-search", normalize([item.name, item.type, item.focus, item.equipment].join(" ")));
+                var name = document.createElement("strong");
+                name.textContent = item.name;
+                var meta = document.createElement("span");
+                meta.textContent = [item.type, item.equipment, item.metric].filter(Boolean).join(" · ");
+                option.appendChild(name);
+                option.appendChild(meta);
+                option.addEventListener("click", function () {
+                    var at = blockState.picked.indexOf(item.id);
+                    var error = blockDialog.querySelector("[data-nb-error]");
+                    error.textContent = "";
+                    if (at >= 0) { blockState.picked.splice(at, 1); }
+                    else if (blockState.picked.length >= MAX_BLOCK_EXERCISES) { error.textContent = "Como mucho " + MAX_BLOCK_EXERCISES + " ejercicios por bloque."; return; }
+                    else { blockState.picked.push(item.id); }
+                    option.setAttribute("aria-pressed", at >= 0 ? "false" : "true");
+                    refreshBlockButton();
+                });
+                list.appendChild(option);
+            });
+            filterBlockList();
+            refreshBlockButton();
+        }).catch(function () {
+            if (request === blockState.request) { state.textContent = "No se han podido cargar. Revisa la conexión."; }
+        });
+    }
+
+    function createBlock() {
+        if (!blockState.picked.length) { return; }
+        var title = blockDialog.querySelector("[data-nb-title]").value.trim() || "Bloque extra";
+        var error = blockDialog.querySelector("[data-nb-error]");
+        error.textContent = "";
+        run("AddBlock", { dayId: blockState.dayId, title: title, equipmentMask: selectedMask(), exerciseIds: blockState.picked },
+            "Bloque «" + title + "» añadido.", function (message) { error.textContent = message || "No se ha podido crear el bloque."; refreshBlockButton(); });
+    }
+
+    function openNewBlock(trigger) {
+        var equipment = [];
+        try { equipment = JSON.parse(trigger.getAttribute("data-equipment") || "[]") || []; } catch (e) { equipment = []; }
+        var d = blockDialog || buildBlockDialog(equipment);
+        var weekMask = parseInt(trigger.getAttribute("data-week-mask"), 10) || 0;
+        blockState = { dayId: parseInt(trigger.getAttribute("data-new-block"), 10), picked: [], request: blockState ? blockState.request : 0 };
+        d.querySelector("[data-nb-title]").value = "";
+        d.querySelector("[data-nb-search]").value = "";
+        d.querySelector("[data-nb-error]").textContent = "";
+        Array.prototype.forEach.call(d.querySelectorAll("[data-nb-mask]"), function (box) {
+            box.checked = (weekMask & (parseInt(box.value, 10) || 0)) !== 0;
+        });
+        refreshBlockButton();
+        show(d);
+        loadBlockCatalog();
+        if (!document.body.classList.contains("view-mobile")) { d.querySelector("[data-nb-title]").focus(); }
+    }
+
     // ---------------------------------------------------------------- Ordenar arrastrando (0.96)
     // El número de cada ejercicio ([data-drag-ex]) es el asa: se arrastra con el ratón o el dedo dentro de
     // su bloque y al soltar se guarda la posición (PlaceExercise). Con el asa enfocada, ↑/↓ lo suben o bajan.
@@ -381,6 +525,8 @@
         var edit = event.target.closest("[data-edit-ex]");
         if (edit) { event.preventDefault(); openEdit(edit); return; }
         var add = event.target.closest("[data-add-block]");
-        if (add) { event.preventDefault(); openAdd(add); }
+        if (add) { event.preventDefault(); openAdd(add); return; }
+        var newBlock = event.target.closest("[data-new-block]");
+        if (newBlock) { event.preventDefault(); openNewBlock(newBlock); }
     });
 })();

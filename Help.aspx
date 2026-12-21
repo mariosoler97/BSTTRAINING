@@ -69,7 +69,7 @@
                 <div class="help-text">
                     <h3>Tu semana y cada día</h3>
                     <p>En <strong>Semana</strong> ves los entrenamientos de lunes a domingo, los hechos y los que quedan. Toca un día para ver su calentamiento, sus bloques y cada ejercicio con sus series y descansos.</p>
-                    <p>En un día sin hacer puedes <strong>editar</strong> las series, las repeticiones y los descansos, <strong>cambiar</strong> un ejercicio por otro parecido, añadir o quitar ejercicios y elegir el descanso entre bloques.</p>
+                    <p>En un día sin hacer puedes <strong>editar</strong> las series, las repeticiones y los descansos, <strong>cambiar</strong> un ejercicio por otro parecido, añadir o quitar ejercicios, añadir un bloque nuevo con el material que tengas y elegir el descanso entre bloques.</p>
                 </div>
                 <figure class="help-shot is-phone">
                     <a href="<%: ResolveUrl("~/Content/help/movil-semana.jpg") %>"><img src="<%: ResolveUrl("~/Content/help/movil-semana.jpg") %>" alt="La semana en el móvil con los días hechos y pendientes" loading="lazy" width="390" height="844" /></a>
@@ -268,6 +268,7 @@
                         <li><strong>Editar</strong>: series, repeticiones o segundos y descanso.</li>
                         <li><strong>Cambiar</strong>: otro ejercicio del mismo tipo y con tu material.</li>
                         <li><strong>Quitar</strong>, o <strong>añadir</strong> uno del catálogo con el buscador.</li>
+                        <li><strong>Añadir bloque</strong> (debajo de los bloques): ponle nombre, marca el material y elige los ejercicios que puedes hacer con él.</li>
                         <li>Entre bloques, el desplegable fija el descanso entre uno y otro.</li>
                     </ul>
                     <p>En el ordenador, el temporizador muestra al lado la animación o la explicación de cada ejercicio.</p>

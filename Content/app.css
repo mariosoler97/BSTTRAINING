@@ -10442,3 +10442,113 @@ body.view-mobile .help-tab {
     min-height: 46px;
     padding: 8px 10px;
 }
+
+/* ------------------------------------- Añadir un bloque nuevo al día (0.119) */
+.new-block-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 56px;
+    margin-top: 16px;
+    padding: 12px 16px;
+    border: 2px dashed var(--border-strong);
+    border-radius: var(--radius);
+    color: var(--accent);
+    background: transparent;
+    font-size: 1rem;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.new-block-btn:hover,
+.new-block-btn:focus-visible {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+}
+
+.new-block-dialog .new-block-label {
+    display: block;
+    margin-top: 14px;
+}
+
+.new-block-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 6px;
+}
+
+.new-block-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    background: var(--surface-2);
+    font-size: .88rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.new-block-chip:has(input:checked) {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--accent-soft);
+}
+
+.new-block-hint {
+    margin: 6px 0 10px;
+    color: var(--muted);
+    font-size: .8rem;
+}
+
+.new-block-option {
+    position: relative;
+    padding-right: 44px;
+}
+
+.new-block-option::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: 14px;
+    width: 20px;
+    height: 20px;
+    border: 2px solid var(--border-strong);
+    border-radius: 6px;
+    transform: translateY(-50%);
+}
+
+.new-block-option[aria-pressed="true"] {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+}
+
+.new-block-option[aria-pressed="true"]::after {
+    border-color: var(--accent);
+    content: "✓";
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--on-accent);
+    background: var(--accent);
+    font-size: .8rem;
+    font-weight: 900;
+}
+
+/* La lista es más corta y los botones se quedan abajo a la vista (el móvil no tiene sitio para todo). */
+.new-block-dialog .new-block-list {
+    max-height: min(38vh, 380px);
+    margin-bottom: 8px;
+}
+
+.new-block-dialog .day-move-actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    padding: 10px 0 2px;
+    background: var(--surface);
+}

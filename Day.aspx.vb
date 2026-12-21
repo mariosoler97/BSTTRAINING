@@ -26,6 +26,15 @@ Public Class Day
     Private _canEdit As Boolean
 
     ''' <summary>Se pueden editar los ejercicios: día de entrenamiento todavía sin hacer.</summary>
+    Private _weekEquipmentMask As Integer
+
+    ''' <summary>Material de la semana del día: el que sale marcado al añadir un bloque (0.119).</summary>
+    Protected ReadOnly Property WeekEquipmentMask As Integer
+        Get
+            Return _weekEquipmentMask
+        End Get
+    End Property
+
     Public ReadOnly Property CanEditExercises As Boolean
         Get
             Return _canEdit
@@ -106,6 +115,8 @@ Public Class Day
 
         _dayTitle = day.Title
         _canEdit = Not day.IsRestDay AndAlso Not day.IsCompleted
+        phAddNewBlock.Visible = _canEdit
+        If _canEdit Then _weekEquipmentMask = TrainingService.GetDayEquipmentMask(CurrentUser.Id, day.TrainingDayId)
         _dayDateParam = day.TrainingDateParam
         ' Suspendido: no se puede empezar hasta reactivarlo.
         pnlStart.Visible = Not day.IsRestDay AndAlso day.Blocks.Count > 0 AndAlso Not (day.IsSuspended AndAlso Not day.IsCompleted)
@@ -264,6 +275,42 @@ Public Class Day
     Public Shared Function AddExercise(blockId As Integer, exerciseId As Integer) As Object
         Return Result(TrainingService.AddExercise(CurrentUser.RequireId(), blockId, exerciseId))
     End Function
+
+    ''' <summary>Ejercicios para un bloque nuevo con ese material (0.119). Devuelve { ok, message, items }.</summary>
+    <WebMethod(EnableSession:=False)>
+    <ScriptMethod(ResponseFormat:=ResponseFormat.Json)>
+    Public Shared Function GetNewBlockCatalog(dayId As Integer, equipmentMask As Integer) As Object
+        Dim items = TrainingService.GetNewBlockCatalog(CurrentUser.RequireId(), dayId, equipmentMask)
+        If items Is Nothing Then Return New With {.ok = False, .message = "No se puede editar este entrenamiento.", .items = New List(Of Object)()}
+        Return New With {
+            .ok = True,
+            .message = "",
+            .items = items.Select(Function(e) New With {
+                .id = e.ExerciseId,
+                .name = e.Name,
+                .type = If(e.Category, ""),
+                .focus = If(e.FocusArea, ""),
+                .equipment = If(String.IsNullOrWhiteSpace(e.EquipmentText), "Peso corporal", e.EquipmentText),
+                .metric = If(String.Equals(e.MetricType, "time", StringComparison.OrdinalIgnoreCase), "Por tiempo", "Por repeticiones")
+            }).ToList()
+        }
+    End Function
+
+    ''' <summary>Crea un bloque nuevo al final del día con los ejercicios elegidos (0.119). Devuelve { ok, message }.</summary>
+    <WebMethod(EnableSession:=False)>
+    <ScriptMethod(ResponseFormat:=ResponseFormat.Json)>
+    Public Shared Function AddBlock(dayId As Integer, title As String, equipmentMask As Integer, exerciseIds As List(Of Integer)) As Object
+        Dim blockId As Integer
+        Return Result(TrainingService.AddBlock(CurrentUser.RequireId(), dayId, title, equipmentMask, exerciseIds, blockId))
+    End Function
+
+    ''' <summary>Material activo para la ventana «Añadir bloque» (JSON en data-equipment): [{ mask, name }].</summary>
+    Protected ReadOnly Property NewBlockEquipmentJson As String
+        Get
+            Dim list = EquipmentInfo.Active().Select(Function(e) New With {.mask = e.Mask, .name = e.Name}).ToList()
+            Return New System.Web.Script.Serialization.JavaScriptSerializer().Serialize(list)
+        End Get
+    End Property
 
     Private Shared Function Result(problem As String) As Object
         Return New With {.ok = String.IsNullOrEmpty(problem), .message = If(problem, "")}

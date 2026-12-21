@@ -734,6 +734,108 @@ Public NotInheritable Class TrainingService
         Return ""
     End Function
 
+    ''' <summary>Material del plan (semana) al que pertenece el día del usuario, o 0.</summary>
+    Public Shared Function GetDayEquipmentMask(userId As Integer, dayId As Integer) As Integer
+        Return Db.Scalar(Of Integer)(
+            "SELECT ISNULL(MAX(t.EquipmentMask), 0) FROM dbo.TrainingDays d INNER JOIN dbo.Trainings t ON t.TrainingId = d.TrainingId " &
+            "WHERE d.TrainingDayId = @DayId AND t.UserId = @UserId",
+            Db.Param("@DayId", dayId), Db.Param("@UserId", userId))
+    End Function
+
+    ''' <summary>Máximo de ejercicios al crear un bloque nuevo (0.119).</summary>
+    Public Const MaxNewBlockExercises As Integer = 12
+
+    ''' <summary>
+    ''' Ejercicios del catálogo para un bloque nuevo (0.119): activos y que solo necesitan material de equipmentMask
+    ''' (sin material siempre vale). Nothing si el día no es del usuario o no se puede editar (descanso o ya hecho).
+    ''' </summary>
+    Public Shared Function GetNewBlockCatalog(userId As Integer, dayId As Integer, equipmentMask As Integer) As List(Of ExerciseCatalogItem)
+        Dim day = GetDayHeader(userId, dayId)
+        If day Is Nothing OrElse day.IsRestDay OrElse day.IsCompleted Then Return Nothing
+        Dim activeMask = EquipmentInfo.Active().Aggregate(0, Function(acc, e) acc Or e.Mask)
+        Return GetExercisesForEquipment(equipmentMask And activeMask).OrderBy(Function(e) e.Name).ToList()
+    End Function
+
+    ''' <summary>
+    ''' Añade al final del día un bloque nuevo con los ejercicios elegidos (0.119), que tienen que ser del catálogo
+    ''' para ese material. El tipo del bloque es el más repetido entre sus ejercicios; series, repeticiones o
+    ''' segundos y descanso, los del catálogo. Devuelve el error o "" (y el id del bloque en blockId).
+    ''' </summary>
+    Public Shared Function AddBlock(userId As Integer, dayId As Integer, title As String, equipmentMask As Integer, exerciseIds As IEnumerable(Of Integer), ByRef blockId As Integer) As String
+        blockId = 0
+        Dim catalog = GetNewBlockCatalog(userId, dayId, equipmentMask)
+        If catalog Is Nothing Then Return "No se puede editar este entrenamiento."
+        Dim ids = If(exerciseIds, Enumerable.Empty(Of Integer)()).Distinct().ToList()
+        If ids.Count = 0 Then Return "Elige al menos un ejercicio para el bloque."
+        If ids.Count > MaxNewBlockExercises Then Return "Un bloque puede tener como mucho " & MaxNewBlockExercises.ToString(CultureInfo.InvariantCulture) & " ejercicios."
+        Dim byId = catalog.ToDictionary(Function(e) e.ExerciseId)
+        If ids.Any(Function(id) Not byId.ContainsKey(id)) Then Return "Alguno de esos ejercicios no se puede usar con el material elegido."
+        Dim chosen = ids.Select(Function(id) byId(id)).ToList()
+
+        Dim cleanTitle = If(title, "").Trim()
+        If cleanTitle.Length = 0 Then cleanTitle = "Bloque extra"
+        If cleanTitle.Length > 120 Then cleanTitle = cleanTitle.Substring(0, 120)
+        Dim blockType = chosen.GroupBy(Function(e) If(e.Category, "")).OrderByDescending(Function(g) g.Count()).First().Key
+        If String.IsNullOrWhiteSpace(blockType) Then blockType = "Fuerza"
+        If blockType.Length > 30 Then blockType = blockType.Substring(0, 30)
+
+        Dim block As New TrainingBlock With {.Title = cleanTitle, .BlockType = blockType, .Notes = Nothing,
+                                             .RestAfterSeconds = WorkoutGenerator.DefaultBlockRestSeconds}
+        Dim order = 0
+        For Each item In chosen
+            order += 1
+            Dim isTime = String.Equals(item.MetricType, "time", StringComparison.OrdinalIgnoreCase)
+            block.Exercises.Add(New TrainingExercise With {
+                .ExerciseOrder = order,
+                .ExerciseId = item.ExerciseId,
+                .Name = item.Name,
+                .MetricType = If(isTime, "time", "reps"),
+                .Sets = Math.Max(1, Math.Min(10, If(item.DefaultSets > 0, item.DefaultSets, 3))),
+                .Reps = If(isTime, CType(Nothing, Integer?), If(item.DefaultReps, 10)),
+                .Seconds = If(isTime, If(item.DefaultSeconds, 30), CType(Nothing, Integer?)),
+                .RestSeconds = WorkoutGenerator.ClampRest(If(item.DefaultRestSeconds > 0, item.DefaultRestSeconds, 30)),
+                .Instructions = If(item.Instructions, ""),
+                .EquipmentText = If(item.EquipmentText, "")
+            })
+        Next
+        block.Rounds = block.Exercises.Max(Function(x) x.Sets)
+        block.RestSeconds = block.Exercises.Max(Function(x) x.RestSeconds)
+
+        Using connection = Db.OpenConnection()
+            Using transaction = connection.BeginTransaction()
+                Try
+                    ' Otra vez dentro: el día es del usuario y sigue sin sesiones completadas.
+                    Using check As New SqlCommand(
+                        "SELECT COUNT(*) FROM dbo.TrainingDays d WITH (UPDLOCK) INNER JOIN dbo.Trainings t ON t.TrainingId = d.TrainingId " &
+                        "WHERE d.TrainingDayId = @DayId AND t.UserId = @UserId AND d.IsRestDay = 0 " &
+                        "AND NOT EXISTS (SELECT 1 FROM dbo.WorkoutSessions s WHERE s.TrainingDayId = d.TrainingDayId AND s.Status = N'Completed')", connection, transaction)
+                        check.Parameters.AddWithValue("@DayId", dayId)
+                        check.Parameters.AddWithValue("@UserId", userId)
+                        If Convert.ToInt32(check.ExecuteScalar(), CultureInfo.InvariantCulture) <> 1 Then
+                            transaction.Rollback()
+                            Return "No se puede editar este entrenamiento."
+                        End If
+                    End Using
+                    Using maxOrder As New SqlCommand("SELECT ISNULL(MAX(BlockOrder), 0) FROM dbo.TrainingBlocks WHERE TrainingDayId = @DayId", connection, transaction)
+                        maxOrder.Parameters.AddWithValue("@DayId", dayId)
+                        block.BlockOrder = Convert.ToInt32(maxOrder.ExecuteScalar(), CultureInfo.InvariantCulture) + 1
+                    End Using
+                    blockId = InsertBlock(connection, transaction, dayId, block)
+                    For Each exercise In block.Exercises
+                        InsertExercise(connection, transaction, blockId, exercise)
+                    Next
+                    transaction.Commit()
+                Catch
+                    transaction.Rollback()
+                    blockId = 0
+                    Throw
+                End Try
+            End Using
+        End Using
+        RefreshDayTotals(userId, dayId)
+        Return ""
+    End Function
+
     ''' <summary>Tras editar: rondas (solo bloques por rondas) y descanso de cada bloque (los mayores de sus ejercicios) y minutos estimados del día.</summary>
     Private Shared Sub RefreshDayTotals(userId As Integer, dayId As Integer)
         Db.Execute(

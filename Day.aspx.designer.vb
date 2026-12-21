@@ -23,6 +23,7 @@ Partial Public Class Day
     Protected WithEvents pnlBoxingPill As Global.System.Web.UI.WebControls.Panel
     Protected WithEvents pnlStart As Global.System.Web.UI.WebControls.Panel
     Protected WithEvents phCopy As Global.System.Web.UI.WebControls.PlaceHolder
+    Protected WithEvents phAddNewBlock As Global.System.Web.UI.WebControls.PlaceHolder
     Protected WithEvents phReschedule As Global.System.Web.UI.WebControls.PlaceHolder
     Protected WithEvents phSuspend As Global.System.Web.UI.WebControls.PlaceHolder
     Protected WithEvents pnlSuspended As Global.System.Web.UI.WebControls.Panel
