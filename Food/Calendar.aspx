@@ -37,7 +37,7 @@
     </section>
 
     <%-- Colección de gatos (0.113): cuántos llevas y los últimos conseguidos; «¡Nuevo!» lo pone Scripts/food-cats.js. --%>
-    <a class="ft-card ft-cats-card" href="<%: ResolveUrl("~/Food/Cats.aspx") %>" data-ft-cats-card data-unlocked="<%= CatsUnlocked.Count %>">
+    <a class="ft-card ft-cats-card" href="<%: ResolveUrl("~/Food/Cats.aspx") %>" data-ft-cats-card data-unlocked="<%= TESTOPENCLAUDE.FoodCats.Score(AllCats) %>">
         <span class="ft-cats-thumbs" aria-hidden="true">
             <% For Each cat In CatsPreview %><img class="<%= If(cat.Unlocked, "", "is-locked") %>" src="<%: TESTOPENCLAUDE.AppAssets.Url(cat.Image) %>" alt="" width="40" height="40" /><% Next %>
         </span>

@@ -525,6 +525,38 @@ Public Class FoodDiaryPage
         Return New With {.ok = problem.Length = 0, .message = If(problem.Length = 0, "Alimento creado.", problem), .item = If(created Is Nothing, Nothing, ToJson(created))}
     End Function
 
+    ''' <summary>Alimentos creados por el usuario (0.124), para editarlos o borrarlos en «Crear».</summary>
+    <WebMethod(EnableSession:=False)>
+    <ScriptMethod(ResponseFormat:=ResponseFormat.Json)>
+    Public Shared Function MyFoods() As Object
+        Dim userId = FoodAccess.RequireUserId()
+        Return New With {.ok = True, .items = FoodService.GetCustomFoods(userId).Select(Function(p) ToJson(p)).ToList()}
+    End Function
+
+    ''' <summary>Cambia un alimento propio (0.124); lo ya apuntado conserva sus valores.</summary>
+    <WebMethod(EnableSession:=False)>
+    <ScriptMethod(ResponseFormat:=ResponseFormat.Json)>
+    Public Shared Function UpdateFood(id As Integer, name As String, brand As String, barcode As String, kcal As Decimal, protein As Decimal,
+                                      carbs As Decimal, fat As Decimal, servingGrams As Decimal?) As Object
+        Dim userId = FoodAccess.RequireUserId()
+        Dim product As New FoodProduct With {
+            .Name = name, .Brand = brand, .Barcode = Regex.Replace(If(barcode, ""), "\D", ""),
+            .Kcal = kcal, .Protein = protein, .Carbs = carbs, .Fat = fat,
+            .ServingGrams = If(servingGrams.HasValue AndAlso servingGrams.Value > 0D, servingGrams, Nothing)}
+        Dim saved As FoodProduct = Nothing
+        Dim problem = FoodService.UpdateCustom(userId, id, product, saved)
+        Return New With {.ok = problem.Length = 0, .message = If(problem.Length = 0, "Alimento guardado.", problem), .item = If(saved Is Nothing, Nothing, ToJson(saved))}
+    End Function
+
+    ''' <summary>Borra un alimento propio (0.124); lo ya apuntado se queda en el diario.</summary>
+    <WebMethod(EnableSession:=False)>
+    <ScriptMethod(ResponseFormat:=ResponseFormat.Json)>
+    Public Shared Function DeleteFood(id As Integer) As Object
+        Dim userId = FoodAccess.RequireUserId()
+        Dim done = FoodService.DeleteCustom(userId, id)
+        Return New With {.ok = done, .message = If(done, "Alimento eliminado.", "No se ha encontrado ese alimento.")}
+    End Function
+
     ''' <summary>Producto a partir de la clave del cliente; los valores salen siempre del servidor.</summary>
     Private Shared Function ResolveProduct(userId As Integer, key As String) As FoodProduct
         Dim value = If(key, "").Trim()
@@ -556,6 +588,8 @@ Public Class FoodDiaryPage
     Private Shared Function ToJson(product As FoodProduct) As Object
         Return New With {
             .key = product.Key,
+            .id = If(product.Source = FoodService.CustomSource, product.FoodProductId, 0),
+            .barcode = If(product.Source = FoodService.CustomSource, If(product.Barcode, ""), ""),
             .name = product.Name,
             .brand = If(product.Brand, ""),
             .source = product.Source,

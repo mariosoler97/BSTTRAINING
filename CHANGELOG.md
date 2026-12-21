@@ -11,6 +11,21 @@ Mientras la aplicación esté en beta, las versiones son `0.MENOR.PARCHE-beta`:
 
 > Nota: las versiones 0.1.0 a 0.7.0 se numeraron después, al reconstruir el historial; las fechas salen de los archivos. Los commits `a302303` y `68d6af6` se registraron como "0.1.0-beta" y "0.2.0-beta" antes de renumerar: corresponden a **0.8.0-beta** y **0.9.0-beta**.
 
+## [0.124.0-beta] - 2026-12-21
+
+### Añadido
+- MA'S FOOD TRACKER: **editar y eliminar tus alimentos**. En «Crear» salen ahora «Tus alimentos»: al tocar uno se carga en el formulario para cambiar nombre, marca, código, kcal, macros o ración («Guardar cambios») o eliminarlo; el «+» lo sigue apuntando directamente. También desde la cantidad de un alimento tuyo, con «Editar este alimento». Lo que ya apuntaste no cambia (cada entrada guarda su copia) y al eliminar un alimento se queda en el diario.
+
+## [0.123.0-beta] - 2026-12-21
+
+### Añadido
+- MA'S FOOD TRACKER: **medallas** en la colección de gatos. Nuevo apartado «Medallas» con 8 gatos que suben de bronce a plata, oro y diamante: días apuntados, mejor racha, días en tu objetivo de kcal, días con tus proteínas, sesiones de surf, horas surfeando, entrenos de BST Training y kcal quemadas. Cada tarjeta toma el color de su medalla, enseña las cuatro y lo que falta para la siguiente; el diamante brilla. Cada medalla nueva cuenta como logro para «¡Nuevo!» y la celebración.
+
+## [0.122.2-beta] - 2026-12-21
+
+### Cambiado
+- MA'S FOOD TRACKER: en el ejercicio del diario, las sesiones de surf dicen «Surf» debajo del nombre en vez de «BST Training» (los entrenamientos lo siguen diciendo).
+
 ## [0.122.1-beta] - 2026-12-21
 
 ### Corregido

@@ -510,6 +510,39 @@ Public NotInheritable Class FoodService
         Return ""
     End Function
 
+    ''' <summary>Alimentos propios del usuario (0.124), por nombre.</summary>
+    Public Shared Function GetCustomFoods(userId As Integer) As List(Of FoodProduct)
+        Dim table = Db.Query(
+            "SELECT " & ProductColumns("p") & " FROM dbo.FoodProducts p WHERE p.UserId = @UserId AND p.Source = N'custom' ORDER BY p.Name",
+            Db.Param("@UserId", userId))
+        Return (From row In table.AsEnumerable() Select MapProduct(row)).ToList()
+    End Function
+
+    ''' <summary>
+    ''' Cambia un alimento propio (0.124). Lo ya apuntado no cambia: cada entrada guarda su copia de los valores.
+    ''' Devuelve el error o "" y el producto guardado.
+    ''' </summary>
+    Public Shared Function UpdateCustom(userId As Integer, productId As Integer, product As FoodProduct, ByRef saved As FoodProduct) As String
+        saved = Nothing
+        Dim problem = ValidateCustom(product)
+        If problem.Length > 0 Then Return problem
+        Dim changed = Db.Execute(
+            "UPDATE dbo.FoodProducts SET Barcode = @Barcode, Name = @Name, Brand = @Brand, Kcal = @Kcal, Protein = @P, Carbs = @C, Fat = @F, " &
+            "  Sugar = @Sugar, Fiber = @Fiber, Salt = @Salt, ServingGrams = @Serving, ServingText = @ServingText, UpdatedAt = SYSDATETIME() " &
+            "WHERE FoodProductId = @Id AND UserId = @UserId AND Source = N'custom'",
+            ProductParameters(product, Db.Param("@Id", productId), Db.Param("@UserId", userId)))
+        If changed = 0 Then Return "No se ha encontrado ese alimento."
+        product.Source = CustomSource
+        saved = Copy(product, productId)
+        Return ""
+    End Function
+
+    ''' <summary>Borra un alimento propio (0.124). Lo ya apuntado se queda en el diario con su copia.</summary>
+    Public Shared Function DeleteCustom(userId As Integer, productId As Integer) As Boolean
+        Return Db.Execute("DELETE FROM dbo.FoodProducts WHERE FoodProductId = @Id AND UserId = @UserId AND Source = N'custom'",
+                          Db.Param("@Id", productId), Db.Param("@UserId", userId)) > 0
+    End Function
+
     Private Shared Function ValidateCustom(product As FoodProduct) As String
         If product Is Nothing Then Return "Faltan los datos del alimento."
         product.Name = If(product.Name, "").Trim()

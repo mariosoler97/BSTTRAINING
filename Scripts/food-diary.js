@@ -50,7 +50,7 @@
 
     // ------------------------------------------------------------------ Estado de «Añadir»
 
-    var state = { meal: 1, tab: "search", product: null, searchSeq: 0, recentLoaded: false, busy: false };
+    var state = { meal: 1, tab: "search", product: null, searchSeq: 0, recentLoaded: false, busy: false, editId: 0 };
 
     function setMeal(meal) {
         state.meal = MEALS[meal] ? meal : 1;
@@ -82,6 +82,7 @@
         showPanel(name);
         if (name === "search") { window.setTimeout(function () { $("[data-ft-search]").focus(); }, 60); }
         if (name === "recent") { loadRecent(); }
+        if (name === "create") { loadOwn(); }
         if (name === "scan") { startScanner(); }
     }
 
@@ -93,6 +94,7 @@
         }
         setMeal(meal);
         state.product = null;
+        if (state.editId) { resetCreate(); }
         state.recentLoaded = false;
         openDialog(addDialog);
         selectTab("search");
@@ -495,7 +497,86 @@
     function resetCreate() {
         $all("[data-ft-new]").forEach(function (input) { input.value = ""; });
         $("[data-ft-create-error]").textContent = "";
+        endEdit();
     }
+
+    // ------------------------------------------------------------------ Tus alimentos (0.124)
+    // En «Crear» salen los alimentos propios: tocar uno lo carga en el formulario para cambiarlo o eliminarlo
+    // (lo ya apuntado no cambia: cada entrada guarda su copia); el «+» lo apunta como en el buscador.
+
+    var ownList = $("[data-ft-own-list]");
+    var createButton = $("[data-ft-create]");
+
+    function setField(name, value) {
+        $("[data-ft-new=" + name + "]").value = value === null || value === undefined ? "" : String(value);
+    }
+
+    function startEdit(item) {
+        state.editId = item.id;
+        setField("name", item.name);
+        setField("brand", item.brand);
+        setField("barcode", item.barcode);
+        setField("kcal", item.kcal);
+        setField("protein", item.protein);
+        setField("carbs", item.carbs);
+        setField("fat", item.fat);
+        setField("serving", item.servingGrams);
+        $("[data-ft-create-error]").textContent = "";
+        $("[data-ft-create-intro]").hidden = true;
+        var note = $("[data-ft-edit-note]");
+        note.textContent = "Cambiando «" + item.name + "». Lo que ya apuntaste no cambia.";
+        note.hidden = false;
+        $("[data-ft-own-actions]").hidden = false;
+        createButton.textContent = "Guardar cambios";
+        $("[data-ft-new=name]").focus();
+        $("[data-ft-panel=create]").scrollIntoView({ block: "start", behavior: "smooth" });
+    }
+
+    function endEdit() {
+        state.editId = 0;
+        $("[data-ft-create-intro]").hidden = false;
+        $("[data-ft-edit-note]").hidden = true;
+        $("[data-ft-own-actions]").hidden = true;
+        createButton.textContent = "Crear y elegir cantidad";
+    }
+
+    function loadOwn() {
+        app.call(endpoint, "MyFoods", {}).then(function (result) {
+            var items = result.items || [];
+            $("[data-ft-own-title]").hidden = items.length === 0;
+            renderList(ownList, items);
+            // En esta lista, tocar el alimento lo edita (el «+» sigue apuntándolo).
+            $all(".ft-result", ownList).forEach(function (button, i) {
+                var clone = button.cloneNode(true);
+                clone.addEventListener("click", function () { startEdit(items[i]); });
+                clone.setAttribute("aria-label", "Editar " + items[i].name);
+                button.parentNode.replaceChild(clone, button);
+            });
+        }).catch(function () { /* la lista es una ayuda */ });
+    }
+
+    $("[data-ft-own-cancel]").addEventListener("click", function () { resetCreate(); });
+
+    $("[data-ft-own-delete]").addEventListener("click", function () {
+        if (state.busy || !state.editId) { return; }
+        var name = $("[data-ft-new=name]").value.trim();
+        if (!window.confirm("¿Eliminar «" + name + "» de tus alimentos? Lo que ya apuntaste se queda en el diario.")) { return; }
+        state.busy = true;
+        app.call(endpoint, "DeleteFood", { id: state.editId }).then(function (result) {
+            state.busy = false;
+            if (!result.ok) { $("[data-ft-create-error]").textContent = result.message; return; }
+            app.toast(result.message);
+            resetCreate();
+            loadOwn();
+        }).catch(function (e) { state.busy = false; $("[data-ft-create-error]").textContent = e.message; });
+    });
+
+    $("[data-ft-amount-edit]").addEventListener("click", function () {
+        var item = state.product;
+        if (!item || !item.id) { return; }
+        selectTab("create");
+        startEdit(item);
+    });
 
     $("[data-ft-create]").addEventListener("click", function () {
         if (state.busy) { return; }
@@ -516,10 +597,13 @@
         if (isNaN(data.servingGrams)) { data.servingGrams = null; }
         state.busy = true;
         error.textContent = "";
-        app.call(endpoint, "CreateFood", data).then(function (result) {
+        var editing = state.editId;
+        if (editing) { data.id = editing; }
+        app.call(endpoint, editing ? "UpdateFood" : "CreateFood", data).then(function (result) {
             state.busy = false;
             if (!result.ok) { error.textContent = result.message; return; }
             resetCreate();
+            if (editing) { app.toast(result.message); loadOwn(); return; }
             showAmount(result.item);
         }).catch(function (e) { state.busy = false; error.textContent = e.message; });
     });
@@ -573,6 +657,7 @@
         stopScanner();
         state.product = item;
         $("[data-ft-amount-name]").textContent = item.name;
+        $("[data-ft-amount-edit]").hidden = !(item.source === "custom" && item.id);
         $("[data-ft-amount-brand]").textContent = item.brand || (item.source === "generic" ? "Alimento básico (valores medios)" : "");
         var avatar = $("[data-ft-amount-avatar]");
         fillAvatar(avatar, item);

@@ -25,6 +25,16 @@
     --ft-protein: #e0607a;
     --ft-carbs: #e3a627;
     --ft-fat: #4c9c86;
+    /* Medallas de la colección (0.123): color fuerte y suave de cada una. */
+    --ft-bronze: #b06a35;
+    --ft-bronze-soft: #f4dcc6;
+    --ft-silver: #8b97a3;
+    --ft-silver-soft: #e6eaee;
+    --ft-gold: #d29a10;
+    --ft-gold-soft: #f9e8b6;
+    --ft-diamond: #2aa9cf;
+    --ft-diamond-soft: #d3f1fa;
+    --ft-shine: rgba(255, 255, 255, .6);
     --ft-on-accent: #fffaf2;
     --ft-shadow-rgb: 120, 72, 30;
     --ft-ink-rgb: 43, 31, 25;
@@ -55,6 +65,15 @@
         --ft-noodle: #f0cf80;
         --ft-green: #5cc382;
         --ft-green-soft: #1f3a2a;
+        --ft-bronze: #d58a52;
+        --ft-bronze-soft: #45291a;
+        --ft-silver: #b9c3cc;
+        --ft-silver-soft: #2f3338;
+        --ft-gold: #f2c23c;
+        --ft-gold-soft: #483a12;
+        --ft-diamond: #62d3f2;
+        --ft-diamond-soft: #133a46;
+        --ft-shine: rgba(255, 255, 255, .35);
         --ft-danger: #ff7a70;
         --ft-protein: #f07d94;
         --ft-carbs: #f0bb45;
@@ -1361,3 +1380,43 @@ span.ft-party-cat { display: block; }
 .ft-cats-party p { margin: 0; display: grid; gap: 2px; }
 .ft-cats-party strong { font-family: var(--ft-font-display); font-size: 20px; color: var(--ft-tomato-deep); }
 .ft-cats-party span { color: var(--ft-muted); font-size: 14px; }
+
+/* ---------------------------------------------------------------- Medallas de la colección (0.123) */
+/* Cada gato con medallas toma el color de la que tiene (--ft-medal); los 4 puntos dicen cuáles faltan. */
+.ft-medal-card.is-bronze { --ft-medal: var(--ft-bronze); --ft-medal-soft: var(--ft-bronze-soft); }
+.ft-medal-card.is-silver { --ft-medal: var(--ft-silver); --ft-medal-soft: var(--ft-silver-soft); }
+.ft-medal-card.is-gold { --ft-medal: var(--ft-gold); --ft-medal-soft: var(--ft-gold-soft); }
+.ft-medal-card.is-diamond { --ft-medal: var(--ft-diamond); --ft-medal-soft: var(--ft-diamond-soft); }
+.ft-medal-card.is-unlocked {
+    border-color: var(--ft-medal);
+    background: radial-gradient(140px 110px at 50% 0%, var(--ft-medal-soft), transparent 75%), var(--ft-card);
+}
+.ft-medal-card.is-unlocked .ft-cat-pic img { box-shadow: 0 0 0 3px var(--ft-medal); background: var(--ft-medal-soft); }
+.ft-medal-card.is-unlocked .ft-cat-badge { border-color: var(--ft-medal); }
+.ft-medal-card.is-diamond .ft-cat-pic::after {
+    content: "";
+    position: absolute;
+    inset: -6px;
+    border-radius: 26px;
+    background: linear-gradient(115deg, transparent 35%, var(--ft-shine) 50%, transparent 65%) no-repeat;
+    background-size: 250% 100%;
+    animation: ft-medal-shine 3.2s ease-in-out infinite;
+    pointer-events: none;
+}
+@keyframes ft-medal-shine { 0%, 55% { background-position: 120% 0; } 100% { background-position: -120% 0; } }
+.ft-medal-tier { font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--ft-muted); }
+.ft-medal-card.is-unlocked .ft-medal-tier { color: var(--ft-medal); }
+.ft-medal-steps { list-style: none; display: flex; gap: 6px; margin: 2px 0 0; padding: 0; }
+.ft-medal-steps li { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--ft-line); background: var(--ft-card-alt); }
+.ft-medal-steps li.is-done.is-bronze { background: var(--ft-bronze); border-color: var(--ft-bronze); }
+.ft-medal-steps li.is-done.is-silver { background: var(--ft-silver); border-color: var(--ft-silver); }
+.ft-medal-steps li.is-done.is-gold { background: var(--ft-gold); border-color: var(--ft-gold); }
+.ft-medal-steps li.is-done.is-diamond { background: var(--ft-diamond); border-color: var(--ft-diamond); }
+.ft-medal-card .ft-bar span { background: var(--ft-medal, var(--ft-tomato)); }
+.ft-medal-card.is-locked .ft-bar span { background: var(--ft-bronze); }
+.ft-visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); border: 0; white-space: nowrap; }
+
+/* ---------------------------------------------------------------- Tus alimentos (0.124) */
+.ft-edit-note { color: var(--ft-tomato-deep); font-weight: 700; }
+.ft-own-edit-actions { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 10px; }
+.ft-own-title { margin: 26px 2px 6px; font-family: var(--ft-font-display); font-size: 17px; }

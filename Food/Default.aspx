@@ -153,7 +153,7 @@
                 <span class="ft-sprite ft-exercise-cat" aria-hidden="true" style="background-image: url('<%: ExerciseAnimUrl(item) %>')"></span>
                 <span class="ft-entry-main">
                     <span class="ft-entry-name"><%: item.Title %></span>
-                    <span class="ft-entry-sub"><%: item.Minutes %> min · BST Training</span>
+                    <span class="ft-entry-sub"><%: item.Minutes %> min · <%: If(item.Kind = "surf", "Surf", "BST Training") %></span>
                 </span>
                 <span class="ft-entry-kcal is-plus"><%: Kcal(item.Calories) %></span>
             </li>
@@ -218,7 +218,8 @@
         </div>
 
         <div class="ft-panel" data-ft-panel="create" role="tabpanel" hidden>
-            <p class="ft-status">Copia los datos <strong>por 100 g</strong> de la etiqueta. Solo lo verás tú.</p>
+            <p class="ft-status" data-ft-create-intro>Copia los datos <strong>por 100 g</strong> de la etiqueta. Solo lo verás tú.</p>
+            <p class="ft-status ft-edit-note" data-ft-edit-note hidden></p>
             <div class="ft-form-grid">
                 <label class="ft-field ft-span-2"><span>Nombre</span><input type="text" data-ft-new="name" maxlength="150" /></label>
                 <label class="ft-field"><span>Marca <em>(opcional)</em></span><input type="text" data-ft-new="brand" maxlength="100" /></label>
@@ -231,6 +232,13 @@
             </div>
             <p class="ft-error" data-ft-create-error role="alert"></p>
             <button type="button" class="ft-btn ft-btn-primary ft-btn-block" data-ft-create>Crear y elegir cantidad</button>
+            <%-- 0.124: editar o eliminar un alimento propio (Scripts/food-diary.js). --%>
+            <div class="ft-own-edit-actions" data-ft-own-actions hidden>
+                <button type="button" class="ft-btn ft-btn-danger ft-btn-sm" data-ft-own-delete>Eliminar alimento</button>
+                <button type="button" class="ft-btn ft-btn-link" data-ft-own-cancel>Cancelar</button>
+            </div>
+            <h3 class="ft-own-title" data-ft-own-title hidden>Tus alimentos</h3>
+            <ul class="ft-results ft-own-list" data-ft-own-list></ul>
         </div>
 
         <div class="ft-panel ft-amount" data-ft-panel="amount" hidden>
@@ -257,6 +265,7 @@
             <p class="ft-status" data-ft-amount-per100></p>
             <p class="ft-error" data-ft-amount-error role="alert"></p>
             <button type="button" class="ft-btn ft-btn-primary ft-btn-block" data-ft-amount-save>Añadir</button>
+            <button type="button" class="ft-btn ft-btn-link ft-btn-block" data-ft-amount-edit hidden>Editar este alimento</button>
         </div>
     </div>
 </dialog>

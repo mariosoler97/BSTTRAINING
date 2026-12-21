@@ -14,15 +14,15 @@
 
     var page = document.querySelector("[data-ft-cats]");
     if (page) {
-        // 0.122: si hay más conseguidos que la última vez, el gato lo celebra.
+        // 0.122: si hay más conseguidos que la última vez, el gato lo celebra (0.123: cada medalla cuenta como uno).
         var now = parseInt(page.getAttribute("data-unlocked"), 10) || 0;
         var fresh = now - seen();
         var party = page.querySelector("[data-ft-cats-party]");
         if (party && fresh > 0) {
             party.querySelector("[data-ft-cats-party-text]").textContent = fresh === 1
-                ? "Has conseguido un gato desde la última vez."
-                : "Has conseguido " + fresh + " gatos desde la última vez.";
-            if (fresh > 1) { party.querySelector("[data-ft-cats-party-title]").textContent = "¡Gatos nuevos!"; }
+                ? "Tienes un gato o una medalla nueva desde la última vez."
+                : "Tienes " + fresh + " gatos o medallas nuevas desde la última vez.";
+            if (fresh > 1) { party.querySelector("[data-ft-cats-party-title]").textContent = "¡Logros nuevos!"; }
             party.hidden = false;
         }
         try { window.localStorage.setItem(KEY, page.getAttribute("data-unlocked") || "0"); } catch (e) { /* sin almacenamiento */ }

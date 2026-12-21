@@ -18,6 +18,50 @@ Public Class FoodCat
     ''' <summary>Unidad del progreso (0.118: «min», «kcal»); vacía si son veces o días.</summary>
     Public Property Unit As String = ""
 
+    ''' <summary>
+    ''' Medallas (0.123): los 4 umbrales de bronce, plata, oro y diamante (de menor a mayor); Nothing en un gato normal.
+    ''' En un gato con medallas, Progress es el valor real y Target el umbral de la medalla siguiente (o el de diamante).
+    ''' </summary>
+    Public Property Tiers As Integer()
+
+    Public Shared ReadOnly TierKeys As String() = {"bronze", "silver", "gold", "diamond"}
+    Public Shared ReadOnly TierNames As String() = {"Bronce", "Plata", "Oro", "Diamante"}
+    Public Shared ReadOnly TierBadges As String() = {"🥉", "🥈", "🥇", "💎"}
+
+    Public ReadOnly Property IsTiered As Boolean
+        Get
+            Return Tiers IsNot Nothing AndAlso Tiers.Length = 4
+        End Get
+    End Property
+
+    ''' <summary>Medallas conseguidas: 0 (ninguna) a 4 (diamante).</summary>
+    Public ReadOnly Property Level As Integer
+        Get
+            If Not IsTiered Then Return If(Progress >= Target, 1, 0)
+            Return Tiers.Where(Function(t) Progress >= t).Count()
+        End Get
+    End Property
+
+    ''' <summary>bronze, silver, gold o diamond (vacía sin medalla).</summary>
+    Public ReadOnly Property TierKey As String
+        Get
+            Return If(IsTiered AndAlso Level > 0, TierKeys(Level - 1), "")
+        End Get
+    End Property
+
+    Public ReadOnly Property TierName As String
+        Get
+            Return If(IsTiered AndAlso Level > 0, TierNames(Level - 1), "")
+        End Get
+    End Property
+
+    ''' <summary>Nombre de la medalla siguiente («Plata»), vacío si ya es diamante.</summary>
+    Public ReadOnly Property NextTierName As String
+        Get
+            Return If(IsTiered AndAlso Level < 4, TierNames(Level), "")
+        End Get
+    End Property
+
     ''' <summary>«4.020 / 10.000 kcal».</summary>
     Public ReadOnly Property ProgressText As String
         Get
@@ -26,6 +70,11 @@ Public Class FoodCat
         End Get
     End Property
 
+    ''' <summary>Umbral de cada medalla con su unidad («150 días»).</summary>
+    Public Function TierTargetText(index As Integer) As String
+        Return Tiers(index).ToString("N0", CultureInfo.GetCultureInfo("es-ES")) & If(Unit = "", "", " " & Unit)
+    End Function
+
     Public Function WithUnit(value As String) As FoodCat
         Unit = value
         Return Me
@@ -33,14 +82,19 @@ Public Class FoodCat
 
     Public ReadOnly Property Unlocked As Boolean
         Get
-            Return Progress >= Target
+            Return Level > 0
         End Get
     End Property
 
-    ''' <summary>Porcentaje (0-100) para la barra.</summary>
+    ''' <summary>Porcentaje (0-100) para la barra; con medallas, el camino desde la medalla actual hasta la siguiente.</summary>
     Public ReadOnly Property Percent As Integer
         Get
             If Target <= 0 Then Return 100
+            If IsTiered Then
+                If Level >= 4 Then Return 100
+                Dim from = If(Level = 0, 0, Tiers(Level - 1))
+                Return CInt(Math.Max(0.0, Math.Min(100.0, Math.Floor((Progress - from) * 100.0 / Math.Max(1, Target - from)))))
+            End If
             Return CInt(Math.Min(100.0, Math.Floor(Progress * 100.0 / Target)))
         End Get
     End Property
@@ -56,10 +110,16 @@ Public NotInheritable Class FoodCats
     Private Sub New()
     End Sub
 
-    Public Shared ReadOnly Groups As String() = {"food", "surf", "sport"}
+    Public Shared ReadOnly Groups As String() = {"medals", "food", "surf", "sport"}
+
+    ''' <summary>Logros para saber si hay algo nuevo (food-cats.js): 1 por gato conseguido y 1 por cada medalla.</summary>
+    Public Shared Function Score(cats As IEnumerable(Of FoodCat)) As Integer
+        Return cats.Sum(Function(c) c.Level)
+    End Function
 
     Public Shared Function GroupTitle(group As String) As String
         Select Case group
+            Case "medals" : Return "Medallas"
             Case "surf" : Return "Surf"
             Case "sport" : Return "Entreno"
             Case Else : Return "Comida"
@@ -126,7 +186,17 @@ Public NotInheritable Class FoodCats
         Dim doubleDays = surfDates.Where(Function(d) workoutDates.Contains(d)).Count()
         Dim steadyWeeks = BestWeekRun(surfDates.Concat(workoutDates))
 
+        Dim surfHours = surfs.Sum(Function(s) s.DurationMinutes) \ 60
+
         Return New List(Of FoodCat) From {
+            Medal("m-days", "Gato fiel", "Días con la comida apuntada.", Pic("hundred", CatLogo), logged.Count, {30, 100, 250, 500}, "días"),
+            Medal("m-streak", "Gato imparable", "Tu mejor racha apuntando.", Pic("streak100", CatLogo), streak.Best, {7, 30, 100, 365}, "días"),
+            Medal("m-target", "Gato en su punto", "Días dentro de tu objetivo de kcal.", Pic("balance", CatLogo), onTarget, {10, 50, 150, 300}, "días"),
+            Medal("m-protein", "Gato musculitos", "Días llegando a tu objetivo de proteínas.", Pic("protein", CatLogo), proteinDays, {10, 50, 150, 300}, "días"),
+            Medal("m-surf", "Gato de agua salada", "Sesiones de surf.", Pic("surf-sea", CatSurf), surfs.Count, {10, 50, 150, 300}, "sesiones"),
+            Medal("m-surf-hours", "Gato anfibio", "Horas surfeando.", Pic("surf-long", CatSurf), surfHours, {10, 50, 150, 300}, "h"),
+            Medal("m-workouts", "Gato forzudo", "Entrenos de BST Training.", Pic("workout-50", CatLifting), workouts.Count, {10, 50, 150, 300}, "entrenos"),
+            Medal("m-kcal", "Gato volcán", "Kcal quemadas entre surf y entrenos.", Pic("kcal", CatLifting), exerciseKcal, {10000, 50000, 150000, 300000}, "kcal"),
             Cat("first", "food", "Primer bocado", "Apunta tu primera comida.", Pic("first", CatLogo), "🍜", logged.Count, 1),
             Cat("streak7", "food", "Siete vidas", "Apunta 7 días seguidos.", Pic("streak7", CatLogo), "🔥", streak.Best, 7),
             Cat("great", "food", "Semanaza", "Una semana con casi todos los días en tu objetivo.", Pic("great", CatLogo), "🏆", greatWeeks, 1),
@@ -183,6 +253,17 @@ Public NotInheritable Class FoodCats
                                 progress As Integer, target As Integer) As FoodCat
         Return New FoodCat With {.Key = key, .Group = group, .Name = name, .Description = description, .Image = image, .Badge = badge,
                                  .Progress = Math.Min(progress, target), .Target = target}
+    End Function
+
+    ''' <summary>Gato con medallas (0.123): bronce, plata, oro y diamante según los 4 umbrales.</summary>
+    Private Shared Function Medal(key As String, name As String, description As String, image As String,
+                                  value As Integer, tiers As Integer(), unit As String) As FoodCat
+        Dim result = New FoodCat With {.Key = key, .Group = "medals", .Name = name, .Description = description, .Image = image,
+                                       .Progress = Math.Max(0, value), .Tiers = tiers, .Unit = unit}
+        Dim nextTier = tiers.FirstOrDefault(Function(t) value < t)
+        result.Target = If(nextTier > 0, nextTier, tiers(3))
+        result.Badge = If(result.Level > 0, FoodCat.TierBadges(result.Level - 1), "")
+        Return result
     End Function
 
 End Class
