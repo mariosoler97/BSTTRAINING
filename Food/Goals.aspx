@@ -46,7 +46,7 @@
     <section class="ft-card ft-calculator" aria-labelledby="ftCalcTitle">
         <h2 id="ftCalcTitle">Calcúlalo con tu perfil</h2>
         <% If HasProfileData Then %>
-        <p class="ft-status">Con tus datos (<%: ProfileSummary %>). El ejercicio no cuenta aquí: se suma cada día desde BST Training.</p>
+        <p class="ft-status">Con tus datos (<%: ProfileSummary %>). El ejercicio no cuenta aquí: se suma cada día desde BST Training. <a href="<%: ResolveUrl("~/Food/Weight.aspx") %>">Apunta tu peso</a> y se actualiza solo.</p>
         <label class="ft-field"><span>Tu día a día</span>
             <select data-ft-calc-activity>
                 <% For Each item In TESTOPENCLAUDE.FoodGoalCalculator.Activities %>

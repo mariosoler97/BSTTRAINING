@@ -91,6 +91,21 @@
     <% If IsCheat Then %>
     <p class="ft-card ft-cheat-note">Es cheat day: no se pueden añadir comidas.<%: If(Entries.Count > 0, " Lo que ya habías apuntado se guarda, pero no cuenta; vuelve a contar si quitas el cheat day.", "") %></p>
     <% End If %>
+    <% If WeekTips.Count > 0 Then %>
+    <%-- Resumen de la semana (0.127): el domingo, la que acaba; el lunes, la pasada. Plegado para no tapar las comidas. --%>
+    <details class="ft-card ft-week-tips">
+        <summary>
+            <span class="ft-week-tips-head"><strong><%: If(WeekIsPast, "Tu semana pasada", "Tu semana") %></strong><span><%: WeekSummary.DaysOnTarget %> de <%: WeekSummary.LoggedDays %> días en tu objetivo · <%: Kcal(WeekSummary.AverageKcal) %> kcal de media</span></span>
+            <em><%: WeekTips.Count %> <%: If(WeekTips.Count = 1, "consejo", "consejos") %></em>
+        </summary>
+        <ul class="ft-tips-list">
+            <% For Each tip In WeekTips %>
+            <li class="ft-tip is-<%: tip.Kind %>"><span class="ft-tip-icon" aria-hidden="true"><%: tip.Icon %></span><span><%: tip.Text %><% If tip.Idea <> "" Then %> <em><%: tip.Idea %></em><% End If %></span></li>
+            <% Next %>
+        </ul>
+        <a class="ft-week-tips-more" href="<%: ResolveUrl("~/Food/Calendar.aspx") %>">Ver el calendario</a>
+    </details>
+    <% End If %>
     <% For Each meal In TESTOPENCLAUDE.FoodMeals.All %>
     <% If IsCheat AndAlso EntriesOf(meal).Count = 0 Then Continue For %>
     <section class="ft-card ft-meal" id="meal-<%= meal %>">
@@ -228,6 +243,9 @@
                 <label class="ft-field"><span>Proteínas (g)</span><input type="number" inputmode="decimal" min="0" max="100" step="0.1" data-ft-new="protein" /></label>
                 <label class="ft-field"><span>Hidratos (g)</span><input type="number" inputmode="decimal" min="0" max="100" step="0.1" data-ft-new="carbs" /></label>
                 <label class="ft-field"><span>Grasas (g)</span><input type="number" inputmode="decimal" min="0" max="100" step="0.1" data-ft-new="fat" /></label>
+                <label class="ft-field"><span>Fibra (g) <em>(opcional)</em></span><input type="number" inputmode="decimal" min="0" max="100" step="0.1" data-ft-new="fiber" /></label>
+                <label class="ft-field"><span>Azúcares (g) <em>(opcional)</em></span><input type="number" inputmode="decimal" min="0" max="100" step="0.1" data-ft-new="sugar" /></label>
+                <label class="ft-field"><span>Sal (g) <em>(opcional)</em></span><input type="number" inputmode="decimal" min="0" max="100" step="0.01" data-ft-new="salt" /></label>
                 <label class="ft-field ft-span-2"><span>Gramos de una ración o unidad <em>(opcional)</em></span><input type="number" inputmode="decimal" min="1" max="2000" step="1" data-ft-new="serving" /></label>
             </div>
             <p class="ft-error" data-ft-create-error role="alert"></p>

@@ -73,6 +73,8 @@ Public Class FoodMaster
         phAccount.Visible = ShowAppChrome AndAlso _user IsNot Nothing
         ' Racha de días apuntados (0.108) en la cabecera.
         If ShowAppChrome AndAlso _user IsNot Nothing Then Streak = FoodService.GetStreak(_user.UserId)
+        ' Colección (0.126): la mejor medalla va junto a la racha y food-app.js avisa de lo conseguido desde la última visita.
+        If ShowAppChrome AndAlso _user IsNot Nothing Then Cats = FoodCats.Compute(_user.UserId)
     End Sub
 
     ''' <summary>Cierra la sesión y vuelve al inicio de sesión de la app (no al de BST Training).</summary>
@@ -81,6 +83,29 @@ Public Class FoodMaster
         Response.Redirect("~/Food/Login.aspx?out=1", False)
         Context.ApplicationInstance.CompleteRequest()
     End Sub
+
+    ''' <summary>Colección del usuario (0.126); Nothing en el inicio de sesión.</summary>
+    Public Property Cats As List(Of FoodCat)
+
+    Public ReadOnly Property BestMedal As FoodCat
+        Get
+            Return If(Cats Is Nothing, Nothing, FoodCats.BestMedal(Cats))
+        End Get
+    End Property
+
+    ''' <summary>
+    ''' Lo conseguido de la colección en JSON (clave, nivel, nombre, medalla e imagen) para el aviso de logros nuevos
+    ''' (food-app.js). Solo datos del propio usuario; «&lt;» escapado para poder ir dentro de un script.
+    ''' </summary>
+    Public ReadOnly Property AchievementsJson As String
+        Get
+            If Cats Is Nothing Then Return "[]"
+            Dim items = Cats.Where(Function(c) c.Level > 0).Select(Function(c) New With {
+                .k = c.Key, .l = c.Level, .n = c.Name, .t = c.TierName, .b = c.Badge,
+                .i = VirtualPathUtility.ToAbsolute(c.Image)}).ToList()
+            Return New System.Web.Script.Serialization.JavaScriptSerializer().Serialize(items).Replace("<", "\u003c")
+        End Get
+    End Property
 
     ''' <summary>Racha del usuario (0.108); Nothing en el inicio de sesión.</summary>
     Public Property Streak As FoodStreak

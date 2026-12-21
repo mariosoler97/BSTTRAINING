@@ -182,6 +182,8 @@
     <Content Include="Food\Calendar.aspx" />
     <Content Include="Food\Cats.aspx" />
     <Content Include="Scripts\food-cats.js" />
+    <Content Include="Food\Weight.aspx" />
+    <Content Include="Scripts\food-weight.js" />
     <Content Include="Food\Goals.aspx" />
     <Content Include="Food\Login.aspx" />
     <Content Include="Food\BrandLogo.ashx" />
@@ -347,6 +349,7 @@
     <None Include="Database\Scripts\021_descanso_entre_bloques.sql" />
     <None Include="Database\Scripts\022_food_cheat_days.sql" />
     <None Include="Database\Scripts\023_food_fiber_sugar_salt.sql" />
+    <None Include="Database\Scripts\024_food_weights.sql" />
     <None Include="My Project\PublishProfiles\site106870-WebDeploy.pubxml" />
     <None Include="Scripts\jquery-3.7.0.intellisense.js" />
     <Content Include="Scripts\jquery-3.7.0.js" />
@@ -415,9 +418,12 @@
     <Compile Include="Models\FoodModels.vb" />
     <Compile Include="Services\FoodIdeas.vb" />
     <Compile Include="Services\FoodCats.vb" />
+    <Compile Include="Services\FoodWeekTips.vb" />
     <Compile Include="Services\GenericFoods.vb" />
     <Compile Include="Services\OpenFoodFactsClient.vb" />
     <Compile Include="Data\FoodService.vb" />
+    <Compile Include="Data\FoodWeightService.vb" />
+    <Compile Include="Services\FoodWeightChart.vb" />
     <Compile Include="Security\FoodAccess.vb" />
     <Compile Include="Food\Default.aspx.vb">
       <DependentUpon>Default.aspx</DependentUpon>
@@ -425,6 +431,13 @@
     </Compile>
     <Compile Include="Food\Default.aspx.designer.vb">
       <DependentUpon>Default.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Food\Weight.aspx.vb">
+      <DependentUpon>Weight.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Food\Weight.aspx.designer.vb">
+      <DependentUpon>Weight.aspx</DependentUpon>
     </Compile>
     <Compile Include="Food\Cats.aspx.vb">
       <DependentUpon>Cats.aspx</DependentUpon>

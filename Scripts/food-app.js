@@ -106,6 +106,60 @@
         });
     })();
 
+    // Logros nuevos (0.126): Food.Master pone lo conseguido en #ftAchievements; si hay algo más que en la última
+    // visita (ft_cats_known, por dispositivo), sale un aviso con el gato saltando. La primera vez solo se guarda.
+    (function () {
+        var data = document.getElementById("ftAchievements");
+        if (!data) { return; }
+        var items;
+        try { items = JSON.parse(data.textContent || "[]"); } catch (e) { return; }
+        var KNOWN = "ft_cats_known";
+        var current = {};
+        items.forEach(function (item) { current[item.k] = item.l; });
+        var known = null;
+        try { known = JSON.parse(window.localStorage.getItem(KNOWN) || "null"); } catch (e) { known = null; }
+        try { window.localStorage.setItem(KNOWN, JSON.stringify(current)); } catch (e) { return; }
+        // En la propia colección ya lo celebra su página.
+        if (!known || typeof known !== "object" || document.querySelector("[data-ft-cats]")) { return; }
+        var fresh = items.filter(function (item) { return item.l > (known[item.k] || 0); });
+        if (fresh.length === 0) { return; }
+
+        var first = fresh[0];
+        var title = fresh.length > 1 ? "¡" + fresh.length + " logros nuevos!"
+            : first.t ? "¡Medalla de " + first.t.toLowerCase() + "!" : "¡Gato nuevo!";
+        var text = fresh.map(function (item) { return (item.b ? item.b + " " : "") + item.n; }).join(" · ");
+
+        var box = document.createElement("a");
+        box.className = "ft-achieve";
+        box.href = data.getAttribute("data-cats-url") || "#";
+        box.setAttribute("role", "status");
+        var sprite = document.createElement("span");
+        sprite.className = "ft-sprite ft-achieve-cat";
+        sprite.setAttribute("aria-hidden", "true");
+        sprite.style.backgroundImage = "url('" + data.getAttribute("data-party") + "')";
+        var copy = document.createElement("span");
+        copy.className = "ft-achieve-text";
+        var strong = document.createElement("strong");
+        strong.textContent = title;
+        var small = document.createElement("span");
+        small.textContent = text;
+        var more = document.createElement("em");
+        more.textContent = "Ver la colección";
+        copy.appendChild(strong);
+        copy.appendChild(small);
+        copy.appendChild(more);
+        box.appendChild(sprite);
+        box.appendChild(copy);
+        window.setTimeout(function () {
+            document.body.appendChild(box);
+            window.requestAnimationFrame(function () { box.classList.add("is-in"); });
+            window.setTimeout(function () {
+                box.classList.remove("is-in");
+                window.setTimeout(function () { box.remove(); }, 400);
+            }, 7000);
+        }, 900);
+    })();
+
     // Intro en un campo de una ventana: nunca envía el formulario de Web Forms.
     document.addEventListener("keydown", function (event) {
         if (event.key !== "Enter") { return; }

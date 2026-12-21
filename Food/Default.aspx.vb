@@ -36,7 +36,19 @@ Public Class FoodDiaryPage
         Dim exerciseByDay = FoodService.GetExercise(userId, Day, Day.AddDays(1))
         If exerciseByDay.ContainsKey(Day) Then Exercise = exerciseByDay(Day)
         If FoodService.IsAllowedDate(Day.AddDays(-1)) Then _previousEntries = FoodService.GetEntries(userId, Day.AddDays(-1))
+        ' Resumen de la semana con consejos (0.127): hoy domingo, la semana que acaba; hoy lunes, la pasada.
+        If Day = Date.Today AndAlso (Day.DayOfWeek = DayOfWeek.Sunday OrElse Day.DayOfWeek = DayOfWeek.Monday) Then
+            Dim monday = AppDates.GetMondayOfWeek(If(Day.DayOfWeek = DayOfWeek.Monday, Day.AddDays(-1), Day))
+            WeekSummary = FoodService.Summarize(FoodService.GetDays(userId, Goal, monday, monday.AddDays(7)))
+            If WeekSummary.LoggedDays > 0 Then WeekTips = FoodWeekTips.Build(userId, Goal, monday)
+            WeekIsPast = Day.DayOfWeek = DayOfWeek.Monday
+        End If
     End Sub
+
+    ''' <summary>Semana del resumen del domingo o del lunes (0.127); WeekTips vacía si no toca.</summary>
+    Protected Property WeekSummary As New FoodPeriodSummary
+    Protected Property WeekTips As New List(Of FoodTip)
+    Protected Property WeekIsPast As Boolean
 
     ' ---------------------------------------------------------------- Datos para el marcado
 
@@ -514,11 +526,12 @@ Public Class FoodDiaryPage
     <WebMethod(EnableSession:=False)>
     <ScriptMethod(ResponseFormat:=ResponseFormat.Json)>
     Public Shared Function CreateFood(name As String, brand As String, barcode As String, kcal As Decimal, protein As Decimal,
-                                      carbs As Decimal, fat As Decimal, servingGrams As Decimal?) As Object
+                                      carbs As Decimal, fat As Decimal, servingGrams As Decimal?, fiber As Decimal?, sugar As Decimal?, salt As Decimal?) As Object
         Dim userId = FoodAccess.RequireUserId()
         Dim product As New FoodProduct With {
             .Name = name, .Brand = brand, .Barcode = Regex.Replace(If(barcode, ""), "\D", ""),
             .Kcal = kcal, .Protein = protein, .Carbs = carbs, .Fat = fat,
+            .Fiber = fiber, .Sugar = sugar, .Salt = salt,
             .ServingGrams = If(servingGrams.HasValue AndAlso servingGrams.Value > 0D, servingGrams, Nothing)}
         Dim created As FoodProduct = Nothing
         Dim problem = FoodService.CreateCustom(userId, product, created)
@@ -537,11 +550,12 @@ Public Class FoodDiaryPage
     <WebMethod(EnableSession:=False)>
     <ScriptMethod(ResponseFormat:=ResponseFormat.Json)>
     Public Shared Function UpdateFood(id As Integer, name As String, brand As String, barcode As String, kcal As Decimal, protein As Decimal,
-                                      carbs As Decimal, fat As Decimal, servingGrams As Decimal?) As Object
+                                      carbs As Decimal, fat As Decimal, servingGrams As Decimal?, fiber As Decimal?, sugar As Decimal?, salt As Decimal?) As Object
         Dim userId = FoodAccess.RequireUserId()
         Dim product As New FoodProduct With {
             .Name = name, .Brand = brand, .Barcode = Regex.Replace(If(barcode, ""), "\D", ""),
             .Kcal = kcal, .Protein = protein, .Carbs = carbs, .Fat = fat,
+            .Fiber = fiber, .Sugar = sugar, .Salt = salt,
             .ServingGrams = If(servingGrams.HasValue AndAlso servingGrams.Value > 0D, servingGrams, Nothing)}
         Dim saved As FoodProduct = Nothing
         Dim problem = FoodService.UpdateCustom(userId, id, product, saved)

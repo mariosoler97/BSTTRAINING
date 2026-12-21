@@ -135,7 +135,22 @@ Public NotInheritable Class FoodCats
     Public Const ColdWater As Double = 14
     Public Const BigWave As Double = 2
 
+    ''' <summary>La colección del usuario; se calcula una vez por petición (0.126: la usan la cabecera y la página a la vez).</summary>
     Public Shared Function Compute(userId As Integer) As List(Of FoodCat)
+        Dim context = System.Web.HttpContext.Current
+        Dim cacheKey = "ft-cats-" & userId.ToString(CultureInfo.InvariantCulture)
+        If context IsNot Nothing AndAlso TypeOf context.Items(cacheKey) Is List(Of FoodCat) Then Return DirectCast(context.Items(cacheKey), List(Of FoodCat))
+        Dim result = Calculate(userId)
+        If context IsNot Nothing Then context.Items(cacheKey) = result
+        Return result
+    End Function
+
+    ''' <summary>Mejor medalla conseguida (0.126): la de más nivel; Nothing si no hay ninguna.</summary>
+    Public Shared Function BestMedal(cats As IEnumerable(Of FoodCat)) As FoodCat
+        Return cats.Where(Function(c) c.IsTiered AndAlso c.Level > 0).OrderByDescending(Function(c) c.Level).ThenByDescending(Function(c) c.Percent).FirstOrDefault()
+    End Function
+
+    Private Shared Function Calculate(userId As Integer) As List(Of FoodCat)
         Dim today = Date.Today
         Dim fromDate = today.AddDays(-FoodService.MaxDaysBack)
         Dim toDate = today.AddDays(1)

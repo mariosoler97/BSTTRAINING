@@ -558,9 +558,11 @@ Public NotInheritable Class FoodService
         End If
         If product.Protein + product.Carbs + product.Fat > 100D Then Return "Proteínas, hidratos y grasas no pueden pasar de 100 g en 100 g."
         If product.ServingGrams.HasValue AndAlso (product.ServingGrams.Value < 1D OrElse product.ServingGrams.Value > 2000D) Then Return "La ración tiene que estar entre 1 y 2.000 g."
-        product.Sugar = Nothing
-        product.Fiber = Nothing
-        product.Salt = Nothing
+        ' Fibra, azúcares y sal (0.125): opcionales (Nothing = sin dato), por 100 g como el resto.
+        For Each value In {product.Fiber, product.Sugar, product.Salt}
+            If value.HasValue AndAlso (value.Value < 0D OrElse value.Value > 100D) Then Return "Fibra, azúcares y sal por 100 g tienen que estar entre 0 y 100 g."
+        Next
+        If product.Sugar.HasValue AndAlso product.Sugar.Value > product.Carbs + 0.05D Then Return "Los azúcares forman parte de los hidratos: no pueden ser más."
         product.ServingText = If(product.ServingGrams.HasValue, "1 ración", Nothing)
         Return ""
     End Function

@@ -511,6 +511,12 @@
         $("[data-ft-new=" + name + "]").value = value === null || value === undefined ? "" : String(value);
     }
 
+    // Fibra, azúcares y sal son opcionales (0.125): vacío = sin dato (null).
+    function optionalNumber(text) {
+        var value = parseNumber(text);
+        return isNaN(value) ? null : value;
+    }
+
     function startEdit(item) {
         state.editId = item.id;
         setField("name", item.name);
@@ -521,6 +527,9 @@
         setField("carbs", item.carbs);
         setField("fat", item.fat);
         setField("serving", item.servingGrams);
+        setField("fiber", item.fiber);
+        setField("sugar", item.sugar);
+        setField("salt", item.salt);
         $("[data-ft-create-error]").textContent = "";
         $("[data-ft-create-intro]").hidden = true;
         var note = $("[data-ft-edit-note]");
@@ -590,6 +599,9 @@
             protein: parseNumber(field("protein")) || 0,
             carbs: parseNumber(field("carbs")) || 0,
             fat: parseNumber(field("fat")) || 0,
+            fiber: optionalNumber(field("fiber")),
+            sugar: optionalNumber(field("sugar")),
+            salt: optionalNumber(field("salt")),
             servingGrams: parseNumber(field("serving"))
         };
         if (data.name.length < 2) { error.textContent = "Escribe el nombre del alimento."; return; }

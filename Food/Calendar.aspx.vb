@@ -45,6 +45,12 @@ Public Class FoodCalendarPage
             cell.InMonth = cell.CellDate.Month = ShownMonth.Month
         Next
         ThisWeek = FoodService.Summarize(days.Where(Function(c) c.CellDate >= thisMonday AndAlso c.CellDate < thisMonday.AddDays(7)))
+        ' Consejos (0.127): los de esta semana o, si aún no hay (p. ej. el lunes), los de la pasada.
+        WeekTips = FoodWeekTips.Build(userId, Goal, thisMonday)
+        If WeekTips.Count = 0 Then
+            WeekTips = FoodWeekTips.Build(userId, Goal, thisMonday.AddDays(-7))
+            WeekTipsTitle = "Consejos de la semana pasada"
+        End If
         LastWeek = FoodService.Summarize(days.Where(Function(c) c.CellDate >= thisMonday.AddDays(-7) AndAlso c.CellDate < thisMonday))
 
         ' Medias del mes (solo días con algo apuntado o cheat days; las macros, sin los cheat days).
@@ -84,6 +90,35 @@ Public Class FoodCalendarPage
             Return shown
         End Get
     End Property
+
+    ''' <summary>Peso (0.128) para su tarjeta: las pesadas de los últimos 30 días y la última.</summary>
+    Private _weights As List(Of FoodWeight)
+
+    Protected ReadOnly Property RecentWeights As List(Of FoodWeight)
+        Get
+            If _weights Is Nothing Then _weights = FoodWeightService.GetRecent(CurrentUser.Id, 60)
+            Return _weights
+        End Get
+    End Property
+
+    Protected ReadOnly Property WeightLine As String
+        Get
+            Dim es = CultureInfo.GetCultureInfo("es-ES")
+            If RecentWeights.Count = 0 Then Return "Apunta tu peso y míralo junto a lo que comes."
+            Dim latest = RecentWeights(0)
+            Dim text = latest.WeightKg.ToString("0.0", es) & " kg"
+            Dim monthAgo = RecentWeights.FirstOrDefault(Function(w) w.WeighDate <= latest.WeighDate.AddDays(-25))
+            If monthAgo IsNot Nothing Then
+                Dim change = latest.WeightKg - monthAgo.WeightKg
+                text &= If(change = 0D, " · igual que hace un mes", " · " & If(change > 0D, "+", "−") & Math.Abs(change).ToString("0.0", es) & " kg en un mes")
+            End If
+            Return text
+        End Get
+    End Property
+
+    ''' <summary>Consejos de la semana (0.127, FoodWeekTips).</summary>
+    Protected Property WeekTips As New List(Of FoodTip)
+    Protected Property WeekTipsTitle As String = "Consejos de esta semana"
 
     ''' <summary>Resumen de la semana actual y de la anterior (0.107).</summary>
     Protected Property ThisWeek As New FoodPeriodSummary

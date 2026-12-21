@@ -535,6 +535,17 @@ Public NotInheritable Class DatabaseInitializer
         ExecuteBatch("IF COL_LENGTH(N'dbo.FoodEntries', N'Fiber') IS NULL ALTER TABLE dbo.FoodEntries ADD Fiber DECIMAL(6,1) NULL;")
         ExecuteBatch("IF COL_LENGTH(N'dbo.FoodEntries', N'Sugar') IS NULL ALTER TABLE dbo.FoodEntries ADD Sugar DECIMAL(6,1) NULL;")
         ExecuteBatch("IF COL_LENGTH(N'dbo.FoodEntries', N'Salt') IS NULL ALTER TABLE dbo.FoodEntries ADD Salt DECIMAL(6,2) NULL;")
+
+        ' Peso de MA'S FOOD TRACKER (0.128, script 024): una pesada por usuario y día, de 30 a 300 kg (como el perfil).
+        ExecuteBatch(
+            "IF OBJECT_ID(N'dbo.FoodWeights', N'U') IS NULL " &
+            "  CREATE TABLE dbo.FoodWeights ( " &
+            "    UserId INT NOT NULL CONSTRAINT FK_FoodWeights_Users REFERENCES dbo.Users(UserId) ON DELETE CASCADE, " &
+            "    WeighDate DATE NOT NULL, " &
+            "    WeightKg DECIMAL(5,1) NOT NULL CONSTRAINT CK_FoodWeights_Weight CHECK (WeightKg BETWEEN 30 AND 300), " &
+            "    CreatedAt DATETIME2 NOT NULL CONSTRAINT DF_FoodWeights_Created DEFAULT (SYSDATETIME()), " &
+            "    CONSTRAINT PK_FoodWeights PRIMARY KEY (UserId, WeighDate) " &
+            "  );")
     End Sub
 
     ''' <summary>

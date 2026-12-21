@@ -41,6 +41,7 @@
                 <a class="ft-streak<%= If(Streak.TodayLogged, "", " is-pending") %>" href="<%: ResolveUrl("~/Food/Calendar.aspx") %>" title="<%: StreakTitle %>" aria-label="<%: StreakTitle %>">
                     <img src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Content/Images/food-cat-lifting.png") %>" alt="" width="30" height="30" />
                     <span><strong><%: Streak.Current %></strong> <%: If(Streak.Current = 1, "día", "días") %></span>
+                    <% If BestMedal IsNot Nothing Then %><span class="ft-streak-medal" title="<%: "Tu mejor medalla: " & BestMedal.TierName & " · " & BestMedal.Name %>"><%: BestMedal.Badge %></span><% End If %>
                 </a>
                 <% End If %>
                 <% If ShowAppChrome Then %>
@@ -103,6 +104,8 @@
     </form>
 
     <div class="ft-toast" id="ftToast" role="status" aria-live="polite" hidden></div>
+    <%-- Logros conseguidos (0.126): food-app.js avisa de los nuevos desde la última visita. --%>
+    <% If Cats IsNot Nothing Then %><script type="application/json" id="ftAchievements" data-cats-url="<%: ResolveUrl("~/Food/Cats.aspx") %>" data-party="<%: TESTOPENCLAUDE.AppAssets.Url("~/Content/Images/food-anim-party.png") %>"><%= AchievementsJson %></script><% End If %>
     <script src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/food-app.js") %>"></script>
     <asp:ContentPlaceHolder ID="PageScripts" runat="server" />
 </body>

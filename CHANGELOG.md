@@ -11,6 +11,29 @@ Mientras la aplicación esté en beta, las versiones son `0.MENOR.PARCHE-beta`:
 
 > Nota: las versiones 0.1.0 a 0.7.0 se numeraron después, al reconstruir el historial; las fechas salen de los archivos. Los commits `a302303` y `68d6af6` se registraron como "0.1.0-beta" y "0.2.0-beta" antes de renumerar: corresponden a **0.8.0-beta** y **0.9.0-beta**.
 
+## [0.128.0-beta] - 2026-12-21
+
+### Añadido
+- MA'S FOOD TRACKER: **peso y su gráfica** (`Food/Weight.aspx`, desde la tarjeta «Peso» del calendario y desde «Tu objetivo»). Apunta tu peso (uno por día, de 30 a 300 kg); la gráfica enseña los últimos 3, 6 o 12 meses con el valor de cada pesada al tocarla, y la tabla «Peso y kcal, mes a mes» compara el cambio de peso con lo que comiste frente a lo que te tocaba. La pesada más reciente actualiza también el peso del perfil, que usan la propuesta de objetivo y las calorías de los entrenos.
+
+### Base de datos
+- Script **`024_food_weights.sql`**: tabla `FoodWeights` (`PK (UserId, WeighDate)`, en cascada con `Users`, `CK_FoodWeights_Weight` de 30 a 300 kg). La app la crea sola al arrancar; para producción, aplicar el 024 (o el script completo regenerado).
+
+## [0.127.0-beta] - 2026-12-21
+
+### Añadido
+- MA'S FOOD TRACKER: **resumen de la semana con consejos**. El domingo (la semana que acaba) y el lunes (la pasada) el diario muestra «Tu semana», plegada para no tapar las comidas: días en tu objetivo, kcal de media y hasta 3 consejos sobre lo que más ha fallado (proteínas cortas, kcal de más y en qué comida, poca fibra, días muy por debajo, azúcares o sal altos, pocos días apuntados) con ideas sacadas de lo que ya sueles comer. En el calendario, «Esta semana» lleva los mismos consejos (o los de la semana pasada si esta aún no tiene).
+
+## [0.126.0-beta] - 2026-12-21
+
+### Añadido
+- MA'S FOOD TRACKER: **las medallas se ven fuera de la colección**. Al conseguir un gato o una medalla nueva (por ejemplo, al apuntar el día que completa una racha) sale un aviso con el gato saltando y su nombre; al tocarlo se abre la colección. Tu mejor medalla aparece junto a la racha en la cabecera.
+
+## [0.125.0-beta] - 2026-12-21
+
+### Añadido
+- MA'S FOOD TRACKER: al **crear o editar un alimento propio** se pueden poner también **fibra, azúcares y sal** por 100 g (opcionales). Antes se descartaban, así que esos alimentos no contaban en el resumen de fibra, azúcares y sal del día. Los azúcares no pueden pasar de los hidratos.
+
 ## [0.124.0-beta] - 2026-12-21
 
 ### Añadido
