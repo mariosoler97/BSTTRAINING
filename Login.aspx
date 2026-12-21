@@ -66,7 +66,7 @@
             <p class="auth-forgot"><a href="<%: ResolveUrl("~/ForgotPassword.aspx") %>">¿Has olvidado tu contraseña?</a></p>
 
             <label class="switch-row auth-remember">
-                <asp:CheckBox ID="chkRemember" runat="server" />
+                <asp:CheckBox ID="chkRemember" runat="server" Checked="true" />
                 <span class="switch-copy">
                     <strong>Recordarme</strong>
                     <span>Mantener la sesión iniciada en este dispositivo.</span>

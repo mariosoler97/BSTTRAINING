@@ -112,8 +112,7 @@ Public Class FoodDiaryPage
         End Get
     End Property
 
-    ''' <summary>Gato de cada ejercicio (0.106): surfeando si es surf; levantando la barra si es de BST Training.</summary>
-    ''' <summary>Animación de fotogramas (0.122): Content/Images/food-anim-<nombre>.png (tira de 6).</summary>
+    ''' <summary>Animación de fotogramas (0.122): Content/Images/food-anim-&lt;nombre&gt;.png (tira de 6).</summary>
     Protected Shared Function AnimUrl(name As String) As String
         Return AppAssets.Url("~/Content/Images/food-anim-" & name & ".png")
     End Function

@@ -11,6 +11,12 @@ Mientras la aplicación esté en beta, las versiones son `0.MENOR.PARCHE-beta`:
 
 > Nota: las versiones 0.1.0 a 0.7.0 se numeraron después, al reconstruir el historial; las fechas salen de los archivos. Los commits `a302303` y `68d6af6` se registraron como "0.1.0-beta" y "0.2.0-beta" antes de renumerar: corresponden a **0.8.0-beta** y **0.9.0-beta**.
 
+## [0.122.1-beta] - 2026-12-21
+
+### Corregido
+- **La sesión ya no se cierra sola durante el día.** El servidor firmaba las sesiones con una clave que cambiaba cada vez que reiniciaba la app (al publicar o cuando el proveedor la recicla), y entonces pedía entrar otra vez. Ahora la clave es fija (`machineKey.config`, enlazado desde `Web.Release.config`; el archivo **no** se sube a GitHub porque el repositorio es público y hace falta para publicar). Al publicar esta versión se cierra la sesión una última vez.
+- «Recordarme» viene **marcado por defecto** en el inicio de sesión de BST Training (como en MA'S FOOD TRACKER), y al registrarse la sesión también queda recordada: dura 14 días sin usar la app y se alarga cada vez que la usas.
+
 ## [0.122.0-beta] - 2026-12-21
 
 ### Añadido

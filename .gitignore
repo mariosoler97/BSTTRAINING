@@ -361,3 +361,5 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+# Clave fija de sesiones de producción (secreta; Web.Release.config la enlaza con configSource)
+machineKey.config

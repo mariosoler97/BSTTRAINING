@@ -70,6 +70,8 @@ Public NotInheritable Class ReleaseNotes
 
     Private Shared Function Build() As List(Of ReleaseNote)
         Return New List(Of ReleaseNote) From {
+            Note("0.122.1-beta", 2026, 12, 21, "La sesión se queda abierta",
+                 "Ya no te pedirá entrar otra vez durante el día. «Recordarme» viene marcado y la sesión dura dos semanas sin usar la app (se alarga cada vez que entras)."),
             Note("0.119.0-beta", 2026, 12, 21, "Añade bloques a tu entrenamiento",
                  "En un día sin hacer, «Añadir bloque» crea un bloque nuevo al final: eliges el material y te salen los ejercicios que puedes hacer con él."),
             Note("0.104.2-beta", 2026, 12, 19, "Guía en el proyector",

@@ -37,7 +37,7 @@ Public Class Register
             Return
         End Try
 
-        CurrentUser.SignIn(userId, False)
+        CurrentUser.SignIn(userId, True) ' 0.122.1: recordada, como «Recordarme» del inicio de sesión.
         Response.Redirect("~/Profile.aspx?welcome=1", False)
         Context.ApplicationInstance.CompleteRequest()
     End Sub
