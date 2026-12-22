@@ -10640,6 +10640,15 @@ body.view-mobile .help-tab {
     background: var(--surface-2);
 }
 
+.block-delete {
+    margin-left: -10px;
+}
+
+.block-delete:hover,
+.block-delete:focus-visible {
+    color: var(--ink-red);
+}
+
 .block-star[aria-pressed="true"] {
     color: var(--orange);
 }

@@ -704,6 +704,36 @@ Public NotInheritable Class TrainingService
     End Function
 
     ''' <summary>
+    ''' Elimina un bloque entero con sus ejercicios (0.140) de un día del usuario sin hacer. Nunca el último: para eso
+    ''' está eliminar el entrenamiento (DeleteDay). Los favoritos son copias y no cambian. Devuelve el error o "".
+    ''' </summary>
+    Public Shared Function DeleteBlock(userId As Integer, blockId As Integer) As String
+        Dim table = Db.Query(
+            "SET XACT_ABORT ON; BEGIN TRAN; " &
+            "DECLARE @DayId INT, @Done INT, @Blocks INT, @Result INT = 0; " &
+            "SELECT @DayId = d.TrainingDayId FROM dbo.TrainingDays d WITH (UPDLOCK) " &
+            "  INNER JOIN dbo.TrainingBlocks b ON b.TrainingDayId = d.TrainingDayId INNER JOIN dbo.Trainings t ON t.TrainingId = d.TrainingId " &
+            "  WHERE b.BlockId = @BlockId AND t.UserId = @UserId; " &
+            "SELECT @Done = COUNT(*) FROM dbo.WorkoutSessions WHERE TrainingDayId = @DayId AND Status = N'Completed'; " &
+            "SELECT @Blocks = COUNT(*) FROM dbo.TrainingBlocks WHERE TrainingDayId = @DayId; " &
+            "IF @DayId IS NULL SET @Result = 1; ELSE IF @Done > 0 SET @Result = 2; ELSE IF @Blocks <= 1 SET @Result = 3; " &
+            "ELSE BEGIN " &
+            "  DELETE FROM dbo.TrainingBlocks WHERE BlockId = @BlockId; " &
+            "  WITH o AS (SELECT BlockOrder, ROW_NUMBER() OVER (ORDER BY BlockOrder, BlockId) AS n FROM dbo.TrainingBlocks WHERE TrainingDayId = @DayId) " &
+            "  UPDATE o SET BlockOrder = n; " &
+            "END " &
+            "COMMIT; SELECT @Result AS Result, ISNULL(@DayId, 0) AS DayId;",
+            Db.Param("@BlockId", blockId), Db.Param("@UserId", userId))
+        Select Case Db.IntValue(table.Rows(0), "Result")
+            Case 1 : Return "No se ha encontrado ese bloque."
+            Case 2 : Return "Este entrenamiento ya está hecho y forma parte de tu historial: no se puede editar."
+            Case 3 : Return "Es el único bloque: si no lo quieres, elimina el entrenamiento entero."
+        End Select
+        RefreshDayTotals(userId, Db.IntValue(table.Rows(0), "DayId"))
+        Return ""
+    End Function
+
+    ''' <summary>
     ''' Descanso después de un bloque, antes del siguiente (0.97; 0 a 10 min, WorkoutGenerator.ClampBlockRest).
     ''' Solo en días del usuario todavía sin hacer. Devuelve el error o "".
     ''' </summary>

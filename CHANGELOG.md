@@ -11,6 +11,11 @@ Mientras la aplicación esté en beta, las versiones son `0.MENOR.PARCHE-beta`:
 
 > Nota: las versiones 0.1.0 a 0.7.0 se numeraron después, al reconstruir el historial; las fechas salen de los archivos. Los commits `a302303` y `68d6af6` se registraron como "0.1.0-beta" y "0.2.0-beta" antes de renumerar: corresponden a **0.8.0-beta** y **0.9.0-beta**.
 
+## [0.140.0-beta] - 2026-12-22
+
+### Añadido
+- **Eliminar un bloque entero**: papelera a la derecha de la estrella de cada bloque, en los entrenamientos sin hacer. Pide confirmación y recalcula los minutos. El único bloque de un entrenamiento no se puede eliminar (para eso está «Eliminar» el entrenamiento). Los bloques favoritos no cambian.
+
 ## [0.139.1-beta] - 2026-12-22
 
 ### Añadido

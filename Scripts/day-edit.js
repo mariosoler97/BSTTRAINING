@@ -13,6 +13,7 @@
  *                    añade uno de los bloques favoritos (GetFavoriteBlocks, AddFavoriteBlock, 0.136).
  * - [data-rename-block] (0.135) el nombre del bloque: abre una ventana para cambiar su nombre y su material
  *                    (0.139; data-block-mask = el que se ve ahora) (UpdateBlock).
+ * - [data-delete-block] (0.140) papelera: elimina el bloque entero, tras confirmar (DeleteBlock).
  * - [data-fav-block] (0.136) estrella: guarda el bloque entero en favoritos o lo quita, sin recargar
  *                    (SetFavoriteBlock); data-fav-key = contenido, igual en los bloques iguales. También en días hechos.
  * Tras cada cambio se recarga la página; el aviso lo muestra day-actions.js (sessionStorage bst_day_action).
@@ -699,6 +700,13 @@
         run("RemoveExercise", { trainingExerciseId: id }, "«" + name + "» quitado.");
     }
 
+    function deleteBlock(trigger) {
+        var id = parseInt(trigger.getAttribute("data-delete-block"), 10);
+        var title = trigger.getAttribute("data-block-title") || "este bloque";
+        if (!id || !window.confirm("¿Eliminar el bloque «" + title + "» con todos sus ejercicios? No se puede deshacer.")) { return; }
+        run("DeleteBlock", { blockId: id }, "Bloque «" + title + "» eliminado.");
+    }
+
     // ---------------------------------------------------------------- Descanso entre bloques (0.97)
 
     document.addEventListener("change", function (event) {
@@ -721,6 +729,8 @@
         if (add) { event.preventDefault(); openAdd(add); return; }
         var newBlock = event.target.closest("[data-new-block]");
         if (newBlock) { event.preventDefault(); openNewBlock(newBlock); return; }
+        var trash = event.target.closest("[data-delete-block]");
+        if (trash) { event.preventDefault(); deleteBlock(trash); return; }
         var rename = event.target.closest("[data-rename-block]");
         if (rename) { event.preventDefault(); openRename(rename); return; }
         var star = event.target.closest("[data-fav-block]");

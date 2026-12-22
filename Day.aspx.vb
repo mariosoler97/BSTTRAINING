@@ -281,6 +281,13 @@ Public Class Day
         Return Result(TrainingService.UpdateBlock(CurrentUser.RequireId(), blockId, title, equipmentMask))
     End Function
 
+    ''' <summary>Elimina un bloque entero del entrenamiento (0.140).</summary>
+    <WebMethod(EnableSession:=False)>
+    <ScriptMethod(ResponseFormat:=ResponseFormat.Json)>
+    Public Shared Function DeleteBlock(blockId As Integer) As Object
+        Return Result(TrainingService.DeleteBlock(CurrentUser.RequireId(), blockId))
+    End Function
+
     ''' <summary>Guarda un bloque en favoritos o lo quita (0.136).</summary>
     <WebMethod(EnableSession:=False)>
     <ScriptMethod(ResponseFormat:=ResponseFormat.Json)>
@@ -386,6 +393,13 @@ Public Class Day
         Get
             Dim list = EquipmentInfo.Active().Select(Function(e) New With {.mask = e.Mask, .name = e.Name}).ToList()
             Return New System.Web.Script.Serialization.JavaScriptSerializer().Serialize(list)
+        End Get
+    End Property
+
+    ''' <summary>Papelera de cada bloque (0.140): días sin hacer y con más de un bloque.</summary>
+    Protected ReadOnly Property CanDeleteBlocks As Boolean
+        Get
+            Return CanEditExercises AndAlso _blockCount > 1
         End Get
     End Property
 

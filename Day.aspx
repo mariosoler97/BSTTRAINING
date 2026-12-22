@@ -131,6 +131,12 @@
                                     aria-pressed="<%# If(IsFavorite(Container.DataItem), "true", "false") %>" aria-label="Bloque favorito: <%#: Eval("Title") %>" title="Guardar en favoritos o quitarlo">
                                 <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="m12 3.2 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1-5.4-3-5.4 3 1.1-6.1-4.5-4.2 6.1-.8z"></path></svg>
                             </button>
+                            <asp:PlaceHolder runat="server" Visible='<%# CanDeleteBlocks %>'>
+                                <button type="button" class="block-star block-delete" data-delete-block="<%# Eval("BlockId") %>" data-block-title="<%#: Eval("Title") %>"
+                                        aria-label="Eliminar bloque: <%#: Eval("Title") %>" title="Eliminar el bloque">
+                                    <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l.8 12.5h9.4L17.5 7M10 11v5M14 11v5"></path></svg>
+                                </button>
+                            </asp:PlaceHolder>
                         </header>
                         <div class="exercise-list">
                             <asp:Repeater ID="rptExercises" runat="server" DataSource='<%# Eval("Exercises") %>'>
