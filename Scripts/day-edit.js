@@ -11,7 +11,8 @@
  * - [data-new-block] (0.119) crea un bloque nuevo al final: nombre, material (por defecto el de la semana) y
  *                    los ejercicios que se pueden hacer con ese material (GetNewBlockCatalog, AddBlock); o
  *                    añade uno de los bloques favoritos (GetFavoriteBlocks, AddFavoriteBlock, 0.136).
- * - [data-rename-block] (0.135) el nombre del bloque: abre una ventana para cambiarlo (RenameBlock).
+ * - [data-rename-block] (0.135) el nombre del bloque: abre una ventana para cambiar su nombre y su material
+ *                    (0.139; data-block-mask = el que se ve ahora) (UpdateBlock).
  * - [data-fav-block] (0.136) estrella: guarda el bloque entero en favoritos o lo quita, sin recargar
  *                    (SetFavoriteBlock); data-fav-key = contenido, igual en los bloques iguales. También en días hechos.
  * Tras cada cambio se recarga la página; el aviso lo muestra day-actions.js (sessionStorage bst_day_action).
@@ -389,35 +390,69 @@
         });
     }
 
-    // ---- Cambiar el nombre de un bloque (0.135)
+    // ---- Cambiar el nombre (0.135) y el material (0.139) de un bloque
 
     var renameDialog = null;
     var renameId = 0;
+    var renameMask = 0;    // material que se veía al abrir
+
+    function weekEquipment() {
+        var source = document.querySelector("[data-new-block][data-equipment]");
+        try { return JSON.parse(source.getAttribute("data-equipment")) || []; } catch (e) { return []; }
+    }
+
+    // Material marcado; el que no sale en la lista (desactivado por un administrador) se conserva.
+    function renameSelected() {
+        var listed = 0;
+        var selected = 0;
+        Array.prototype.forEach.call(renameDialog.querySelectorAll("[data-rename-mask]"), function (box) {
+            var bit = parseInt(box.value, 10) || 0;
+            listed |= bit;
+            if (box.checked) { selected |= bit; }
+        });
+        return selected | (renameMask & ~listed);
+    }
 
     function openRename(trigger) {
         if (!renameDialog) {
+            var equipment = weekEquipment();
+            var chips = equipment.map(function (item) {
+                return '<label class="new-block-chip"><input type="checkbox" value="' + (parseInt(item.mask, 10) || 0) + '" data-rename-mask /> <span></span></label>';
+            }).join("");
             renameDialog = makeDialog("block-rename-dialog",
                 '<form method="dialog" class="day-move-form">' +
-                '  <h2 class="day-move-title">Nombre del bloque</h2>' +
-                '  <label class="visually-hidden" for="blockRenameInput">Nombre del bloque</label>' +
+                '  <h2 class="day-move-title">Editar bloque</h2>' +
+                '  <label class="day-move-label" for="blockRenameInput">Nombre</label>' +
                 '  <input type="text" id="blockRenameInput" class="form-control" maxlength="120" autocomplete="off" required data-rename-input />' +
+                (chips ? '  <div role="group" aria-labelledby="blockRenameGear">' +
+                '  <span class="day-move-label new-block-label" id="blockRenameGear">Material</span>' +
+                '  <div class="new-block-chips">' + chips + '</div>' +
+                '  <p class="new-block-hint">Es lo que se ve y se dice al llegar al bloque. Sin nada marcado: sin material.</p></div>' : '') +
                 '  <p class="ex-edit-error" role="alert" data-rename-error></p>' +
                 '  <div class="day-move-actions">' +
                 '    <button type="button" class="btn btn-ghost" data-close>Cancelar</button>' +
                 '    <button type="submit" class="btn btn-accent">Guardar</button>' +
                 '  </div>' +
                 '</form>');
+            Array.prototype.forEach.call(renameDialog.querySelectorAll(".new-block-chip span"), function (span, i) {
+                span.textContent = equipment[i].name;
+            });
             renameDialog.querySelector("form").addEventListener("submit", function (event) {
                 event.preventDefault();
                 var title = renameDialog.querySelector("[data-rename-input]").value.trim();
                 var error = renameDialog.querySelector("[data-rename-error]");
                 if (!title) { error.textContent = "Escribe un nombre para el bloque."; return; }
                 error.textContent = "";
-                run("RenameBlock", { blockId: renameId, title: title }, "El bloque ahora se llama «" + title + "».",
-                    function (message) { error.textContent = message || "No se ha podido cambiar el nombre."; });
+                var mask = renameSelected();
+                run("UpdateBlock", { blockId: renameId, title: title, equipmentMask: mask === renameMask ? -1 : mask }, "Bloque «" + title + "» guardado.",
+                    function (message) { error.textContent = message || "No se ha podido guardar el bloque."; });
             });
         }
         renameId = parseInt(trigger.getAttribute("data-rename-block"), 10);
+        renameMask = parseInt(trigger.getAttribute("data-block-mask"), 10) || 0;
+        Array.prototype.forEach.call(renameDialog.querySelectorAll("[data-rename-mask]"), function (box) {
+            box.checked = (renameMask & (parseInt(box.value, 10) || 0)) !== 0;
+        });
         var input = renameDialog.querySelector("[data-rename-input]");
         input.value = trigger.getAttribute("data-block-title") || "";
         renameDialog.querySelector("[data-rename-error]").textContent = "";

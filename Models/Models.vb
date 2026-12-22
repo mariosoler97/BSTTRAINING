@@ -460,6 +460,8 @@ Public Class TrainingBlock
     Public Property RestSeconds As Integer
     ''' <summary>Descanso después de este bloque, antes del siguiente (0.97; 2 min por defecto).</summary>
     Public Property RestAfterSeconds As Integer = WorkoutGenerator.DefaultBlockRestSeconds
+    ''' <summary>Material elegido a mano para el bloque (0.139, script 027): bits de dbo.Equipment, 0 = sin material. Nothing = el de sus ejercicios.</summary>
+    Public Property EquipmentMask As Integer?
     Public Property Notes As String
     Public Property Exercises As New List(Of TrainingExercise)
 
@@ -510,8 +512,15 @@ Public Class TrainingBlock
         End Get
     End Property
 
-    ''' <summary>Material que necesita el bloque: el de sus ejercicios, sin repetir (vacío = solo peso corporal).</summary>
+    ''' <summary>Material que necesita el bloque: el elegido a mano (0.139) o, si no, el de sus ejercicios (vacío = solo peso corporal).</summary>
     Public ReadOnly Property EquipmentNeeded As List(Of String)
+        Get
+            Return If(EquipmentMask.HasValue, EquipmentInfo.Names(EquipmentMask.Value), ExerciseEquipment)
+        End Get
+    End Property
+
+    ''' <summary>Material de los ejercicios del bloque, sin repetir.</summary>
+    Public ReadOnly Property ExerciseEquipment As List(Of String)
         Get
             Dim result As New List(Of String)
             For Each exercise In Exercises

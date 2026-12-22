@@ -55,7 +55,7 @@ Public NotInheritable Class FavoriteBlockService
     Public Shared Function GetAll(userId As Integer) As List(Of FavoriteBlock)
         Dim result As New List(Of FavoriteBlock)
         Dim blocks = Db.Query(
-            "SELECT FavoriteBlockId, ContentKey, Title, BlockType, Rounds, RestSeconds, RestAfterSeconds, Notes FROM dbo.FavoriteBlocks " &
+            "SELECT FavoriteBlockId, ContentKey, Title, BlockType, Rounds, RestSeconds, RestAfterSeconds, EquipmentMask, Notes FROM dbo.FavoriteBlocks " &
             "WHERE UserId = @UserId ORDER BY CreatedAt DESC, FavoriteBlockId DESC", Db.Param("@UserId", userId))
         For Each row As DataRow In blocks.Rows
             result.Add(New FavoriteBlock With {
@@ -67,6 +67,7 @@ Public NotInheritable Class FavoriteBlockService
                     .Rounds = Db.IntValue(row, "Rounds", 1),
                     .RestSeconds = WorkoutGenerator.ClampRest(Db.IntValue(row, "RestSeconds")),
                     .RestAfterSeconds = WorkoutGenerator.ClampBlockRest(Db.IntValue(row, "RestAfterSeconds", WorkoutGenerator.DefaultBlockRestSeconds)),
+                    .EquipmentMask = Db.NullableInt(row, "EquipmentMask"),
                     .Notes = If(Convert.IsDBNull(row("Notes")), Nothing, Db.StringValue(row, "Notes"))
                 }
             })
@@ -122,8 +123,8 @@ Public NotInheritable Class FavoriteBlockService
                 Try
                     Dim id As Integer
                     Using command As New SqlCommand(
-                        "INSERT INTO dbo.FavoriteBlocks (UserId, ContentKey, Title, BlockType, Rounds, RestSeconds, RestAfterSeconds, Notes) " &
-                        "VALUES (@UserId, @Key, @Title, @BlockType, @Rounds, @Rest, @RestAfter, @Notes); SELECT CAST(SCOPE_IDENTITY() AS INT);", connection, transaction)
+                        "INSERT INTO dbo.FavoriteBlocks (UserId, ContentKey, Title, BlockType, Rounds, RestSeconds, RestAfterSeconds, EquipmentMask, Notes) " &
+                        "VALUES (@UserId, @Key, @Title, @BlockType, @Rounds, @Rest, @RestAfter, @EquipmentMask, @Notes); SELECT CAST(SCOPE_IDENTITY() AS INT);", connection, transaction)
                         command.Parameters.Add(Db.Param("@UserId", userId))
                         command.Parameters.Add(Db.Param("@Key", key))
                         command.Parameters.Add(Db.Param("@Title", block.Title))
@@ -131,6 +132,7 @@ Public NotInheritable Class FavoriteBlockService
                         command.Parameters.Add(Db.Param("@Rounds", Math.Max(1, block.Rounds)))
                         command.Parameters.Add(Db.Param("@Rest", WorkoutGenerator.ClampRest(block.RestSeconds)))
                         command.Parameters.Add(Db.Param("@RestAfter", WorkoutGenerator.ClampBlockRest(block.RestAfterSeconds)))
+                        command.Parameters.Add(Db.Param("@EquipmentMask", block.EquipmentMask))
                         command.Parameters.AddWithValue("@Notes", If(String.IsNullOrEmpty(block.Notes), CObj(DBNull.Value), block.Notes))
                         id = Convert.ToInt32(command.ExecuteScalar(), CultureInfo.InvariantCulture)
                     End Using
@@ -170,10 +172,10 @@ Public NotInheritable Class FavoriteBlockService
         Return If(count = 0, "Ese bloque ya no está en tus favoritos.", "")
     End Function
 
-    ''' <summary>Si el bloque renombrado está en favoritos con el nombre de antes, el favorito toma el nuevo.</summary>
-    Public Shared Sub RenameMatching(userId As Integer, block As TrainingBlock, newTitle As String)
-        Db.Execute("UPDATE dbo.FavoriteBlocks SET Title = @New WHERE UserId = @UserId AND ContentKey = @Key AND Title = @Old",
-                   Db.Param("@New", newTitle), Db.Param("@UserId", userId), Db.Param("@Key", KeyOf(block)), Db.Param("@Old", block.Title))
+    ''' <summary>Si el bloque editado está en favoritos con el nombre de antes, el favorito toma el nombre y el material nuevos.</summary>
+    Public Shared Sub UpdateMatching(userId As Integer, block As TrainingBlock, newTitle As String, newMask As Integer?)
+        Db.Execute("UPDATE dbo.FavoriteBlocks SET Title = @New, EquipmentMask = @Mask WHERE UserId = @UserId AND ContentKey = @Key AND Title = @Old",
+                   Db.Param("@New", newTitle), Db.Param("@Mask", newMask), Db.Param("@UserId", userId), Db.Param("@Key", KeyOf(block)), Db.Param("@Old", block.Title))
     End Sub
 
     ''' <summary>Añade una copia del favorito al final de un entrenamiento del usuario todavía sin hacer.</summary>

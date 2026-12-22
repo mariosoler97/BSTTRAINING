@@ -118,7 +118,7 @@
                             <div>
                                 <span class="eyebrow"><%#: Eval("BlockType") %></span>
                                 <asp:PlaceHolder runat="server" Visible='<%# CanEditExercises %>'>
-                                    <h2><button type="button" class="block-rename" data-rename-block="<%# Eval("BlockId") %>" data-block-title="<%#: Eval("Title") %>" title="Cambiar el nombre del bloque"><span><%#: Eval("Title") %></span><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-4-4L4 16v4z"></path><path d="m13.5 6.5 4 4"></path></svg><span class="visually-hidden">: cambiar el nombre</span></button></h2>
+                                    <h2><button type="button" class="block-rename" data-rename-block="<%# Eval("BlockId") %>" data-block-title="<%#: Eval("Title") %>" data-block-mask="<%# BlockEquipmentMask(Container.DataItem) %>" title="Cambiar el nombre y el material del bloque"><span><%#: Eval("Title") %></span><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-4-4L4 16v4z"></path><path d="m13.5 6.5 4 4"></path></svg><span class="visually-hidden">: cambiar el nombre y el material</span></button></h2>
                                 </asp:PlaceHolder>
                                 <asp:PlaceHolder runat="server" Visible='<%# Not CanEditExercises %>'>
                                     <h2><%#: Eval("Title") %></h2>

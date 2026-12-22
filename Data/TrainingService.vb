@@ -77,7 +77,7 @@ Public NotInheritable Class TrainingService
 
         Dim day = MapDay(table.Rows(0))
         Dim blocksTable = Db.Query(
-            "SELECT BlockId, TrainingDayId, BlockOrder, Title, BlockType, Rounds, RestSeconds, RestAfterSeconds, Notes " &
+            "SELECT BlockId, TrainingDayId, BlockOrder, Title, BlockType, Rounds, RestSeconds, RestAfterSeconds, EquipmentMask, Notes " &
             "FROM dbo.TrainingBlocks WHERE TrainingDayId = @DayId ORDER BY BlockOrder",
             Db.Param("@DayId", dayId))
 
@@ -367,7 +367,7 @@ Public NotInheritable Class TrainingService
     ''' </summary>
     Public Shared Function GetSwapAlternatives(userId As Integer, trainingExerciseId As Integer) As List(Of ExerciseCatalogItem)
         Dim info = Db.Query(
-            "SELECT b.BlockType, b.TrainingDayId, t.EquipmentMask, te.ExerciseId, ISNULL(e.FocusArea, N'') AS FocusArea " &
+            "SELECT b.BlockType, b.TrainingDayId, t.EquipmentMask | ISNULL(b.EquipmentMask, 0) AS EquipmentMask, te.ExerciseId, ISNULL(e.FocusArea, N'') AS FocusArea " &
             "FROM dbo.TrainingExercises te " &
             "INNER JOIN dbo.TrainingBlocks b ON b.BlockId = te.BlockId " &
             "INNER JOIN dbo.TrainingDays d ON d.TrainingDayId = b.TrainingDayId " &
@@ -426,6 +426,7 @@ Public NotInheritable Class TrainingService
             Db.Param("@Instructions", If(replacement.Instructions, "")),
             Db.Param("@EquipmentText", If(replacement.EquipmentText, "")),
             Db.Param("@Id", trainingExerciseId))
+        IncludeBlockEquipment(Db.Scalar(Of Integer)("SELECT BlockId FROM dbo.TrainingExercises WHERE TrainingExerciseId = @Id", Db.Param("@Id", trainingExerciseId)), replacement.EquipmentMask)
     End Sub
 
     ''' <summary>Margen para mover un entrenamiento: hasta 60 días antes o después de hoy.</summary>
@@ -668,20 +669,37 @@ Public NotInheritable Class TrainingService
         Return GetTrainingDay(userId, dayId)?.Blocks.FirstOrDefault(Function(b) b.BlockId = blockId)
     End Function
 
-    ''' <summary>Cambia el nombre de un bloque (0.135) en un día del usuario sin hacer. Devuelve el error o "".</summary>
-    Public Shared Function RenameBlock(userId As Integer, blockId As Integer, title As String) As String
+    ''' <summary>Si el material del bloque se eligió a mano (0.139), le suma el que necesita un ejercicio que entra nuevo.</summary>
+    Private Shared Sub IncludeBlockEquipment(blockId As Integer, exerciseMask As Integer)
+        Db.Execute("UPDATE dbo.TrainingBlocks SET EquipmentMask = EquipmentMask | @Mask WHERE BlockId = @BlockId AND EquipmentMask IS NOT NULL",
+                   Db.Param("@Mask", exerciseMask), Db.Param("@BlockId", blockId))
+    End Sub
+
+    ''' <summary>
+    ''' Cambia el nombre (0.135) y el material (0.139) de un bloque en un día del usuario sin hacer. equipmentMask:
+    ''' bits del material elegido (0 = sin material) o negativo para no tocarlo; si coincide con el de sus ejercicios
+    ''' vuelve a ser automático (NULL). Devuelve el error o "".
+    ''' </summary>
+    Public Shared Function UpdateBlock(userId As Integer, blockId As Integer, title As String, equipmentMask As Integer) As String
         Dim clean = If(title, "").Trim()
         If clean.Length = 0 Then Return "Escribe un nombre para el bloque."
         If clean.Length > 120 Then Return "El nombre puede tener como mucho 120 caracteres."
         Dim block = GetUserBlock(userId, blockId)
         If block Is Nothing Then Return "No se ha encontrado ese bloque."
+        Dim newMask = block.EquipmentMask
+        If equipmentMask >= 0 Then
+            Dim known = EquipmentInfo.All().Aggregate(0, Function(acc, e) acc Or e.Mask)
+            If (equipmentMask And Not known) <> 0 Then Return "Ese material ya no existe. Vuelve a cargar la página."
+            newMask = equipmentMask
+            If New HashSet(Of String)(EquipmentInfo.Names(equipmentMask), StringComparer.OrdinalIgnoreCase).SetEquals(block.ExerciseEquipment) Then newMask = Nothing
+        End If
         Dim changed = Db.Execute(
-            "UPDATE b SET Title = @Title FROM dbo.TrainingBlocks b INNER JOIN dbo.TrainingDays d ON d.TrainingDayId = b.TrainingDayId " &
+            "UPDATE b SET Title = @Title, EquipmentMask = @EquipmentMask FROM dbo.TrainingBlocks b INNER JOIN dbo.TrainingDays d ON d.TrainingDayId = b.TrainingDayId " &
             "INNER JOIN dbo.Trainings t ON t.TrainingId = d.TrainingId WHERE b.BlockId = @BlockId AND t.UserId = @UserId " &
             "AND NOT EXISTS (SELECT 1 FROM dbo.WorkoutSessions s WHERE s.TrainingDayId = b.TrainingDayId AND s.Status = N'Completed')",
-            Db.Param("@Title", clean), Db.Param("@BlockId", blockId), Db.Param("@UserId", userId))
+            Db.Param("@Title", clean), Db.Param("@EquipmentMask", newMask), Db.Param("@BlockId", blockId), Db.Param("@UserId", userId))
         If changed = 0 Then Return "Este entrenamiento ya está hecho y forma parte de tu historial: no se puede editar."
-        FavoriteBlockService.RenameMatching(userId, block, clean)
+        FavoriteBlockService.UpdateMatching(userId, block, clean, newMask)
         Return ""
     End Function
 
@@ -711,7 +729,7 @@ Public NotInheritable Class TrainingService
     ''' </summary>
     Public Shared Function GetBlockAdditions(userId As Integer, blockId As Integer) As List(Of ExerciseCatalogItem)
         Dim info = Db.Query(
-            "SELECT b.BlockType, b.TrainingDayId, t.EquipmentMask, " &
+            "SELECT b.BlockType, b.TrainingDayId, t.EquipmentMask | ISNULL(b.EquipmentMask, 0) AS EquipmentMask, " &
             "(SELECT COUNT(*) FROM dbo.WorkoutSessions s WHERE s.TrainingDayId = b.TrainingDayId AND s.Status = N'Completed') AS Completed " &
             "FROM dbo.TrainingBlocks b " &
             "INNER JOIN dbo.TrainingDays d ON d.TrainingDayId = b.TrainingDayId " &
@@ -756,6 +774,7 @@ Public NotInheritable Class TrainingService
             Db.Param("@Seconds", If(isTime, If(exercise.DefaultSeconds, 30), CType(Nothing, Integer?))),
             Db.Param("@Instructions", If(exercise.Instructions, "")),
             Db.Param("@EquipmentText", If(exercise.EquipmentText, "")))
+        IncludeBlockEquipment(blockId, exercise.EquipmentMask)
         Dim dayId = Db.Scalar(Of Integer)("SELECT TrainingDayId FROM dbo.TrainingBlocks WHERE BlockId = @BlockId", Db.Param("@BlockId", blockId))
         RefreshDayTotals(userId, dayId)
         Return ""
@@ -1274,8 +1293,8 @@ Public NotInheritable Class TrainingService
 
     Private Shared Function InsertBlock(connection As SqlConnection, transaction As SqlTransaction, dayId As Integer, block As TrainingBlock) As Integer
         Using command As New SqlCommand(
-            "INSERT INTO dbo.TrainingBlocks (TrainingDayId, BlockOrder, Title, BlockType, Rounds, RestSeconds, RestAfterSeconds, Notes) " &
-            "VALUES (@TrainingDayId, @BlockOrder, @Title, @BlockType, @Rounds, @RestSeconds, @RestAfterSeconds, @Notes); " &
+            "INSERT INTO dbo.TrainingBlocks (TrainingDayId, BlockOrder, Title, BlockType, Rounds, RestSeconds, RestAfterSeconds, EquipmentMask, Notes) " &
+            "VALUES (@TrainingDayId, @BlockOrder, @Title, @BlockType, @Rounds, @RestSeconds, @RestAfterSeconds, @EquipmentMask, @Notes); " &
             "SELECT CAST(SCOPE_IDENTITY() AS INT);", connection, transaction)
             command.Parameters.AddWithValue("@TrainingDayId", dayId)
             command.Parameters.AddWithValue("@BlockOrder", block.BlockOrder)
@@ -1284,6 +1303,7 @@ Public NotInheritable Class TrainingService
             command.Parameters.AddWithValue("@Rounds", Math.Max(1, block.Rounds))
             command.Parameters.AddWithValue("@RestSeconds", WorkoutGenerator.ClampRest(block.RestSeconds))
             command.Parameters.AddWithValue("@RestAfterSeconds", WorkoutGenerator.ClampBlockRest(block.RestAfterSeconds))
+            command.Parameters.AddWithValue("@EquipmentMask", If(block.EquipmentMask.HasValue, CObj(block.EquipmentMask.Value), DBNull.Value))
             command.Parameters.AddWithValue("@Notes", If(block.Notes, CObj(DBNull.Value)))
             Return Convert.ToInt32(command.ExecuteScalar(), CultureInfo.InvariantCulture)
         End Using
@@ -1440,6 +1460,7 @@ Public NotInheritable Class TrainingService
             .Rounds = Db.IntValue(row, "Rounds", 1),
             .RestSeconds = WorkoutGenerator.ClampRest(Db.IntValue(row, "RestSeconds")),
             .RestAfterSeconds = WorkoutGenerator.ClampBlockRest(Db.IntValue(row, "RestAfterSeconds", WorkoutGenerator.DefaultBlockRestSeconds)),
+            .EquipmentMask = Db.NullableInt(row, "EquipmentMask"),
             .Notes = Db.StringValue(row, "Notes")
         }
     End Function

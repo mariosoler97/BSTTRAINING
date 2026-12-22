@@ -217,6 +217,7 @@ Public Class Day
                 .rounds = block.Rounds,
                 .restSeconds = block.RestSeconds,
                 .restAfterSeconds = WorkoutGenerator.ClampBlockRest(block.RestAfterSeconds),
+                .gear = block.EquipmentNeeded,
                 .exercises = exercisesData
             })
         Next
@@ -273,11 +274,11 @@ Public Class Day
         Return Result(TrainingService.SetBlockRestAfter(CurrentUser.RequireId(), blockId, seconds))
     End Function
 
-    ''' <summary>Cambia el nombre de un bloque (0.135).</summary>
+    ''' <summary>Cambia el nombre (0.135) y el material (0.139; -1 = sin cambios) de un bloque.</summary>
     <WebMethod(EnableSession:=False)>
     <ScriptMethod(ResponseFormat:=ResponseFormat.Json)>
-    Public Shared Function RenameBlock(blockId As Integer, title As String) As Object
-        Return Result(TrainingService.RenameBlock(CurrentUser.RequireId(), blockId, title))
+    Public Shared Function UpdateBlock(blockId As Integer, title As String, equipmentMask As Integer) As Object
+        Return Result(TrainingService.UpdateBlock(CurrentUser.RequireId(), blockId, title, equipmentMask))
     End Function
 
     ''' <summary>Guarda un bloque en favoritos o lo quita (0.136).</summary>
@@ -387,6 +388,12 @@ Public Class Day
             Return New System.Web.Script.Serialization.JavaScriptSerializer().Serialize(list)
         End Get
     End Property
+
+    ''' <summary>Bits del material que se muestra en un bloque, para marcarlo en la ventana de editar (0.139).</summary>
+    Protected Function BlockEquipmentMask(item As Object) As Integer
+        Dim names = DirectCast(item, TrainingBlock).EquipmentNeeded
+        Return EquipmentInfo.All().Where(Function(e) names.Contains(e.Name, StringComparer.OrdinalIgnoreCase)).Aggregate(0, Function(acc, e) acc Or e.Mask)
+    End Function
 
     Private Shared Function Result(problem As String) As Object
         Return New With {.ok = String.IsNullOrEmpty(problem), .message = If(problem, "")}

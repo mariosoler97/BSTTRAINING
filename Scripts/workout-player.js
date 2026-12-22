@@ -164,6 +164,7 @@
 
     // Material que necesita un bloque: el de sus ejercicios, sin repetir ("Peso corporal" no cuenta).
     function blockGear(block) {
+        if (block && Array.isArray(block.gear)) { return block.gear; } // puede estar elegido a mano (0.139)
         var names = [];
         (block && block.exercises || []).forEach(function (exercise) {
             String(exercise.equipment || "").split(/[·,]/).forEach(function (part) {

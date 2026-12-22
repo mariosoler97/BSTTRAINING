@@ -269,7 +269,7 @@
                         <li><strong>Editar</strong>: series, repeticiones o segundos y descanso.</li>
                         <li><strong>Cambiar</strong>: otro ejercicio del mismo tipo y con tu material.</li>
                         <li><strong>Quitar</strong>, o <strong>añadir</strong> uno del catálogo con el buscador.</li>
-                        <li><strong>Nombre del bloque</strong>: púlsalo para cambiarlo.</li>
+                        <li><strong>Nombre del bloque</strong>: púlsalo para cambiar su nombre y su material.</li>
                         <li><strong>Estrella</strong>: guarda el bloque entero en tus favoritos; púlsala otra vez para quitarlo.</li>
                         <li><strong>Añadir bloque</strong> (debajo de los bloques): elige uno de tus favoritos, o crea uno nuevo con su nombre, el material y los ejercicios que puedes hacer con él.</li>
                         <li>Entre bloques, el desplegable fija el descanso entre uno y otro.</li>

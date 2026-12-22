@@ -10611,6 +10611,11 @@ body.view-mobile .help-tab {
     color: var(--accent);
 }
 
+.block-rename-dialog .day-move-label {
+    display: block;
+    margin: 12px 0 6px;
+}
+
 .block-star {
     display: inline-grid;
     flex: none;

@@ -595,6 +595,14 @@ Public NotInheritable Class DatabaseInitializer
             "    EquipmentText NVARCHAR(240) NULL, " &
             "    CONSTRAINT PK_FavoriteBlockExercises PRIMARY KEY (FavoriteBlockId, ExerciseOrder) " &
             "  );")
+
+        ' Material de un bloque elegido a mano (0.139, script 027): NULL = el de sus ejercicios; 0 = sin material.
+        ExecuteBatch(
+            "IF COL_LENGTH(N'dbo.TrainingBlocks', N'EquipmentMask') IS NULL " &
+            "  ALTER TABLE dbo.TrainingBlocks ADD EquipmentMask INT NULL;")
+        ExecuteBatch(
+            "IF COL_LENGTH(N'dbo.FavoriteBlocks', N'EquipmentMask') IS NULL " &
+            "  ALTER TABLE dbo.FavoriteBlocks ADD EquipmentMask INT NULL;")
     End Sub
 
     ''' <summary>

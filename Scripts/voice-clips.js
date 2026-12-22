@@ -17,42 +17,42 @@ window.bstVoiceClips = (
     "anti-rotacion apertura-toracica-en-cuadrupedia aperturas-con-mancuernas-en-banca avisos-por-voz-activados balanceo-de-pierna banca barra " +
     "bird-dog bloque-extra box-jump-over boxeo boxeo-comba-y-ritmo boxeo-combinaciones-basicas boxeo-combinaciones-y-angulos " +
     "boxeo-guardia-y-tecnica boxeo-potencia boxeo-ritmo-y-potencia boxeo-tecnica boxeo-tecnica-de-golpeo boxeo-tecnica-y-guardia buen-trabajo " +
-    "buenos-dias-con-barra burpee burpee-over-bar burpee-sincronizado cajon-pliometrico calentamiento cardio-y-hiit circuito circuito-largo " +
-    "circuito-metabolico circuito-total circulos-de-brazos clean-and-press-con-mancuernas clean-con-barra comba comba-boxeo comba-cruzada " +
-    "comba-doble comba-por-intervalos comba-rapida comba-suave combinaciones-1-2-3-2 core core-de-boxeo core-y-abdominales core-y-estabilidad " +
-    "crunch-con-peso cuerpo-completo curl-de-biceps-con-mancuernas curl-femoral-con-mancuerna curl-martillo dead-bug defensa-slip-roll descanso " +
-    "devil-press ejercicios elevacion-de-piernas elevacion-de-talones elevaciones-laterales empuje en-grupo en-pareja entrenamiento-completado " +
-    "entrenamiento-detenido estabilidad estiramiento-asistido-en-pareja estiramiento-de-flexores-de-cadera estiramiento-de-isquios " +
-    "estiramiento-en-circulo farmer-carry farmer-march final flexiones flexiones-con-choque-de-manos flexiones-declinadas-en-cajon " +
-    "flexiones-diamante flexiones-inclinadas-en-banca fondos-en-banca fuerza fuerza-cadena-posterior fuerza-cuerpo-completo fuerza-tren-inferior " +
-    "full-body gato-camello gluteo-y-cadera high-knees hip-thrust-en-banca hollow-hold hombros-y-brazos intervalos-1 intervalos-2 jumping-lunges " +
-    "man-maker mancuernas marcha-en-el-sitio material mountain-climber-lento mountain-climbers mountain-climbers-en-espejo movilidad " +
-    "movilidad-articular-general movilidad-de-hombro-con-barra movilidad-de-tobillo ola-de-burpees otra-vuelta pajaro-con-mancuernas " +
-    "peso-muerto-a-una-pierna peso-muerto-con-barra peso-muerto-rumano-con-mancuernas piernas-y-gluteos pike-push-up plancha-con-toque-de-hombro " +
-    "plancha-en-circulo-con-choque-de-manos plancha-frente-a-frente-con-choque-de-manos plancha-frontal plancha-lateral plancha-y-burpees " +
-    "plank-jacks pop-up-en-el-suelo pop-up-en-grupo-a-la-senal pop-up-sincronizado pop-up-y-postura postura-de-surf-isometrica " +
-    "postura-del-nino-con-alcance-lateral preparate press-banca-con-barra press-banca-con-mancuernas press-militar-con-barra " +
-    "press-militar-con-mancuernas puente-de-gluteo push-press-con-mancuernas rafagas-de-10-golpes relevo relevo-de-mountain-climbers " +
-    "relevo-plancha-y-burpees remada-en-superman remada-y-tronco remo-al-menton-con-barra remo-con-barra remo-con-mancuerna " +
-    "remo-con-mancuernas-a-una-mano remo-invertido-en-barra rodillas-al-pecho ronda-1-de-1 ronda-1-de-10 ronda-1-de-2 ronda-1-de-3 ronda-1-de-4 " +
-    "ronda-1-de-5 ronda-1-de-6 ronda-1-de-7 ronda-1-de-8 ronda-1-de-9 ronda-10-de-10 ronda-2-de-10 ronda-2-de-2 ronda-2-de-3 ronda-2-de-4 " +
-    "ronda-2-de-5 ronda-2-de-6 ronda-2-de-7 ronda-2-de-8 ronda-2-de-9 ronda-3-de-10 ronda-3-de-3 ronda-3-de-4 ronda-3-de-5 ronda-3-de-6 " +
-    "ronda-3-de-7 ronda-3-de-8 ronda-3-de-9 ronda-4-de-10 ronda-4-de-4 ronda-4-de-5 ronda-4-de-6 ronda-4-de-7 ronda-4-de-8 ronda-4-de-9 " +
-    "ronda-5-de-10 ronda-5-de-5 ronda-5-de-6 ronda-5-de-7 ronda-5-de-8 ronda-5-de-9 ronda-6-de-10 ronda-6-de-6 ronda-6-de-7 ronda-6-de-8 " +
-    "ronda-6-de-9 ronda-7-de-10 ronda-7-de-7 ronda-7-de-8 ronda-7-de-9 ronda-8-de-10 ronda-8-de-8 ronda-8-de-9 ronda-9-de-10 ronda-9-de-9 " +
-    "rotacion-toracica-tumbado rotaciones-de-cadera russian-twist-con-mancuerna salto-al-cajon salto-de-tijera saltos-de-tijera-al-unisono " +
-    "sentadilla-al-aire sentadilla-bulgara sentadilla-con-salto sentadilla-con-salto-suave sentadilla-goblet sentadilla-isometrica-en-circulo " +
-    "sentadilla-isometrica-espalda-con-espalda sentadilla-sincronizada-con-choque-de-manos sentadilla-sumo-con-mancuerna " +
-    "sentadilla-trasera-con-barra sentadillas-en-circulo-sincronizadas serie-1-de-1 serie-1-de-10 serie-1-de-2 serie-1-de-3 serie-1-de-4 " +
-    "serie-1-de-5 serie-1-de-6 serie-1-de-7 serie-1-de-8 serie-1-de-9 serie-10-de-10 serie-2-de-10 serie-2-de-2 serie-2-de-3 serie-2-de-4 " +
-    "serie-2-de-5 serie-2-de-6 serie-2-de-7 serie-2-de-8 serie-2-de-9 serie-3-de-10 serie-3-de-3 serie-3-de-4 serie-3-de-5 serie-3-de-6 " +
-    "serie-3-de-7 serie-3-de-8 serie-3-de-9 serie-4-de-10 serie-4-de-4 serie-4-de-5 serie-4-de-6 serie-4-de-7 serie-4-de-8 serie-4-de-9 " +
-    "serie-5-de-10 serie-5-de-5 serie-5-de-6 serie-5-de-7 serie-5-de-8 serie-5-de-9 serie-6-de-10 serie-6-de-6 serie-6-de-7 serie-6-de-8 " +
-    "serie-6-de-9 serie-7-de-10 serie-7-de-7 serie-7-de-8 serie-7-de-9 serie-8-de-10 serie-8-de-8 serie-8-de-9 serie-9-de-10 serie-9-de-9 " +
-    "shadow-boxing-con-mancuernas-ligeras shoulder-taps side-plank-dips siguiente siguiente-bloque sin-material sincronizados sit-up " +
-    "skipping-suave snatch-con-barra snatch-con-mancuerna sombra-1-2-3 sombra-con-desplazamiento sombra-con-lider sombra-en-espejo " +
-    "sombra-jab-cross step-over-con-mancuernas step-up-al-cajon superman superman-hold surf-y-movilidad swing-con-mancuerna talones-al-gluteo " +
-    "thruster-con-barra thruster-con-mancuernas tiempo-finalizado tiron-isometrico-de-manos tiron-y-espalda trabajo trabajo-de-pies tren-inferior " +
-    "tren-superior tren-superior-y-remada v-up vuelta-a-la-calma zancada-alterna zancada-con-rotacion zancadas-con-mancuernas zancadas-en-cadena " +
-    "zancadas-en-espejo"
+    "buenos-dias-con-barra burpee burpee-box-jump-over burpee-over-bar burpee-sincronizado cajon-pliometrico calentamiento cardio-y-hiit circuito " +
+    "circuito-largo circuito-metabolico circuito-total circulos-de-brazos clean-and-press-con-mancuernas clean-con-barra comba comba-boxeo " +
+    "comba-cruzada comba-doble comba-por-intervalos comba-rapida comba-suave combinaciones-1-2-3-2 core core-de-boxeo core-y-abdominales " +
+    "core-y-estabilidad crunch-con-peso cuerpo-completo curl-de-biceps-con-mancuernas curl-femoral-con-mancuerna curl-martillo dead-bug " +
+    "defensa-slip-roll descanso devil-press ejercicios elevacion-de-piernas elevacion-de-talones elevaciones-laterales empuje en-grupo en-pareja " +
+    "entrenamiento-completado entrenamiento-detenido estabilidad estiramiento-asistido-en-pareja estiramiento-de-flexores-de-cadera " +
+    "estiramiento-de-isquios estiramiento-en-circulo farmer-carry farmer-march final flexiones flexiones-con-choque-de-manos " +
+    "flexiones-declinadas-en-cajon flexiones-diamante flexiones-inclinadas-en-banca fondos-en-banca fuerza fuerza-cadena-posterior " +
+    "fuerza-cuerpo-completo fuerza-tren-inferior full-body gato-camello gluteo-y-cadera high-knees hip-thrust-en-banca hollow-hold " +
+    "hombros-y-brazos intervalos-1 intervalos-2 jumping-lunges man-maker mancuernas marcha-en-el-sitio material mountain-climber-lento " +
+    "mountain-climbers mountain-climbers-en-espejo movilidad movilidad-articular-general movilidad-de-hombro-con-barra movilidad-de-tobillo " +
+    "ola-de-burpees otra-vuelta pajaro-con-mancuernas peso-muerto-a-una-pierna peso-muerto-con-barra peso-muerto-rumano-con-mancuernas " +
+    "piernas-y-gluteos pike-push-up plancha-con-toque-de-hombro plancha-en-circulo-con-choque-de-manos " +
+    "plancha-frente-a-frente-con-choque-de-manos plancha-frontal plancha-lateral plancha-y-burpees plank-jacks pop-up-en-el-suelo " +
+    "pop-up-en-grupo-a-la-senal pop-up-sincronizado pop-up-y-postura postura-de-surf-isometrica postura-del-nino-con-alcance-lateral preparate " +
+    "press-banca-con-barra press-banca-con-mancuernas press-militar-con-barra press-militar-con-mancuernas puente-de-gluteo " +
+    "push-press-con-mancuernas rafagas-de-10-golpes relevo relevo-de-mountain-climbers relevo-plancha-y-burpees remada-en-superman " +
+    "remada-y-tronco remo-al-menton-con-barra remo-con-barra remo-con-mancuerna remo-con-mancuernas-a-una-mano remo-invertido-en-barra " +
+    "rodillas-al-pecho ronda-1-de-1 ronda-1-de-10 ronda-1-de-2 ronda-1-de-3 ronda-1-de-4 ronda-1-de-5 ronda-1-de-6 ronda-1-de-7 ronda-1-de-8 " +
+    "ronda-1-de-9 ronda-10-de-10 ronda-2-de-10 ronda-2-de-2 ronda-2-de-3 ronda-2-de-4 ronda-2-de-5 ronda-2-de-6 ronda-2-de-7 ronda-2-de-8 " +
+    "ronda-2-de-9 ronda-3-de-10 ronda-3-de-3 ronda-3-de-4 ronda-3-de-5 ronda-3-de-6 ronda-3-de-7 ronda-3-de-8 ronda-3-de-9 ronda-4-de-10 " +
+    "ronda-4-de-4 ronda-4-de-5 ronda-4-de-6 ronda-4-de-7 ronda-4-de-8 ronda-4-de-9 ronda-5-de-10 ronda-5-de-5 ronda-5-de-6 ronda-5-de-7 " +
+    "ronda-5-de-8 ronda-5-de-9 ronda-6-de-10 ronda-6-de-6 ronda-6-de-7 ronda-6-de-8 ronda-6-de-9 ronda-7-de-10 ronda-7-de-7 ronda-7-de-8 " +
+    "ronda-7-de-9 ronda-8-de-10 ronda-8-de-8 ronda-8-de-9 ronda-9-de-10 ronda-9-de-9 rotacion-toracica-tumbado rotaciones-de-cadera " +
+    "russian-twist-con-mancuerna salto-al-cajon salto-de-tijera saltos-de-tijera-al-unisono sentadilla-al-aire sentadilla-bulgara " +
+    "sentadilla-con-salto sentadilla-con-salto-suave sentadilla-goblet sentadilla-isometrica-en-circulo sentadilla-isometrica-espalda-con-espalda " +
+    "sentadilla-sincronizada-con-choque-de-manos sentadilla-sumo-con-mancuerna sentadilla-trasera-con-barra sentadillas-en-circulo-sincronizadas " +
+    "serie-1-de-1 serie-1-de-10 serie-1-de-2 serie-1-de-3 serie-1-de-4 serie-1-de-5 serie-1-de-6 serie-1-de-7 serie-1-de-8 serie-1-de-9 " +
+    "serie-10-de-10 serie-2-de-10 serie-2-de-2 serie-2-de-3 serie-2-de-4 serie-2-de-5 serie-2-de-6 serie-2-de-7 serie-2-de-8 serie-2-de-9 " +
+    "serie-3-de-10 serie-3-de-3 serie-3-de-4 serie-3-de-5 serie-3-de-6 serie-3-de-7 serie-3-de-8 serie-3-de-9 serie-4-de-10 serie-4-de-4 " +
+    "serie-4-de-5 serie-4-de-6 serie-4-de-7 serie-4-de-8 serie-4-de-9 serie-5-de-10 serie-5-de-5 serie-5-de-6 serie-5-de-7 serie-5-de-8 " +
+    "serie-5-de-9 serie-6-de-10 serie-6-de-6 serie-6-de-7 serie-6-de-8 serie-6-de-9 serie-7-de-10 serie-7-de-7 serie-7-de-8 serie-7-de-9 " +
+    "serie-8-de-10 serie-8-de-8 serie-8-de-9 serie-9-de-10 serie-9-de-9 shadow-boxing-con-mancuernas-ligeras shoulder-taps side-plank-dips " +
+    "siguiente siguiente-bloque sin-material sincronizados sit-up skipping-suave snatch-con-barra snatch-con-mancuerna sombra-1-2-3 " +
+    "sombra-con-desplazamiento sombra-con-lider sombra-en-espejo sombra-jab-cross step-over-con-mancuernas step-up-al-cajon superman " +
+    "superman-hold surf-y-movilidad swing-con-mancuerna talones-al-gluteo thruster-con-barra thruster-con-mancuernas tiempo-finalizado " +
+    "tiron-isometrico-de-manos tiron-y-espalda trabajo trabajo-de-pies tren-inferior tren-superior tren-superior-y-remada v-up vuelta-a-la-calma " +
+    "zancada-alterna zancada-con-rotacion zancadas-con-mancuernas zancadas-en-cadena zancadas-en-espejo"
 ).split(" ");
