@@ -70,6 +70,14 @@ Public NotInheritable Class ReleaseNotes
 
     Private Shared Function Build() As List(Of ReleaseNote)
         Return New List(Of ReleaseNote) From {
+            Note("0.137.0-beta", 2026, 12, 22, "Reanuda un entrenamiento a medias",
+                 "Si has terminado un entrenamiento por error, ábrelo y pulsa «Reanudar».",
+                 "Elige por dónde seguir: lo que hagas se suma a la misma sesión."),
+            Note("0.136.0-beta", 2026, 12, 22, "Guarda tus bloques favoritos",
+                 "Pulsa la estrella de un bloque para guardarlo entero, con sus series y descansos.",
+                 "En otro entrenamiento, pulsa «Añadir bloque» y elige uno de tus favoritos."),
+            Note("0.135.0-beta", 2026, 12, 22, "Pon nombre a tus bloques",
+                 "Pulsa el nombre de un bloque para cambiarlo, en los entrenamientos que aún no has hecho."),
             Note("0.134.1-beta", 2026, 12, 22, "Ordenar ejercicios, más cómodo",
                  "Para cambiar el orden de un ejercicio, arrástralo de los puntitos de su izquierda."),
             Note("0.130.0-beta", 2026, 12, 22, "Tu entrenamiento, lo primero",

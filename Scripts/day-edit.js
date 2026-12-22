@@ -9,7 +9,11 @@
  * - [data-add-block] lista los ejercicios que se pueden añadir a ese bloque (GetAdditions, AddExercise),
  *                    con una búsqueda que filtra al momento por nombre, zona o material (0.94).
  * - [data-new-block] (0.119) crea un bloque nuevo al final: nombre, material (por defecto el de la semana) y
- *                    los ejercicios que se pueden hacer con ese material (GetNewBlockCatalog, AddBlock).
+ *                    los ejercicios que se pueden hacer con ese material (GetNewBlockCatalog, AddBlock); o
+ *                    añade uno de los bloques favoritos (GetFavoriteBlocks, AddFavoriteBlock, 0.136).
+ * - [data-rename-block] (0.135) el nombre del bloque: abre una ventana para cambiarlo (RenameBlock).
+ * - [data-fav-block] (0.136) estrella: guarda el bloque entero en favoritos o lo quita, sin recargar
+ *                    (SetFavoriteBlock); data-fav-key = contenido, igual en los bloques iguales. También en días hechos.
  * Tras cada cambio se recarga la página; el aviso lo muestra day-actions.js (sessionStorage bst_day_action).
  */
 (function () {
@@ -243,6 +247,16 @@
             '<div class="day-move-form">' +
             '  <span class="eyebrow">Nuevo bloque</span>' +
             '  <h2 class="day-move-title">Añadir bloque</h2>' +
+            '  <div class="fav-tabs" role="group" aria-label="Qué bloque añadir">' +
+            '    <button type="button" class="fav-tab" data-nb-tab="favorites" aria-pressed="false">Favoritos</button>' +
+            '    <button type="button" class="fav-tab" data-nb-tab="new" aria-pressed="false">Crear nuevo</button>' +
+            '  </div>' +
+            '  <div data-nb-panel="favorites" hidden>' +
+            '    <p class="swap-state" data-fav-state aria-live="polite"></p>' +
+            '    <ul class="fav-list" data-fav-list></ul>' +
+            '    <div class="day-move-actions"><button type="button" class="btn btn-ghost" data-close>Cancelar</button></div>' +
+            '  </div>' +
+            '  <div data-nb-panel="new">' +
             '  <label class="day-move-label" for="newBlockTitle">Nombre del bloque</label>' +
             '  <input type="text" id="newBlockTitle" class="form-control" maxlength="120" placeholder="Bloque extra" autocomplete="off" data-nb-title />' +
             '  <span class="day-move-label new-block-label">Material</span>' +
@@ -257,6 +271,7 @@
             '    <button type="button" class="btn btn-ghost" data-close>Cancelar</button>' +
             '    <button type="button" class="btn btn-accent" data-nb-ok disabled>Crear bloque</button>' +
             '  </div>' +
+            '  </div>' +
             '</div>');
         // Los nombres del material van por textContent (no por HTML).
         Array.prototype.forEach.call(blockDialog.querySelectorAll(".new-block-chip span"), function (span, i) {
@@ -267,7 +282,148 @@
         });
         blockDialog.querySelector("[data-nb-search]").addEventListener("input", filterBlockList);
         blockDialog.querySelector("[data-nb-ok]").addEventListener("click", createBlock);
+        Array.prototype.forEach.call(blockDialog.querySelectorAll("[data-nb-tab]"), function (tab) {
+            tab.addEventListener("click", function () { showBlockTab(tab.getAttribute("data-nb-tab")); });
+        });
         return blockDialog;
+    }
+
+    // ---- Bloques favoritos (0.136)
+
+    function showBlockTab(name) {
+        Array.prototype.forEach.call(blockDialog.querySelectorAll("[data-nb-tab]"), function (tab) {
+            tab.setAttribute("aria-pressed", tab.getAttribute("data-nb-tab") === name ? "true" : "false");
+        });
+        Array.prototype.forEach.call(blockDialog.querySelectorAll("[data-nb-panel]"), function (panel) {
+            panel.hidden = panel.getAttribute("data-nb-panel") !== name;
+        });
+    }
+
+    function paintStars(key, on) {
+        Array.prototype.forEach.call(document.querySelectorAll("[data-fav-key]"), function (star) {
+            if (star.getAttribute("data-fav-key") === key) { star.setAttribute("aria-pressed", on ? "true" : "false"); }
+        });
+    }
+
+    function toggleFavorite(star) {
+        if (star.disabled) { return; }
+        var on = star.getAttribute("aria-pressed") !== "true";
+        var title = star.getAttribute("data-block-title") || "Bloque";
+        star.disabled = true;
+        call("SetFavoriteBlock", { blockId: parseInt(star.getAttribute("data-fav-block"), 10), favorite: on }).then(function (result) {
+            star.disabled = false;
+            if (!result.ok) { toast(result.message || "No se ha podido guardar.", true); return; }
+            paintStars(star.getAttribute("data-fav-key"), on);
+            toast(on ? "«" + title + "» guardado en favoritos." : "«" + title + "» quitado de favoritos.");
+        }).catch(function () {
+            star.disabled = false;
+            toast("No se ha podido guardar. Revisa la conexión.", true);
+        });
+    }
+
+    function emptyFavorites() {
+        var state = blockDialog.querySelector("[data-fav-state]");
+        state.textContent = "Aún no tienes bloques favoritos. Pulsa la estrella de un bloque para guardarlo y añadirlo aquí cuando quieras.";
+        state.hidden = false;
+    }
+
+    function favoriteRow(item) {
+        var row = document.createElement("li");
+        row.className = "fav-row";
+        var add = document.createElement("button");
+        add.type = "button";
+        add.className = "swap-option fav-add";
+        var name = document.createElement("strong");
+        name.textContent = item.title;
+        var meta = document.createElement("span");
+        meta.textContent = [item.type, item.minutes + " min", item.equipment].filter(Boolean).join(" · ");
+        var list = document.createElement("span");
+        list.className = "fav-exercises";
+        list.textContent = item.exercises.map(function (e) { return e.name + " (" + e.dose + ")"; }).join(", ");
+        add.appendChild(name);
+        add.appendChild(meta);
+        add.appendChild(list);
+        add.addEventListener("click", function () {
+            run("AddFavoriteBlock", { dayId: blockState.dayId, favoriteBlockId: item.id }, "Bloque «" + item.title + "» añadido.");
+        });
+        var remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "fav-remove";
+        remove.title = "Quitar de favoritos";
+        remove.setAttribute("aria-label", "Quitar «" + item.title + "» de favoritos");
+        remove.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"></path></svg>';
+        remove.addEventListener("click", function () {
+            if (!window.confirm("¿Quitar «" + item.title + "» de tus favoritos? Los entrenamientos que ya lo tienen no cambian.")) { return; }
+            remove.disabled = true;
+            call("DeleteFavoriteBlock", { favoriteBlockId: item.id }).then(function (result) {
+                if (!result.ok) { remove.disabled = false; toast(result.message, true); return; }
+                var parent = row.parentElement;
+                row.remove();
+                paintStars(item.key, false);
+                if (parent && !parent.children.length) { emptyFavorites(); }
+            }).catch(function () {
+                remove.disabled = false;
+                toast("No se ha podido quitar. Revisa la conexión.", true);
+            });
+        });
+        row.appendChild(add);
+        row.appendChild(remove);
+        return row;
+    }
+
+    function loadFavorites() {
+        var state = blockDialog.querySelector("[data-fav-state]");
+        var list = blockDialog.querySelector("[data-fav-list]");
+        var request = blockState.favRequest = (blockState.favRequest || 0) + 1;
+        var owner = blockState;
+        list.textContent = "";
+        state.textContent = "Cargando favoritos…";
+        state.hidden = false;
+        call("GetFavoriteBlocks", {}).then(function (result) {
+            if (owner !== blockState || request !== owner.favRequest) { return; }
+            if (!result.items || !result.items.length) { emptyFavorites(); return; }
+            state.hidden = true;
+            result.items.forEach(function (item) { list.appendChild(favoriteRow(item)); });
+        }).catch(function () {
+            if (owner === blockState) { state.textContent = "No se han podido cargar. Revisa la conexión."; }
+        });
+    }
+
+    // ---- Cambiar el nombre de un bloque (0.135)
+
+    var renameDialog = null;
+    var renameId = 0;
+
+    function openRename(trigger) {
+        if (!renameDialog) {
+            renameDialog = makeDialog("block-rename-dialog",
+                '<form method="dialog" class="day-move-form">' +
+                '  <h2 class="day-move-title">Nombre del bloque</h2>' +
+                '  <label class="visually-hidden" for="blockRenameInput">Nombre del bloque</label>' +
+                '  <input type="text" id="blockRenameInput" class="form-control" maxlength="120" autocomplete="off" required data-rename-input />' +
+                '  <p class="ex-edit-error" role="alert" data-rename-error></p>' +
+                '  <div class="day-move-actions">' +
+                '    <button type="button" class="btn btn-ghost" data-close>Cancelar</button>' +
+                '    <button type="submit" class="btn btn-accent">Guardar</button>' +
+                '  </div>' +
+                '</form>');
+            renameDialog.querySelector("form").addEventListener("submit", function (event) {
+                event.preventDefault();
+                var title = renameDialog.querySelector("[data-rename-input]").value.trim();
+                var error = renameDialog.querySelector("[data-rename-error]");
+                if (!title) { error.textContent = "Escribe un nombre para el bloque."; return; }
+                error.textContent = "";
+                run("RenameBlock", { blockId: renameId, title: title }, "El bloque ahora se llama «" + title + "».",
+                    function (message) { error.textContent = message || "No se ha podido cambiar el nombre."; });
+            });
+        }
+        renameId = parseInt(trigger.getAttribute("data-rename-block"), 10);
+        var input = renameDialog.querySelector("[data-rename-input]");
+        input.value = trigger.getAttribute("data-block-title") || "";
+        renameDialog.querySelector("[data-rename-error]").textContent = "";
+        show(renameDialog);
+        input.focus();
+        input.select();
     }
 
     function selectedMask() {
@@ -366,9 +522,11 @@
             box.checked = (weekMask & (parseInt(box.value, 10) || 0)) !== 0;
         });
         refreshBlockButton();
+        // Con algún favorito se empieza por ellos; si no, por crear uno.
+        showBlockTab(trigger.getAttribute("data-has-favorites") === "1" || document.querySelector('[data-fav-block][aria-pressed="true"]') ? "favorites" : "new");
         show(d);
+        loadFavorites();
         loadBlockCatalog();
-        if (!document.body.classList.contains("view-mobile")) { d.querySelector("[data-nb-title]").focus(); }
     }
 
     // ---------------------------------------------------------------- Ordenar arrastrando (0.96)
@@ -527,6 +685,10 @@
         var add = event.target.closest("[data-add-block]");
         if (add) { event.preventDefault(); openAdd(add); return; }
         var newBlock = event.target.closest("[data-new-block]");
-        if (newBlock) { event.preventDefault(); openNewBlock(newBlock); }
+        if (newBlock) { event.preventDefault(); openNewBlock(newBlock); return; }
+        var rename = event.target.closest("[data-rename-block]");
+        if (rename) { event.preventDefault(); openRename(rename); return; }
+        var star = event.target.closest("[data-fav-block]");
+        if (star) { event.preventDefault(); toggleFavorite(star); }
     });
 })();

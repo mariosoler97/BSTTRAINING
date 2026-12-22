@@ -87,6 +87,7 @@
                         <li>En los ejercicios por repeticiones, pulsa <strong>Serie completada</strong> al acabar cada serie.</li>
                         <li>Los descansos y los ejercicios por tiempo cuentan solos, con avisos por voz (el altavoz de arriba los activa o los quita).</li>
                         <li>Puedes <strong>pausar</strong>, <strong>saltar</strong> una serie o un bloque, o <strong>parar</strong>: se guarda lo que hayas hecho.</li>
+                        <li>Si lo has cerrado a medias, abre ese día y pulsa <strong>Reanudar</strong> (hasta 7 días después): eliges por dónde seguir y se suma a la misma sesión.</li>
                         <li>Al terminar, valora el esfuerzo y añade una nota. Con <strong>Cerrar y ver resumen</strong> ves el entrenamiento entero de un vistazo.</li>
                     </ul>
                     <p>La pantalla no se apaga mientras entrenas. Si te quedas sin conexión, la sesión se guarda en cuanto vuelva.</p>
@@ -268,7 +269,9 @@
                         <li><strong>Editar</strong>: series, repeticiones o segundos y descanso.</li>
                         <li><strong>Cambiar</strong>: otro ejercicio del mismo tipo y con tu material.</li>
                         <li><strong>Quitar</strong>, o <strong>añadir</strong> uno del catálogo con el buscador.</li>
-                        <li><strong>Añadir bloque</strong> (debajo de los bloques): ponle nombre, marca el material y elige los ejercicios que puedes hacer con él.</li>
+                        <li><strong>Nombre del bloque</strong>: púlsalo para cambiarlo.</li>
+                        <li><strong>Estrella</strong>: guarda el bloque entero en tus favoritos; púlsala otra vez para quitarlo.</li>
+                        <li><strong>Añadir bloque</strong> (debajo de los bloques): elige uno de tus favoritos, o crea uno nuevo con su nombre, el material y los ejercicios que puedes hacer con él.</li>
                         <li>Entre bloques, el desplegable fija el descanso entre uno y otro.</li>
                     </ul>
                     <p>En el ordenador, el temporizador muestra al lado la animación o la explicación de cada ejercicio.</p>

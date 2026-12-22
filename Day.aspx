@@ -42,8 +42,15 @@
             </div>
 
             <div class="day-actions">
+                <%-- 0.137: seguir la última sesión si se cerró sin hacerlo todo (workout-player.js). --%>
+                <asp:PlaceHolder ID="phResume" runat="server" Visible="false">
+                    <button type="button" class="btn btn-accent btn-lg" id="resumeWorkout">
+                        <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6c0 .8.9 1.3 1.6.9l10.1-6.8a1.1 1.1 0 0 0 0-1.8L9.6 4.3A1.1 1.1 0 0 0 8 5.2z"></path></svg>
+                        Reanudar
+                    </button>
+                </asp:PlaceHolder>
                 <asp:Panel ID="pnlStart" runat="server" Visible="false">
-                    <button type="button" class="btn btn-accent btn-lg" id="startWorkout" data-day-id="<%= DayId %>">
+                    <button type="button" class="btn <%= If(phResume.Visible, "btn-ghost", "btn-accent btn-lg") %>" id="startWorkout" data-day-id="<%= DayId %>">
                         <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6c0 .8.9 1.3 1.6.9l10.1-6.8a1.1 1.1 0 0 0 0-1.8L9.6 4.3A1.1 1.1 0 0 0 8 5.2z"></path></svg>
                         <%: StartText %>
                     </button>
@@ -110,10 +117,20 @@
                             <div class="block-icon"><%# Eval("Icon") %></div>
                             <div>
                                 <span class="eyebrow"><%#: Eval("BlockType") %></span>
-                                <h2><%#: Eval("Title") %></h2>
+                                <asp:PlaceHolder runat="server" Visible='<%# CanEditExercises %>'>
+                                    <h2><button type="button" class="block-rename" data-rename-block="<%# Eval("BlockId") %>" data-block-title="<%#: Eval("Title") %>" title="Cambiar el nombre del bloque"><span><%#: Eval("Title") %></span><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-4-4L4 16v4z"></path><path d="m13.5 6.5 4 4"></path></svg><span class="visually-hidden">: cambiar el nombre</span></button></h2>
+                                </asp:PlaceHolder>
+                                <asp:PlaceHolder runat="server" Visible='<%# Not CanEditExercises %>'>
+                                    <h2><%#: Eval("Title") %></h2>
+                                </asp:PlaceHolder>
                                 <p><%#: Eval("MetaText") %></p>
                                 <p class="block-gear"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"></path></svg><%#: Eval("EquipmentNeededText") %></p>
                             </div>
+                            <%-- 0.136: guarda el bloque entero en favoritos (también en días hechos: no cambia el entrenamiento). --%>
+                            <button type="button" class="block-star" data-fav-block="<%# Eval("BlockId") %>" data-fav-key="<%# FavoriteKey(Container.DataItem) %>" data-block-title="<%#: Eval("Title") %>"
+                                    aria-pressed="<%# If(IsFavorite(Container.DataItem), "true", "false") %>" aria-label="Bloque favorito: <%#: Eval("Title") %>" title="Guardar en favoritos o quitarlo">
+                                <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="m12 3.2 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1-5.4-3-5.4 3 1.1-6.1-4.5-4.2 6.1-.8z"></path></svg>
+                            </button>
                         </header>
                         <div class="exercise-list">
                             <asp:Repeater ID="rptExercises" runat="server" DataSource='<%# Eval("Exercises") %>'>
@@ -201,7 +218,7 @@
             </asp:Repeater>
             <%-- 0.119: bloque nuevo al final, con el material elegido (day-edit.js → GetNewBlockCatalog / AddBlock). --%>
             <asp:PlaceHolder ID="phAddNewBlock" runat="server" Visible="false">
-                <button type="button" class="new-block-btn" data-new-block="<%= DayId %>" data-week-mask="<%= WeekEquipmentMask %>" data-equipment="<%: NewBlockEquipmentJson %>">
+                <button type="button" class="new-block-btn" data-new-block="<%= DayId %>" data-week-mask="<%= WeekEquipmentMask %>" data-has-favorites="<%= If(HasFavorites, "1", "0") %>" data-equipment="<%: NewBlockEquipmentJson %>">
                     <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3"></rect><path d="M12 8v8M8 12h8"></path></svg>
                     Añadir bloque
                 </button>

@@ -376,10 +376,14 @@ document.addEventListener("click", function (e) {
         function next(i) {
             if (i >= mine.length) { return Promise.resolve(); }
             var e = mine[i];
-            return post("CompleteWorkout", {
+            // Reanudada (0.137): se suma a la sesión que ya existía.
+            return (e.resumeSessionId ? post("ResumeWorkout", {
+                dayId: e.dayId, sessionId: e.resumeSessionId, durationSeconds: e.durationSeconds,
+                totalSets: e.totalSets, exercisesCompleted: e.exercisesCompleted
+            }) : post("CompleteWorkout", {
                 dayId: e.dayId, startedAt: e.startedAt, durationSeconds: e.durationSeconds,
                 totalSets: e.totalSets, exercisesCompleted: e.exercisesCompleted
-            }).then(function (res) {
+            })).then(function (res) {
                 // Sin sesión iniciada el servidor redirige al login: se deja para más tarde.
                 if (res.type === "opaqueredirect" || res.status === 0 || res.status === 401) { throw new Error("auth"); }
                 if (res.ok) {

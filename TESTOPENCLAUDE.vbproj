@@ -356,6 +356,7 @@
     <None Include="Database\Scripts\023_food_fiber_sugar_salt.sql" />
     <None Include="Database\Scripts\024_food_weights.sql" />
     <None Include="Database\Scripts\025_food_catalog_syncs.sql" />
+    <None Include="Database\Scripts\026_bloques_favoritos.sql" />
     <None Include="My Project\PublishProfiles\site106870-WebDeploy.pubxml" />
     <None Include="Scripts\jquery-3.7.0.intellisense.js" />
     <Content Include="Scripts\jquery-3.7.0.js" />
@@ -399,6 +400,7 @@
     <Compile Include="Data\DatabaseInitializer.vb" />
     <Compile Include="Data\SeedExercises.vb" />
     <Compile Include="Data\TrainingService.vb" />
+    <Compile Include="Data\FavoriteBlockService.vb" />
     <Compile Include="Data\UserService.vb" />
     <Compile Include="Data\CommunityService.vb" />
     <Compile Include="Data\EquipmentService.vb" />

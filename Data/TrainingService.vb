@@ -658,6 +658,33 @@ Public NotInheritable Class TrainingService
         Return ""
     End Function
 
+    ''' <summary>Bloque (con sus ejercicios) de un entrenamiento del usuario, hecho o no; Nothing si no es suyo.</summary>
+    Public Shared Function GetUserBlock(userId As Integer, blockId As Integer) As TrainingBlock
+        Dim dayId = Db.Scalar(Of Integer)(
+            "SELECT ISNULL(MAX(b.TrainingDayId), 0) FROM dbo.TrainingBlocks b INNER JOIN dbo.TrainingDays d ON d.TrainingDayId = b.TrainingDayId " &
+            "INNER JOIN dbo.Trainings t ON t.TrainingId = d.TrainingId WHERE b.BlockId = @BlockId AND t.UserId = @UserId",
+            Db.Param("@BlockId", blockId), Db.Param("@UserId", userId))
+        If dayId = 0 Then Return Nothing
+        Return GetTrainingDay(userId, dayId)?.Blocks.FirstOrDefault(Function(b) b.BlockId = blockId)
+    End Function
+
+    ''' <summary>Cambia el nombre de un bloque (0.135) en un día del usuario sin hacer. Devuelve el error o "".</summary>
+    Public Shared Function RenameBlock(userId As Integer, blockId As Integer, title As String) As String
+        Dim clean = If(title, "").Trim()
+        If clean.Length = 0 Then Return "Escribe un nombre para el bloque."
+        If clean.Length > 120 Then Return "El nombre puede tener como mucho 120 caracteres."
+        Dim block = GetUserBlock(userId, blockId)
+        If block Is Nothing Then Return "No se ha encontrado ese bloque."
+        Dim changed = Db.Execute(
+            "UPDATE b SET Title = @Title FROM dbo.TrainingBlocks b INNER JOIN dbo.TrainingDays d ON d.TrainingDayId = b.TrainingDayId " &
+            "INNER JOIN dbo.Trainings t ON t.TrainingId = d.TrainingId WHERE b.BlockId = @BlockId AND t.UserId = @UserId " &
+            "AND NOT EXISTS (SELECT 1 FROM dbo.WorkoutSessions s WHERE s.TrainingDayId = b.TrainingDayId AND s.Status = N'Completed')",
+            Db.Param("@Title", clean), Db.Param("@BlockId", blockId), Db.Param("@UserId", userId))
+        If changed = 0 Then Return "Este entrenamiento ya está hecho y forma parte de tu historial: no se puede editar."
+        FavoriteBlockService.RenameMatching(userId, block, clean)
+        Return ""
+    End Function
+
     ''' <summary>
     ''' Descanso después de un bloque, antes del siguiente (0.97; 0 a 10 min, WorkoutGenerator.ClampBlockRest).
     ''' Solo en días del usuario todavía sin hacer. Devuelve el error o "".
@@ -800,7 +827,15 @@ Public NotInheritable Class TrainingService
         Next
         block.Rounds = block.Exercises.Max(Function(x) x.Sets)
         block.RestSeconds = block.Exercises.Max(Function(x) x.RestSeconds)
+        Return AppendBlock(userId, dayId, block, blockId)
+    End Function
 
+    ''' <summary>
+    ''' Guarda un bloque ya montado al final de un día del usuario sin hacer (bloque nuevo, 0.119, o favorito, 0.136).
+    ''' Devuelve el error o "" (y el id del bloque en blockId).
+    ''' </summary>
+    Friend Shared Function AppendBlock(userId As Integer, dayId As Integer, block As TrainingBlock, ByRef blockId As Integer) As String
+        blockId = 0
         Using connection = Db.OpenConnection()
             Using transaction = connection.BeginTransaction()
                 Try
@@ -1155,6 +1190,57 @@ Public NotInheritable Class TrainingService
             Db.Param("@ExercisesCompleted", safeExercises),
             Db.Param("@Participants", participants))
     End Function
+
+    ''' <summary>Días que se puede reanudar un entrenamiento desde que se cerró (0.137).</summary>
+    Public Const ResumeDays As Integer = 7
+
+    ''' <summary>
+    ''' Última sesión de un día del usuario si se puede reanudar (0.137): cerrada hace como mucho ResumeDays días y
+    ''' con menos series de las que tiene el entrenamiento. Nothing si no la hay.
+    ''' </summary>
+    Public Shared Function GetResumableSession(userId As Integer, day As TrainingDay) As SessionSummary
+        If day Is Nothing OrElse day.IsRestDay OrElse Not day.IsCompleted Then Return Nothing
+        Dim table = Db.Query(
+            "SELECT TOP (1) s.SessionId, s.TotalSets, s.ExercisesCompleted, s.DurationSeconds, s.CompletedAt FROM dbo.WorkoutSessions s " &
+            "INNER JOIN dbo.TrainingDays d ON d.TrainingDayId = s.TrainingDayId INNER JOIN dbo.Trainings t ON t.TrainingId = d.TrainingId " &
+            "WHERE s.TrainingDayId = @DayId AND t.UserId = @UserId AND s.Status = N'Completed' ORDER BY s.CompletedAt DESC, s.SessionId DESC",
+            Db.Param("@DayId", day.TrainingDayId), Db.Param("@UserId", userId))
+        If table.Rows.Count = 0 Then Return Nothing
+        Dim row = table.Rows(0)
+        Dim planned = day.Blocks.Sum(Function(b) b.Exercises.Sum(Function(e) Math.Max(1, e.Sets)))
+        If Db.IntValue(row, "TotalSets") >= planned OrElse Db.DateValue(row, "CompletedAt") < Date.Now.AddDays(-ResumeDays) Then Return Nothing
+        Return New SessionSummary With {
+            .SessionId = Db.IntValue(row, "SessionId"),
+            .TotalSets = Db.IntValue(row, "TotalSets"),
+            .ExercisesCompleted = Db.IntValue(row, "ExercisesCompleted"),
+            .DurationSeconds = Db.IntValue(row, "DurationSeconds"),
+            .CompletedAt = Db.DateValue(row, "CompletedAt")
+        }
+    End Function
+
+    ''' <summary>
+    ''' Guarda lo hecho al reanudar en la misma sesión (0.137). Los valores son los totales (lo de antes más lo
+    ''' nuevo) y nunca bajan, así que un reintento no suma dos veces. La hora de fin solo cambia si se reanuda el
+    ''' mismo día, para que la sesión no salte de fecha en el historial.
+    ''' </summary>
+    Public Shared Sub UpdateResumedSession(userId As Integer, dayId As Integer, sessionId As Integer, durationSeconds As Integer, totalSets As Integer, exercisesCompleted As Integer)
+        ' Dos días de margen sobre ResumeDays: puede llegar tarde si se hizo sin conexión.
+        Dim updated = Db.Execute(
+            "UPDATE s SET DurationSeconds = CASE WHEN @Duration > s.DurationSeconds THEN @Duration ELSE s.DurationSeconds END, " &
+            "TotalSets = CASE WHEN @Sets > s.TotalSets THEN @Sets ELSE s.TotalSets END, " &
+            "ExercisesCompleted = CASE WHEN @Exercises > s.ExercisesCompleted THEN @Exercises ELSE s.ExercisesCompleted END, " &
+            "CompletedAt = CASE WHEN CAST(s.CompletedAt AS DATE) = CAST(@Now AS DATE) THEN @Now ELSE s.CompletedAt END " &
+            "FROM dbo.WorkoutSessions s INNER JOIN dbo.TrainingDays d ON d.TrainingDayId = s.TrainingDayId " &
+            "INNER JOIN dbo.Trainings t ON t.TrainingId = d.TrainingId " &
+            "WHERE s.SessionId = @SessionId AND s.TrainingDayId = @DayId AND t.UserId = @UserId AND s.Status = N'Completed' AND s.CompletedAt >= @Oldest",
+            Db.Param("@Duration", Math.Max(0, Math.Min(86400, durationSeconds))),
+            Db.Param("@Sets", Math.Max(0, Math.Min(2000, totalSets))),
+            Db.Param("@Exercises", Math.Max(0, Math.Min(200, exercisesCompleted))),
+            Db.Param("@Now", Date.Now),
+            Db.Param("@Oldest", Date.Now.AddDays(-ResumeDays - 2)),
+            Db.Param("@SessionId", sessionId), Db.Param("@DayId", dayId), Db.Param("@UserId", userId))
+        If updated = 0 Then Throw New ArgumentException("Ese entrenamiento ya no se puede reanudar.")
+    End Sub
 
     Public Shared Sub SetDayParticipants(userId As Integer, dayId As Integer, participants As Integer)
         Dim safe = Math.Max(1, Math.Min(99, participants))

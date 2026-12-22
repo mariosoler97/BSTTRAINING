@@ -10573,6 +10573,162 @@ body.view-mobile .help-tab {
     background: var(--surface);
 }
 
+/* ------------------------------------- Nombre del bloque (0.135) y bloques favoritos (0.136) */
+.block-head > div:not(.block-icon) {
+    flex: 1;
+    min-width: 0;
+}
+
+.block-rename {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    max-width: 100%;
+    margin: -4px -8px;
+    padding: 4px 8px;
+    border: 0;
+    border-radius: 8px;
+    color: inherit;
+    background: transparent;
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: left;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+}
+
+.block-rename svg {
+    flex: none;
+    color: var(--muted);
+}
+
+.block-rename:hover,
+.block-rename:focus-visible {
+    background: var(--accent-soft);
+}
+
+.block-rename:hover svg {
+    color: var(--accent);
+}
+
+.block-star {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin: -4px -6px 0 0;
+    border: 0;
+    border-radius: 50%;
+    color: var(--muted);
+    background: transparent;
+    cursor: pointer;
+}
+
+.block-star svg {
+    fill: none;
+}
+
+.block-star:hover,
+.block-star:focus-visible {
+    color: var(--orange);
+    background: var(--surface-2);
+}
+
+.block-star[aria-pressed="true"] {
+    color: var(--orange);
+}
+
+.block-star[aria-pressed="true"] svg {
+    fill: currentColor;
+}
+
+.fav-tabs {
+    display: flex;
+    gap: 4px;
+    margin: 12px 0 16px;
+    padding: 4px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface-2);
+}
+
+.fav-tab {
+    flex: 1;
+    min-height: 40px;
+    border: 0;
+    border-radius: 9px;
+    color: var(--muted);
+    background: transparent;
+    font-size: .9rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.fav-tab[aria-pressed="true"] {
+    color: var(--on-accent);
+    background: var(--accent);
+}
+
+.fav-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: min(52vh, 460px);
+    margin: 0 0 8px;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+}
+
+.fav-row {
+    display: flex;
+    align-items: stretch;
+    gap: 6px;
+}
+
+.fav-row .fav-add {
+    flex: 1;
+    min-width: 0;
+}
+
+.fav-exercises {
+    margin-top: 4px;
+}
+
+.fav-remove {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    border: 0;
+    border-radius: 10px;
+    color: var(--muted);
+    background: transparent;
+    cursor: pointer;
+}
+
+.fav-remove:hover,
+.fav-remove:focus-visible {
+    color: var(--red);
+    background: var(--surface-2);
+}
+
+/* ------------------------------------- Reanudar un entrenamiento cerrado (0.137) */
+/* En el móvil, «Reanudar» ocupa su propia fila encima de «Repetir» y «⋯». */
+body.view-mobile .day-actions:has(#resumeWorkout) {
+    flex-wrap: wrap;
+}
+
+body.view-mobile .day-actions #resumeWorkout {
+    flex: 1 0 100%;
+    width: 100%;
+}
+
+.resume-dialog .form-select {
+    margin-bottom: 16px;
+}
+
 /* ------------------------------------- Inicio: lo primero, entrenar (0.130) */
 .home-focus {
     position: relative;

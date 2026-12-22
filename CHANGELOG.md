@@ -11,6 +11,24 @@ Mientras la aplicación esté en beta, las versiones son `0.MENOR.PARCHE-beta`:
 
 > Nota: las versiones 0.1.0 a 0.7.0 se numeraron después, al reconstruir el historial; las fechas salen de los archivos. Los commits `a302303` y `68d6af6` se registraron como "0.1.0-beta" y "0.2.0-beta" antes de renumerar: corresponden a **0.8.0-beta** y **0.9.0-beta**.
 
+## [0.137.0-beta] - 2026-12-22
+
+### Añadido
+- **Reanudar un entrenamiento cerrado a medias.** Si la última sesión de un día tiene menos series que el entrenamiento, su página muestra «Reanudar» durante 7 días. Propone por dónde seguir (se puede cambiar el bloque y la serie) y suma lo nuevo a la misma sesión: series, ejercicios y tiempo. También sin conexión. Sin cambios de base de datos.
+
+## [0.136.0-beta] - 2026-12-22
+
+### Añadido
+- **Bloques favoritos.** Cada bloque de un entrenamiento (hecho o no) tiene una estrella que lo guarda entero: ejercicios, series, repeticiones o segundos y descansos. «Añadir bloque» muestra los favoritos para añadirlos a otro entrenamiento, y también deja quitarlos o crear un bloque nuevo como antes. Hasta 60 por usuario; cada uno ve solo los suyos.
+
+### Base de datos
+- Script **026** (`Database/Scripts/026_bloques_favoritos.sql`): tablas `FavoriteBlocks` y `FavoriteBlockExercises`. La app también lo aplica al arrancar.
+
+## [0.135.0-beta] - 2026-12-22
+
+### Añadido
+- **Cambiar el nombre de un bloque:** al pulsar su nombre en un entrenamiento sin hacer.
+
 ## [0.134.1-beta] - 2026-12-22
 
 ### Cambiado

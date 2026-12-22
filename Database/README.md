@@ -61,6 +61,7 @@ sqlcmd -S SERVIDOR -d NOMBRE_BD -E -I -b -i "Database\FORJA_completo.sql"
 | 023 | `023_food_fiber_sugar_salt.sql` | Columnas `Fiber`, `Sugar` y `Salt` (NULL) en `FoodEntries` (MA'S FOOD TRACKER): fibra, azúcares y sal de lo apuntado, copia por cantidad como kcal y macros. |
 | 024 | `024_food_weights.sql` | Tabla `FoodWeights` (MA'S FOOD TRACKER): pesadas de cada usuario, una por día (`PK (UserId, WeighDate)`, de 30 a 300 kg con `CK_FoodWeights_Weight`), en cascada con `Users`. |
 | 025 | `025_food_catalog_syncs.sql` | Tabla `FoodCatalogSyncs` (MA'S FOOD TRACKER): cada actualización semanal del catálogo de productos de Open Food Facts que lanza la app al entrar un administrador (productos nuevos y puestos al día, página por la que sigue; `StartedBy` con `ON DELETE SET NULL`). |
+| 026 | `026_bloques_favoritos.sql` | Tablas `FavoriteBlocks` y `FavoriteBlockExercises`: bloques que cada usuario guarda para añadirlos a otros entrenamientos (copia completa; uno por contenido, `UQ_FavoriteBlocks_UserKey`), en cascada con `Users`. `ExerciseId` pasa a NULL si se elimina el ejercicio del catálogo. |
 
 ## Datos que no van en los scripts
 

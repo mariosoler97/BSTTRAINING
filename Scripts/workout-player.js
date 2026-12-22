@@ -70,6 +70,17 @@
     // Modo invitado: el entrenamiento se hace igual, pero no se guarda nada.
     var isGuest = !!workout.guest;
     var audioContext = null;
+    // Reanudar (0.137): la última sesión del día, cerrada sin hacerlo todo. resumed = se está siguiendo esa sesión.
+    var resumeInfo = isGuest ? null : (workout.resume || null);
+    var resumed = null;
+    var lastWork = null; // última serie hecha, para proponer por dónde seguir
+    var STOP_KEY = "bst_stop_point";
+
+    // Segundos de la sesión; al reanudar se suman los de antes.
+    function elapsedSeconds() {
+        var now = startedAt ? Math.max(1, Math.round((Date.now() - startedAt.getTime()) / 1000)) : 0;
+        return now + (resumed ? resumed.durationSeconds : 0);
+    }
 
     // Avisos por voz (Scripts/voice-coach.js); si no está cargado, no se habla.
     function speak(text) {
@@ -726,6 +737,7 @@
         if (!step) { return; }
 
         if (step.kind === "work" && didCompleteWork) {
+            lastWork = step;
             totalSetsCompleted += 1;
             setCounts[step.exerciseKey] = (setCounts[step.exerciseKey] || 0) + 1;
             if (setCounts[step.exerciseKey] >= step.sets && !countedExercises[step.exerciseKey]) {
@@ -754,7 +766,8 @@
         stoppedEarly = !!stopped;
         clearTimer();
         releaseWakeLock();
-        var duration = startedAt ? Math.max(1, Math.round((Date.now() - startedAt.getTime()) / 1000)) : 0;
+        var duration = elapsedSeconds();
+        rememberStop();
 
         wpBlockLabel.textContent = stopped ? "Entrenamiento detenido" : "Entrenamiento completado";
         wpPhase.textContent = stopped ? "Detenido" : "Completado";
@@ -848,8 +861,10 @@
 
     function stopWorkout() {
         if (finished) { return; }
-        if (totalSetsCompleted <= 0) {
-            if (!window.confirm("¿Parar el entrenamiento? No se ha completado ninguna serie.")) { return; }
+        if (totalSetsCompleted <= (resumed ? resumed.totalSets : 0)) {
+            if (!window.confirm(resumed
+                ? "¿Parar el entrenamiento? No has hecho ninguna serie desde que lo has reanudado."
+                : "¿Parar el entrenamiento? No se ha completado ninguna serie.")) { return; }
             closePlayer(false);
             return;
         }
@@ -877,14 +892,7 @@
             return;
         }
 
-        PageMethods.CompleteWorkout(
-            workout.dayId,
-            startedAt.toISOString(),
-            duration,
-            totalSetsCompleted,
-            exercisesCompleted,
-            handleSaved,
-            function (error) {
+        var onError = function (error) {
                 // Sin respuesta del servidor (sin cobertura, tiempo agotado): se guarda en el dispositivo.
                 var status = error && error.get_statusCode ? error.get_statusCode() : 0;
                 var timedOut = error && error.get_timedOut ? error.get_timedOut() : false;
@@ -896,8 +904,27 @@
                 if (error && error.get_message) { message = error.get_message(); }
                 else if (error && error.message) { message = error.message; }
                 handleSaveError(message);
-            }
-        );
+        };
+        var sets = savedTotal(totalSetsCompleted, plannedSets());
+        var exercises = savedTotal(exercisesCompleted, plannedExercises());
+        if (resumed) {
+            PageMethods.ResumeWorkout(workout.dayId, resumed.sessionId, duration, sets, exercises, handleSaved, onError);
+        } else {
+            PageMethods.CompleteWorkout(workout.dayId, startedAt.toISOString(), duration, sets, exercises, handleSaved, onError);
+        }
+    }
+
+    function plannedSets() {
+        return buildSteps(workout).filter(function (s) { return s.kind === "work"; }).length;
+    }
+
+    function plannedExercises() {
+        return (workout.blocks || []).reduce(function (sum, b) { return sum + (b.exercises || []).length; }, 0);
+    }
+
+    // Al reanudar desde antes de donde se dejó se repiten series: el total no pasa de lo que tiene el entrenamiento.
+    function savedTotal(value, planned) {
+        return resumed ? Math.min(planned, value) : value;
     }
 
     // Guarda la sesión en el dispositivo para enviarla sola al recuperar la conexión (app.js, bstPending).
@@ -907,8 +934,9 @@
             title: workout.dayTitle || "",
             startedAt: startedAt.toISOString(),
             durationSeconds: duration,
-            totalSets: totalSetsCompleted,
-            exercisesCompleted: exercisesCompleted
+            totalSets: savedTotal(totalSetsCompleted, plannedSets()),
+            exercisesCompleted: savedTotal(exercisesCompleted, plannedExercises()),
+            resumeSessionId: resumed ? resumed.sessionId : 0
         }) : null;
         if (!id) {
             handleSaveError("No hay conexión y no se pudo guardar en este dispositivo.");
@@ -1058,7 +1086,110 @@
         }
     }
 
-    function openPlayer() {
+    // ------------------------------------------------ Reanudar un entrenamiento cerrado (0.137)
+    // El servidor solo guarda totales. Se propone la serie siguiente a la última hecha en este dispositivo o, si
+    // no se sabe, la que toca por el número de series; se puede cambiar antes de seguir.
+
+    function rememberStop() {
+        if (isGuest || !lastWork) { return; }
+        try {
+            window.localStorage.setItem(STOP_KEY, JSON.stringify({
+                day: workout.dayId, block: lastWork.blockIndex, exercise: lastWork.exerciseIndex, set: lastWork.set
+            }));
+        } catch (ignore) { /* sin almacenamiento */ }
+    }
+
+    function suggestedWork(work) {
+        try {
+            var stop = JSON.parse(window.localStorage.getItem(STOP_KEY) || "null");
+            if (stop && stop.day === workout.dayId) {
+                for (var i = 0; i < work.length - 1; i += 1) {
+                    if (work[i].blockIndex === stop.block && work[i].exerciseIndex === stop.exercise && work[i].set === stop.set) { return i + 1; }
+                }
+            }
+        } catch (ignore) { /* sin almacenamiento */ }
+        return Math.min(work.length - 1, Math.max(0, resumeInfo.totalSets));
+    }
+
+    var resumeDialog = null;
+
+    function openResume() {
+        var work = buildSteps(workout).filter(function (s) { return s.kind === "work"; });
+        if (!resumeDialog) {
+            resumeDialog = document.createElement("dialog");
+            resumeDialog.className = "day-move-dialog resume-dialog";
+            resumeDialog.innerHTML =
+                '<form method="dialog" class="day-move-form">' +
+                '  <h2 class="day-move-title">Reanudar entrenamiento</h2>' +
+                '  <p class="day-move-current" data-resume-done></p>' +
+                '  <label class="day-move-label" for="resumeBlock">Bloque</label>' +
+                '  <select id="resumeBlock" class="form-select" data-resume-block></select>' +
+                '  <label class="day-move-label" for="resumeStep">Seguir por</label>' +
+                '  <select id="resumeStep" class="form-select" data-resume-step></select>' +
+                '  <div class="day-move-actions">' +
+                '    <button type="button" class="btn btn-ghost" data-resume-close>Cancelar</button>' +
+                '    <button type="submit" class="btn btn-accent">Reanudar</button>' +
+                '  </div>' +
+                '</form>';
+            document.body.appendChild(resumeDialog);
+            resumeDialog.addEventListener("click", function (event) { if (event.target === resumeDialog) { resumeDialog.close(); } });
+            resumeDialog.querySelector("[data-resume-close]").addEventListener("click", function () { resumeDialog.close(); });
+            resumeDialog.querySelector("[data-resume-block]").addEventListener("change", function () { fillSteps(-1); });
+            resumeDialog.querySelector("form").addEventListener("submit", function (event) {
+                event.preventDefault();
+                var index = parseInt(resumeDialog.querySelector("[data-resume-step]").value, 10) || 0;
+                resumeDialog.close();
+                openPlayer(index);
+            });
+        }
+        var blockSelect = resumeDialog.querySelector("[data-resume-block]");
+        var stepSelect = resumeDialog.querySelector("[data-resume-step]");
+
+        function option(select, value, text) {
+            var o = document.createElement("option");
+            o.value = String(value);
+            o.textContent = text;
+            select.appendChild(o);
+        }
+
+        function fillSteps(selected) {
+            var block = parseInt(blockSelect.value, 10);
+            stepSelect.textContent = "";
+            work.forEach(function (s, i) {
+                if (s.blockIndex === block) { option(stepSelect, i, s.exercise.name + " · serie " + s.set + " de " + s.sets); }
+            });
+            if (selected >= 0) { stepSelect.value = String(selected); }
+        }
+
+        blockSelect.textContent = "";
+        (workout.blocks || []).forEach(function (b, i) {
+            if ((b.exercises || []).length) { option(blockSelect, i, (i + 1) + ". " + (b.title || "Bloque")); }
+        });
+        var start = suggestedWork(work);
+        blockSelect.value = String(work[start].blockIndex);
+        fillSteps(start);
+        resumeDialog.querySelector("[data-resume-done]").textContent = "Llevas " + resumeInfo.totalSets + " de " + work.length +
+            " series. Comprueba por dónde quieres seguir: lo nuevo se suma a la misma sesión.";
+        if (typeof resumeDialog.showModal === "function") { resumeDialog.showModal(); } else { resumeDialog.setAttribute("open", ""); }
+    }
+
+    // Coloca el reproductor en la serie elegida: las anteriores se ven como hechas y los totales parten de la sesión.
+    function applyResume(workIndex) {
+        resumed = resumeInfo;
+        totalSetsCompleted = resumed.totalSets;
+        exercisesCompleted = resumed.exercisesCompleted;
+        var seen = 0;
+        for (var i = 0; i < steps.length; i += 1) {
+            var step = steps[i];
+            if (step.kind !== "work") { continue; }
+            if (seen === workIndex) { currentIndex = i; return; }
+            seen += 1;
+            setCounts[step.exerciseKey] = (setCounts[step.exerciseKey] || 0) + 1;
+            if (setCounts[step.exerciseKey] >= step.sets) { countedExercises[step.exerciseKey] = true; }
+        }
+    }
+
+    function openPlayer(resumeAt) {
         hideFeedback();
         queuedId = null;
         wpSaveState.classList.remove("is-offline");
@@ -1072,6 +1203,9 @@
         exercisesCompleted = 0;
         setCounts = {};
         countedExercises = {};
+        resumed = null;
+        lastWork = null;
+        if (typeof resumeAt === "number" && resumeInfo) { applyResume(resumeAt); }
         finished = false;
         stoppedEarly = false;
         saved = false;
@@ -1098,7 +1232,10 @@
             .replace(/'/g, "&#039;");
     }
 
-    startButton.addEventListener("click", openPlayer);
+    startButton.addEventListener("click", function () { openPlayer(); });
+
+    var resumeButton = document.getElementById("resumeWorkout");
+    if (resumeButton && resumeInfo) { resumeButton.addEventListener("click", openResume); }
 
     // Empezado desde el mando del móvil (remote-link.js, 0.101): Day.aspx?id=…&play=1 en modo proyector
     // abre el reproductor solo. Se quita ?play=1 para que al recargar no vuelva a empezar.
@@ -1156,9 +1293,7 @@
                 if (openCompactSummary()) { return; }
                 closePlayer(!isGuest && !queuedId);
             } else {
-                var step = steps[currentIndex];
-                var duration = startedAt ? Math.max(1, Math.round((Date.now() - startedAt.getTime()) / 1000)) : 0;
-                saveSession(duration);
+                saveSession(elapsedSeconds());
             }
             return;
         }
@@ -1172,7 +1307,9 @@
 
     wpClose.addEventListener("click", function () {
         if (!finished) {
-            if (!window.confirm("¿Salir del entrenamiento? Se perderá el progreso de esta sesión.")) { return; }
+            if (!window.confirm(resumed
+                ? "¿Salir del entrenamiento? Se perderá lo que has hecho desde que lo has reanudado."
+                : "¿Salir del entrenamiento? Se perderá el progreso de esta sesión.")) { return; }
             closePlayer(false);
             return;
         }

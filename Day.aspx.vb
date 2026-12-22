@@ -40,6 +40,25 @@ Public Class Day
             Return _canEdit
         End Get
     End Property
+    Private _favoriteKeys As New HashSet(Of String)
+
+    ''' <summary>Huella del contenido del bloque (FavoriteBlockService.KeyOf) para la estrella.</summary>
+    Protected Shared Function FavoriteKey(item As Object) As String
+        Return FavoriteBlockService.KeyOf(DirectCast(item, TrainingBlock))
+    End Function
+
+    ''' <summary>Con favoritos, «Añadir bloque» se abre por ellos.</summary>
+    Protected ReadOnly Property HasFavorites As Boolean
+        Get
+            Return _favoriteKeys.Count > 0
+        End Get
+    End Property
+
+    ''' <summary>El usuario tiene guardado un bloque con ese contenido.</summary>
+    Protected Function IsFavorite(item As Object) As Boolean
+        Return _favoriteKeys.Contains(FavoriteKey(item))
+    End Function
+
     Private _dayDateParam As String = ""
     Private _blockCount As Integer
 
@@ -152,10 +171,13 @@ Public Class Day
         End If
 
         _blockCount = day.Blocks.Count
+        _favoriteKeys = FavoriteBlockService.GetKeys(CurrentUser.Id)
         rptBlocks.DataSource = day.Blocks
         rptBlocks.DataBind()
 
-        litWorkoutJson.Text = BuildWorkoutScript(day)
+        Dim resumable = TrainingService.GetResumableSession(CurrentUser.Id, day)
+        phResume.Visible = resumable IsNot Nothing AndAlso pnlStart.Visible
+        litWorkoutJson.Text = BuildWorkoutScript(day, resumable)
     End Sub
 
     Private Shared Function BuildParticipantOptions(current As Integer) As String
@@ -170,7 +192,7 @@ Public Class Day
         Return builder.ToString()
     End Function
 
-    Private Shared Function BuildWorkoutScript(day As TrainingDay) As String
+    Private Shared Function BuildWorkoutScript(day As TrainingDay, resumable As SessionSummary) As String
         Dim blocksData As New List(Of Object)
         For Each block In day.Blocks
             Dim exercisesData As New List(Of Object)
@@ -204,6 +226,12 @@ Public Class Day
             .dayTitle = day.Title,
             .focus = day.Focus,
             .restDay = day.IsRestDay,
+            .resume = If(resumable Is Nothing, Nothing, New With {
+                .sessionId = resumable.SessionId,
+                .totalSets = resumable.TotalSets,
+                .exercisesCompleted = resumable.ExercisesCompleted,
+                .durationSeconds = resumable.DurationSeconds
+            }),
             .blocks = blocksData
         }
         Dim meta = New With {
@@ -243,6 +271,54 @@ Public Class Day
     <ScriptMethod(ResponseFormat:=ResponseFormat.Json)>
     Public Shared Function SetBlockRest(blockId As Integer, seconds As Integer) As Object
         Return Result(TrainingService.SetBlockRestAfter(CurrentUser.RequireId(), blockId, seconds))
+    End Function
+
+    ''' <summary>Cambia el nombre de un bloque (0.135).</summary>
+    <WebMethod(EnableSession:=False)>
+    <ScriptMethod(ResponseFormat:=ResponseFormat.Json)>
+    Public Shared Function RenameBlock(blockId As Integer, title As String) As Object
+        Return Result(TrainingService.RenameBlock(CurrentUser.RequireId(), blockId, title))
+    End Function
+
+    ''' <summary>Guarda un bloque en favoritos o lo quita (0.136).</summary>
+    <WebMethod(EnableSession:=False)>
+    <ScriptMethod(ResponseFormat:=ResponseFormat.Json)>
+    Public Shared Function SetFavoriteBlock(blockId As Integer, favorite As Boolean) As Object
+        Return Result(FavoriteBlockService.SetFavorite(CurrentUser.RequireId(), blockId, favorite))
+    End Function
+
+    ''' <summary>Bloques favoritos del usuario para «Añadir bloque» (0.136). Devuelve { ok, message, items }.</summary>
+    <WebMethod(EnableSession:=False)>
+    <ScriptMethod(ResponseFormat:=ResponseFormat.Json)>
+    Public Shared Function GetFavoriteBlocks() As Object
+        Dim items = FavoriteBlockService.GetAll(CurrentUser.RequireId())
+        Return New With {
+            .ok = True,
+            .message = "",
+            .items = items.Select(Function(f) New With {
+                .id = f.FavoriteBlockId,
+                .key = f.ContentKey,
+                .title = f.Block.Title,
+                .type = f.Block.BlockType,
+                .minutes = WorkoutGenerator.EstimateMinutes(New List(Of TrainingBlock) From {f.Block}),
+                .equipment = f.Block.EquipmentNeededText,
+                .exercises = f.Block.Exercises.Select(Function(e) New With {.name = e.Name, .dose = e.Prescription}).ToList()
+            }).ToList()
+        }
+    End Function
+
+    ''' <summary>Añade un bloque favorito al final del día (0.136).</summary>
+    <WebMethod(EnableSession:=False)>
+    <ScriptMethod(ResponseFormat:=ResponseFormat.Json)>
+    Public Shared Function AddFavoriteBlock(dayId As Integer, favoriteBlockId As Integer) As Object
+        Return Result(FavoriteBlockService.AddToDay(CurrentUser.RequireId(), dayId, favoriteBlockId))
+    End Function
+
+    ''' <summary>Quita un bloque de los favoritos desde la lista (0.136).</summary>
+    <WebMethod(EnableSession:=False)>
+    <ScriptMethod(ResponseFormat:=ResponseFormat.Json)>
+    Public Shared Function DeleteFavoriteBlock(favoriteBlockId As Integer) As Object
+        Return Result(FavoriteBlockService.Delete(CurrentUser.RequireId(), favoriteBlockId))
     End Function
 
     ''' <summary>Pone el ejercicio en esa posición de su bloque (1 = primero); al arrastrarlo en el listado.</summary>
@@ -401,6 +477,21 @@ Public Class Day
         Return "ok"
     End Function
 
+    ''' <summary>Guarda un entrenamiento reanudado en su misma sesión (0.137). Misma respuesta que CompleteWorkout.</summary>
+    <WebMethod(EnableSession:=False)>
+    <ScriptMethod(ResponseFormat:=ResponseFormat.Json)>
+    Public Shared Function ResumeWorkout(dayId As Integer,
+                                         sessionId As Integer,
+                                         durationSeconds As Integer,
+                                         totalSets As Integer,
+                                         exercisesCompleted As Integer) As String
+        Return SaveAndDescribe(dayId, durationSeconds,
+            Function(userId)
+                TrainingService.UpdateResumedSession(userId, dayId, sessionId, durationSeconds, totalSets, exercisesCompleted)
+                Return sessionId
+            End Function, "Day.aspx/ResumeWorkout")
+    End Function
+
     <WebMethod(EnableSession:=False)>
     <ScriptMethod(ResponseFormat:=ResponseFormat.Json)>
     Public Shared Function CompleteWorkout(dayId As Integer,
@@ -408,17 +499,24 @@ Public Class Day
                                            durationSeconds As Integer,
                                            totalSets As Integer,
                                            exercisesCompleted As Integer) As String
+        Return SaveAndDescribe(dayId, durationSeconds,
+            Function(userId) TrainingService.SaveWorkoutSession(userId, dayId, startedAt, durationSeconds, totalSets, exercisesCompleted),
+            "Day.aspx/CompleteWorkout")
+    End Function
+
+    ''' <summary>Guarda la sesión con save y devuelve "ok:id:kcal|insignia|…".</summary>
+    Private Shared Function SaveAndDescribe(dayId As Integer, durationSeconds As Integer, save As Func(Of Integer, Integer), source As String) As String
         Try
             Dim userId = CurrentUser.RequireId()
             Dim before = BadgeService.EarnedKeys(userId)
-            Dim sessionId = TrainingService.SaveWorkoutSession(userId, dayId, startedAt, durationSeconds, totalSets, exercisesCompleted)
+            Dim sessionId = save(userId)
             ' Insignias nuevas con esta sesión: "ok:<id>|Título|Título".
             Dim newBadges = BadgeService.GetBadges(userId).Where(Function(b) b.Earned AndAlso Not before.Contains(b.Key)).Select(Function(b) b.Title.Replace("|", " "))
             Dim kcal = TrainingService.EstimateSessionCalories(userId, dayId, durationSeconds)
             Return "ok:" & sessionId.ToString() & ":" & kcal.ToString(System.Globalization.CultureInfo.InvariantCulture) & String.Concat(newBadges.Select(Function(t) "|" & t))
         Catch ex As Exception
             If Not TypeOf ex Is ArgumentException AndAlso Not TypeOf ex Is UnauthorizedAccessException Then
-                ErrorLogService.Log(ex, source:="Day.aspx/CompleteWorkout")
+                ErrorLogService.Log(ex, source:=source)
             End If
             Throw New Exception("No se pudo guardar la sesión: " & ex.Message)
         End Try

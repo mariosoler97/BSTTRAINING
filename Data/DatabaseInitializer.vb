@@ -562,6 +562,39 @@ Public NotInheritable Class DatabaseInitializer
             "    Requests INT NOT NULL CONSTRAINT DF_FoodCatalogSyncs_Requests DEFAULT (0), " &
             "    Succeeded BIT NOT NULL CONSTRAINT DF_FoodCatalogSyncs_Succeeded DEFAULT (0) " &
             "  );")
+
+        ' Bloques favoritos (0.136, script 026): copia completa de un bloque para añadirlo a otros entrenamientos.
+        ExecuteBatch(
+            "IF OBJECT_ID(N'dbo.FavoriteBlocks', N'U') IS NULL " &
+            "  CREATE TABLE dbo.FavoriteBlocks ( " &
+            "    FavoriteBlockId INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_FavoriteBlocks PRIMARY KEY, " &
+            "    UserId INT NOT NULL CONSTRAINT FK_FavoriteBlocks_Users REFERENCES dbo.Users(UserId) ON DELETE CASCADE, " &
+            "    ContentKey NVARCHAR(32) NOT NULL, " &
+            "    Title NVARCHAR(120) NOT NULL, " &
+            "    BlockType NVARCHAR(30) NOT NULL, " &
+            "    Rounds INT NOT NULL CONSTRAINT DF_FavoriteBlocks_Rounds DEFAULT (1), " &
+            "    RestSeconds INT NOT NULL CONSTRAINT DF_FavoriteBlocks_Rest DEFAULT (0), " &
+            "    RestAfterSeconds INT NOT NULL CONSTRAINT DF_FavoriteBlocks_RestAfter DEFAULT (120), " &
+            "    Notes NVARCHAR(400) NULL, " &
+            "    CreatedAt DATETIME2 NOT NULL CONSTRAINT DF_FavoriteBlocks_Created DEFAULT (SYSDATETIME()), " &
+            "    CONSTRAINT UQ_FavoriteBlocks_UserKey UNIQUE (UserId, ContentKey) " &
+            "  );")
+        ExecuteBatch(
+            "IF OBJECT_ID(N'dbo.FavoriteBlockExercises', N'U') IS NULL " &
+            "  CREATE TABLE dbo.FavoriteBlockExercises ( " &
+            "    FavoriteBlockId INT NOT NULL CONSTRAINT FK_FavoriteBlockExercises_Blocks REFERENCES dbo.FavoriteBlocks(FavoriteBlockId) ON DELETE CASCADE, " &
+            "    ExerciseOrder INT NOT NULL, " &
+            "    ExerciseId INT NULL CONSTRAINT FK_FavoriteBlockExercises_Catalog REFERENCES dbo.Exercises(ExerciseId) ON DELETE SET NULL, " &
+            "    Name NVARCHAR(120) NOT NULL, " &
+            "    MetricType NVARCHAR(10) NOT NULL, " &
+            "    Sets INT NOT NULL, " &
+            "    Reps INT NULL, " &
+            "    Seconds INT NULL, " &
+            "    RestSeconds INT NOT NULL, " &
+            "    Instructions NVARCHAR(1000) NULL, " &
+            "    EquipmentText NVARCHAR(240) NULL, " &
+            "    CONSTRAINT PK_FavoriteBlockExercises PRIMARY KEY (FavoriteBlockId, ExerciseOrder) " &
+            "  );")
     End Sub
 
     ''' <summary>
