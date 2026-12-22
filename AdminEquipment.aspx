@@ -43,7 +43,7 @@
             </div>
             <div class="field">
                 <label for="<%= txtDescription.ClientID %>">Descripción</label>
-                <asp:TextBox ID="txtDescription" runat="server" CssClass="form-control" MaxLength="200" placeholder="Para qué se usa (se muestra al crear la semana)" />
+                <asp:TextBox ID="txtDescription" runat="server" CssClass="form-control" MaxLength="200" placeholder="Para qué se usa (solo se ve en esta página)" />
             </div>
             <asp:Panel ID="pnlSortOrder" runat="server" CssClass="field" Visible="false">
                 <label for="<%= txtSortOrder.ClientID %>">Orden</label>

@@ -117,7 +117,7 @@
             <div class="help-item" id="movil-calendario">
                 <div class="help-text">
                     <h3>Calendario e historial</h3>
-                    <p>En <strong>Calendario</strong> ves el mes con tus entrenamientos (la mancuerna) y tus sesiones de surf. Toca un entrenamiento hecho para ver su resumen: duración, series, calorías, esfuerzo, nota y ejercicios.</p>
+                    <p>En <strong>Calendario</strong> ves el mes con tus entrenamientos (la mancuerna) y tus sesiones de surf. Toca un entrenamiento hecho para ver su resumen: duración, series, calorías, esfuerzo, nota y ejercicios, con los iconos del material de cada uno.</p>
                     <p>Con el <strong>+</strong> de un día añades un entrenamiento suelto, y con «Mover» llevas uno a otra fecha. En la pestaña <strong>Surf</strong> apuntas tus baños.</p>
                 </div>
                 <figure class="help-shot is-phone">

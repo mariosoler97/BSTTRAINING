@@ -16,7 +16,7 @@ Public Class EquipmentOption
             Dim path As String
             Select Case Mask
                 Case EquipmentInfo.Mancuernas
-                    path = "<path d=""M4 9v6M7 6.5v11M17 6.5v11M20 9v6M7 12h10""></path>"
+                    path = "<g transform=""rotate(-45 12 12)""><rect x=""3.5"" y=""7"" width=""4.5"" height=""10"" rx=""1.4""></rect><rect x=""16"" y=""7"" width=""4.5"" height=""10"" rx=""1.4""></rect><path d=""M8 12h8""></path></g>"
                 Case EquipmentInfo.Banca
                     path = "<path d=""M3 10.5h18M5.5 10.5V7M18.5 10.5V7M6.5 10.5V18M17.5 10.5V18M6.5 14.5h11""></path>"
                 Case EquipmentInfo.Cajon
@@ -24,7 +24,7 @@ Public Class EquipmentOption
                 Case EquipmentInfo.Comba
                     path = "<path d=""M8 5c0 9 1.6 12 4 12s4-3 4-12""></path><rect x=""6"" y=""2.5"" width=""4"" height=""5"" rx=""1.6""></rect><rect x=""14"" y=""2.5"" width=""4"" height=""5"" rx=""1.6""></rect>"
                 Case EquipmentInfo.Barra
-                    path = "<path d=""M2.5 9v6M5.5 6.5v11M18.5 6.5v11M21.5 9v6M5.5 12h13""></path>"
+                    path = "<path d=""M1.5 12h21M4.5 5.5v13M7.5 8v8M16.5 8v8M19.5 5.5v13""></path>"
                 Case Else
                     path = "<rect x=""4"" y=""7"" width=""16"" height=""12"" rx=""2""></rect><path d=""M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M4 12h16""></path>"
             End Select
@@ -79,6 +79,12 @@ Public NotInheritable Class EquipmentInfo
     ''' <summary>Material que se ofrece al crear un plan.</summary>
     Public Shared Function Active() As List(Of EquipmentOption)
         Return All().Where(Function(e) e.IsActive).ToList()
+    End Function
+
+    ''' <summary>Icono de un material por su nombre (el genérico si ya no existe con ese nombre).</summary>
+    Public Shared Function IconSvg(name As String) As String
+        Dim item = All().FirstOrDefault(Function(e) String.Equals(e.Name, name, StringComparison.OrdinalIgnoreCase))
+        Return If(item, New EquipmentOption()).IconSvg
     End Function
 
     Public Shared Function Names(mask As Integer) As List(Of String)
@@ -524,10 +530,8 @@ Public Class TrainingBlock
         Get
             Dim result As New List(Of String)
             For Each exercise In Exercises
-                For Each name In If(exercise.EquipmentText, "").Split({"·", ","}, StringSplitOptions.RemoveEmptyEntries)
-                    Dim clean = name.Trim()
-                    If clean.Length > 0 AndAlso Not clean.Equals("Peso corporal", StringComparison.OrdinalIgnoreCase) AndAlso
-                       Not result.Contains(clean, StringComparer.OrdinalIgnoreCase) Then result.Add(clean)
+                For Each name In exercise.EquipmentNames
+                    If Not result.Contains(name, StringComparer.OrdinalIgnoreCase) Then result.Add(name)
                 Next
             Next
             Return result
@@ -624,6 +628,15 @@ Public Class TrainingExercise
         End Get
     End Property
 
+    ''' <summary>Cantidad para el resumen del entrenamiento (0.141.1): «3 × 15» sin «reps»; por tiempo, como Prescription.</summary>
+    Public ReadOnly Property SummaryAmount As String
+        Get
+            If IsTimed Then Return Prescription
+            Dim safeReps = If(Reps.GetValueOrDefault() > 0, Reps.GetValueOrDefault(), 10)
+            Return Math.Max(1, Sets).ToString(CultureInfo.InvariantCulture) & " × " & safeReps.ToString(CultureInfo.InvariantCulture)
+        End Get
+    End Property
+
     Public ReadOnly Property RestText As String
         Get
             If RestSeconds <= 0 Then Return "Sin descanso"
@@ -635,6 +648,16 @@ Public Class TrainingExercise
         Get
             If String.IsNullOrWhiteSpace(EquipmentText) Then Return "Peso corporal"
             Return EquipmentText
+        End Get
+    End Property
+
+    ''' <summary>Material del ejercicio, sin repetir (vacío = solo peso corporal).</summary>
+    Public ReadOnly Property EquipmentNames As List(Of String)
+        Get
+            Return If(EquipmentText, "").Split({"·", ","}, StringSplitOptions.RemoveEmptyEntries).
+                Select(Function(name) name.Trim()).
+                Where(Function(name) name.Length > 0 AndAlso Not name.Equals("Peso corporal", StringComparison.OrdinalIgnoreCase)).
+                Distinct(StringComparer.OrdinalIgnoreCase).ToList()
         End Get
     End Property
 End Class

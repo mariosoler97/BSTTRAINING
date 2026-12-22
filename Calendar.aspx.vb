@@ -156,10 +156,13 @@ Public Class Calendar
             .url = VirtualPathUtility.ToAbsolute("~/Day.aspx") & "?id=" & dayId.ToString(CultureInfo.InvariantCulture),
             .dayId = dayId,
             .dateParam = day.TrainingDateParam,
+            .icons = day.Blocks.SelectMany(Function(b) b.EquipmentNeeded.Concat(b.ExerciseEquipment)).Distinct().
+                Select(Function(name) New With {.name = name, .svg = EquipmentInfo.IconSvg(name)}).ToList(),
             .blocks = day.Blocks.Where(Function(b) b.Exercises.Count > 0).Select(Function(b) New With {
                 .title = b.Title,
+                .gear = If(b.EquipmentMask.HasValue, b.EquipmentNeeded, New List(Of String)),
                 .warmup = String.Equals(b.BlockType, "Calentamiento", StringComparison.OrdinalIgnoreCase),
-                .exercises = b.Exercises.Select(Function(x) New With {.name = x.Name, .amount = x.Prescription}).ToList()
+                .exercises = b.Exercises.Select(Function(x) New With {.name = x.Name, .amount = x.SummaryAmount, .gear = x.EquipmentNames}).ToList()
             }).ToList()
         }
     End Function

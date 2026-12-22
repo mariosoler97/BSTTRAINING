@@ -163,11 +163,11 @@
                                                         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>
                                                     </button>
                                                 </asp:PlaceHolder>
+                                                <asp:PlaceHolder runat="server" Visible='<%# CanEditExercises %>'>
                                                 <button type="button" class="ex-swap" data-swap="<%# Eval("TrainingExerciseId") %>" data-swap-name="<%#: Eval("Name") %>" title="Cambiar por otro ejercicio equivalente">
                                                     <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h11l-3-3M17 17H6l3 3"></path></svg>
                                                     <span class="ex-btn-text">Cambiar</span>
                                                 </button>
-                                                <asp:PlaceHolder runat="server" Visible='<%# CanEditExercises %>'>
                                                     <button type="button" class="ex-swap ex-edit" data-edit-ex="<%# Eval("TrainingExerciseId") %>" data-ex-name="<%#: Eval("Name") %>"
                                                             data-ex-timed='<%# If(CBool(Eval("IsTimed")), "1", "0") %>' data-ex-sets="<%# Eval("Sets") %>"
                                                             data-ex-amount="<%# If(CBool(Eval("IsTimed")), Eval("Seconds"), Eval("Reps")) %>" data-ex-rest="<%# Eval("RestSeconds") %>"

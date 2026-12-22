@@ -1030,10 +1030,10 @@ textarea {
 .equipment-card {
     position: relative;
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     gap: 12px;
-    min-height: 116px;
-    padding: 16px;
+    min-height: 58px;
+    padding: 8px 14px;
     border: 1px solid var(--border);
     border-radius: 14px;
     background: rgba(var(--ink-rgb), .023);
@@ -1054,7 +1054,7 @@ textarea {
 
 .equipment-card input[type="checkbox"] {
     position: absolute;
-    top: 14px;
+    top: calc(50% - 10px);
     right: 14px;
     width: 20px;
     height: 20px;
@@ -1077,20 +1077,14 @@ textarea {
 .equip-copy {
     display: flex;
     flex-direction: column;
-    padding-right: 18px;
+    min-width: 0;
+    padding-right: 28px;
 }
 
 .equip-title {
     color: var(--text);
     font-size: .92rem;
     font-weight: 750;
-}
-
-.equip-desc {
-    margin-top: 4px;
-    color: var(--muted);
-    font-size: .73rem;
-    line-height: 1.4;
 }
 
 .switch-row {
@@ -9015,6 +9009,40 @@ body.view-mobile .day-summary {
     flex: 0 0 auto;
     color: var(--muted);
     font-weight: 600;
+}
+
+/* Material de cada ejercicio (0.141): iconos a la izquierda del nombre. */
+.day-summary-gear {
+    display: inline-flex;
+    flex: none;
+    gap: 3px;
+    color: var(--sand-ink);
+}
+
+.day-summary-gear svg {
+    flex: none;
+    width: 1.3em;
+    height: 1.3em;
+}
+
+.day-summary-block li .day-summary-gear {
+    width: calc(var(--ds-gear, 1) * 1.3em + (var(--ds-gear, 1) - 1) * 3px);
+}
+
+.day-summary-block li .day-summary-name {
+    flex: 1;
+    min-width: 0;
+}
+
+.day-summary-block h3 .day-summary-gear {
+    margin-left: 8px;
+    font-size: 1.15em;
+    vertical-align: middle;
+}
+
+.day-summary-block.is-warmup p .day-summary-gear {
+    margin-right: 4px;
+    vertical-align: -.25em;
 }
 
 /* Calentamiento: en una sola línea, separado por comas. */

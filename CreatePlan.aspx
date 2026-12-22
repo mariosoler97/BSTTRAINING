@@ -36,7 +36,6 @@
                             <span class="equip-icon"><%# Eval("IconSvg") %></span>
                             <span class="equip-copy">
                                 <span class="equip-title"><%#: Eval("Name") %></span>
-                                <span class="equip-desc"><%#: Eval("Description") %></span>
                             </span>
                         </label>
                     </ItemTemplate>

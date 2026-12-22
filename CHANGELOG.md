@@ -11,6 +11,29 @@ Mientras la aplicación esté en beta, las versiones son `0.MENOR.PARCHE-beta`:
 
 > Nota: las versiones 0.1.0 a 0.7.0 se numeraron después, al reconstruir el historial; las fechas salen de los archivos. Los commits `a302303` y `68d6af6` se registraron como "0.1.0-beta" y "0.2.0-beta" antes de renumerar: corresponden a **0.8.0-beta** y **0.9.0-beta**.
 
+## [0.141.2-beta] - 2026-12-22
+
+### Cambiado
+- Al crear la semana, el material sale solo con su icono y su nombre: la lista ocupa la mitad. La descripción se sigue viendo en la administración del material.
+
+## [0.141.1-beta] - 2026-12-22
+
+### Cambiado
+- En el resumen de un entrenamiento, las repeticiones salen sin «reps» («3 × 15»); los ejercicios por tiempo siguen con sus segundos o minutos.
+
+## [0.141.0-beta] - 2026-12-22
+
+### Añadido
+- **Material en el resumen del entrenamiento**: a la izquierda de cada ejercicio salen los iconos del material que usa (mancuernas, banca, cajón, comba, barra…). Sin icono = peso corporal. Si el material de un bloque se eligió a mano, sale también junto a su título.
+
+### Cambiado
+- Iconos de mancuernas y barra más fáciles de distinguir (también al crear la semana y en la administración del material).
+
+## [0.140.1-beta] - 2026-12-22
+
+### Corregido
+- En los entrenamientos ya hechos no sale «Cambiar» en los ejercicios, y el servidor tampoco permite cambiarlos: forman parte del historial.
+
 ## [0.140.0-beta] - 2026-12-22
 
 ### Añadido

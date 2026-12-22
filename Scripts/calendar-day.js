@@ -7,6 +7,8 @@
  * En el modo «Mover» del calendario (day-actions.js) el clic ya llega cancelado y no se abre nada.
  * 0.103: la ventana la crea este script (también en Day.aspx) y window.bstDaySummary.open(dayId, { onClose })
  * la abre desde el reproductor al terminar («Cerrar y ver resumen» en modo proyector y en el móvil).
+ * 0.141: a la izquierda de cada ejercicio, los iconos de su material (los de EquipmentOption.IconSvg; vienen en
+ * data.icons); si el material del bloque se eligió a mano (0.139), también junto a su título.
  */
 (function () {
     "use strict";
@@ -70,6 +72,18 @@
         return node;
     }
 
+    // Iconos del material, con sus nombres para lectores de pantalla y al pasar el ratón.
+    function gearIcons(names, icons) {
+        var node = el("span", "day-summary-gear");
+        if (!names || !names.length) { return node; }
+        var label = names.join(" · ");
+        node.setAttribute("role", "img");
+        node.setAttribute("aria-label", label);
+        node.title = label;
+        node.innerHTML = names.map(function (name) { return icons[name] || ""; }).join(""); // SVG fijos del servidor
+        return node;
+    }
+
     function showState(text) {
         stateEl.textContent = text;
         stateEl.hidden = !text;
@@ -101,17 +115,32 @@
         noteEl.textContent = data.notes ? "«" + data.notes + "»" : "";
         noteEl.hidden = !data.notes;
 
+        var icons = {};
+        (data.icons || []).forEach(function (item) { icons[item.name] = item.svg; });
+
         blocksEl.innerHTML = "";
         (data.blocks || []).forEach(function (block) {
             var box = el("section", "day-summary-block" + (block.warmup ? " is-warmup" : ""));
-            box.appendChild(el("h3", "", block.title));
+            var heading = el("h3", "", block.title);
+            if (block.gear && block.gear.length) { heading.appendChild(gearIcons(block.gear, icons)); }
+            box.appendChild(heading);
             if (block.warmup) {
-                box.appendChild(el("p", "", block.exercises.map(function (x) { return x.name; }).join(", ")));
+                var line = el("p");
+                block.exercises.forEach(function (x, i) {
+                    if (i) { line.appendChild(document.createTextNode(", ")); }
+                    if (x.gear && x.gear.length) { line.appendChild(gearIcons(x.gear, icons)); }
+                    line.appendChild(document.createTextNode(x.name));
+                });
+                box.appendChild(line);
             } else {
                 var list = el("ul");
+                // Mismo hueco en todas las filas del bloque, para que los nombres queden alineados.
+                var most = Math.max.apply(null, block.exercises.map(function (x) { return (x.gear || []).length; }));
+                list.style.setProperty("--ds-gear", String(most));
                 block.exercises.forEach(function (x) {
                     var li = el("li");
-                    li.appendChild(el("span", "", x.name));
+                    if (most) { li.appendChild(gearIcons(x.gear, icons)); }
+                    li.appendChild(el("span", "day-summary-name", x.name));
                     li.appendChild(el("span", "", x.amount));
                     list.appendChild(li);
                 });

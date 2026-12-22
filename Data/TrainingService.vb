@@ -366,6 +366,8 @@ Public NotInheritable Class TrainingService
     ''' disponible en esa semana, activos y que no estén ya en el día. Primero los de la misma zona.
     ''' </summary>
     Public Shared Function GetSwapAlternatives(userId As Integer, trainingExerciseId As Integer) As List(Of ExerciseCatalogItem)
+        Dim problem As String = ""
+        If GetEditableExercise(userId, trainingExerciseId, problem) Is Nothing Then Throw New ArgumentException(problem) ' tampoco en días hechos (0.140.1)
         Dim info = Db.Query(
             "SELECT b.BlockType, b.TrainingDayId, t.EquipmentMask | ISNULL(b.EquipmentMask, 0) AS EquipmentMask, te.ExerciseId, ISNULL(e.FocusArea, N'') AS FocusArea " &
             "FROM dbo.TrainingExercises te " &
