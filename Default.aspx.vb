@@ -52,55 +52,99 @@ Public Class _Default
 
     Private Sub LoadDashboard()
         LoadClubToday()
-        Dim nextWeek = AppDates.GetNextWeekStart()
-        Dim plan = TrainingService.GetTrainingByWeekStart(CurrentUser.Id, nextWeek)
-        Dim isNextWeek = plan IsNot Nothing
-
-        If plan Is Nothing Then
-            plan = TrainingService.GetTrainingByWeekStart(CurrentUser.Id, AppDates.GetMondayOfWeek(Date.Today))
-            isNextWeek = False
-        End If
+        ' La semana en curso; la próxima solo si esta no tiene plan o ya está entera (0.130).
+        Dim current = TrainingService.GetTrainingByWeekStart(CurrentUser.Id, AppDates.GetMondayOfWeek(Date.Today))
+        Dim upcoming = TrainingService.GetTrainingByWeekStart(CurrentUser.Id, AppDates.GetNextWeekStart())
+        Dim plan = current
+        If upcoming IsNot Nothing AndAlso (current Is Nothing OrElse current.CompletedDayCount >= current.TrainingDayCount) Then plan = upcoming
 
         pnlNoPlan.Visible = plan Is Nothing
         pnlPlan.Visible = plan IsNot Nothing
 
         If plan IsNot Nothing Then
             _planProgressPercent = plan.ProgressPercent
-            litPlanKicker.Text = If(isNextWeek, "Próxima semana", "Semana en curso")
-            litPlanTitle.Text = HttpUtility.HtmlEncode(plan.Title)
-            litPlanRange.Text = HttpUtility.HtmlEncode(plan.WeekRangeText)
+            litPlanKicker.Text = If(plan Is upcoming, "Próxima semana", "Semana en curso")
+            litPlanTitle.Text = HttpUtility.HtmlEncode(plan.WeekRangeText)
             litPlanEquipment.Text = HttpUtility.HtmlEncode(plan.EquipmentText)
             litPlanProgressLabel.Text = plan.CompletedDayCount.ToString() & " de " & plan.TrainingDayCount.ToString() & " días entrenados"
             litPlanProgressPercent.Text = plan.ProgressPercent.ToString() & "%"
             lnkPlan.NavigateUrl = "~/Week.aspx?week=" & plan.WeekParam
+            lnkContinue.NavigateUrl = lnkPlan.NavigateUrl
 
             rptWeekStrip.DataSource = plan.Days
             rptWeekStrip.DataBind()
-
-            Dim continueDay = FindContinueDay(plan)
-            If continueDay IsNot Nothing Then
-                lnkContinue.Visible = True
-                lnkContinue.Text = "Continuar · " & continueDay.DayName
-                lnkContinue.NavigateUrl = "~/Day.aspx?id=" & continueDay.TrainingDayId.ToString()
-            Else
-                lnkContinue.Visible = False
-            End If
         End If
 
+        LoadFocus(plan IsNot Nothing, upcoming)
         LoadStats()
         LoadRecentSessions()
     End Sub
 
-    Private Function FindContinueDay(plan As Training) As TrainingDay
-        Dim pending = plan.Days.Where(Function(d) Not d.IsRestDay AndAlso Not d.IsSuspended AndAlso Not d.IsCompleted).ToList()
-        If pending.Count = 0 Then
-            Return plan.Days.FirstOrDefault(Function(d) Not d.IsRestDay)
-        End If
+    ''' <summary>
+    ''' Lo primero del inicio (0.130): el entrenamiento de hoy; si ya está hecho, la enhorabuena y el siguiente;
+    ''' si hoy no toca, el próximo; y si no queda ninguno por delante, el que se quedó pendiente esta semana.
+    ''' </summary>
+    Private Sub LoadFocus(hasPlan As Boolean, upcoming As Training)
+        Dim today = Date.Today
+        Dim days = TrainingService.GetTrainingDaysBetween(CurrentUser.Id, AppDates.GetMondayOfWeek(today), AppDates.GetNextWeekStart().AddDays(7)).
+            Where(Function(d) Not d.IsRestDay AndAlso Not d.IsSuspended).ToList()
+        Dim todayPending = days.FirstOrDefault(Function(d) d.TrainingDate.Date = today AndAlso Not d.IsCompleted)
+        Dim todayDone = days.LastOrDefault(Function(d) d.TrainingDate.Date = today AndAlso d.IsCompleted)
+        Dim nextDay = days.FirstOrDefault(Function(d) d.TrainingDate.Date > today AndAlso Not d.IsCompleted)
+        Dim lateDay = days.LastOrDefault(Function(d) d.TrainingDate.Date < today AndAlso Not d.IsCompleted)
 
-        Dim upcoming = pending.FirstOrDefault(Function(d) d.TrainingDate.Date >= Date.Today)
-        If upcoming IsNot Nothing Then Return upcoming
-        Return pending(0)
-    End Function
+        pnlFocus.Visible = hasPlan OrElse days.Count > 0
+        pnlIntro.Visible = Not pnlFocus.Visible
+        If Not pnlFocus.Visible Then Return
+
+        lnkNextPlan.Text = If(upcoming Is Nothing, "Crear la próxima semana", "Ver la próxima semana")
+        lnkNextPlan.NavigateUrl = If(upcoming Is Nothing, "~/CreatePlan.aspx", "~/Week.aspx?week=" & AppDates.WeekStartParam(AppDates.GetNextWeekStart()))
+
+        If todayPending IsNot Nothing Then
+            ShowFocus(todayPending, "Hoy · " & AppDates.FormatLongDate(today), "Ir al entrenamiento")
+            ShowOther("Te quedó pendiente", lateDay)
+        ElseIf todayDone IsNot Nothing Then
+            pnlFocus.CssClass &= " is-done"
+            ShowFocus(todayDone, "Hecho hoy", "Ver el entrenamiento")
+            litFocusText.Text = "¡Buen trabajo! Ya cuenta en tu historial."
+            lnkFocus.CssClass = "btn btn-ghost btn-lg"
+            ShowOther("Siguiente", nextDay)
+        ElseIf nextDay IsNot Nothing Then
+            ShowFocus(nextDay, "Hoy no toca · próximo: " & AppDates.FormatLongDate(nextDay.TrainingDate), "Ver el entrenamiento")
+            ShowOther("Te quedó pendiente", lateDay)
+        ElseIf lateDay IsNot Nothing Then
+            ShowFocus(lateDay, "Te quedó pendiente · " & AppDates.FormatLongDate(lateDay.TrainingDate), "Ir al entrenamiento")
+        Else
+            pnlFocus.CssClass &= " is-done"
+            litFocusKicker.Text = "Semana en curso"
+            litFocusTitle.Text = "No te queda nada pendiente"
+            litFocusText.Text = "Crea la próxima semana cuando quieras."
+            pnlFocusMeta.Visible = False
+            lnkFocus.Text = lnkNextPlan.Text
+            lnkFocus.NavigateUrl = lnkNextPlan.NavigateUrl
+            lnkNextPlan.Visible = False
+        End If
+    End Sub
+
+    Private Sub ShowFocus(summary As TrainingDay, kicker As String, action As String)
+        ' El listado no trae los bloques: se lee el día entero.
+        Dim day = If(TrainingService.GetTrainingDay(CurrentUser.Id, summary.TrainingDayId), summary)
+        litFocusKicker.Text = HttpUtility.HtmlEncode(kicker)
+        litFocusTitle.Text = HttpUtility.HtmlEncode(day.Title)
+        litFocusText.Text = HttpUtility.HtmlEncode(day.Focus)
+        litFocusMinutes.Text = day.EstimatedMinutes.ToString()
+        litFocusBlocks.Text = day.BlockCount.ToString()
+        litFocusEquipment.Text = HttpUtility.HtmlEncode(day.EquipmentText)
+        lnkFocus.Text = action
+        lnkFocus.NavigateUrl = "~/" & day.DayUrl
+    End Sub
+
+    Private Sub ShowOther(label As String, day As TrainingDay)
+        lnkFocusOther.Visible = day IsNot Nothing
+        If day Is Nothing Then Return
+        lnkFocusOther.Text = HttpUtility.HtmlEncode(label & ": " & day.DayName.ToLowerInvariant() & " · " & day.Title) & "&nbsp;→"
+        lnkFocusOther.NavigateUrl = "~/" & day.DayUrl
+    End Sub
 
     Private Sub LoadStats()
         Dim stats = TrainingService.GetDashboardStats(CurrentUser.Id)

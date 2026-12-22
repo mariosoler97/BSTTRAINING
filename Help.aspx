@@ -99,14 +99,14 @@
             <div class="help-item" id="movil-cambios">
                 <div class="help-text">
                     <h3>Mover, copiar, suspender o eliminar</h3>
-                    <p>En cada día (y en las tarjetas de la semana) tienes:</p>
+                    <p>En cada día (y en las tarjetas de la semana), pulsa <strong>⋯</strong> y elige:</p>
                     <ul>
                         <li><strong>Mover a otro día:</strong> si el día nuevo es de descanso de la misma semana, se intercambian.</li>
                         <li><strong>Copiar a otro día:</strong> crea otro entrenamiento igual, también de uno ya hecho, para repetirlo.</li>
                         <li><strong>Suspender:</strong> queda tachado y no cuenta como pendiente. Puedes reactivarlo.</li>
                         <li><strong>Eliminar:</strong> por si lo creaste por error (solo si no está hecho).</li>
                     </ul>
-                    <p>En <strong>Semana</strong>, «Copiar semana» copia toda la semana a la que elijas.</p>
+                    <p>En <strong>Semana</strong>, el <strong>⋯</strong> de arriba tiene «Copiar semana», que la copia entera a la que elijas.</p>
                 </div>
                 <figure class="help-shot is-phone">
                     <a href="<%: ResolveUrl("~/Content/help/movil-copiar.jpg") %>"><img src="<%: ResolveUrl("~/Content/help/movil-copiar.jpg") %>" alt="Ventana para copiar un entrenamiento a otro día" loading="lazy" width="390" height="844" /></a>
@@ -233,7 +233,7 @@
             <div class="help-item is-wide" id="escritorio-inicio">
                 <div class="help-text">
                     <h3>El inicio</h3>
-                    <p>Muestra tu semana actual con los días hechos y pendientes, el botón para continuar con el siguiente entrenamiento, tus sesiones, minutos y racha, y lo último que has hecho.</p>
+                    <p>Lo primero es el <strong>entrenamiento de hoy</strong> (o el próximo, si hoy no toca) con el botón para ir a él. Al lado, tu semana con los días hechos en verde; debajo, tus sesiones, minutos y racha, y lo último que has hecho.</p>
                 </div>
                 <figure class="help-shot is-screen">
                     <a href="<%: ResolveUrl("~/Content/help/escritorio-inicio.jpg") %>"><img src="<%: ResolveUrl("~/Content/help/escritorio-inicio.jpg") %>" alt="Página de inicio en el ordenador" loading="lazy" width="1440" height="900" /></a>

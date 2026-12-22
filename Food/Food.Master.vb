@@ -70,7 +70,6 @@ Public Class FoodMaster
     End Sub
 
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As EventArgs) Handles Me.Load
-        phAccount.Visible = ShowAppChrome AndAlso _user IsNot Nothing
         ' Racha de días apuntados (0.108) en la cabecera.
         If ShowAppChrome AndAlso _user IsNot Nothing Then Streak = FoodService.GetStreak(_user.UserId)
         ' Colección (0.126): la mejor medalla va junto a la racha y food-app.js avisa de lo conseguido desde la última visita.
@@ -84,13 +83,6 @@ Public Class FoodMaster
 
     ''' <summary>Estado del catálogo de alimentos (solo administradores; vacío si no hay).</summary>
     Public Property CatalogStatus As String = ""
-
-    ''' <summary>Cierra la sesión y vuelve al inicio de sesión de la app (no al de BST Training).</summary>
-    Protected Sub btnLogout_Click(sender As Object, e As EventArgs)
-        CurrentUser.SignOut()
-        Response.Redirect("~/Food/Login.aspx?out=1", False)
-        Context.ApplicationInstance.CompleteRequest()
-    End Sub
 
     ''' <summary>Colección del usuario (0.126); Nothing en el inicio de sesión.</summary>
     Public Property Cats As List(Of FoodCat)

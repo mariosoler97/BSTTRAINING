@@ -8,6 +8,8 @@
  *   semana se recarga; desde el propio día se va a su semana.
  * - Calendario: los entrenamientos [data-cal-day] se arrastran a otra casilla [data-cal-date]; en el
  *   móvil, «Mover» ([data-cal-move-mode]) deja tocar el entrenamiento y después el día nuevo.
+ * - [data-more-open]  abre el <dialog class="more-dialog"> de al lado con esas acciones (0.130, solo en el móvil:
+ *   en escritorio sus botones están a la vista). Al elegir una se cierra; también tocando fuera o con «Cerrar».
  * Todos necesitan data-day-id; el servidor comprueba que el día es del usuario y no está hecho.
  */
 (function () {
@@ -186,6 +188,19 @@
     }
 
     // ---------------------------------------------------------------- Clics
+
+    // Antes que nada: la ventana «⋯» se cierra al elegir una acción, con «Cerrar» o tocando fuera.
+    document.addEventListener("click", function (event) {
+        var opener = event.target.closest("[data-more-open]");
+        if (opener) {
+            event.preventDefault();
+            var menu = opener.parentNode.querySelector(".more-dialog");
+            if (menu && typeof menu.showModal === "function") { menu.showModal(); } else if (menu) { menu.setAttribute("open", ""); }
+            return;
+        }
+        var host = event.target.closest(".more-dialog[open]");
+        if (host && (event.target === host || event.target.closest("button, a"))) { host.close(); }
+    }, true);
 
     document.addEventListener("click", function (event) {
         var moveBtn = event.target.closest("[data-day-move]");

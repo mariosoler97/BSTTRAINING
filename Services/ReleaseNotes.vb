@@ -70,6 +70,12 @@ Public NotInheritable Class ReleaseNotes
 
     Private Shared Function Build() As List(Of ReleaseNote)
         Return New List(Of ReleaseNote) From {
+            Note("0.130.0-beta", 2026, 12, 22, "Tu entrenamiento, lo primero",
+                 "Al entrar ves directamente el entrenamiento de hoy (o el próximo) con un botón para ir a él.",
+                 "En el móvil, la semana cabe mejor en la pantalla y las opciones de cada día (copiar, mover, suspender, eliminar) están en el botón «⋯»."),
+            Note("0.129.2-beta", 2026, 12, 22, "Lo hecho, en verde",
+                 "Los entrenamientos completados se ven siempre en verde, en el inicio, la semana y el calendario.",
+                 "En el temporizador del móvil, los botones ya se leen enteros."),
             Note("0.122.1-beta", 2026, 12, 21, "La sesión se queda abierta",
                  "Ya no te pedirá entrar otra vez durante el día. «Recordarme» viene marcado y la sesión dura dos semanas sin usar la app (se alarga cada vez que entras)."),
             Note("0.119.0-beta", 2026, 12, 21, "Añade bloques a tu entrenamiento",

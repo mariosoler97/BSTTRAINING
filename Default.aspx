@@ -29,7 +29,24 @@
     </asp:Panel>
 
     <section class="hero">
-        <div class="hero-copy">
+        <%-- 0.130: lo primero es el entrenamiento que toca; la presentación solo sale si todavía no hay ningún plan. --%>
+        <asp:Panel ID="pnlFocus" runat="server" Visible="false" CssClass="home-focus">
+            <span class="eyebrow"><asp:Literal ID="litFocusKicker" runat="server" /></span>
+            <h1><asp:Literal ID="litFocusTitle" runat="server" /></h1>
+            <p class="home-focus-sub"><asp:Literal ID="litFocusText" runat="server" /></p>
+            <asp:Panel ID="pnlFocusMeta" runat="server" CssClass="day-meta">
+                <span class="meta-pill"><strong><asp:Literal ID="litFocusMinutes" runat="server" /></strong> min</span>
+                <span class="meta-pill"><strong><asp:Literal ID="litFocusBlocks" runat="server" /></strong> bloques</span>
+                <span class="meta-pill"><asp:Literal ID="litFocusEquipment" runat="server" /></span>
+            </asp:Panel>
+            <div class="hero-actions">
+                <asp:HyperLink ID="lnkFocus" runat="server" CssClass="btn btn-accent btn-lg" />
+                <asp:HyperLink ID="lnkNextPlan" runat="server" CssClass="btn btn-ghost" />
+            </div>
+            <asp:HyperLink ID="lnkFocusOther" runat="server" Visible="false" CssClass="home-focus-other" />
+        </asp:Panel>
+
+        <asp:Panel ID="pnlIntro" runat="server" CssClass="hero-copy">
             <div class="hero-logo">
                 <img class="logo-on-light" src="<%: ResolveUrl("~/Content/Images/logo-bst-training-dark.png") %>" alt="BST Training · Bakio Surf Taldea" width="686" height="360" />
                 <img class="logo-on-dark" src="<%: ResolveUrl("~/Content/Images/logo-bst-training.png") %>" alt="BST Training · Bakio Surf Taldea" width="686" height="360" />
@@ -43,7 +60,7 @@
             <div class="hero-actions">
                 <a class="btn btn-accent btn-lg" href="<%: ResolveUrl("~/CreatePlan.aspx") %>">Crear la próxima semana</a>
             </div>
-        </div>
+        </asp:Panel>
 
         <aside class="hero-panel">
             <asp:Panel ID="pnlNoPlan" runat="server" Visible="false">
@@ -61,7 +78,7 @@
                 <div>
                     <span class="plan-kicker"><asp:Literal ID="litPlanKicker" runat="server" /></span>
                     <h2 class="hero-plan-title"><asp:HyperLink ID="lnkPlan" runat="server" CssClass="hero-plan-link" data-card-link-target=""><asp:Literal ID="litPlanTitle" runat="server" /></asp:HyperLink></h2>
-                    <p class="hero-plan-sub"><asp:Literal ID="litPlanRange" runat="server" /> · <asp:Literal ID="litPlanEquipment" runat="server" /></p>
+                    <p class="hero-plan-sub"><asp:Literal ID="litPlanEquipment" runat="server" /></p>
                 </div>
 
                 <div>
@@ -87,7 +104,7 @@
                 </asp:Repeater>
 
                 <div class="hero-plan-actions">
-                    <asp:HyperLink ID="lnkContinue" runat="server" CssClass="btn btn-accent btn-sm" Text="Continuar" />
+                    <asp:HyperLink ID="lnkContinue" runat="server" CssClass="btn btn-ghost btn-sm" Text="Ver la semana" />
                 </div>
             </asp:Panel>
         </aside>

@@ -5,8 +5,7 @@
 <head runat="server">
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#fbf1df" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#1b1512" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#fbf1df" />
     <meta name="color-scheme" content="light dark" />
     <title><%: Page.Title %> · MA'S FOOD TRACKER</title>
     <script>
@@ -16,6 +15,28 @@
             try { pref = window.localStorage.getItem("ft_motion"); } catch (e) { }
             var off = pref === "off" || (pref !== "on" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
             if (off) { document.documentElement.classList.add("ft-no-motion"); }
+        })();
+        // 0.132: tema de este dispositivo (ft_theme = auto | light | dark; por defecto, el del sistema) en html[data-theme].
+        window.ftTheme = (function () {
+            var system = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+            function get() {
+                var pref = null;
+                try { pref = window.localStorage.getItem("ft_theme"); } catch (e) { }
+                return pref === "light" || pref === "dark" ? pref : "auto";
+            }
+            function apply(pref) {
+                var dark = pref === "dark" || (pref === "auto" && !!system && system.matches);
+                document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+                var meta = document.querySelector("meta[name='theme-color']");
+                if (meta) { meta.setAttribute("content", dark ? "#1b1512" : "#fbf1df"); }
+            }
+            function set(pref) {
+                try { window.localStorage.setItem("ft_theme", pref); } catch (e) { }
+                apply(pref);
+            }
+            apply(get());
+            if (system && system.addEventListener) { system.addEventListener("change", function () { apply(get()); }); }
+            return { get: get, set: set };
         })();
     </script>
     <link href="<%: TESTOPENCLAUDE.AppAssets.Url("~/Content/food.css") %>" rel="stylesheet" />
@@ -54,6 +75,9 @@
                     <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"></path></svg>
                     <span>BST Training</span>
                 </a>
+                <a class="ft-round-btn ft-gear<%= NavClass("Settings") %>" href="<%: ResolveUrl("~/Food/Settings.aspx") %>" title="Ajustes" aria-label="Ajustes">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"></path><circle cx="16" cy="7" r="2.6"></circle><circle cx="8" cy="17" r="2.6"></circle></svg>
+                </a>
                 <% End If %>
             </div>
         </header>
@@ -63,20 +87,13 @@
         </main>
 
         <footer class="ft-foot">
+            <% If IsLoginPage Then %>
             <p class="ft-install" data-ft-install hidden>
                 <span data-ft-install-ios hidden>En iPhone: pulsa <strong>Compartir</strong> y luego <strong>«Añadir a pantalla de inicio»</strong> para tenerla como app.</span>
                 <button type="button" class="ft-btn ft-btn-soft ft-btn-sm" data-ft-install-button hidden>Instalar la app</button>
             </p>
-            <p class="ft-motion-row" data-ft-motion-row hidden><label class="ft-motion"><input type="checkbox" data-ft-motion /> Animaciones</label></p>
-            <asp:PlaceHolder ID="phAccount" runat="server">
-            <p class="ft-account">
-                <span><%: UserName %></span>
-                <asp:Button ID="btnLogout" runat="server" Text="Cerrar sesión" CssClass="ft-btn ft-btn-link ft-btn-sm" CausesValidation="false" UseSubmitBehavior="false" OnClick="btnLogout_Click" />
-            </p>
-            </asp:PlaceHolder>
-            <p>Datos de productos: <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a> (ODbL). Valores orientativos. Los logotipos son marcas de sus titulares y solo identifican el producto.</p>
-            <% If CatalogStatus.Length > 0 Then %><p class="ft-catalog-status"><%: CatalogStatus %></p><% End If %>
-            <p class="ft-version"><%: TESTOPENCLAUDE.FoodAccess.AppName %> · BST Training v<%: TESTOPENCLAUDE.AppVersion.Display %></p>
+            <% End If %>
+            <p>Datos de productos: <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a> (ODbL). Valores orientativos.</p>
         </footer>
 
         <% If ShowAppChrome Then %>

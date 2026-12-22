@@ -14,7 +14,6 @@ Partial Public Class _Default
     Protected WithEvents pnlPlan As Global.System.Web.UI.WebControls.Panel
     Protected WithEvents litPlanKicker As Global.System.Web.UI.WebControls.Literal
     Protected WithEvents litPlanTitle As Global.System.Web.UI.WebControls.Literal
-    Protected WithEvents litPlanRange As Global.System.Web.UI.WebControls.Literal
     Protected WithEvents litPlanEquipment As Global.System.Web.UI.WebControls.Literal
     Protected WithEvents litPlanProgressLabel As Global.System.Web.UI.WebControls.Literal
     Protected WithEvents litPlanProgressPercent As Global.System.Web.UI.WebControls.Literal
@@ -29,5 +28,17 @@ Partial Public Class _Default
     Protected WithEvents pnlNoRecent As Global.System.Web.UI.WebControls.Panel
     Protected WithEvents pnlClubToday As Global.System.Web.UI.WebControls.Panel
     Protected WithEvents rptClubToday As Global.System.Web.UI.WebControls.Repeater
+    Protected WithEvents pnlIntro As Global.System.Web.UI.WebControls.Panel
+    Protected WithEvents pnlFocus As Global.System.Web.UI.WebControls.Panel
+    Protected WithEvents litFocusKicker As Global.System.Web.UI.WebControls.Literal
+    Protected WithEvents litFocusTitle As Global.System.Web.UI.WebControls.Literal
+    Protected WithEvents litFocusText As Global.System.Web.UI.WebControls.Literal
+    Protected WithEvents pnlFocusMeta As Global.System.Web.UI.WebControls.Panel
+    Protected WithEvents litFocusMinutes As Global.System.Web.UI.WebControls.Literal
+    Protected WithEvents litFocusBlocks As Global.System.Web.UI.WebControls.Literal
+    Protected WithEvents litFocusEquipment As Global.System.Web.UI.WebControls.Literal
+    Protected WithEvents lnkFocus As Global.System.Web.UI.WebControls.HyperLink
+    Protected WithEvents lnkNextPlan As Global.System.Web.UI.WebControls.HyperLink
+    Protected WithEvents lnkFocusOther As Global.System.Web.UI.WebControls.HyperLink
 
 End Class

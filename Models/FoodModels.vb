@@ -29,12 +29,12 @@ Public NotInheritable Class FoodMeals
         End Select
     End Function
 
-    Public Shared Function Emoji(meal As Integer) As String
+    Public Shared Function IconUrl(meal As Integer) As String
         Select Case meal
-            Case Breakfast : Return "☕"
-            Case Lunch : Return "🍜"
-            Case Dinner : Return "🌙"
-            Case Snacks : Return "🍪"
+            Case Breakfast : Return AppAssets.Url("~/Content/Images/food-meal-breakfast.png")
+            Case Lunch : Return AppAssets.Url("~/Content/Images/food-meal-lunch.png")
+            Case Dinner : Return AppAssets.Url("~/Content/Images/food-meal-dinner.png")
+            Case Snacks : Return AppAssets.Url("~/Content/Images/food-meal-snacks.png")
             Case Else : Return ""
         End Select
     End Function

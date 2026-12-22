@@ -12,6 +12,4 @@ Partial Public Class FoodMaster
 
     Protected WithEvents MainContent As Global.System.Web.UI.WebControls.ContentPlaceHolder
     Protected WithEvents PageScripts As Global.System.Web.UI.WebControls.ContentPlaceHolder
-    Protected WithEvents phAccount As Global.System.Web.UI.WebControls.PlaceHolder
-    Protected WithEvents btnLogout As Global.System.Web.UI.WebControls.Button
 End Class

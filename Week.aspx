@@ -16,47 +16,48 @@
 
     <asp:Panel ID="pnlWeek" runat="server" Visible="false">
         <div class="week-hero">
-            <div>
+            <div class="week-heading">
                 <span class="eyebrow"><asp:Literal ID="litWeekEyebrow" runat="server" /></span>
-                <h1><asp:Literal ID="litWeekTitle" runat="server" /></h1>
-                <p><asp:Literal ID="litWeekSubtitle" runat="server" /></p>
-                <div class="week-summary">
-                    <span class="meta-pill"><strong><asp:Literal ID="litTrainingDays" runat="server" /></strong> días de entreno</span>
-                    <span class="meta-pill"><strong><asp:Literal ID="litCompletedDays" runat="server" /></strong> completados</span>
-                    <span class="meta-pill"><strong><asp:Literal ID="litTotalMinutes" runat="server" /></strong> min estimados</span>
-                    <span class="meta-pill"><asp:Literal ID="litWeekEquipment" runat="server" /></span>
-                    <asp:Panel ID="pnlBoxingPill" runat="server" Visible="false" CssClass="meta-pill">
-                        <strong>Boxeo</strong> <asp:Literal ID="litBoxingPillText" runat="server" />
-                    </asp:Panel>
-                </div>
-            </div>
-            <div class="head-actions">
-                <asp:HyperLink ID="lnkPrevWeek" runat="server" CssClass="btn btn-ghost btn-sm" Text="← Semana anterior" Visible="false" />
-                <asp:HyperLink ID="lnkNextWeek" runat="server" CssClass="btn btn-ghost btn-sm" Text="Semana siguiente →" Visible="false" />
-                <asp:HiddenField ID="hfWeekStart" runat="server" />
-                <asp:PlaceHolder ID="phCopyWeek" runat="server" Visible="false">
-                    <button type="button" class="btn btn-ghost" data-week-copy-open>
-                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path></svg>
-                        Copiar semana
-                    </button>
-                    <%-- Ventana para elegir la semana destino (day-actions.js; postback con btnCopyWeek) --%>
-                    <dialog class="day-move-dialog" data-week-copy-dialog aria-labelledby="weekCopyTitle">
-                        <div class="day-move-form">
-                            <h2 class="day-move-title" id="weekCopyTitle">Copiar esta semana</h2>
-                            <p class="day-move-current">Se copian todos sus entrenamientos, con sus ejercicios, en los mismos días de la semana que elijas.</p>
-                            <label class="day-move-label" for="ddlCopyWeek">Copiar a la semana</label>
-                            <asp:DropDownList ID="ddlCopyWeek" runat="server" CssClass="form-select" ClientIDMode="Static" data-week-copy-select="" />
-                            <p class="day-move-hint">Si esa semana ya tiene un plan sin entrenamientos hechos, se sustituye. Los entrenamientos del club no se copian.</p>
-                            <div class="day-move-actions">
-                                <button type="button" class="btn btn-ghost" data-week-copy-cancel>Cancelar</button>
-                                <asp:Button ID="btnCopyWeek" runat="server" CssClass="btn btn-accent" Text="Copiar" OnClick="btnCopyWeek_Click" CausesValidation="false" data-week-copy-ok="" />
+                <div class="week-title-row">
+                    <h1><asp:Literal ID="litWeekTitle" runat="server" /></h1>
+                    <div class="week-nav">
+                        <asp:HyperLink ID="lnkPrevWeek" runat="server" CssClass="btn btn-ghost btn-sm" Text="←" ToolTip="Semana anterior" aria-label="Semana anterior" Visible="false" />
+                        <asp:HyperLink ID="lnkNextWeek" runat="server" CssClass="btn btn-ghost btn-sm" Text="→" ToolTip="Semana siguiente" aria-label="Semana siguiente" Visible="false" />
+                        <button type="button" class="btn btn-ghost btn-sm more-btn" data-more-open aria-haspopup="dialog" aria-label="Opciones de la semana"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.9"></circle><circle cx="12" cy="12" r="1.9"></circle><circle cx="19" cy="12" r="1.9"></circle></svg></button>
+                        <%-- 0.130: en el móvil es una ventana; en escritorio, los botones a la vista (.more-dialog). --%>
+                        <dialog class="more-dialog" aria-label="Opciones de la semana">
+                            <div class="more-list">
+                                <h2 class="more-title">Opciones de la semana</h2>
+                                <asp:PlaceHolder ID="phCopyWeek" runat="server" Visible="false">
+                                    <button type="button" class="btn btn-ghost" data-week-copy-open>
+                                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path></svg>
+                                        Copiar semana
+                                    </button>
+                                </asp:PlaceHolder>
+                                <a class="btn btn-accent" href="<%: ResolveUrl("~/CreatePlan.aspx") %>">Crear otra semana</a>
+                                <button type="button" class="btn btn-ghost more-close" data-more-close>Cerrar</button>
                             </div>
-                        </div>
-                    </dialog>
-                </asp:PlaceHolder>
-                <a class="btn btn-accent" href="<%: ResolveUrl("~/CreatePlan.aspx") %>">Crear otra semana</a>
+                        </dialog>
+                    </div>
+                </div>
+                <p><asp:Literal ID="litWeekSubtitle" runat="server" /></p>
             </div>
         </div>
+        <asp:HiddenField ID="hfWeekStart" runat="server" />
+            <%-- Ventana para elegir la semana destino (day-actions.js; postback con btnCopyWeek) --%>
+            <dialog class="day-move-dialog" data-week-copy-dialog aria-labelledby="weekCopyTitle">
+                <div class="day-move-form">
+                    <h2 class="day-move-title" id="weekCopyTitle">Copiar esta semana</h2>
+                    <p class="day-move-current">Se copian todos sus entrenamientos, con sus ejercicios, en los mismos días de la semana que elijas.</p>
+                    <label class="day-move-label" for="ddlCopyWeek">Copiar a la semana</label>
+                    <asp:DropDownList ID="ddlCopyWeek" runat="server" CssClass="form-select" ClientIDMode="Static" data-week-copy-select="" />
+                    <p class="day-move-hint">Si esa semana ya tiene un plan sin entrenamientos hechos, se sustituye. Los entrenamientos del club no se copian.</p>
+                    <div class="day-move-actions">
+                        <button type="button" class="btn btn-ghost" data-week-copy-cancel>Cancelar</button>
+                        <asp:Button ID="btnCopyWeek" runat="server" CssClass="btn btn-accent" Text="Copiar" OnClick="btnCopyWeek_Click" CausesValidation="false" data-week-copy-ok="" />
+                    </div>
+                </div>
+            </dialog>
 
         <div class="progress-line">
             <div class="progress-caption">
@@ -87,12 +88,12 @@
                                 <span class="day-focus"><%#: Eval("Focus") %></span>
                             </div>
                             <h2><%#: Eval("Title") %></h2>
-                            <p><%#: Eval("SummaryText") %></p>
+                            <p class="day-summary-text"><%#: Eval("SummaryText") %><span class="day-time-inline"> · <%#: Eval("DurationText") %></span></p>
                             <asp:PlaceHolder runat="server" Visible='<%# CBool(Eval("HasClubEvent")) %>'>
                                 <span class="club-event-tag <%#: Eval("ClubEventCss") %>"><%#: Eval("ClubEventText") %></span>
                             </asp:PlaceHolder>
                             <asp:PlaceHolder runat="server" Visible='<%# CBool(Eval("IsCompleted")) %>'>
-                                <p class="small" style="margin-top:6px;color:var(--accent);"><%#: Eval("CompletedText") %></p>
+                                <p class="small day-done-text"><%#: Eval("CompletedText") %></p>
                             </asp:PlaceHolder>
                         </div>
                         <div class="day-side">
@@ -101,7 +102,10 @@
                         </div>
                     </a>
                     <asp:PlaceHolder runat="server" Visible='<%# CBool(Eval("CanCopy")) %>'>
-                        <div class="day-card-tools">
+                        <button type="button" class="more-btn day-card-more" data-more-open aria-haspopup="dialog" aria-label="Opciones de <%#: Eval("Title") %>"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.9"></circle><circle cx="12" cy="12" r="1.9"></circle><circle cx="19" cy="12" r="1.9"></circle></svg></button>
+                        <dialog class="more-dialog" aria-label="Opciones de <%#: Eval("Title") %>">
+                        <div class="day-card-tools more-list">
+                            <h2 class="more-title"><%#: Eval("Title") %></h2>
                             <button type="button" class="day-tool" data-day-copy data-day-id="<%# Eval("TrainingDayId") %>" data-day-date="<%#: Eval("TrainingDateParam") %>" data-day-title="<%#: Eval("Title") %>">
                                 <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path></svg>
                                 Copiar
@@ -118,7 +122,9 @@
                                 Eliminar
                             </button>
                             </asp:PlaceHolder>
+                            <button type="button" class="btn btn-ghost more-close" data-more-close>Cerrar</button>
                         </div>
+                        </dialog>
                     </asp:PlaceHolder>
                     </div>
                 </ItemTemplate>

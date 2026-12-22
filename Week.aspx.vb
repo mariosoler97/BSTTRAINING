@@ -97,19 +97,16 @@ Public Class Week
         ConfigureCopy(plan.WeekStart)
 
         _weekProgress = plan.ProgressPercent
-        litWeekEyebrow.Text = "Semana del " & HttpUtility.HtmlEncode(plan.WeekRangeText)
-        litWeekTitle.Text = HttpUtility.HtmlEncode(plan.Title)
-        litWeekSubtitle.Text = HttpUtility.HtmlEncode(plan.EquipmentText & " · Plan generado automáticamente")
-        litTrainingDays.Text = plan.TrainingDayCount.ToString()
-        litCompletedDays.Text = plan.CompletedDayCount.ToString()
-        litTotalMinutes.Text = plan.Days.Where(Function(d) Not d.IsRestDay AndAlso Not d.IsSuspended).Sum(Function(d) d.EstimatedMinutes).ToString()
-        litWeekEquipment.Text = HttpUtility.HtmlEncode(plan.EquipmentText)
-        pnlBoxingPill.Visible = plan.IncludeBoxing
+        Dim thisWeek = AppDates.GetMondayOfWeek(Date.Today)
+        litWeekEyebrow.Text = If(plan.WeekStart = thisWeek, "Esta semana", If(plan.WeekStart = thisWeek.AddDays(7), "Próxima semana", If(plan.WeekStart = thisWeek.AddDays(-7), "Semana pasada", "Semana")))
+        litWeekTitle.Text = HttpUtility.HtmlEncode(plan.WeekRangeText)
         Dim boxingDays = plan.BoxingDays
         If boxingDays <= 0 AndAlso plan.IncludeBoxing Then
             boxingDays = plan.Days.Where(Function(d) Not d.IsRestDay AndAlso d.Title IsNot Nothing AndAlso d.Title.StartsWith("Boxeo", StringComparison.OrdinalIgnoreCase)).Count()
         End If
-        litBoxingPillText.Text = If(boxingDays = 1, "· 1 día", "· " & boxingDays.ToString() & " días")
+        Dim totalMinutes = plan.Days.Where(Function(d) Not d.IsRestDay AndAlso Not d.IsSuspended).Sum(Function(d) d.EstimatedMinutes)
+        litWeekSubtitle.Text = HttpUtility.HtmlEncode(totalMinutes.ToString() & " min · " & plan.EquipmentText &
+            If(plan.IncludeBoxing, " · boxeo " & If(boxingDays = 1, "1 día", boxingDays.ToString() & " días"), ""))
         litWeekProgressText.Text = plan.CompletedDayCount.ToString() & " de " & plan.TrainingDayCount.ToString() & " entrenamientos completados"
         litWeekProgressPercent.Text = plan.ProgressPercent.ToString() & "%"
 

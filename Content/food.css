@@ -1,7 +1,8 @@
 /* =============================================================================
    MA'S FOOD TRACKER · estilos propios (Food/Food.Master). No usa Bootstrap ni app.css.
    Paleta del logo (gato con ramen): crema, rojo tomate, naranja atigrado, fideo y nori.
-   Todos los colores van en variables; el tema oscuro sigue al sistema (prefers-color-scheme).
+   Todos los colores van en variables; el tema oscuro es :root[data-theme="dark"] (lo pone el script
+   del <head> de Food.Master: automático, claro u oscuro, según Ajustes).
    ============================================================================= */
 
 :root {
@@ -11,7 +12,7 @@
     --ft-logo-bg: #ffffff; /* los logotipos de las marcas están pensados para fondo blanco */
     --ft-card-alt: #fdf3e3;
     --ft-ink: #2b1f19;
-    --ft-muted: #85705f;
+    --ft-muted: #75604f;
     --ft-line: #ecdcc0;
     --ft-tomato: #e8584a;
     --ft-tomato-deep: #c8402f;
@@ -25,6 +26,11 @@
     --ft-protein: #e0607a;
     --ft-carbs: #e3a627;
     --ft-fat: #4c9c86;
+    /* Los mismos colores para TEXTO (0.131.1): contraste de 4,5 o más sobre las tarjetas. */
+    --ft-protein-ink: #b0304d;
+    --ft-carbs-ink: #84590a;
+    --ft-fat-ink: #2a705c;
+    --ft-green-ink: #28734a;
     /* Medallas de la colección (0.123): color fuerte y suave de cada una. */
     --ft-bronze: #b06a35;
     --ft-bronze-soft: #f4dcc6;
@@ -48,41 +54,43 @@
     color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
-    :root {
-        --ft-bg: #1b1512;
-        --ft-bg-deep: #241b16;
-        --ft-card: #2a201a;
-        --ft-logo-bg: #f7f3ee;
-        --ft-card-alt: #31251e;
-        --ft-ink: #f8ecdc;
-        --ft-muted: #bba693;
-        --ft-line: #3e2f26;
-        --ft-tomato: #ff6f5e;
-        --ft-tomato-deep: #ff8a7b;
-        --ft-tomato-soft: #4a2620;
-        --ft-orange: #f6a957;
-        --ft-noodle: #f0cf80;
-        --ft-green: #5cc382;
-        --ft-green-soft: #1f3a2a;
-        --ft-bronze: #d58a52;
-        --ft-bronze-soft: #45291a;
-        --ft-silver: #b9c3cc;
-        --ft-silver-soft: #2f3338;
-        --ft-gold: #f2c23c;
-        --ft-gold-soft: #483a12;
-        --ft-diamond: #62d3f2;
-        --ft-diamond-soft: #133a46;
-        --ft-shine: rgba(255, 255, 255, .35);
-        --ft-danger: #ff7a70;
-        --ft-protein: #f07d94;
-        --ft-carbs: #f0bb45;
-        --ft-fat: #66bba3;
-        --ft-on-accent: #1b1512;
-        --ft-shadow-rgb: 0, 0, 0;
-        --ft-ink-rgb: 248, 236, 220;
-        color-scheme: dark;
-    }
+:root[data-theme="dark"] {
+    --ft-bg: #1b1512;
+    --ft-bg-deep: #241b16;
+    --ft-card: #2a201a;
+    --ft-logo-bg: #f7f3ee;
+    --ft-card-alt: #31251e;
+    --ft-ink: #f8ecdc;
+    --ft-muted: #bba693;
+    --ft-line: #3e2f26;
+    --ft-tomato: #ff6f5e;
+    --ft-tomato-deep: #ff8a7b;
+    --ft-tomato-soft: #4a2620;
+    --ft-orange: #f6a957;
+    --ft-noodle: #f0cf80;
+    --ft-green: #5cc382;
+    --ft-green-soft: #1f3a2a;
+    --ft-bronze: #d58a52;
+    --ft-bronze-soft: #45291a;
+    --ft-silver: #b9c3cc;
+    --ft-silver-soft: #2f3338;
+    --ft-gold: #f2c23c;
+    --ft-gold-soft: #483a12;
+    --ft-diamond: #62d3f2;
+    --ft-diamond-soft: #133a46;
+    --ft-shine: rgba(255, 255, 255, .35);
+    --ft-danger: #ff7a70;
+    --ft-protein: #f07d94;
+    --ft-carbs: #f0bb45;
+    --ft-fat: #66bba3;
+    --ft-protein-ink: #f07d94;
+    --ft-carbs-ink: #f0bb45;
+    --ft-fat-ink: #66bba3;
+    --ft-green-ink: #5cc382;
+    --ft-on-accent: #1b1512;
+    --ft-shadow-rgb: 0, 0, 0;
+    --ft-ink-rgb: 248, 236, 220;
+    color-scheme: dark;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -208,7 +216,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
     width: 100%;
     max-width: 760px;
     margin: 0 auto;
-    padding: 16px 16px calc(var(--ft-tabbar-h) + 28px + env(safe-area-inset-bottom));
+    padding: 16px 16px 12px; /* el sitio de la barra de abajo lo deja el pie */
 }
 
 .ft-foot {
@@ -376,7 +384,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
 .ft-equation dt { color: var(--ft-muted); font-size: 12px; font-weight: 600; }
 .ft-equation dd { margin: 0; font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .ft-equation .is-minus dd::before { content: "− "; color: var(--ft-muted); }
-.ft-equation .is-plus dd { color: var(--ft-green); }
+.ft-equation .is-plus dd { color: var(--ft-green-ink); }
 .ft-equation .is-plus dd::before { content: "+ "; }
 .ft-equation .is-off dd { color: var(--ft-muted); text-decoration: line-through; }
 
@@ -407,10 +415,12 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
     background: var(--ft-card-alt);
     font-size: 20px;
 }
+/* Dibujo de cada comida (0.134): Content/Images/food-meal-<comida>.png, 192 × 192. */
+.ft-meal-icon { flex: 0 0 auto; width: 48px; height: 48px; margin: -4px 0; object-fit: contain; }
 .ft-meal-head h2 { flex: 1; }
 .ft-meal-kcal { font-weight: 700; font-size: 18px; font-variant-numeric: tabular-nums; }
 .ft-meal-kcal small { font-size: 12px; color: var(--ft-muted); font-weight: 700; }
-.ft-meal-kcal.is-plus { color: var(--ft-green); }
+.ft-meal-kcal.is-plus { color: var(--ft-green-ink); }
 
 .ft-meal.is-flash, .ft-card.is-flash { animation: ft-flash 1.4s ease; }
 @keyframes ft-flash { 0%, 40% { box-shadow: 0 0 0 3px var(--ft-orange); } 100% { box-shadow: 0 10px 28px -18px rgba(var(--ft-shadow-rgb), .45); } }
@@ -436,12 +446,12 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
 .ft-entry-sub { font-size: 13px; color: var(--ft-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ft-entry-macros { display: flex; gap: 8px; font-size: 12px; font-weight: 700; }
 .ft-entry-macros i { font-style: normal; }
-.is-p { --macro: var(--ft-protein); }
-.is-c { --macro: var(--ft-carbs); }
-.is-f { --macro: var(--ft-fat); }
-.ft-entry-macros i { color: var(--macro); }
+.is-p { --macro: var(--ft-protein); --macro-ink: var(--ft-protein-ink); }
+.is-c { --macro: var(--ft-carbs); --macro-ink: var(--ft-carbs-ink); }
+.is-f { --macro: var(--ft-fat); --macro-ink: var(--ft-fat-ink); }
+.ft-entry-macros i { color: var(--macro-ink); }
 .ft-entry-kcal { font-weight: 600; font-variant-numeric: tabular-nums; }
-.ft-entry-kcal.is-plus { color: var(--ft-green); }
+.ft-entry-kcal.is-plus { color: var(--ft-green-ink); }
 .ft-entry-kcal.is-plus::before { content: "+"; }
 
 /* ---------------------------------------------------------------- Deslizar a la izquierda para eliminar (0.116) */
@@ -470,8 +480,28 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
 
 html.ft-no-motion .ft-swipe .ft-entry, html.ft-no-motion .ft-swipe.is-removing { transition: none; }
 
-.ft-meal-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 12px; }
-.ft-meal-actions .ft-btn-soft { min-height: 40px; padding: 8px 16px; font-size: 14px; }
+/* «+» junto al nombre de la comida (0.131); «Repetir…» solo en las vacías, alineado con el nombre. */
+.ft-meal { padding-block: 14px; }
+.ft-meal .ft-entries { margin-top: 8px; }
+.ft-meal .ft-entry { padding-block: 9px; }
+.ft-meal .ft-entries li:last-child .ft-entry { padding-bottom: 2px; }
+.ft-meal-add {
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    width: 44px;
+    height: 44px;
+    margin: -3px -4px -3px 2px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--ft-tomato-soft);
+    color: var(--ft-tomato-deep);
+    cursor: pointer;
+}
+.ft-meal-add svg { width: 20px; height: 20px; stroke-width: 2.6; }
+.ft-meal-actions { margin: 2px 0 -6px 48px; }
+.ft-entry-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 1px 10px; min-width: 0; }
+.ft-entry-line .ft-entry-sub { max-width: 100%; }
 
 /* ---------------------------------------------------------------- Ventanas (hojas) */
 
@@ -655,7 +685,7 @@ html.ft-no-motion .ft-swipe .ft-entry, html.ft-no-motion .ft-swipe.is-removing {
     padding: 1px 7px;
     border-radius: 999px;
     background: var(--ft-green-soft);
-    color: var(--ft-green);
+    color: var(--ft-green-ink);
     font-size: 11px;
     font-style: normal;
     font-weight: 600;
@@ -676,7 +706,7 @@ html.ft-no-motion .ft-swipe .ft-entry, html.ft-no-motion .ft-swipe.is-removing {
     font-size: 18px;
 }
 
-.ft-avatar.is-generic { background: var(--ft-green-soft); color: var(--ft-green); }
+.ft-avatar.is-generic { background: var(--ft-green-soft); color: var(--ft-green-ink); }
 .ft-avatar.is-custom { background: var(--ft-tomato-soft); color: var(--ft-tomato-deep); }
 .ft-avatar.is-icon svg {
     width: 24px;
@@ -771,7 +801,7 @@ html.ft-no-motion .ft-swipe .ft-entry, html.ft-no-motion .ft-swipe.is-removing {
     text-align: center;
 }
 
-.ft-amount-macros strong { font-size: 17px; color: var(--macro); font-variant-numeric: tabular-nums; }
+.ft-amount-macros strong { font-size: 17px; color: var(--macro-ink); font-variant-numeric: tabular-nums; }
 .ft-amount-macros span { font-size: 12px; color: var(--ft-muted); font-weight: 700; }
 .ft-amount-row { display: grid; grid-template-columns: 1fr 1.3fr; gap: 10px; }
 .ft-quick { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
@@ -817,7 +847,7 @@ a.ft-cal-cell:hover { background: var(--ft-bg-deep); }
 .ft-cal-cell.is-high .ft-cal-ring { --ring: var(--ft-tomato); }
 .ft-cal-cell.is-low .ft-cal-ring { --ring: var(--ft-carbs); }
 .ft-cal-kcal { font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; }
-.ft-cal-ex { font-size: 10px; font-weight: 600; color: var(--ft-green); }
+.ft-cal-ex { font-size: 10px; font-weight: 600; color: var(--ft-green-ink); }
 
 .ft-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 14px 0 0; padding: 0; list-style: none; font-size: 12px; color: var(--ft-muted); font-weight: 700; }
 .ft-legend li { display: flex; align-items: center; gap: 6px; }
@@ -825,7 +855,7 @@ a.ft-cal-cell:hover { background: var(--ft-bg-deep); }
 .ft-dot.is-ok { background: var(--ft-green); }
 .ft-dot.is-high { background: var(--ft-tomato); }
 .ft-dot.is-low { background: var(--ft-carbs); }
-.ft-legend-ex { color: var(--ft-green); }
+.ft-legend-ex { color: var(--ft-green-ink); }
 
 .ft-month-stats h2 { margin-bottom: 12px; }
 .ft-stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
@@ -840,7 +870,7 @@ a.ft-cal-cell:hover { background: var(--ft-bg-deep); }
     padding: 12px 16px;
     border-radius: var(--ft-radius-sm);
     background: var(--ft-green-soft);
-    color: var(--ft-green);
+    color: var(--ft-green-ink);
     font-weight: 700;
 }
 
@@ -854,7 +884,7 @@ a.ft-cal-cell:hover { background: var(--ft-bg-deep); }
 .ft-subtitle { margin: 22px 0 10px !important; font-size: 16px !important; }
 .ft-presets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
 .ft-macro-inputs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-.ft-macro-inputs .ft-field > span:first-child { color: var(--macro); }
+.ft-macro-inputs .ft-field > span:first-child { color: var(--macro-ink); }
 .ft-macro-inputs small { font-size: 12px; color: var(--ft-muted); font-weight: 700; }
 
 .ft-split { display: flex; height: 12px; margin-top: 14px; border-radius: 999px; overflow: hidden; gap: 3px; }
@@ -917,7 +947,7 @@ a.ft-cal-cell:hover { background: var(--ft-bg-deep); }
 }
 
 .ft-tab svg { width: 24px; height: 24px; }
-.ft-tab.is-active { color: var(--ft-tomato); }
+.ft-tab.is-active { color: var(--ft-tomato-deep); }
 
 .ft-tab-add { align-self: start; }
 .ft-tab-add-inner {
@@ -1010,8 +1040,6 @@ a.ft-cal-cell:hover { background: var(--ft-bg-deep); }
 .ft-login-remember { margin-top: 0; }
 .ft-login-note { margin: 0; text-align: center; font-size: 13px; color: var(--ft-muted); }
 .ft-login-links { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin: 0; font-size: 14px; font-weight: 700; }
-.ft-account { display: flex; align-items: center; justify-content: center; gap: 4px; margin-bottom: 8px !important; font-size: 13px; }
-.ft-account .ft-btn-link { color: var(--ft-tomato-deep); }
 
 /* ---------------------------------------------------------------- Cheat day (0.105, Scripts/food-cheat.js) */
 
@@ -1048,7 +1076,7 @@ a.ft-cal-cell:hover { background: var(--ft-bg-deep); }
 .ft-cheat-text strong { font-family: var(--ft-font-display); font-size: 30px; font-weight: 700; line-height: 1.05; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 .ft-cheat-text strong small { font-size: 14px; color: var(--ft-muted); font-weight: 700; letter-spacing: 0; }
 .ft-cheat-text > span { font-size: 14px; color: var(--ft-muted); font-weight: 600; }
-.ft-cheat-text .ft-cheat-left { color: var(--ft-green); font-weight: 700; }
+.ft-cheat-text .ft-cheat-left { color: var(--ft-green-ink); font-weight: 700; }
 .ft-summary.ft-cheat.is-over .ft-cheat-left { color: var(--ft-tomato); }
 .ft-cheat .ft-equation .is-minus dt { color: var(--ft-tomato-deep); }
 /* Un cheat day no lleva macros: tampoco las de cada alimento. */
@@ -1173,7 +1201,7 @@ html.ft-no-motion .ft-party-burst { display: none; }
 .ft-week-text h2 { margin: 0; }
 .ft-week-range { font-size: 13px; color: var(--ft-muted); font-weight: 600; }
 .ft-week-text strong { font-size: 16px; font-weight: 700; line-height: 1.25; }
-.ft-week.is-great .ft-week-text strong { color: var(--ft-green); }
+.ft-week.is-great .ft-week-text strong { color: var(--ft-green-ink); }
 .ft-week.is-sweet .ft-week-text strong { color: var(--ft-tomato-deep); }
 .ft-week-prev { margin: 12px 0 0; padding-top: 10px; border-top: 1px dashed var(--ft-line); font-size: 13px; color: var(--ft-muted); }
 .ft-week-prev span { font-weight: 700; color: var(--ft-ink); }
@@ -1333,7 +1361,7 @@ html.ft-no-motion .ft-party-burst { display: none; }
 }
 .ft-extras-day strong { color: var(--ft-ink); }
 .ft-extras-day .is-good { border-color: var(--ft-green); }
-.ft-extras-day .is-good strong { color: var(--ft-green); }
+.ft-extras-day .is-good strong { color: var(--ft-green-ink); }
 .ft-extras-day .is-high { border-color: var(--ft-tomato); }
 .ft-extras-day .is-high strong { color: var(--ft-tomato-deep); }
 .ft-extras-note { grid-column: 1 / -1; margin: 2px 0 0; }
@@ -1343,8 +1371,6 @@ html.ft-no-motion .ft-party-burst { display: none; }
 /* html.ft-no-motion lo pone el script del <head> de Food.Master: preferencia ft_motion de este dispositivo
    («off») o, si no se ha elegido, «reducir movimiento» del sistema. Para todas las animaciones de la app. */
 html.ft-no-motion *, html.ft-no-motion *::before, html.ft-no-motion *::after { animation: none !important; }
-.ft-motion { display: inline-flex; align-items: center; gap: 8px; margin: 0; color: var(--ft-muted); font-size: 13px; cursor: pointer; }
-.ft-motion input { width: 18px; height: 18px; margin: 0; accent-color: var(--ft-tomato); }
 
 /* ---------------------------------------------------------------- Animaciones de fotogramas (0.122) */
 /* Content/Images/food-anim-<nombre>.png: tira horizontal de 6 fotogramas cuadrados. background-position de 0 a 120 %
@@ -1452,9 +1478,8 @@ span.ft-party-cat { display: block; }
 html.ft-no-motion .ft-achieve { transition: none; }
 
 /* ---------------------------------------------------------------- Consejos de la semana (0.127) */
-.ft-tips { margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--ft-line); }
-.ft-tips h3 { margin: 0 0 8px; font-size: 14px; font-weight: 700; color: var(--ft-muted); }
-.ft-tips ul, .ft-tips-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.ft-tips h2 { margin-bottom: 12px; }
+.ft-tips-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .ft-tip { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 1.4; }
 .ft-tip em { display: block; margin-top: 2px; font-style: normal; color: var(--ft-muted); }
 .ft-tip-icon { flex: 0 0 auto; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--ft-card-alt); font-size: 16px; }
@@ -1513,3 +1538,54 @@ a.ft-segment-btn { text-decoration: none; text-align: center; }
 .ft-weight-list li strong { font-variant-numeric: tabular-nums; }
 .ft-weight-icon { flex: 0 0 auto; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--ft-tomato-soft); }
 .ft-weight-icon svg { width: 24px; height: 24px; fill: none; stroke: var(--ft-tomato-deep); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------------------------------------------------------------- Ajustes (0.132, Food/Settings.aspx) */
+.ft-gear { width: 38px; height: 38px; color: var(--ft-muted); text-decoration: none; }
+.ft-gear.is-active { background: var(--ft-tomato); border-color: var(--ft-tomato); color: var(--ft-on-accent); }
+.ft-back { display: none; } /* en el móvil ya está «BST» en la barra de abajo */
+.ft-gear { margin-left: auto; }
+.ft-streak ~ .ft-gear { margin-left: 0; }
+/* Móviles estrechos: sin el gato de la racha para que quepa el botón de Ajustes. */
+@media (max-width: 374px) {
+    .ft-top-inner { gap: 8px; padding-inline: 12px; }
+    .ft-streak { padding-left: 10px; }
+    .ft-streak img { display: none; }
+    .ft-meal { padding-inline: 14px; }
+    .ft-meal-head { gap: 6px; }
+    .ft-meal-icon { width: 38px; height: 38px; margin: 0; }
+}
+.ft-meal-kcal { white-space: nowrap; }
+.ft-settings .ft-segment { margin: 12px 0 0; }
+.ft-segment.has-three { grid-template-columns: repeat(3, 1fr); }
+.ft-settings .ft-segment-btn { min-height: 42px; font-size: 14px; }
+.ft-account { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ft-account .ft-hint { margin-top: 4px; overflow-wrap: anywhere; }
+.ft-account .ft-btn { flex: 0 0 auto; }
+
+@media (min-width: 900px) {
+    .ft-back { display: inline-flex; }
+    .ft-gear { margin-left: 0; }
+}
+
+/* ---------------------------------------------------------------- Dos columnas en el ordenador (0.133) */
+@media (min-width: 1000px) {
+    .ft-top-inner,
+    .ft-foot,
+    .ft-page-default .ft-main,
+    .ft-page-calendar .ft-main { max-width: 1120px; }
+
+    .ft-diary { display: grid; grid-template-columns: 390px minmax(0, 1fr); gap: 0 24px; align-items: start; }
+    .ft-diary-main { padding-top: 2px; }
+
+    /* El mes ocupa la columna derecha entera; a la izquierda, semana, consejos, peso y gatos. */
+    .ft-calendar { display: grid; grid-template-columns: 390px minmax(0, 1fr); grid-template-rows: repeat(5, auto) 1fr; gap: 0 24px; align-items: start; }
+    .ft-calendar > .ft-daybar { grid-column: 1 / -1; }
+    .ft-calendar > .ft-card { grid-column: 1; }
+    .ft-calendar-main { grid-column: 2; grid-row: 2 / span 5; }
+    .ft-calendar-main .ft-cal-cell { min-height: 84px; }
+}
+
+/* El resumen solo se queda fijo si cabe entero en la ventana. */
+@media (min-width: 1000px) and (min-height: 680px) {
+    .ft-diary-side { position: sticky; top: 88px; }
+}

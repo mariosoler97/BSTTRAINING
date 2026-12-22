@@ -15,12 +15,6 @@ Partial Public Class Week
     Protected WithEvents litWeekEyebrow As Global.System.Web.UI.WebControls.Literal
     Protected WithEvents litWeekTitle As Global.System.Web.UI.WebControls.Literal
     Protected WithEvents litWeekSubtitle As Global.System.Web.UI.WebControls.Literal
-    Protected WithEvents litTrainingDays As Global.System.Web.UI.WebControls.Literal
-    Protected WithEvents litCompletedDays As Global.System.Web.UI.WebControls.Literal
-    Protected WithEvents litTotalMinutes As Global.System.Web.UI.WebControls.Literal
-    Protected WithEvents litWeekEquipment As Global.System.Web.UI.WebControls.Literal
-    Protected WithEvents pnlBoxingPill As Global.System.Web.UI.WebControls.Panel
-    Protected WithEvents litBoxingPillText As Global.System.Web.UI.WebControls.Literal
     Protected WithEvents lnkPrevWeek As Global.System.Web.UI.WebControls.HyperLink
     Protected WithEvents lnkNextWeek As Global.System.Web.UI.WebControls.HyperLink
     Protected WithEvents litWeekProgressText As Global.System.Web.UI.WebControls.Literal

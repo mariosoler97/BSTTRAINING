@@ -11,6 +11,55 @@ Mientras la aplicación esté en beta, las versiones son `0.MENOR.PARCHE-beta`:
 
 > Nota: las versiones 0.1.0 a 0.7.0 se numeraron después, al reconstruir el historial; las fechas salen de los archivos. Los commits `a302303` y `68d6af6` se registraron como "0.1.0-beta" y "0.2.0-beta" antes de renumerar: corresponden a **0.8.0-beta** y **0.9.0-beta**.
 
+## [0.134.0-beta] - 2026-12-22
+
+### Cambiado
+- **Food Tracker: dibujos propios para las comidas.** Desayuno (taza), comida (ramen), cena (luna con sushi) y aperitivos (galleta), con cara de gato, en lugar de los emojis del sistema.
+
+## [0.133.0-beta] - 2026-12-22
+
+### Cambiado
+- **Food Tracker en el ordenador, a dos columnas:** en el diario, el día y su resumen se quedan fijos a la izquierda y las comidas van a la derecha; en el calendario, la semana a la izquierda y el mes a la derecha. En el móvil sigue todo en una columna.
+
+## [0.132.0-beta] - 2026-12-22
+
+### Añadido
+- **Food Tracker: Ajustes** (icono de la cabecera): tema automático, claro u oscuro, animaciones sí o no, instalar la app, cerrar sesión e información de los datos. El tema se guarda en cada dispositivo.
+
+### Cambiado
+- El pie de todas las pantallas se queda en una línea con la atribución a Open Food Facts. En el móvil, a BST Training se vuelve con «BST», en la barra de abajo.
+
+## [0.131.2-beta] - 2026-12-22
+
+### Cambiado
+- **Food Tracker, calendario:** el mes sale justo debajo del resumen de la semana; los consejos, el peso y la colección de gatos van después.
+
+## [0.131.1-beta] - 2026-12-22
+
+### Corregido
+- **Food Tracker, tema claro:** los números de proteínas, hidratos, grasas y ejercicio y los textos en gris son más oscuros y se leen mejor. Las barras y los anillos conservan su color.
+
+## [0.131.0-beta] - 2026-12-22
+
+### Cambiado
+- **Food Tracker, diario más compacto:** cada comida tiene un «+» junto a su nombre, «Repetir lo del día anterior» solo sale en las que están vacías y cada alimento ocupa dos líneas en lugar de tres.
+
+## [0.130.0-beta] - 2026-12-22
+
+### Cambiado
+- **Inicio: lo primero es entrenar.** En lugar de la frase de presentación sale el entrenamiento de hoy, con su duración, sus bloques, su material y el botón para ir a él. Si ya está hecho, lo dice y enseña el siguiente; si hoy no toca, el próximo; y avisa si se quedó alguno pendiente. «Crear la próxima semana» pasa a segundo plano. La presentación solo la ve quien todavía no tiene ningún plan.
+- **Semana:** cabecera más compacta, sin repetir las fechas. En el móvil las tarjetas son más bajas, se ven varios días de un vistazo y Copiar, Mover, Suspender y Eliminar van en el menú «⋯» de cada una; «Copiar semana» y «Crear otra semana», en el de la cabecera.
+- **Día, en el móvil:** solo «Comenzar» y un menú «⋯» con lo demás, para ver antes los ejercicios. En el ordenador los botones siguen a la vista.
+
+### Corregido
+- El inicio enseñaba la próxima semana en cuanto estaba creada, aunque la actual no hubiera terminado. Ahora enseña la actual hasta completarla.
+
+## [0.129.2-beta] - 2026-12-22
+
+### Corregido
+- En el reproductor del móvil, «Saltar calentamiento» ya no se sale de su botón y el material ya no está pegado al nombre del ejercicio.
+- «Completado» se ve siempre en verde: inicio, semana, calendario e historial (antes, según la pantalla, en azul o en verde).
+
 ## [0.129.1-beta] - 2026-12-22
 
 ### Seguridad

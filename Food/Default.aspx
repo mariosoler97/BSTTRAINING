@@ -3,6 +3,8 @@
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
 <div class="ft-diary<%= If(IsCheat, " is-cheat", "") %>" data-ft-diary data-day="<%: DayKey %>" data-default-meal="<%= DefaultMeal %>" data-open-add="<%= If(OpenAdd, "1", "0") %>">
 
+    <%-- En el ordenador (0.133), el día y su resumen se quedan fijos a la izquierda y las comidas van a la derecha. --%>
+    <div class="ft-diary-side">
     <div class="ft-daybar">
         <% If DayUrl(-1).Length > 0 Then %><a class="ft-round-btn" href="<%: DayUrl(-1) %>" aria-label="Día anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"></path></svg></a><% Else %><span class="ft-round-btn is-disabled"></span><% End If %>
         <a class="ft-daybar-title" href="<%: CalendarUrl %>" title="Abrir el calendario">
@@ -86,8 +88,9 @@
         </div>
     </section>
     <% End If %>
+    </div>
 
-
+    <div class="ft-diary-main">
     <% If IsCheat Then %>
     <p class="ft-card ft-cheat-note">Es cheat day: no se pueden añadir comidas.<%: If(Entries.Count > 0, " Lo que ya habías apuntado se guarda, pero no cuenta; vuelve a contar si quitas el cheat day.", "") %></p>
     <% End If %>
@@ -110,9 +113,10 @@
     <% If IsCheat AndAlso EntriesOf(meal).Count = 0 Then Continue For %>
     <section class="ft-card ft-meal" id="meal-<%= meal %>">
         <header class="ft-meal-head">
-            <span class="ft-meal-emoji" aria-hidden="true"><%: TESTOPENCLAUDE.FoodMeals.Emoji(meal) %></span>
+            <img class="ft-meal-icon" src="<%: TESTOPENCLAUDE.FoodMeals.IconUrl(meal) %>" alt="" width="48" height="48" />
             <h2><%: TESTOPENCLAUDE.FoodMeals.Name(meal) %></h2>
             <span class="ft-meal-kcal"><%: Kcal(MealKcal(meal)) %> <small>kcal</small></span>
+            <% If Not IsCheat Then %><button type="button" class="ft-meal-add" data-ft-add="<%= meal %>" aria-label="Añadir alimento a <%: TESTOPENCLAUDE.FoodMeals.Name(meal) %>" title="Añadir alimento"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button><% End If %>
         </header>
         <% Dim mealEntries = EntriesOf(meal) %>
         <% If mealEntries.Count > 0 Then %>
@@ -125,8 +129,10 @@
                         data-protein="<%= Inv(entry.Protein) %>" data-carbs="<%= Inv(entry.Carbs) %>" data-fat="<%= Inv(entry.Fat) %>">
                     <span class="ft-entry-main">
                         <span class="ft-entry-name"><%: entry.Name %></span>
-                        <span class="ft-entry-sub"><%: EntryDetail(entry) %></span>
-                        <span class="ft-entry-macros"><i class="is-p">P <%: Macro(entry.Protein) %></i><i class="is-c">H <%: Macro(entry.Carbs) %></i><i class="is-f">G <%: Macro(entry.Fat) %></i></span>
+                        <span class="ft-entry-line">
+                            <span class="ft-entry-sub"><%: EntryDetail(entry) %></span>
+                            <span class="ft-entry-macros"><i class="is-p">P <%: Macro(entry.Protein) %></i><i class="is-c">H <%: Macro(entry.Carbs) %></i><i class="is-f">G <%: Macro(entry.Fat) %></i></span>
+                        </span>
                     </span>
                     <span class="ft-entry-kcal"><%: Kcal(entry.Kcal) %></span>
                 </button>
@@ -134,12 +140,9 @@
             <% Next %>
         </ul>
         <% End If %>
-        <% If Not IsCheat Then %>
+        <% If Not IsCheat AndAlso mealEntries.Count = 0 AndAlso CanCopyPrevious(meal) Then %>
         <div class="ft-meal-actions">
-            <button type="button" class="ft-btn ft-btn-soft" data-ft-add="<%= meal %>"><span aria-hidden="true">+</span> Añadir alimento</button>
-            <% If CanCopyPrevious(meal) Then %>
             <button type="button" class="ft-btn ft-btn-link" data-ft-copy="<%= meal %>" data-from="<%: PreviousDayKey %>">Repetir lo del día anterior</button>
-            <% End If %>
         </div>
         <% End If %>
     </section>
@@ -176,6 +179,7 @@
         </ul>
         <% End If %>
     </section>
+    </div>
 </div>
 
 <%-- Añadir alimento: buscar, recientes, escanear el código de barras o crear uno propio; luego la cantidad. --%>

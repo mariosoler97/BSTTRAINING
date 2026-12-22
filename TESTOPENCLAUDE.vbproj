@@ -181,6 +181,7 @@
     <Content Include="Food\Default.aspx" />
     <Content Include="Food\Calendar.aspx" />
     <Content Include="Food\Cats.aspx" />
+    <Content Include="Food\Settings.aspx" />
     <Content Include="Scripts\food-cats.js" />
     <Content Include="Food\Weight.aspx" />
     <Content Include="Scripts\food-weight.js" />
@@ -205,6 +206,10 @@
     <Content Include="Content\Images\food-cat-first.png" />
     <Content Include="Content\Images\food-cat-great.png" />
     <Content Include="Content\Images\food-cat-happy.png" />
+    <Content Include="Content\Images\food-meal-breakfast.png" />
+    <Content Include="Content\Images\food-meal-lunch.png" />
+    <Content Include="Content\Images\food-meal-dinner.png" />
+    <Content Include="Content\Images\food-meal-snacks.png" />
     <Content Include="Content\Images\food-cat-hundred.png" />
     <Content Include="Content\Images\food-cat-iron.png" />
     <Content Include="Content\Images\food-cat-protein.png" />
@@ -441,6 +446,13 @@
     </Compile>
     <Compile Include="Food\Weight.aspx.designer.vb">
       <DependentUpon>Weight.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Food\Settings.aspx.vb">
+      <DependentUpon>Settings.aspx</DependentUpon>
+      <SubType>ASPXCodebehind</SubType>
+    </Compile>
+    <Compile Include="Food\Settings.aspx.designer.vb">
+      <DependentUpon>Settings.aspx</DependentUpon>
     </Compile>
     <Compile Include="Food\Cats.aspx.vb">
       <DependentUpon>Cats.aspx</DependentUpon>

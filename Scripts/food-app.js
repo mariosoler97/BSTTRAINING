@@ -90,15 +90,29 @@
 
     window.ftApp = { call: call, toast: toast, reloadWith: reloadWith, number: number };
 
-    // Animaciones sí / no (0.121): interruptor del pie; se guarda en este dispositivo (ft_motion = on | off).
+    // Tema (0.132, Food/Settings.aspx): automático, claro u oscuro; window.ftTheme está en el <head> de Food.Master.
+    (function () {
+        var buttons = Array.prototype.slice.call(document.querySelectorAll("[data-ft-theme-set]"));
+        if (buttons.length === 0 || !window.ftTheme) { return; }
+        function paint() {
+            buttons.forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-ft-theme-set") === window.ftTheme.get())); });
+        }
+        buttons.forEach(function (b) {
+            b.addEventListener("click", function () {
+                window.ftTheme.set(b.getAttribute("data-ft-theme-set"));
+                paint();
+            });
+        });
+        paint();
+    })();
+
+    // Animaciones sí / no (0.121): interruptor de Ajustes; se guarda en este dispositivo (ft_motion = on | off).
     // El script del <head> de Food.Master aplica html.ft-no-motion antes de pintar.
     (function () {
-        var row = document.querySelector("[data-ft-motion-row]");
         var input = document.querySelector("[data-ft-motion]");
-        if (!row || !input) { return; }
+        if (!input) { return; }
         var html = document.documentElement;
         input.checked = !html.classList.contains("ft-no-motion");
-        row.hidden = false;
         input.addEventListener("change", function () {
             html.classList.toggle("ft-no-motion", !input.checked);
             try { window.localStorage.setItem("ft_motion", input.checked ? "on" : "off"); } catch (e) { }
