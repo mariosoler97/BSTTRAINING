@@ -60,6 +60,7 @@ sqlcmd -S SERVIDOR -d NOMBRE_BD -E -I -b -i "Database\FORJA_completo.sql"
 | 022 | `022_food_cheat_days.sql` | Tabla `FoodCheatDays` (MA'S FOOD TRACKER): días que cada usuario marca como «cheat day» (cuentan como 3.500 kcal, sin macros); PK `(UserId, CheatDate)`, en cascada con `Users`. |
 | 023 | `023_food_fiber_sugar_salt.sql` | Columnas `Fiber`, `Sugar` y `Salt` (NULL) en `FoodEntries` (MA'S FOOD TRACKER): fibra, azúcares y sal de lo apuntado, copia por cantidad como kcal y macros. |
 | 024 | `024_food_weights.sql` | Tabla `FoodWeights` (MA'S FOOD TRACKER): pesadas de cada usuario, una por día (`PK (UserId, WeighDate)`, de 30 a 300 kg con `CK_FoodWeights_Weight`), en cascada con `Users`. |
+| 025 | `025_food_catalog_syncs.sql` | Tabla `FoodCatalogSyncs` (MA'S FOOD TRACKER): cada actualización semanal del catálogo de productos de Open Food Facts que lanza la app al entrar un administrador (productos nuevos y puestos al día, página por la que sigue; `StartedBy` con `ON DELETE SET NULL`). |
 
 ## Datos que no van en los scripts
 

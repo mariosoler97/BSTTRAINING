@@ -288,8 +288,9 @@ Public Class FoodDiaryPage
         If text.Length > 80 Then text = text.Substring(0, 80)
         If text.Length < 2 Then Return New With {.ok = True, .message = "", .items = New List(Of Object)(), .notice = ""}
 
-        ' Orden: 1) lo que el usuario ya ha apuntado (más usado primero); 2) sus alimentos propios y productos
-        ' guardados; 3) alimentos básicos; 4) Open Food Facts. Sin repetir el mismo producto.
+        ' Orden: 1) lo que el usuario ya ha apuntado (más usado primero); 2) sus alimentos propios; 3) alimentos
+        ' básicos; 4) productos de Open Food Facts guardados (usados por alguien o del catálogo semanal, 0.129);
+        ' 5) Open Food Facts en directo. Sin repetir el mismo producto.
         Dim items As New List(Of FoodProduct)
         Dim seenIds As New HashSet(Of Integer)
         Dim seenGeneric As New HashSet(Of String)(StringComparer.OrdinalIgnoreCase)
@@ -303,10 +304,11 @@ Public Class FoodDiaryPage
         FoodService.SearchUsed(userId, text, 15, meal).ForEach(addItem)
         FoodService.SearchSaved(userId, text, 10).ForEach(addItem)
         GenericFoods.Search(text, 8).ForEach(addItem)
+        FoodService.SearchSaved(userId, text, 15, catalog:=True).ForEach(addItem)
         Dim notice = ""
         Dim remote = OpenFoodFactsClient.Search(text, 25)
         If remote Is Nothing Then
-            notice = "Open Food Facts no responde ahora: se muestran solo los alimentos básicos y los que ya has usado."
+            notice = "Open Food Facts no responde ahora: se muestran los alimentos básicos y los productos ya guardados."
         Else
             remote.ForEach(addItem)
         End If

@@ -425,8 +425,11 @@ Public NotInheritable Class FoodService
         Return product
     End Function
 
-    ''' <summary>Productos guardados cuyo nombre o marca contiene las palabras: los propios del usuario y los de Open Food Facts ya usados.</summary>
-    Public Shared Function SearchSaved(userId As Integer, query As String, take As Integer) As List(Of FoodProduct)
+    ''' <summary>
+    ''' Productos guardados cuyo nombre o marca contiene las palabras: los propios del usuario o, con catalog = True,
+    ''' las copias de Open Food Facts (las ya usadas por alguien y las del catálogo semanal, FoodCatalogSync, 0.129).
+    ''' </summary>
+    Public Shared Function SearchSaved(userId As Integer, query As String, take As Integer, Optional catalog As Boolean = False) As List(Of FoodProduct)
         Dim words = If(query, "").Split(New Char() {" "c}, StringSplitOptions.RemoveEmptyEntries).Where(Function(w) w.Length >= 2).Take(5).ToList()
         If words.Count = 0 Then Return New List(Of FoodProduct)
         Dim parameters As New List(Of SqlParameter) From {Db.Param("@UserId", userId), Db.Param("@Take", take)}
@@ -439,10 +442,28 @@ Public NotInheritable Class FoodService
         Next
         Dim table = Db.Query(
             "SELECT TOP (@Take) " & ProductColumns("p") & " FROM dbo.FoodProducts p " &
-            "WHERE (p.UserId = @UserId OR p.Source = N'off') AND " & String.Join(" AND ", conditions) & " " &
-            "ORDER BY CASE WHEN p.UserId = @UserId THEN 0 ELSE 1 END, LEN(p.Name)",
+            "WHERE " & If(catalog, "p.Source = N'off'", "p.UserId = @UserId") & " AND " & String.Join(" AND ", conditions) & " " &
+            "ORDER BY LEN(p.Name)",
             parameters.ToArray())
         Return (From row In table.AsEnumerable() Select MapProduct(row)).ToList()
+    End Function
+
+    ''' <summary>Copias de Open Food Facts guardadas: código de barras → última actualización (para el catálogo semanal).</summary>
+    Public Shared Function GetSharedOffStamps() As Dictionary(Of String, DateTime)
+        Dim table = Db.Query("SELECT SourceKey, UpdatedAt FROM dbo.FoodProducts WHERE Source = N'off'")
+        Dim result As New Dictionary(Of String, DateTime)(StringComparer.Ordinal)
+        For Each row As DataRow In table.Rows
+            result(CStr(row("SourceKey"))) = CDate(row("UpdatedAt"))
+        Next
+        Return result
+    End Function
+
+    ''' <summary>Copias de Open Food Facts sin actualizar desde esa fecha, las más antiguas primero.</summary>
+    Public Shared Function GetStaleOffCodes(olderThan As DateTime, take As Integer) As List(Of String)
+        Dim table = Db.Query(
+            "SELECT TOP (@Take) SourceKey FROM dbo.FoodProducts WHERE Source = N'off' AND UpdatedAt < @Before ORDER BY UpdatedAt",
+            Db.Param("@Take", take), New SqlParameter("@Before", SqlDbType.DateTime2) With {.Value = olderThan})
+        Return (From row In table.AsEnumerable() Select CStr(row("SourceKey"))).ToList()
     End Function
 
     ''' <summary>Producto guardado que puede ver el usuario (los propios de otros, no).</summary>

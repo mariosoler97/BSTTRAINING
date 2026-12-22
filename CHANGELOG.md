@@ -11,6 +11,14 @@ Mientras la aplicación esté en beta, las versiones son `0.MENOR.PARCHE-beta`:
 
 > Nota: las versiones 0.1.0 a 0.7.0 se numeraron después, al reconstruir el historial; las fechas salen de los archivos. Los commits `a302303` y `68d6af6` se registraron como "0.1.0-beta" y "0.2.0-beta" antes de renumerar: corresponden a **0.8.0-beta** y **0.9.0-beta**.
 
+## [0.129.0-beta] - 2026-12-22
+
+### Añadido
+- MA'S FOOD TRACKER: **catálogo de alimentos que se pone al día solo**. Más o menos una vez a la semana, cuando entra un administrador (en BST Training o en la app de comidas), la app trae en segundo plano de Open Food Facts los productos más escaneados en España (unos 500 cada vez, siguiendo la lista donde se quedó), los recién añadidos y pone al día los que llevan más de un mes guardados. Así el buscador y el escáner los encuentran aunque Open Food Facts no responda. En el buscador salen después de tus alimentos y de los básicos. Los administradores ven en el pie cuántos hay y cuándo se actualizó.
+
+### Base de datos
+- Script **`025_food_catalog_syncs.sql`**: tabla `FoodCatalogSyncs` (cada actualización del catálogo). La app la crea sola al arrancar; para producción, aplicar el 025 (o el script completo regenerado).
+
 ## [0.128.0-beta] - 2026-12-21
 
 ### Añadido

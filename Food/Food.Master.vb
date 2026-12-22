@@ -75,7 +75,15 @@ Public Class FoodMaster
         If ShowAppChrome AndAlso _user IsNot Nothing Then Streak = FoodService.GetStreak(_user.UserId)
         ' Colección (0.126): la mejor medalla va junto a la racha y food-app.js avisa de lo conseguido desde la última visita.
         If ShowAppChrome AndAlso _user IsNot Nothing Then Cats = FoodCats.Compute(_user.UserId)
+        ' Catálogo semanal de alimentos (0.129): lo pone al día en segundo plano un administrador al entrar.
+        If ShowAppChrome AndAlso _user IsNot Nothing AndAlso _user.IsAdmin Then
+            FoodCatalogSync.TriggerIfDue(_user)
+            CatalogStatus = FoodCatalogSync.StatusText()
+        End If
     End Sub
+
+    ''' <summary>Estado del catálogo de alimentos (solo administradores; vacío si no hay).</summary>
+    Public Property CatalogStatus As String = ""
 
     ''' <summary>Cierra la sesión y vuelve al inicio de sesión de la app (no al de BST Training).</summary>
     Protected Sub btnLogout_Click(sender As Object, e As EventArgs)

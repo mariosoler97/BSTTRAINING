@@ -104,6 +104,8 @@ Public Class SiteMaster
         phFooterLinks.Visible = showAppChrome
         phGuestNav.Visible = IsGuestMode
         If showAppChrome Then ShowPendingNews()
+        ' Catálogo semanal de alimentos de MA'S FOOD TRACKER (0.129): si entra un administrador y toca, en segundo plano.
+        If showAppChrome AndAlso IsAdmin Then FoodCatalogSync.TriggerIfDue(_user)
     End Sub
 
     ''' <summary>Páginas donde no se abre la ventana de novedades.</summary>

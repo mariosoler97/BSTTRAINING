@@ -142,6 +142,49 @@ Public NotInheritable Class OpenFoodFactsClient
         Return True
     End Function
 
+    ' ---------------------------------------------------------------- Catálogo (0.129, FoodCatalogSync)
+
+    ''' <summary>Productos más escaneados en España (página de 1 a <see cref="CatalogMaxPage"/>). Nothing si el servicio no responde.</summary>
+    Public Shared Function FetchPopularInSpain(page As Integer) As List(Of FoodProduct)
+        Return FetchCatalog(InSpain, "-unique_scans_n", page)
+    End Function
+
+    ''' <summary>Productos de España añadidos hace poco a Open Food Facts. Nothing si el servicio no responde.</summary>
+    Public Shared Function FetchNewestInSpain(page As Integer) As List(Of FoodProduct)
+        Return FetchCatalog(InSpain, "-created_t", page)
+    End Function
+
+    ''' <summary>Varios productos por su código (como mucho <see cref="CatalogPageSize"/>). Nothing si el servicio no responde.</summary>
+    Public Shared Function FetchByCodes(codes As IEnumerable(Of String)) As List(Of FoodProduct)
+        Dim valid = codes.Where(AddressOf IsValidBarcode).Distinct().Take(CatalogPageSize).ToList()
+        If valid.Count = 0 Then Return New List(Of FoodProduct)
+        Return FetchCatalog("code:(" & String.Join(" OR ", valid) & ")", Nothing, 1)
+    End Function
+
+    ''' <summary>Tamaño de página del catálogo y última página (el buscador no pasa de 10.000 resultados).</summary>
+    Public Const CatalogPageSize As Integer = 100
+    Public Const CatalogMaxPage As Integer = 100
+
+    ''' <summary>
+    ''' Una página del buscador para el catálogo. No usa el límite por minuto de los usuarios (el catálogo
+    ''' va despacio por su cuenta) ni la caché de búsquedas.
+    ''' </summary>
+    Private Shared Function FetchCatalog(q As String, sortBy As String, page As Integer) As List(Of FoodProduct)
+        Dim url = SearchUrl & "?q=" & Uri.EscapeDataString(q) & "&langs=es&page_size=" & CatalogPageSize.ToString(CultureInfo.InvariantCulture) &
+                  "&page=" & Math.Max(1, Math.Min(CatalogMaxPage, page)).ToString(CultureInfo.InvariantCulture) & "&fields=" & Fields
+        If Not String.IsNullOrEmpty(sortBy) Then url &= "&sort_by=" & Uri.EscapeDataString(sortBy)
+        Dim json = GetJson(url)
+        If json Is Nothing OrElse json.ContainsKey("errors") Then Return Nothing
+        Dim result As New List(Of FoodProduct)
+        Dim hits = TryCast(Value(json, "hits"), Object())
+        If hits Is Nothing Then Return result
+        For Each hit In hits
+            Dim product = MapProduct(TryCast(hit, Dictionary(Of String, Object)))
+            If product IsNot Nothing AndAlso Not result.Any(Function(p) p.Barcode = product.Barcode) Then result.Add(product)
+        Next
+        Return result
+    End Function
+
     ''' <summary>
     ''' Producto por código de barras. found = False si Open Food Facts no lo tiene (o no tiene calorías);
     ''' Nothing con found = True no ocurre. Devuelve Nothing y available = False si el servicio no responde.

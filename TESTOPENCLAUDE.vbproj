@@ -350,6 +350,7 @@
     <None Include="Database\Scripts\022_food_cheat_days.sql" />
     <None Include="Database\Scripts\023_food_fiber_sugar_salt.sql" />
     <None Include="Database\Scripts\024_food_weights.sql" />
+    <None Include="Database\Scripts\025_food_catalog_syncs.sql" />
     <None Include="My Project\PublishProfiles\site106870-WebDeploy.pubxml" />
     <None Include="Scripts\jquery-3.7.0.intellisense.js" />
     <Content Include="Scripts\jquery-3.7.0.js" />
@@ -424,6 +425,7 @@
     <Compile Include="Data\FoodService.vb" />
     <Compile Include="Data\FoodWeightService.vb" />
     <Compile Include="Services\FoodWeightChart.vb" />
+    <Compile Include="Services\FoodCatalogSync.vb" />
     <Compile Include="Security\FoodAccess.vb" />
     <Compile Include="Food\Default.aspx.vb">
       <DependentUpon>Default.aspx</DependentUpon>

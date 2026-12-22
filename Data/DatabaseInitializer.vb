@@ -546,6 +546,22 @@ Public NotInheritable Class DatabaseInitializer
             "    CreatedAt DATETIME2 NOT NULL CONSTRAINT DF_FoodWeights_Created DEFAULT (SYSDATETIME()), " &
             "    CONSTRAINT PK_FoodWeights PRIMARY KEY (UserId, WeighDate) " &
             "  );")
+
+        ' Catálogo semanal de alimentos (0.129, script 025): cada actualización desde Open Food Facts (FoodCatalogSync).
+        ExecuteBatch(
+            "IF OBJECT_ID(N'dbo.FoodCatalogSyncs', N'U') IS NULL " &
+            "  CREATE TABLE dbo.FoodCatalogSyncs ( " &
+            "    SyncId INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_FoodCatalogSyncs PRIMARY KEY, " &
+            "    StartedAt DATETIME2 NOT NULL CONSTRAINT DF_FoodCatalogSyncs_Started DEFAULT (SYSDATETIME()), " &
+            "    FinishedAt DATETIME2 NULL, " &
+            "    StartedBy INT NULL CONSTRAINT FK_FoodCatalogSyncs_Users REFERENCES dbo.Users(UserId) ON DELETE SET NULL, " &
+            "    StartPage INT NOT NULL, " &
+            "    NextPage INT NOT NULL, " &
+            "    Added INT NOT NULL CONSTRAINT DF_FoodCatalogSyncs_Added DEFAULT (0), " &
+            "    Updated INT NOT NULL CONSTRAINT DF_FoodCatalogSyncs_Updated DEFAULT (0), " &
+            "    Requests INT NOT NULL CONSTRAINT DF_FoodCatalogSyncs_Requests DEFAULT (0), " &
+            "    Succeeded BIT NOT NULL CONSTRAINT DF_FoodCatalogSyncs_Succeeded DEFAULT (0) " &
+            "  );")
     End Sub
 
     ''' <summary>

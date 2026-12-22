@@ -75,6 +75,7 @@
             </p>
             </asp:PlaceHolder>
             <p>Datos de productos: <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a> (ODbL). Valores orientativos. Los logotipos son marcas de sus titulares y solo identifican el producto.</p>
+            <% If CatalogStatus.Length > 0 Then %><p class="ft-catalog-status"><%: CatalogStatus %></p><% End If %>
             <p class="ft-version"><%: TESTOPENCLAUDE.FoodAccess.AppName %> · BST Training v<%: TESTOPENCLAUDE.AppVersion.Display %></p>
         </footer>
 
