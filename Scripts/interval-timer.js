@@ -420,7 +420,10 @@
 
     function start() {
         initAudio();
-        if (window.bstVoice) { window.bstVoice.prime(); }
+        if (window.bstVoice) {
+            window.bstVoice.prime();
+            if (window.bstVoice.preload) { window.bstVoice.preload(["3", "2", "1", "Prepárate", "Trabajo", "Descanso", "Tiempo finalizado"]); }
+        }
         run = {};
         KEYS.forEach(function (key) { run[key] = config[key]; });
         phases = buildPhases(run);

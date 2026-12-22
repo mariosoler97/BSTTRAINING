@@ -364,3 +364,7 @@ FodyWeavers.xsd
 # Clave fija de sesiones de producción (secreta; Web.Release.config la enlaza con configSource)
 machineKey.config
 connectionStrings.Release.config
+
+# Generador de voz (Piper + modelo, unos 85 MB): solo en este PC, ver Tools/voz/voz.js
+/Tools/voz/piper/
+/Tools/voz/tmp/

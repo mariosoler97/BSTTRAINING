@@ -182,6 +182,7 @@
         </div>
     </div>
 
+    <script src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/voice-clips.js") %>"></script>
     <script src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/voice-coach.js") %>"></script>
     <script src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/interval-timer.js") %>"></script>
 

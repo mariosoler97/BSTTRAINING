@@ -1,5 +1,5 @@
 ﻿/*
- * Avisos por voz para los temporizadores (Web Speech API del navegador, sin librerías).
+ * Avisos por voz para los temporizadores: audios propios (0.138) y, si falta alguno, la voz del navegador.
  * window.bstVoice.say(texto) habla en español si la voz está activada. La preferencia se guarda en
  * este dispositivo (localStorage) y se cambia con cualquier botón [data-voice-toggle].
  */
@@ -8,7 +8,9 @@
 
     var STORAGE_KEY = "bst_voice";
     var synth = window.speechSynthesis;
-    var supported = !!(synth && window.SpeechSynthesisUtterance);
+    // Vale con los audios propios (0.138) o con la voz del navegador.
+    var supported = !!((synth && window.SpeechSynthesisUtterance) ||
+        (window.bstVoiceClips && (window.AudioContext || window.webkitAudioContext)));
     var voice = null;
 
     function readEnabled() {
@@ -18,7 +20,7 @@
     var enabled = supported && readEnabled();
 
     function pickVoice() {
-        if (!supported) { return; }
+        if (!synth) { return; }
         var voices = synth.getVoices() || [];
         var spanish = voices.filter(function (v) { return /^es([-_]|$)/i.test(v.lang || ""); });
         var spain = spanish.filter(function (v) { return /^es[-_]ES/i.test(v.lang); });
@@ -28,7 +30,7 @@
         voice = local(spain) || local(spanish) || spain[0] || spanish[0] || null;
     }
 
-    if (supported) {
+    if (synth) {
         pickVoice();
         if (typeof synth.addEventListener === "function") { synth.addEventListener("voiceschanged", pickVoice); }
         else { synth.onvoiceschanged = pickVoice; }
@@ -65,11 +67,153 @@
         return Math.min(15000, 1200 + String(text).length * 95);
     }
 
+    // ---------------------------------------------------------------- Audios propios (0.138)
+    // Cada frase se compone con audios cortos (Content/voz/<clave>.mp3; la lista, en voice-clips.js) que suenan
+    // por Web Audio, como los pitidos: en iPhone se mezclan con la música (la voz del navegador la para) y en el
+    // proyector no hace falta haber tocado la pantalla. Si falta alguno, habla la voz del navegador.
+
+    var clipNames = {};
+    (window.bstVoiceClips || []).forEach(function (name) { clipNames[name] = true; });
+    var script = document.currentScript;
+    var clipBase = script && script.src ? script.src.replace(/\/Scripts\/voice-coach\.js/i, "/Content/voz/{0}.mp3") : "/Content/voz/{0}.mp3";
+    var context = null;
+    var buffers = {};      // clave → Promise<AudioBuffer>
+    var playing = [];
+    var turn = 0;          // cambia con cada frase y al cortar: lo que llega tarde no suena
+
+    // «Mezclar con otros»: sin esto, iPhone para la música de otras apps (Safari 16.4 o posterior).
+    try { if (navigator.audioSession) { navigator.audioSession.type = "ambient"; } } catch (ignore) { /* no disponible */ }
+
+    function clipKey(text) {
+        return String(text).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+            .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+    }
+
+    // Trozos de una frase con la pausa que llevan detrás, o null si falta el audio de alguno.
+    function clipParts(text) {
+        var parts = [];
+        var complete = true;
+
+        function add(piece, pause) {
+            var key = clipKey(piece);
+            if (!key) { return true; }
+            if (clipNames[key]) { parts.push({ key: key, pause: pause }); return true; }
+            var separators = [" · ", " + ", " y "];
+            for (var i = 0; i < separators.length; i += 1) {
+                var at = piece.lastIndexOf(separators[i]);
+                if (at > 0) {
+                    var before = parts.length;
+                    if (add(piece.slice(0, at), 0.08) && add(piece.slice(at + separators[i].length), pause)) { return true; }
+                    parts.length = before;
+                }
+            }
+            return false;
+        }
+
+        String(text).split(/([.,:!]+(?:\s+|$))/).forEach(function (piece, i, all) {
+            if (i % 2 || !piece.trim()) { return; }
+            var mark = all[i + 1] || "";
+            if (!add(piece.trim(), /[.!]/.test(mark) ? 0.22 : 0.08)) { complete = false; }
+        });
+        return complete && parts.length ? parts : null;
+    }
+
+    function getContext() {
+        if (!context) {
+            var Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) { return null; }
+            context = new Ctx();
+        }
+        return context;
+    }
+
+    function loadClip(key) {
+        if (!buffers[key]) {
+            buffers[key] = window.fetch(clipBase.replace("{0}", key)).then(function (response) {
+                if (!response.ok) { throw new Error("HTTP " + response.status); }
+                return response.arrayBuffer();
+            }).then(function (data) {
+                return new Promise(function (resolve, reject) { getContext().decodeAudioData(data, resolve, reject); });
+            });
+            buffers[key].catch(function () { delete buffers[key]; });
+        }
+        return buffers[key];
+    }
+
+    // En marcha o no: sin un toque previo el navegador puede tenerlo parado (y en iPhone, tras una llamada).
+    function resumeContext() {
+        var ctx = getContext();
+        if (!ctx) { return Promise.reject(new Error("sin audio")); }
+        if (ctx.state === "running") { return Promise.resolve(ctx); }
+        var timeout = new Promise(function (resolve) { window.setTimeout(resolve, 400); });
+        return Promise.race([Promise.resolve(ctx.resume()).catch(function () { }), timeout]).then(function () {
+            if (ctx.state !== "running") { throw new Error("audio bloqueado"); }
+            return ctx;
+        });
+    }
+
+    function stopClips() {
+        turn += 1;
+        playing.forEach(function (source) { try { source.stop(); } catch (ignore) { /* ya parado */ } });
+        playing = [];
+    }
+
+    function playClips(parts, text, opts) {
+        var mine = turn += 1;
+        activeUntil = Date.now() + expectedMs(text);
+        Promise.all([resumeContext()].concat(parts.map(function (p) { return loadClip(p.key); }))).then(function (loaded) {
+            if (mine !== turn) { return; }
+            var ctx = loaded[0];
+            var at = ctx.currentTime + 0.02;
+            playing = parts.map(function (part, i) {
+                var source = ctx.createBufferSource();
+                source.buffer = loaded[i + 1];
+                source.connect(ctx.destination);
+                source.start(at);
+                at += source.buffer.duration + part.pause;
+                return source;
+            });
+            activeUntil = Date.now() + Math.round((at - ctx.currentTime) * 1000);
+        }).catch(function () {
+            if (mine === turn) { speakWithBrowser(text, opts); }
+        });
+    }
+
+    // Descarga antes de empezar los audios que harán falta, para que cada aviso salga al momento.
+    function preload(texts) {
+        if (!enabled) { return; }
+        var keys = {};
+        var missing = false;
+        (texts || []).forEach(function (text) {
+            var parts = clipParts(text);
+            if (!parts) { missing = true; return; }
+            parts.forEach(function (p) { keys[p.key] = true; });
+        });
+        if (missing && window.bstVoiceClips) { primeBrowser(); }
+        Object.keys(keys).forEach(function (key) { loadClip(key).catch(function () { }); });
+    }
+
+    // La voz del navegador está bloqueada hasta que alguien toque la página (proyector empezado desde el móvil).
+    var blockedShown = false;
+
+    function showBlocked() {
+        if (blockedShown) { return; }
+        blockedShown = true;
+        if (window.forjaToast) { window.forjaToast("Para oír la voz, pulsa una vez cualquier botón en esta pantalla.", "error"); }
+    }
+
     function speakNow(text, opts) {
+        var parts = clipParts(text);
+        if (parts) { playClips(parts, text, opts); } else { speakWithBrowser(text, opts); }
+    }
+
+    function speakWithBrowser(text, opts) {
+        if (!synth || !window.SpeechSynthesisUtterance) { activeUntil = 0; return; }
         var wait = cancelledAt + AFTER_CANCEL_MS - Date.now();
         if (wait > 0) {
             activeUntil = Date.now() + wait + expectedMs(text);
-            window.setTimeout(function () { speakNow(text, opts); }, wait);
+            var mine = turn;
+            window.setTimeout(function () { if (mine === turn) { speakWithBrowser(text, opts); } }, wait);
             return;
         }
         try {
@@ -84,7 +228,10 @@
                 if (lastUtterance === utterance) { activeUntil = 0; }
             };
             utterance.onend = finished;
-            utterance.onerror = finished;
+            utterance.onerror = function (event) {
+                finished();
+                if (event && event.error === "not-allowed") { showBlocked(); }
+            };
             lastUtterance = utterance;
             activeUntil = Date.now() + expectedMs(text);
             synth.speak(utterance);
@@ -127,9 +274,11 @@
         if (!supported) { return; }
         clearWait();
         activeUntil = 0;
+        stopClips();
+        if (!lastUtterance) { return; } // solo sonaban audios: no hay que esperar tras cortar
         lastUtterance = null;
         cancelledAt = Date.now();
-        try { synth.cancel(); } catch (ignore) { /* opcional */ }
+        try { if (synth) { synth.cancel(); } } catch (ignore) { /* opcional */ }
     }
 
     // iOS solo permite hablar tras un toque del usuario: se "desbloquea" al empezar. Solo en iPhone/iPad
@@ -139,7 +288,14 @@
         (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 
     function prime() {
-        if (!enabled || !supported || !isIOS) { return; }
+        if (!enabled) { return; }
+        resumeContext().catch(function () { }); // el toque de «Comenzar» activa el audio
+        if (!window.bstVoiceClips) { primeBrowser(); }
+    }
+
+    // Con audios propios solo se hace si alguna frase no los tiene (preload): en iPhone corta la música.
+    function primeBrowser() {
+        if (!isIOS || !synth || !window.SpeechSynthesisUtterance) { return; }
         try {
             var silent = new window.SpeechSynthesisUtterance(" ");
             silent.volume = 0;
@@ -183,6 +339,7 @@
         setEnabled: setEnabled,
         say: say,
         cancel: cancel,
-        prime: prime
+        prime: prime,
+        preload: preload
     };
 })();

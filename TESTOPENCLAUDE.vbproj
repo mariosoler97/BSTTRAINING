@@ -167,6 +167,8 @@
     <Content Include="ForgotPassword.aspx" />
     <Content Include="sw.js" />
     <Content Include="Scripts\voice-coach.js" />
+    <Content Include="Scripts\voice-clips.js" />
+    <Content Include="Content\voz\*.mp3" />
     <Content Include="Scripts\day-swap.js" />
     <Content Include="Scripts\admin-exercises.js" />
     <Content Include="Scripts\day-actions.js" />

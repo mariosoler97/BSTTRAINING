@@ -85,7 +85,7 @@
                     <p>En el día, pulsa <strong>Comenzar</strong>. El temporizador te va guiando ejercicio a ejercicio:</p>
                     <ul>
                         <li>En los ejercicios por repeticiones, pulsa <strong>Serie completada</strong> al acabar cada serie.</li>
-                        <li>Los descansos y los ejercicios por tiempo cuentan solos, con avisos por voz (el altavoz de arriba los activa o los quita).</li>
+                        <li>Los descansos y los ejercicios por tiempo cuentan solos, con avisos por voz (el altavoz de arriba los activa o los quita). Suenan a la vez que tu música; en el iPhone, quita el modo silencio para oírlos.</li>
                         <li>Puedes <strong>pausar</strong>, <strong>saltar</strong> una serie o un bloque, o <strong>parar</strong>: se guarda lo que hayas hecho.</li>
                         <li>Si lo has cerrado a medias, abre ese día y pulsa <strong>Reanudar</strong> (hasta 7 días después): eliges por dónde seguir y se suma a la misma sesión.</li>
                         <li>Al terminar, valora el esfuerzo y añade una nota. Con <strong>Cerrar y ver resumen</strong> ves el entrenamiento entero de un vistazo.</li>

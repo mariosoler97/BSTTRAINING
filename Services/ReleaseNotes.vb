@@ -70,6 +70,9 @@ Public NotInheritable Class ReleaseNotes
 
     Private Shared Function Build() As List(Of ReleaseNote)
         Return New List(Of ReleaseNote) From {
+            Note("0.138.0-beta", 2026, 12, 22, "Tu música y la voz, a la vez",
+                 "Los avisos por voz suenan sin parar la música del móvil.",
+                 "Si tienes el iPhone en silencio, quítalo para oírlos."),
             Note("0.137.0-beta", 2026, 12, 22, "Reanuda un entrenamiento a medias",
                  "Si has terminado un entrenamiento por error, ábrelo y pulsa «Reanudar».",
                  "Elige por dónde seguir: lo que hagas se suma a la misma sesión."),

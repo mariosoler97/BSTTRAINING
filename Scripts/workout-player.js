@@ -389,6 +389,30 @@
         return reps + (reps === 1 ? " repetición" : " repeticiones");
     }
 
+    function workSpeech(step) {
+        var isBoxing = String(step.block.type || "").toLowerCase().indexOf("boxeo") >= 0;
+        return step.exercise.name + ". " + (isBoxing ? "Ronda " : "Serie ") + step.set + " de " + step.sets + ". " + amountSpeech(step.exercise) + ".";
+    }
+
+    function restSpeechOf(step) {
+        var next = step.next;
+        if (isBlockChangeRest(step)) {
+            var names = (next.block.exercises || []).map(function (e) { return e.name; });
+            return "Descanso, " + restSpeech(step.seconds) + ". Siguiente bloque: " + (next.block.title || "") + ". " +
+                gearSentence(blockGear(next.block)) + (names.length ? " Ejercicios: " + listSentence(names) + "." : "");
+        }
+        return "Descanso, " + restSpeech(step.seconds) + "." + (next ? " Siguiente: " + next.exercise.name + ", " + amountSpeech(next.exercise) + "." : "");
+    }
+
+    // Todo lo que se dirá en la sesión, para tener los audios listos (voice-coach.js).
+    function preloadVoice() {
+        if (!window.bstVoice || !window.bstVoice.preload) { return; }
+        var texts = ["3", "2", "1", "Entrenamiento detenido.", "Entrenamiento completado. ¡Buen trabajo!"];
+        steps.forEach(function (step) { texts.push(step.kind === "rest" ? restSpeechOf(step) : workSpeech(step)); });
+        (workout.blocks || []).forEach(function (block) { texts.push((block.title || "") + ". " + gearSentence(blockGear(block))); });
+        window.bstVoice.preload(texts);
+    }
+
     // «2 minutos», «1 minuto y 30 segundos», «45 segundos» (para la voz del descanso).
     function restSpeech(seconds) {
         var m = Math.floor(seconds / 60);
@@ -532,8 +556,7 @@
         updateRings();
         // Lo primero que se oye es el nombre del ejercicio (0.75.0); después la serie, la cantidad
         // y, si empieza un bloque, su material.
-        speak(exercise.name + ". " + (isBoxing ? "Ronda " : "Serie ") + step.set + " de " + step.sets + ". " +
-            amountSpeech(exercise) + "." + (intro ? " " + intro : ""));
+        speak(workSpeech(step) + (intro ? " " + intro : ""));
 
         if (isTimed) {
             wpTimerUnit.textContent = "segundos";
@@ -654,12 +677,10 @@
             wpInstructions.textContent = "Siguiente bloque: " + (next.block.title || "") + ".";
             wpNext.innerHTML = "";
             gearAnnouncedBlock = next.blockIndex;
-            var names = (next.block.exercises || []).map(function (e) { return e.name; });
-            speak("Descanso, " + restSpeech(step.seconds) + ". Siguiente bloque: " + (next.block.title || "") + ". " +
-                gearSentence(blockGear(next.block)) + (names.length ? " Ejercicios: " + listSentence(names) + "." : ""));
+            speak(restSpeechOf(step));
         } else {
             showGear(step.block, "Material del bloque:");
-            speak("Descanso, " + restSpeech(step.seconds) + "." + (next ? " Siguiente: " + next.exercise.name + ", " + amountSpeech(next.exercise) + "." : ""));
+            speak(restSpeechOf(step));
         }
         setControls({ pause: true, skip: true, skipText: "Saltar descanso", skipExercise: false, skipBlock: canSkipBlock, skipBlockText: isWarmup ? "Saltar calentamiento" : "Saltar bloque", stop: true, done: false });
         startTimer(Math.max(1, step.seconds));
@@ -1218,6 +1239,7 @@
         document.body.style.overflow = "hidden";
         document.body.classList.add("player-open");
         requestWakeLock();
+        preloadVoice();
         beep(520, 120, 0.06);
         renderCurrent();
         startFrames();
