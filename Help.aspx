@@ -264,7 +264,7 @@
                 <div class="help-text">
                     <h3>Ajustar los ejercicios de un día</h3>
                     <ul>
-                        <li><strong>Arrastra</strong> el asa de la izquierda para cambiar el orden.</li>
+                        <li><strong>Arrastra</strong> los puntitos de la izquierda para cambiar el orden.</li>
                         <li><strong>Editar</strong>: series, repeticiones o segundos y descanso.</li>
                         <li><strong>Cambiar</strong>: otro ejercicio del mismo tipo y con tu material.</li>
                         <li><strong>Quitar</strong>, o <strong>añadir</strong> uno del catálogo con el buscador.</li>

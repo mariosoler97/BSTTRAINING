@@ -5708,17 +5708,22 @@ body.view-mobile .news-page .news-item {
     color: var(--text);
 }
 
-/* Asa para ordenar arrastrando (0.96): el número del ejercicio con unos puntos de agarre. */
+/* Asa para ordenar arrastrando (0.96): los puntos con el número debajo, centrados a la izquierda de la fila y
+   sin caja (0.134.1). El resto de la fila no arrastra, así que en el móvil se puede desplazar la página. */
 .ex-index.ex-drag {
     display: inline-flex;
     flex-direction: column;
-    gap: 2px;
+    align-items: center;
+    justify-content: center;
+    align-self: center;
+    gap: 3px;
     width: 30px;
-    height: auto;
-    min-height: 44px;
+    height: 48px;
     flex-basis: 30px;
-    padding: 5px 0;
-    background: var(--surface);
+    margin-top: 0;
+    padding: 0;
+    border-color: transparent;
+    background: transparent;
     cursor: grab;
     touch-action: none;
     user-select: none;
@@ -5726,10 +5731,15 @@ body.view-mobile .news-page .news-item {
 }
 
 .ex-drag-grip {
-    opacity: .55;
+    width: 11px;
+    height: 18px;
+    opacity: .7;
 }
 
-.ex-index.ex-drag:hover,
+.ex-index.ex-drag:hover {
+    color: var(--accent);
+}
+
 .ex-index.ex-drag:focus-visible {
     color: var(--accent);
     border-color: var(--accent);
@@ -5751,7 +5761,6 @@ body.view-mobile .news-page .news-item {
 .exercise-row.is-dragging .ex-drag {
     cursor: grabbing;
     color: var(--accent);
-    border-color: var(--accent);
 }
 
 .swap-modal .modal-content {

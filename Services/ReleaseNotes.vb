@@ -70,6 +70,8 @@ Public NotInheritable Class ReleaseNotes
 
     Private Shared Function Build() As List(Of ReleaseNote)
         Return New List(Of ReleaseNote) From {
+            Note("0.134.1-beta", 2026, 12, 22, "Ordenar ejercicios, más cómodo",
+                 "Para cambiar el orden de un ejercicio, arrástralo de los puntitos de su izquierda."),
             Note("0.130.0-beta", 2026, 12, 22, "Tu entrenamiento, lo primero",
                  "Al entrar ves directamente el entrenamiento de hoy (o el próximo) con un botón para ir a él.",
                  "En el móvil, la semana cabe mejor en la pantalla y las opciones de cada día (copiar, mover, suspender, eliminar) están en el botón «⋯»."),
