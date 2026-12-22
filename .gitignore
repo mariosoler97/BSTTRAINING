@@ -363,3 +363,4 @@ MigrationBackup/
 FodyWeavers.xsd
 # Clave fija de sesiones de producción (secreta; Web.Release.config la enlaza con configSource)
 machineKey.config
+connectionStrings.Release.config

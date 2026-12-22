@@ -381,6 +381,7 @@
     <Content Include="Scripts\WebForms\WebUIValidation.js" />
     <Content Include="Web.config" />
     <Content Include="machineKey.config" Condition="Exists('machineKey.config')" />
+    <Content Include="connectionStrings.Release.config" Condition="Exists('connectionStrings.Release.config')" />
     <Content Include="Bundle.config" />
   </ItemGroup>
   <ItemGroup>
@@ -830,5 +831,9 @@
       <ErrorText>Este proyecto hace referencia a los paquetes NuGet que faltan en este equipo. Use la restauración de paquetes NuGet para descargarlos. Para obtener más información, consulte http://go.microsoft.com/fwlink/?LinkID=322105. El archivo que falta es {0}.</ErrorText>
     </PropertyGroup>
     <Error Condition="!Exists('packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.2.0.1\build\net46\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.props')" Text="$([System.String]::Format('$(ErrorText)', 'packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.2.0.1\build\net46\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.props'))" />
+  </Target>
+  <!-- Sin la conexión de producción (archivo fuera de Git) la web publicada no arrancaría. -->
+  <Target Name="CheckProductionSecrets" BeforeTargets="BeforeBuild" Condition="'$(DeployOnBuild)' == 'true' And '$(Configuration)' == 'Release'">
+    <Error Condition="!Exists('connectionStrings.Release.config')" Text="Falta connectionStrings.Release.config (conexión de producción, no está en Git)." />
   </Target>
 </Project>
