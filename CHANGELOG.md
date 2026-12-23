@@ -11,6 +11,32 @@ Mientras la aplicación esté en beta, las versiones son `0.MENOR.PARCHE-beta`:
 
 > Nota: las versiones 0.1.0 a 0.7.0 se numeraron después, al reconstruir el historial; las fechas salen de los archivos. Los commits `a302303` y `68d6af6` se registraron como "0.1.0-beta" y "0.2.0-beta" antes de renumerar: corresponden a **0.8.0-beta** y **0.9.0-beta**.
 
+## [0.145.1-beta] - 2026-12-22
+
+### Corregido
+- En pantallas muy estrechas (320 px), ninguna página se sale por la derecha: el selector de tema del pie y la barra del calendario pasan a otra línea.
+- En el resumen de un entrenamiento, el botón «Copiar a otro día» se llama «Copiar» y cabe en una línea.
+
+## [0.145.0-beta] - 2026-12-22
+
+### Añadido
+- Móvil: en el día, al bajar por los ejercicios, «Comenzar» (o «Reanudar») queda fijo encima de la barra inferior.
+
+## [0.144.0-beta] - 2026-12-22
+
+### Cambiado
+- Móvil: crear la semana empieza directamente por el material (sin la explicación ni «Volver al inicio») y «Ver ejercicios disponibles» está siempre visible abajo.
+
+## [0.143.0-beta] - 2026-12-22
+
+### Cambiado
+- Móvil: cada ejercicio del día lleva solo el vídeo y un «⋯» con «Ver la animación», «Cambiar», «Editar» y «Quitar». En escritorio siguen a la vista.
+
+## [0.142.0-beta] - 2026-12-22
+
+### Cambiado
+- En el entrenamiento del día, el material sale con iconos en vez de con su nombre, separados por «+» si hay más de uno (en la cabecera, en cada bloque y en cada ejercicio). El peso corporal es una persona. El material creado por un administrador, que no tiene dibujo propio, lleva también su nombre.
+
 ## [0.141.2-beta] - 2026-12-22
 
 ### Cambiado

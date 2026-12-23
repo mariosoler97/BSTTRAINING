@@ -3,7 +3,7 @@
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
 
     <asp:Panel ID="pnlStep1" runat="server">
-        <div class="page-head">
+        <div class="page-head create-head">
             <div>
                 <span class="eyebrow">Nueva semana</span>
                 <h1>Diseña tu semana</h1>
@@ -97,9 +97,14 @@
                     <div class="summary-row"><span>Peso corporal</span><strong>Siempre incluido</strong></div>
                 </div>
 
-                <asp:Button ID="btnPreview" runat="server" CssClass="btn btn-accent btn-block btn-lg" Text="Ver ejercicios disponibles" OnClick="btnPreview_Click" />
+                <asp:Button ID="btnPreview" runat="server" CssClass="btn btn-accent btn-block btn-lg create-preview" Text="Ver ejercicios disponibles" OnClick="btnPreview_Click" />
                 <p class="fine-print">No se guarda nada todavía. Primero verás la lista completa de ejercicios y podrás quitar los que no quieras.</p>
             </aside>
+        </div>
+
+        <%-- 0.144: en el móvil, el mismo botón siempre visible abajo (el de arriba se oculta). --%>
+        <div class="sticky-cta">
+            <asp:Button ID="btnPreviewSticky" runat="server" CssClass="btn btn-accent btn-lg" Text="Ver ejercicios disponibles" OnClick="btnPreview_Click" />
         </div>
     </asp:Panel>
 

@@ -70,6 +70,14 @@ Public NotInheritable Class ReleaseNotes
 
     Private Shared Function Build() As List(Of ReleaseNote)
         Return New List(Of ReleaseNote) From {
+            Note("0.145.0-beta", 2026, 12, 22, "«Comenzar» siempre a mano",
+                 "En el móvil, al bajar por los ejercicios del día, «Comenzar» se queda fijo abajo."),
+            Note("0.144.0-beta", 2026, 12, 22, "Crear la semana, más corto",
+                 "En el móvil empiezas directamente por el material y el botón para continuar está siempre a la vista."),
+            Note("0.143.0-beta", 2026, 12, 22, "Ejercicios más limpios",
+                 "En el móvil, las opciones de cada ejercicio (cambiar, editar, quitar) están en su botón «⋯»."),
+            Note("0.142.0-beta", 2026, 12, 22, "El material, con iconos",
+                 "En el entrenamiento del día, el material se ve con iconos, unidos con «+» si hay más de uno."),
             Note("0.141.2-beta", 2026, 12, 22, "Elegir el material, más rápido",
                  "Al crear la semana, la lista de material es más compacta."),
             Note("0.141.1-beta", 2026, 12, 22, "Resumen más limpio",

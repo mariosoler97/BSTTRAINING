@@ -128,7 +128,7 @@ Public Class Day
         litDayFocus.Text = HttpUtility.HtmlEncode(day.Focus)
         litDayDuration.Text = day.EstimatedMinutes.ToString()
         litDayBlocks.Text = day.BlockCount.ToString()
-        litDayEquipment.Text = HttpUtility.HtmlEncode(day.EquipmentText)
+        litDayEquipment.Text = EquipmentInfo.IconsHtml(EquipmentInfo.SplitNames(day.EquipmentText))
         pnlBoxingPill.Visible = day.IncludeBoxing
         litParticipantOptions.Text = BuildParticipantOptions(day.Participants)
 
@@ -402,6 +402,11 @@ Public Class Day
             Return CanEditExercises AndAlso _blockCount > 1
         End Get
     End Property
+
+    ''' <summary>Material de un bloque o de un ejercicio con iconos (0.142).</summary>
+    Protected Function GearIcons(names As Object) As String
+        Return EquipmentInfo.IconsHtml(TryCast(names, List(Of String)))
+    End Function
 
     ''' <summary>Bits del material que se muestra en un bloque, para marcarlo en la ventana de editar (0.139).</summary>
     Protected Function BlockEquipmentMask(item As Object) As Integer

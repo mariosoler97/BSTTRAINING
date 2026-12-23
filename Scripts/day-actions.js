@@ -189,6 +189,17 @@
 
     // ---------------------------------------------------------------- Clics
 
+    // 0.145: «Comenzar» fijo en el móvil mientras el botón de la cabecera del día queda fuera de la pantalla.
+    (function () {
+        var bar = document.querySelector("[data-sticky-start]");
+        var target = document.getElementById("resumeWorkout") || document.getElementById("startWorkout");
+        if (!bar || !target || !("IntersectionObserver" in window)) { return; }
+        bar.querySelector("button").addEventListener("click", function () { target.click(); });
+        new IntersectionObserver(function (entries) {
+            bar.hidden = entries[entries.length - 1].isIntersecting;
+        }, { rootMargin: "-80px 0px 0px 0px" }).observe(target);
+    })();
+
     // Antes que nada: la ventana «⋯» se cierra al elegir una acción, con «Cerrar» o tocando fuera.
     document.addEventListener("click", function (event) {
         var opener = event.target.closest("[data-more-open]");

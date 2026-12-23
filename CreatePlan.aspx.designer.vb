@@ -23,6 +23,11 @@ Partial Public Class CreatePlan
     Protected WithEvents litSummaryBoxing As Global.System.Web.UI.WebControls.Literal
     Protected WithEvents litSummaryDuration As Global.System.Web.UI.WebControls.Literal
     Protected WithEvents btnPreview As Global.System.Web.UI.WebControls.Button
+
+    '''<summary>
+    '''Control btnPreviewSticky.
+    '''</summary>
+    Protected WithEvents btnPreviewSticky As Global.System.Web.UI.WebControls.Button
     Protected WithEvents pnlStep2 As Global.System.Web.UI.WebControls.Panel
     Protected WithEvents btnBackTop As Global.System.Web.UI.WebControls.Button
     Protected WithEvents pnlExisting As Global.System.Web.UI.WebControls.Panel

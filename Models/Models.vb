@@ -10,6 +10,13 @@ Public Class EquipmentOption
     Public Property IsActive As Boolean = True
     Public Property ExerciseCount As Integer
 
+    ''' <summary>Si tiene dibujo propio; el material creado por un administrador comparte el genérico.</summary>
+    Public ReadOnly Property HasOwnIcon As Boolean
+        Get
+            Return EquipmentInfo.Defaults().Any(Function(e) e.Mask = Mask)
+        End Get
+    End Property
+
     ''' <summary>Icono SVG del material (los cinco iniciales tienen el suyo; el resto, uno genérico).</summary>
     Public ReadOnly Property IconSvg As String
         Get
@@ -85,6 +92,37 @@ Public NotInheritable Class EquipmentInfo
     Public Shared Function IconSvg(name As String) As String
         Dim item = All().FirstOrDefault(Function(e) String.Equals(e.Name, name, StringComparison.OrdinalIgnoreCase))
         Return If(item, New EquipmentOption()).IconSvg
+    End Function
+
+    ''' <summary>Nombres de un texto como «Mancuernas · Banca», sin repetir ni «Peso corporal».</summary>
+    Public Shared Function SplitNames(text As String) As List(Of String)
+        Return If(text, "").Split({"·", ","}, StringSplitOptions.RemoveEmptyEntries).
+            Select(Function(name) name.Trim()).
+            Where(Function(name) name.Length > 0 AndAlso Not name.Equals("Peso corporal", StringComparison.OrdinalIgnoreCase)).
+            Distinct(StringComparer.OrdinalIgnoreCase).ToList()
+    End Function
+
+    ''' <summary>
+    ''' Material con iconos separados por «+» (0.142), en HTML ya codificado. Sin material, una persona.
+    ''' El material sin dibujo propio lleva también su nombre: con el icono genérico no se sabría cuál es.
+    ''' </summary>
+    Public Shared Function IconsHtml(names As List(Of String)) As String
+        Dim parts As New List(Of String)
+        Dim label = "Peso corporal"
+        If names Is Nothing OrElse names.Count = 0 Then
+            parts.Add("<svg viewBox=""0 0 24 24"" fill=""none"" stroke=""currentColor"" stroke-width=""1.7"" stroke-linecap=""round"" stroke-linejoin=""round"" aria-hidden=""true""><circle cx=""12"" cy=""4.5"" r=""2.3""></circle><path d=""M4.5 9.5 12 10.5l7.5-1M12 10.5v4.5M12 15l-3.5 6.5M12 15l3.5 6.5""></path></svg>")
+        Else
+            label = String.Join(" + ", names)
+            For Each name In names
+                Dim current = name
+                Dim item = All().FirstOrDefault(Function(e) String.Equals(e.Name, current, StringComparison.OrdinalIgnoreCase))
+                Dim icon = If(item, New EquipmentOption()).IconSvg
+                parts.Add(If(item IsNot Nothing AndAlso item.HasOwnIcon, icon, icon & "<span>" & System.Web.HttpUtility.HtmlEncode(name) & "</span>"))
+            Next
+        End If
+        Dim safeLabel = System.Web.HttpUtility.HtmlAttributeEncode(label)
+        Return "<span class=""gear-icons"" role=""img"" aria-label=""" & safeLabel & """ title=""" & safeLabel & """>" &
+            String.Join("<span class=""gear-plus"">+</span>", parts) & "</span>"
     End Function
 
     Public Shared Function Names(mask As Integer) As List(Of String)
@@ -654,10 +692,7 @@ Public Class TrainingExercise
     ''' <summary>Material del ejercicio, sin repetir (vacío = solo peso corporal).</summary>
     Public ReadOnly Property EquipmentNames As List(Of String)
         Get
-            Return If(EquipmentText, "").Split({"·", ","}, StringSplitOptions.RemoveEmptyEntries).
-                Select(Function(name) name.Trim()).
-                Where(Function(name) name.Length > 0 AndAlso Not name.Equals("Peso corporal", StringComparison.OrdinalIgnoreCase)).
-                Distinct(StringComparer.OrdinalIgnoreCase).ToList()
+            Return EquipmentInfo.SplitNames(EquipmentText)
         End Get
     End Property
 End Class

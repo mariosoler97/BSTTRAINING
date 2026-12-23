@@ -9260,28 +9260,6 @@ html.is-projector .remote-entry {
     display: none !important;
 }
 
-/* ------------------------------------- Cambiar / Editar en el móvil: solo el icono (0.44.2) */
-body.view-mobile .ex-title-row .ex-swap {
-    justify-content: center;
-    width: 32px;
-    height: 32px;
-    padding: 0;
-}
-
-body.view-mobile .ex-title-row .ex-swap svg {
-    width: 16px;
-    height: 16px;
-}
-
-body.view-mobile .ex-btn-text {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
-}
-
 /* ------------------------------------- Añadir un entrenamiento desde el calendario (0.45.0) */
 .cal-cell {
     position: relative;
@@ -11048,5 +11026,139 @@ body.view-mobile .day-actions > .more-btn {
     body.view-mobile .day-actions > div > .btn {
         font-size: .9rem;
         white-space: normal;
+    }
+}
+
+/* ------------------------------------- Material con iconos en el día (0.142) */
+.gear-icons {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    vertical-align: middle;
+}
+
+.gear-icons svg {
+    flex: none;
+    width: 18px;
+    height: 18px;
+}
+
+.gear-plus {
+    font-weight: 700;
+    opacity: .7;
+}
+
+.block-head .block-gear .gear-icons svg,
+.meta-pill .gear-icons svg {
+    width: 20px;
+    height: 20px;
+}
+
+/* ------------------------------------- Opciones de cada ejercicio en «⋯» (0.143) */
+.ex-more {
+    flex: 0 0 auto;
+    width: 36px;
+    height: 36px;
+    margin-top: -2px;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    color: var(--muted);
+    background: var(--surface);
+}
+
+.ex-more:hover,
+.ex-more:focus-visible {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+body.view-mobile .ex-yt {
+    width: 36px;
+    height: 36px;
+    margin-top: -2px;
+}
+
+.more-dialog:not([open]) .ex-media-eye .ex-btn-text {
+    display: none;
+}
+
+.more-dialog[open] .ex-swap,
+.more-dialog[open] .ex-media-eye {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    height: auto;
+    min-height: 46px;
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    color: var(--text);
+    background: var(--surface);
+    font-size: .92rem;
+    font-weight: 700;
+}
+
+.more-dialog[open] .ex-swap.ex-remove {
+    color: var(--ink-red);
+}
+
+/* ------------------------------------- Botón principal fijo en el móvil (0.144, 0.145) */
+.sticky-cta {
+    display: none;
+}
+
+body.view-mobile .sticky-cta:not([hidden]) {
+    display: block;
+    position: fixed;
+    left: 50%;
+    bottom: 88px;
+    z-index: 1040;
+    width: min(430px, calc(100% - 24px));
+    transform: translateX(-50%);
+}
+
+/* iPhone/iPad: desde arriba, como .mobile-tabbar, para que no se mueva al esconderse la barra de Safari. */
+@supports (-webkit-touch-callout: none) and (height: 100svh) {
+    body.view-mobile .sticky-cta:not([hidden]) {
+        top: 100svh;
+        bottom: auto;
+        transform: translate(-50%, calc(-100% - 88px));
+    }
+}
+
+body.view-mobile .sticky-cta .btn {
+    width: 100%;
+    box-shadow: 0 10px 26px rgba(var(--shadow-rgb), .28);
+}
+
+body.view-mobile.player-open .sticky-cta,
+html.is-projector .sticky-cta[data-sticky-start] {
+    display: none !important;
+}
+
+body.view-mobile:has(.sticky-cta) .site-footer {
+    padding-bottom: 164px;
+}
+
+/* ------------------------------------- Crear semana, más corta en el móvil (0.144) */
+body.view-mobile .create-head p,
+body.view-mobile .create-head .head-actions,
+body.view-mobile .create-preview {
+    display: none;
+}
+
+body.view-mobile .create-head {
+    margin-bottom: 16px;
+}
+
+/* ------------------------------------- Pantallas muy estrechas, sin desbordar (0.145.1) */
+@media (max-width: 379px) {
+    body.view-mobile .cal-toolbar,
+    body.view-mobile .theme-switch {
+        flex-wrap: wrap;
+        max-width: 100%;
     }
 }
