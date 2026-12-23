@@ -255,6 +255,33 @@ Public NotInheritable Class RemoteControl
     ''' <summary>Orden interna (no está en AllowedCommands: solo la crea RequestStart) para abrir y empezar un día.</summary>
     Public Const OpenDayPrefix As String = "openDay:"
 
+    ''' <summary>
+    ''' El móvil manda la valoración (esfuerzo 1-10 y nota) de la sesión que el proyector acaba de guardar (0.148).
+    ''' Va como orden interna «feedback:esfuerzo:nota»: la guarda la página del proyector, con su propia cuenta.
+    ''' </summary>
+    Public Shared Function SendFeedback(code As String, effort As Integer, notes As String, clientKey As String) As RemoteState
+        If IsBlocked(clientKey) Then Return New RemoteState With {.Ok = False, .Error = "limit"}
+        Dim session As Session = Nothing
+        If Not IsValidCode(code) OrElse Not Sessions.TryGetValue(code, session) Then
+            RegisterFailure(clientKey)
+            Return New RemoteState With {.Ok = False, .Error = "code"}
+        End If
+        If effort < 1 OrElse effort > 10 Then Return New RemoteState With {.Ok = False, .Error = "effort"}
+        Dim clean = If(notes, "").Trim()
+        If clean.Length > MaxFeedbackNotes Then clean = clean.Substring(0, MaxFeedbackNotes)
+        SyncLock session
+            session.LastRemoteUtc = DateTime.UtcNow
+            If session.Commands.Count < MaxQueuedCommands Then
+                session.Commands.Enqueue(FeedbackPrefix & effort.ToString(Globalization.CultureInfo.InvariantCulture) & ":" & clean)
+            End If
+            Return New RemoteState With {.Ok = True, .Online = DateTime.UtcNow - session.LastProjectorUtc < ProjectorOnlineWindow, .State = session.State}
+        End SyncLock
+    End Function
+
+    ''' <summary>Orden interna (no está en AllowedCommands: solo la crea SendFeedback).</summary>
+    Public Const FeedbackPrefix As String = "feedback:"
+    Private Const MaxFeedbackNotes As Integer = 300
+
     ' ---------------------------------------------------------------- Ayudantes
 
     Private Shared Function IsValidCode(code As String) As Boolean

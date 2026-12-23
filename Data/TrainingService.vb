@@ -565,18 +565,25 @@ Public NotInheritable Class TrainingService
         }
     End Function
 
-    ''' <summary>Cambia series, repeticiones o segundos y descanso de un ejercicio. Devuelve el error o "".</summary>
-    Public Shared Function UpdateExercise(userId As Integer, trainingExerciseId As Integer, sets As Integer, amount As Integer, restSeconds As Integer) As String
-        Dim problem As String = ""
-        Dim context = GetEditableExercise(userId, trainingExerciseId, problem)
-        If context Is Nothing Then Return problem
+    ''' <summary>Límites de series, repeticiones o segundos y descanso al editar (un día o un favorito). Devuelve el error o "".</summary>
+    Friend Shared Function ValidateAmounts(isTimed As Boolean, sets As Integer, amount As Integer, restSeconds As Integer) As String
         If sets < 1 OrElse sets > MaxEditSets Then Return "Las series van de 1 a " & MaxEditSets.ToString(CultureInfo.InvariantCulture) & "."
-        If context.IsTimed Then
+        If isTimed Then
             If amount < MinEditSeconds OrElse amount > MaxEditSeconds Then Return "El tiempo va de " & MinEditSeconds.ToString(CultureInfo.InvariantCulture) & " a " & MaxEditSeconds.ToString(CultureInfo.InvariantCulture) & " segundos."
         ElseIf amount < 1 OrElse amount > MaxEditReps Then
             Return "Las repeticiones van de 1 a " & MaxEditReps.ToString(CultureInfo.InvariantCulture) & "."
         End If
         If restSeconds < 0 OrElse restSeconds > MaxEditRest Then Return "El descanso va de 0 a " & MaxEditRest.ToString(CultureInfo.InvariantCulture) & " segundos."
+        Return ""
+    End Function
+
+    ''' <summary>Cambia series, repeticiones o segundos y descanso de un ejercicio. Devuelve el error o "".</summary>
+    Public Shared Function UpdateExercise(userId As Integer, trainingExerciseId As Integer, sets As Integer, amount As Integer, restSeconds As Integer) As String
+        Dim problem As String = ""
+        Dim context = GetEditableExercise(userId, trainingExerciseId, problem)
+        If context Is Nothing Then Return problem
+        problem = ValidateAmounts(context.IsTimed, sets, amount, restSeconds)
+        If problem.Length > 0 Then Return problem
 
         Db.Execute(
             "UPDATE dbo.TrainingExercises SET Sets = @Sets, Reps = @Reps, Seconds = @Seconds, RestSeconds = @Rest WHERE TrainingExerciseId = @Id",

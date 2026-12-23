@@ -155,6 +155,7 @@ Public Class Calendar
             .times = sessions.Count,
             .url = VirtualPathUtility.ToAbsolute("~/Day.aspx") & "?id=" & dayId.ToString(CultureInfo.InvariantCulture),
             .dayId = dayId,
+            .sessionId = last.SessionId,
             .dateParam = day.TrainingDateParam,
             .icons = day.Blocks.SelectMany(Function(b) b.EquipmentNeeded.Concat(b.ExerciseEquipment)).Distinct().
                 Select(Function(name) New With {.name = name, .svg = EquipmentInfo.IconSvg(name)}).ToList(),

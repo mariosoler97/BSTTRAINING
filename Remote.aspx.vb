@@ -77,6 +77,13 @@ Public Class RemotePage
         Return ToJson(RemoteControl.SendCommand(code, command, ClientKey()))
     End Function
 
+    ''' <summary>Valoración del entrenamiento que se acaba de hacer en el proyector (0.148).</summary>
+    <WebMethod(EnableSession:=False)>
+    <ScriptMethod(ResponseFormat:=ResponseFormat.Json)>
+    Public Shared Function SendRemoteFeedback(code As String, effort As Integer, notes As String) As Object
+        Return ToJson(RemoteControl.SendFeedback(code, effort, notes, ClientKey()))
+    End Function
+
     ''' <summary>El móvil, con su sesión iniciada, inicia la misma cuenta en el proyector.</summary>
     <WebMethod(EnableSession:=False)>
     <ScriptMethod(ResponseFormat:=ResponseFormat.Json)>

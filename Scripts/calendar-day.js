@@ -9,12 +9,17 @@
  * la abre desde el reproductor al terminar («Cerrar y ver resumen» en modo proyector y en el móvil).
  * 0.141: a la izquierda de cada ejercicio, los iconos de su material (los de EquipmentOption.IconSvg; vienen en
  * data.icons); si el material del bloque se eligió a mano (0.139), también junto a su título.
+ * 0.149: «Valorar» (o «Cambiar valoración») abre en la misma ventana el esfuerzo y la nota de la última sesión y los
+ * guarda con Day.aspx/SaveFeedback; con [data-day-rate] en el enlace se abre directamente. Al cerrar se recarga la
+ * página de debajo. [data-feedback] es lo que usa el mando del móvil en el proyector (remote-link.js, 0.148).
  */
 (function () {
     "use strict";
 
     var script = document.currentScript;
     var endpoint = script && script.src ? script.src.replace(/\/Scripts\/calendar-day\.js.*$/i, "/Calendar.aspx") : "Calendar.aspx";
+
+    var feedbackEndpoint = endpoint.replace(/Calendar\.aspx$/i, "Day.aspx");
 
     var dialog = document.querySelector("[data-day-summary-dialog]");
     if (!dialog) {
@@ -35,6 +40,18 @@
             '  </div>' +
             '  <div class="day-summary-stats" data-ds-stats></div>' +
             '  <p class="day-summary-note" data-ds-note hidden></p>' +
+            '  <div class="day-summary-rate" data-feedback data-ds-rate hidden>' +
+            '    <button type="button" class="btn btn-ghost btn-sm" data-ds-rate-open aria-expanded="false"></button>' +
+            '    <div class="wp-feedback" data-ds-rate-form hidden>' +
+            '      <p class="wp-feedback-title" id="daySummaryRateTitle">¿Cómo de duro ha sido?</p>' +
+            '      <div class="wp-effort" role="radiogroup" aria-labelledby="daySummaryRateTitle" data-ds-effort></div>' +
+            '      <div class="wp-effort-scale"><span>Muy suave</span><span>Al máximo</span></div>' +
+            '      <label class="visually-hidden" for="daySummaryNotes">Nota de la sesión</label>' +
+            '      <textarea class="wp-notes" id="daySummaryNotes" maxlength="300" rows="2" placeholder="Nota (opcional): cómo te has sentido, cargas, molestias…" data-ds-notes></textarea>' +
+            '      <button type="button" class="btn btn-accent btn-block" data-feedback-save data-ds-rate-save disabled>Guardar valoración</button>' +
+            '    </div>' +
+            '    <p class="wp-feedback-state" data-feedback-state aria-live="polite"></p>' +
+            '  </div>' +
             '  <div class="day-summary-blocks" data-ds-blocks></div>' +
             '  <p class="day-summary-state" data-ds-state hidden></p>' +
             '  <div class="day-summary-actions">' +
@@ -55,6 +72,15 @@
     var stateEl = dialog.querySelector("[data-ds-state]");
     var linkEl = dialog.querySelector("[data-ds-link]");
     var requestId = 0;
+    var rateEl = dialog.querySelector("[data-ds-rate]");
+    var rateOpen = dialog.querySelector("[data-ds-rate-open]");
+    var rateForm = dialog.querySelector("[data-ds-rate-form]");
+    var rateNotes = dialog.querySelector("[data-ds-notes]");
+    var rateSave = dialog.querySelector("[data-ds-rate-save]");
+    var rateState = dialog.querySelector("[data-feedback-state]");
+    var effortPicker = null;
+    var current = null;       // datos del resumen abierto
+    var rated = false;        // se ha guardado una valoración: al cerrar, la página de debajo se recarga
 
     // Los <dialog> dentro de .app-shell se mueven a <body> (como el resto de ventanas).
     if (dialog.parentNode !== document.body) { document.body.appendChild(dialog); }
@@ -89,18 +115,7 @@
         stateEl.hidden = !text;
     }
 
-    function render(data) {
-        dateEl.textContent = data.dateText + (data.time ? " · " + data.time : "");
-        titleEl.textContent = data.title || "Entrenamiento";
-        linkEl.href = data.url;
-        // «Copiar a otro día» (0.102): lo abre day-actions.js con estos datos.
-        var copyBtn = dialog.querySelector("[data-ds-copy]");
-        if (copyBtn) {
-            copyBtn.setAttribute("data-day-id", String(data.dayId || ""));
-            copyBtn.setAttribute("data-day-date", data.dateParam || "");
-            copyBtn.setAttribute("data-day-title", data.title || "Entrenamiento");
-        }
-
+    function renderStats(data) {
         statsEl.innerHTML = "";
         statsEl.appendChild(stat(data.duration));
         if (data.sets > 0) { statsEl.appendChild(stat(String(data.sets), data.sets === 1 ? "serie" : "series")); }
@@ -114,6 +129,88 @@
 
         noteEl.textContent = data.notes ? "«" + data.notes + "»" : "";
         noteEl.hidden = !data.notes;
+    }
+
+    // ---------------------------------------------------------------- Valorar (0.149)
+
+    function showRateState(text, isError) {
+        rateState.textContent = text;
+        rateState.classList.toggle("is-error", !!isError);
+    }
+
+    function toggleRate(on) {
+        rateForm.hidden = !on;
+        rateOpen.hidden = on;
+        rateOpen.setAttribute("aria-expanded", on ? "true" : "false");
+    }
+
+    function setupRate(data) {
+        if (!effortPicker) {
+            effortPicker = window.bstEffortPicker(dialog.querySelector("[data-ds-effort]"), function () { rateSave.disabled = false; });
+        }
+        rateEl.setAttribute("data-session", String(data.sessionId));
+        rateEl.setAttribute("data-saved", data.effort > 0 ? String(data.effort) : "");
+        rateEl.removeAttribute("data-rev");
+        rateOpen.textContent = data.effort > 0 ? "Cambiar valoración" : "Valorar entrenamiento";
+        effortPicker.set(data.effort);
+        rateNotes.value = data.notes || "";
+        rateSave.disabled = !(data.effort > 0);
+        showRateState("");
+        toggleRate(false);
+        rateEl.hidden = !(data.sessionId > 0);
+    }
+
+    function saveRate() {
+        var data = current;
+        var effort = effortPicker ? effortPicker.get() : 0;
+        if (!data || !effort) { return; }
+        var notes = rateNotes.value.trim();
+        rateSave.disabled = true;
+        showRateState("Guardando…");
+        fetch(feedbackEndpoint + "/SaveFeedback", {
+            method: "POST",
+            headers: { "Content-Type": "application/json; charset=utf-8" },
+            body: JSON.stringify({ sessionId: data.sessionId, effort: effort, notes: notes }),
+            credentials: "same-origin",
+            cache: "no-store"
+        }).then(function (response) {
+            if (!response.ok) { throw new Error("HTTP " + response.status); }
+            rated = true;
+            data.effort = effort;
+            data.effortText = "Esfuerzo " + effort + "/10";
+            data.effortCss = effort >= 8 ? "is-hard" : (effort >= 5 ? "is-medium" : "is-easy");
+            data.notes = notes;
+            if (data !== current) { return; }
+            renderStats(data);
+            setupRate(data);
+            rateEl.setAttribute("data-rev", String(Date.now()));
+            showRateState("Valoración guardada.");
+        }).catch(function () {
+            if (data !== current) { return; }
+            rateSave.disabled = false;
+            showRateState("No se ha podido guardar. Revisa la conexión.", true);
+        });
+    }
+
+    rateOpen.addEventListener("click", function () { showRateState(""); toggleRate(true); });
+    rateSave.addEventListener("click", saveRate);
+
+    function render(data, openRate) {
+        current = data;
+        dateEl.textContent = data.dateText + (data.time ? " · " + data.time : "");
+        titleEl.textContent = data.title || "Entrenamiento";
+        linkEl.href = data.url;
+        // «Copiar a otro día» (0.102): lo abre day-actions.js con estos datos.
+        var copyBtn = dialog.querySelector("[data-ds-copy]");
+        if (copyBtn) {
+            copyBtn.setAttribute("data-day-id", String(data.dayId || ""));
+            copyBtn.setAttribute("data-day-date", data.dateParam || "");
+            copyBtn.setAttribute("data-day-title", data.title || "Entrenamiento");
+        }
+
+        renderStats(data);
+        setupRate(data);
+        if (openRate) { toggleRate(true); }
 
         var icons = {};
         (data.icons || []).forEach(function (item) { icons[item.name] = item.svg; });
@@ -155,11 +252,14 @@
         var dayId = parseInt(trigger.getAttribute("data-day-summary"), 10);
         if (!dayId) { return false; }
         onClose = null;
-        return show(dayId, trigger.getAttribute("data-day-title"), trigger.getAttribute("href"));
+        return show(dayId, trigger.getAttribute("data-day-title"), trigger.getAttribute("href"), trigger.hasAttribute("data-day-rate"));
     }
 
-    function show(dayId, title, href) {
+    function show(dayId, title, href, openRate) {
         var id = ++requestId;
+        current = null;
+        rated = false;
+        rateEl.hidden = true;
         dateEl.textContent = "";
         titleEl.textContent = title || "Entrenamiento";
         statsEl.innerHTML = "";
@@ -181,7 +281,7 @@
         }).then(function (json) {
             if (id !== requestId) { return; }
             var data = json.d || {};
-            if (data.ok) { render(data); } else { showState(data.message || "No se ha podido cargar."); }
+            if (data.ok) { render(data, openRate); } else { showState(data.message || "No se ha podido cargar."); }
         }).catch(function () {
             if (id !== requestId) { return; }
             showState("No se ha podido cargar. Revisa la conexión.");
@@ -198,7 +298,10 @@
     function finishClose() {
         var callback = onClose;
         onClose = null;
-        if (callback) { callback(); }
+        current = null;
+        if (callback) { callback(); return; }
+        // Valorado desde el calendario o el día: lo que se ve debajo se pone al día sin perder el sitio.
+        if (rated) { rated = false; if (window.bstDayReload) { window.bstDayReload(""); } else { window.location.reload(); } }
     }
 
     dialog.addEventListener("close", finishClose);

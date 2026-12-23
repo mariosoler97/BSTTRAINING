@@ -17,6 +17,8 @@
  * - [data-fav-block] (0.136) estrella: guarda el bloque entero en favoritos o lo quita, sin recargar
  *                    (SetFavoriteBlock); data-fav-key = contenido, igual en los bloques iguales. También en días hechos.
  * Tras cada cambio se recarga la página; el aviso lo muestra day-actions.js (sessionStorage bst_day_action).
+ * - Favoritos → lápiz (0.150): nombre, material y ejercicios del favorito, todo en una ventana (GetFavoriteCatalog,
+ *                    UpdateFavoriteBlock). Los entrenamientos que ya lo llevan no cambian.
  */
 (function () {
     "use strict";
@@ -348,6 +350,13 @@
         add.addEventListener("click", function () {
             run("AddFavoriteBlock", { dayId: blockState.dayId, favoriteBlockId: item.id }, "Bloque «" + item.title + "» añadido.");
         });
+        var edit = document.createElement("button");
+        edit.type = "button";
+        edit.className = "fav-remove fav-edit";
+        edit.title = "Editar favorito";
+        edit.setAttribute("aria-label", "Editar «" + item.title + "»");
+        edit.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-4-4L4 16v4z"></path><path d="m13.5 6.5 4 4"></path></svg>';
+        edit.addEventListener("click", function () { openFavoriteEdit(item); });
         var remove = document.createElement("button");
         remove.type = "button";
         remove.className = "fav-remove";
@@ -369,6 +378,7 @@
             });
         });
         row.appendChild(add);
+        row.appendChild(edit);
         row.appendChild(remove);
         return row;
     }
@@ -388,6 +398,269 @@
             result.items.forEach(function (item) { list.appendChild(favoriteRow(item)); });
         }).catch(function () {
             if (owner === blockState) { state.textContent = "No se han podido cargar. Revisa la conexión."; }
+        });
+    }
+
+    // ---- Editar un favorito (0.150)
+
+    var favDialog = null;
+    var favState = null;    // { id, key, rows: [{ source, exerciseId, name, timed, sets, amount, rest, mask }], manualMask, touched }
+    var favCatalog = null;  // Promise con los ejercicios del catálogo
+
+    function icon(path) {
+        return '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + path + '"></path></svg>';
+    }
+
+    function buildFavoriteDialog() {
+        var equipment = weekEquipment();
+        var chips = equipment.map(function (item) {
+            return '<label class="new-block-chip"><input type="checkbox" value="' + (parseInt(item.mask, 10) || 0) + '" data-fe-mask /> <span></span></label>';
+        }).join("");
+        favDialog = makeDialog("ex-add-dialog new-block-dialog fav-edit-dialog",
+            '<form method="dialog" class="day-move-form">' +
+            '  <span class="eyebrow">Bloque favorito</span>' +
+            '  <h2 class="day-move-title">Editar favorito</h2>' +
+            '  <label class="day-move-label" for="favEditTitle">Nombre</label>' +
+            '  <input type="text" id="favEditTitle" class="form-control" maxlength="120" autocomplete="off" required data-fe-title />' +
+            (chips ? '  <div role="group" aria-labelledby="favEditGear"><span class="day-move-label new-block-label" id="favEditGear">Material</span>' +
+            '  <div class="new-block-chips">' + chips + '</div></div>' : '') +
+            '  <span class="day-move-label new-block-label">Ejercicios</span>' +
+            '  <ol class="fav-edit-list" data-fe-list></ol>' +
+            '  <button type="button" class="block-add" data-fe-add aria-expanded="false">' + icon("M12 5v14M5 12h14") + ' Añadir ejercicio</button>' +
+            '  <div data-fe-picker hidden>' +
+            '    <label class="visually-hidden" for="favEditSearch">Buscar ejercicio</label>' +
+            '    <input type="search" id="favEditSearch" class="form-control ex-add-search" placeholder="Buscar ejercicio" autocomplete="off" data-fe-search />' +
+            '    <p class="swap-state" data-fe-state aria-live="polite"></p>' +
+            '    <div class="swap-list ex-add-list" data-fe-options></div>' +
+            '  </div>' +
+            '  <p class="new-block-hint">Los entrenamientos que ya llevan este bloque no cambian.</p>' +
+            '  <p class="ex-edit-error" role="alert" data-fe-error></p>' +
+            '  <div class="day-move-actions">' +
+            '    <button type="button" class="btn btn-ghost" data-close>Cancelar</button>' +
+            '    <button type="submit" class="btn btn-accent" data-fe-save>Guardar</button>' +
+            '  </div>' +
+            '</form>');
+        Array.prototype.forEach.call(favDialog.querySelectorAll(".new-block-chip span"), function (span, i) { span.textContent = equipment[i].name; });
+        Array.prototype.forEach.call(favDialog.querySelectorAll("[data-fe-mask]"), function (box) {
+            box.addEventListener("change", function () {
+                var bit = parseInt(box.value, 10) || 0;
+                var mask = favoriteMask();
+                favState.manualMask = box.checked ? mask | bit : mask & ~bit;
+                favState.touched = true;
+            });
+        });
+        favDialog.querySelector("[data-fe-add]").addEventListener("click", function () {
+            var picker = favDialog.querySelector("[data-fe-picker]");
+            toggleFavoritePicker(picker.hidden);
+        });
+        var search = favDialog.querySelector("[data-fe-search]");
+        search.addEventListener("input", filterFavoriteOptions);
+        search.addEventListener("keydown", function (event) { if (event.key === "Enter") { event.preventDefault(); } }); // no guarda el favorito
+        favDialog.querySelector("form").addEventListener("submit", function (event) { event.preventDefault(); saveFavorite(); });
+    }
+
+    // Material: el elegido a mano o, si es automático, el de los ejercicios que hay ahora.
+    function favoriteMask() {
+        if (favState.manualMask >= 0) { return favState.manualMask; }
+        return favState.rows.reduce(function (acc, row) { return acc | row.mask; }, 0);
+    }
+
+    function paintFavoriteMask() {
+        var mask = favoriteMask();
+        Array.prototype.forEach.call(favDialog.querySelectorAll("[data-fe-mask]"), function (box) {
+            box.checked = (mask & (parseInt(box.value, 10) || 0)) !== 0;
+        });
+    }
+
+    function favoriteField(row, label, name, min, max) {
+        var field = document.createElement("label");
+        field.className = "ex-edit-field";
+        var text = document.createElement("span");
+        text.className = "day-move-label";
+        text.textContent = label;
+        var input = document.createElement("input");
+        input.type = "number";
+        input.inputMode = "numeric";
+        input.className = "form-control";
+        input.min = String(min);
+        input.max = String(max);
+        input.step = "1";
+        input.required = true;
+        input.value = String(row[name]);
+        input.setAttribute("data-fe-field", name);
+        input.addEventListener("input", function () { row[name] = parseInt(input.value, 10); });
+        field.appendChild(text);
+        field.appendChild(input);
+        return field;
+    }
+
+    function favoriteTool(label, path, disabled, action) {
+        var button = document.createElement("button");
+        button.type = "button";
+        button.className = "fav-remove";
+        button.title = label.split(":")[0];
+        button.setAttribute("aria-label", label);
+        button.disabled = disabled;
+        button.innerHTML = icon(path);
+        button.addEventListener("click", action);
+        return button;
+    }
+
+    // focus: { index, tool } para no perder el foco al mover con el teclado.
+    function renderFavoriteRows(focus) {
+        var list = favDialog.querySelector("[data-fe-list]");
+        var rows = favState.rows;
+        list.textContent = "";
+        rows.forEach(function (row, index) {
+            var li = document.createElement("li");
+            li.className = "fav-edit-row";
+            var head = document.createElement("div");
+            head.className = "fav-edit-head";
+            var name = document.createElement("strong");
+            name.textContent = row.name;
+            head.appendChild(name);
+            var move = function (step) {
+                return function () {
+                    rows.splice(index + step, 0, rows.splice(index, 1)[0]);
+                    renderFavoriteRows({ index: index + step, tool: step < 0 ? 0 : 1 });
+                };
+            };
+            head.appendChild(favoriteTool("Subir: " + row.name, "M12 19V5M6 11l6-6 6 6", index === 0, move(-1)));
+            head.appendChild(favoriteTool("Bajar: " + row.name, "M12 5v14M6 13l6 6 6-6", index === rows.length - 1, move(1)));
+            head.appendChild(favoriteTool("Quitar: " + row.name, "M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3", rows.length === 1, function () {
+                rows.splice(index, 1);
+                renderFavoriteRows();
+                filterFavoriteOptions();
+            }));
+            var grid = document.createElement("div");
+            grid.className = "ex-edit-grid";
+            grid.appendChild(favoriteField(row, "Series", "sets", 1, 10));
+            grid.appendChild(favoriteField(row, row.timed ? "Segundos" : "Reps", "amount", row.timed ? 5 : 1, row.timed ? 900 : 200));
+            grid.appendChild(favoriteField(row, "Desc. (s)", "rest", 0, 60));
+            li.appendChild(head);
+            li.appendChild(grid);
+            list.appendChild(li);
+        });
+        if (focus) {
+            var tools = list.children[focus.index].querySelectorAll(".fav-remove");
+            (tools[focus.tool].disabled ? tools[1 - focus.tool] : tools[focus.tool]).focus();
+        }
+        paintFavoriteMask();
+    }
+
+    function toggleFavoritePicker(on) {
+        favDialog.querySelector("[data-fe-picker]").hidden = !on;
+        favDialog.querySelector("[data-fe-add]").setAttribute("aria-expanded", on ? "true" : "false");
+        if (!on) { return; }
+        var state = favDialog.querySelector("[data-fe-state]");
+        var options = favDialog.querySelector("[data-fe-options]");
+        if (options.children.length) { filterFavoriteOptions(); return; }
+        state.textContent = "Cargando ejercicios…";
+        state.hidden = false;
+        if (!favCatalog) { favCatalog = call("GetFavoriteCatalog", {}); }
+        favCatalog.then(function (result) {
+            if (options.children.length) { return; }
+            result.items.forEach(function (item) {
+                var option = document.createElement("button");
+                option.type = "button";
+                option.className = "swap-option";
+                option.setAttribute("data-ex", String(item.id));
+                option.setAttribute("data-search", normalize([item.name, item.type, item.focus, item.equipment].join(" ")));
+                var name = document.createElement("strong");
+                name.textContent = item.name;
+                var meta = document.createElement("span");
+                meta.textContent = [item.type, item.equipment, item.timed ? "Por tiempo" : "Por repeticiones"].filter(Boolean).join(" · ");
+                option.appendChild(name);
+                option.appendChild(meta);
+                option.addEventListener("click", function () { addFavoriteExercise(item); });
+                options.appendChild(option);
+            });
+            filterFavoriteOptions();
+        }).catch(function () {
+            favCatalog = null;
+            state.textContent = "No se han podido cargar. Revisa la conexión.";
+        });
+    }
+
+    function filterFavoriteOptions() {
+        var words = normalize(favDialog.querySelector("[data-fe-search]").value).split(/\s+/).filter(Boolean);
+        var used = {};
+        favState.rows.forEach(function (row) { used[row.exerciseId] = true; });
+        var options = favDialog.querySelectorAll("[data-fe-options] .swap-option");
+        var shown = 0;
+        Array.prototype.forEach.call(options, function (option) {
+            var text = option.getAttribute("data-search");
+            option.hidden = !!used[option.getAttribute("data-ex")] || !words.every(function (word) { return text.indexOf(word) >= 0; });
+            if (!option.hidden) { shown += 1; }
+        });
+        if (!options.length) { return; }
+        var state = favDialog.querySelector("[data-fe-state]");
+        state.textContent = "Ningún ejercicio coincide con la búsqueda.";
+        state.hidden = shown > 0;
+    }
+
+    function addFavoriteExercise(item) {
+        var error = favDialog.querySelector("[data-fe-error]");
+        error.textContent = "";
+        if (favState.rows.length >= Math.max(MAX_BLOCK_EXERCISES, favState.originalCount)) {
+            error.textContent = "Como mucho " + MAX_BLOCK_EXERCISES + " ejercicios por bloque.";
+            return;
+        }
+        // El material elegido a mano suma el del ejercicio nuevo.
+        if (favState.manualMask >= 0) { favState.manualMask |= item.mask; }
+        favState.rows.push({ source: 0, exerciseId: item.id, name: item.name, timed: item.timed, sets: item.sets, amount: item.amount, rest: item.rest, mask: item.mask });
+        renderFavoriteRows();
+        favDialog.querySelector("[data-fe-search]").value = "";
+        toggleFavoritePicker(false);
+        favDialog.querySelector("[data-fe-list]").lastElementChild.scrollIntoView({ block: "nearest" });
+        favDialog.querySelector("[data-fe-add]").focus({ preventScroll: true });
+    }
+
+    function openFavoriteEdit(item) {
+        if (!favDialog) { buildFavoriteDialog(); }
+        favState = {
+            id: item.id, key: item.key, manualMask: item.manualMask, touched: false, originalCount: item.exercises.length,
+            rows: item.exercises.map(function (e) {
+                return { source: e.source, exerciseId: e.exerciseId, name: e.name, timed: e.timed, sets: e.sets, amount: e.amount, rest: e.rest, mask: e.mask };
+            })
+        };
+        favDialog.querySelector("[data-fe-title]").value = item.title;
+        favDialog.querySelector("[data-fe-error]").textContent = "";
+        favDialog.querySelector("[data-fe-search]").value = "";
+        favDialog.querySelector("[data-fe-save]").disabled = false;
+        toggleFavoritePicker(false);
+        renderFavoriteRows();
+        show(favDialog);
+        favDialog.scrollTop = 0;
+    }
+
+    function saveFavorite() {
+        var form = favDialog.querySelector("form");
+        var error = favDialog.querySelector("[data-fe-error]");
+        var save = favDialog.querySelector("[data-fe-save]");
+        if (save.disabled || !form.reportValidity()) { return; }
+        var title = favDialog.querySelector("[data-fe-title]").value.trim();
+        if (!title) { error.textContent = "Escribe un nombre para el bloque."; return; }
+        var owner = favState;
+        error.textContent = "";
+        save.disabled = true;
+        call("UpdateFavoriteBlock", {
+            favoriteBlockId: owner.id, key: owner.key, title: title,
+            equipmentMask: owner.touched ? favoriteMask() : -1,
+            exercises: owner.rows.map(function (r) { return { Source: r.source, ExerciseId: r.exerciseId, Sets: r.sets, Amount: r.amount, Rest: r.rest }; })
+        }).then(function (result) {
+            if (owner !== favState) { return; }
+            save.disabled = false;
+            if (!result.ok) { error.textContent = result.message || "No se ha podido guardar."; return; }
+            paintStars(owner.key, false);
+            paintStars(result.key, true);
+            favDialog.close();
+            toast("Favorito «" + title + "» guardado.");
+            loadFavorites();
+        }).catch(function () {
+            if (owner !== favState) { return; }
+            save.disabled = false;
+            error.textContent = "No se ha podido guardar. Revisa la conexión.";
         });
     }
 

@@ -98,7 +98,9 @@
                 <span class="check">
                     <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.4 4.4L19 7.5"></path></svg>
                 </span>
-                <span><asp:Literal ID="litCompletedText" runat="server" /></span>
+                <span class="completed-text"><asp:Literal ID="litCompletedText" runat="server" /></span>
+                <%-- 0.149: abre el resumen por la valoración (calendar-day.js). --%>
+                <button type="button" class="btn btn-ghost btn-sm" data-day-summary="<%= DayId %>" data-day-title="<%: DayTitle %>" data-day-rate><%: RateText %></button>
             </asp:Panel>
         </header>
 

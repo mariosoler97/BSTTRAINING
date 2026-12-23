@@ -11,6 +11,17 @@ Public Class FavoriteBlock
     Public Property Block As TrainingBlock
 End Class
 
+''' <summary>Ejercicio de un favorito tal como llega de la ventana de editarlo (0.150).</summary>
+Public Class FavoriteExerciseEdit
+    ''' <summary>Puesto que tenía en el favorito (1 = primero) o 0 si es nuevo, del catálogo (ExerciseId).</summary>
+    Public Property Source As Integer
+    Public Property ExerciseId As Integer
+    Public Property Sets As Integer
+    ''' <summary>Repeticiones o segundos, según el ejercicio.</summary>
+    Public Property Amount As Integer
+    Public Property Rest As Integer
+End Class
+
 ''' <summary>
 ''' Bloques favoritos (0.136): copia completa de un bloque (nombre, tipo, ejercicios con series, repeticiones o
 ''' segundos, descansos e instrucciones), independiente del entrenamiento de origen. ContentKey identifica el
@@ -136,26 +147,7 @@ Public NotInheritable Class FavoriteBlockService
                         command.Parameters.AddWithValue("@Notes", If(String.IsNullOrEmpty(block.Notes), CObj(DBNull.Value), block.Notes))
                         id = Convert.ToInt32(command.ExecuteScalar(), CultureInfo.InvariantCulture)
                     End Using
-                    Dim order = 0
-                    For Each e In block.Exercises
-                        order += 1
-                        Using command As New SqlCommand(
-                            "INSERT INTO dbo.FavoriteBlockExercises (FavoriteBlockId, ExerciseOrder, ExerciseId, Name, MetricType, Sets, Reps, Seconds, RestSeconds, Instructions, EquipmentText) " &
-                            "VALUES (@Id, @Order, @ExerciseId, @Name, @Metric, @Sets, @Reps, @Seconds, @Rest, @Instructions, @Equipment);", connection, transaction)
-                            command.Parameters.AddWithValue("@Id", id)
-                            command.Parameters.AddWithValue("@Order", order)
-                            command.Parameters.AddWithValue("@ExerciseId", If(e.ExerciseId.HasValue, CObj(e.ExerciseId.Value), DBNull.Value))
-                            command.Parameters.AddWithValue("@Name", If(e.Name, ""))
-                            command.Parameters.AddWithValue("@Metric", If(e.IsTimed, "time", "reps"))
-                            command.Parameters.AddWithValue("@Sets", Math.Max(1, e.Sets))
-                            command.Parameters.AddWithValue("@Reps", If(e.Reps.HasValue, CObj(e.Reps.Value), DBNull.Value))
-                            command.Parameters.AddWithValue("@Seconds", If(e.Seconds.HasValue, CObj(e.Seconds.Value), DBNull.Value))
-                            command.Parameters.AddWithValue("@Rest", WorkoutGenerator.ClampRest(e.RestSeconds))
-                            command.Parameters.AddWithValue("@Instructions", If(e.Instructions, ""))
-                            command.Parameters.AddWithValue("@Equipment", If(e.EquipmentText, ""))
-                            command.ExecuteNonQuery()
-                        End Using
-                    Next
+                    InsertExercises(connection, transaction, id, block)
                     transaction.Commit()
                 Catch
                     transaction.Rollback()
@@ -164,6 +156,156 @@ Public NotInheritable Class FavoriteBlockService
             End Using
         End Using
     End Sub
+
+    Private Shared Sub InsertExercises(connection As SqlConnection, transaction As SqlTransaction, favoriteBlockId As Integer, block As TrainingBlock)
+        Dim order = 0
+        For Each e In block.Exercises
+            order += 1
+            Using command As New SqlCommand(
+                "INSERT INTO dbo.FavoriteBlockExercises (FavoriteBlockId, ExerciseOrder, ExerciseId, Name, MetricType, Sets, Reps, Seconds, RestSeconds, Instructions, EquipmentText) " &
+                "VALUES (@Id, @Order, @ExerciseId, @Name, @Metric, @Sets, @Reps, @Seconds, @Rest, @Instructions, @Equipment);", connection, transaction)
+                command.Parameters.AddWithValue("@Id", favoriteBlockId)
+                command.Parameters.AddWithValue("@Order", order)
+                command.Parameters.AddWithValue("@ExerciseId", If(e.ExerciseId.HasValue, CObj(e.ExerciseId.Value), DBNull.Value))
+                command.Parameters.AddWithValue("@Name", If(e.Name, ""))
+                command.Parameters.AddWithValue("@Metric", If(e.IsTimed, "time", "reps"))
+                command.Parameters.AddWithValue("@Sets", Math.Max(1, e.Sets))
+                command.Parameters.AddWithValue("@Reps", If(e.Reps.HasValue, CObj(e.Reps.Value), DBNull.Value))
+                command.Parameters.AddWithValue("@Seconds", If(e.Seconds.HasValue, CObj(e.Seconds.Value), DBNull.Value))
+                command.Parameters.AddWithValue("@Rest", WorkoutGenerator.ClampRest(e.RestSeconds))
+                command.Parameters.AddWithValue("@Instructions", If(e.Instructions, ""))
+                command.Parameters.AddWithValue("@Equipment", If(e.EquipmentText, ""))
+                command.ExecuteNonQuery()
+            End Using
+        Next
+    End Sub
+
+    ''' <summary>Bits del material con esos nombres.</summary>
+    Public Shared Function MaskOf(names As IEnumerable(Of String)) As Integer
+        Dim wanted As New HashSet(Of String)(names, StringComparer.OrdinalIgnoreCase)
+        Return EquipmentInfo.All().Where(Function(e) wanted.Contains(e.Name)).Aggregate(0, Function(acc, e) acc Or e.Mask)
+    End Function
+
+    ''' <summary>Ejercicios que se pueden añadir a un favorito: todos los activos con material activo.</summary>
+    Public Shared Function GetCatalog() As List(Of ExerciseCatalogItem)
+        Dim activeMask = EquipmentInfo.Active().Aggregate(0, Function(acc, e) acc Or e.Mask)
+        Return TrainingService.GetExercisesForEquipment(activeMask).OrderBy(Function(e) e.Name).ToList()
+    End Function
+
+    ''' <summary>
+    ''' Cambia un favorito del usuario (0.150): nombre, material y ejercicios (series, cantidad, descanso, orden, quitar y
+    ''' añadir). key es el contenido que se estaba editando: si ya no es ese, no se guarda nada. equipmentMask negativo =
+    ''' material sin tocar (el de sus ejercicios o, si se eligió a mano, ese más el de los nuevos). Los entrenamientos que
+    ''' ya llevan el bloque no cambian. Devuelve el error o "" (y la huella nueva en newKey).
+    ''' </summary>
+    Public Shared Function Update(userId As Integer, favoriteBlockId As Integer, key As String, title As String, equipmentMask As Integer,
+                                  exercises As IEnumerable(Of FavoriteExerciseEdit), ByRef newKey As String) As String
+        newKey = ""
+        Dim favorite = GetAll(userId).FirstOrDefault(Function(f) f.FavoriteBlockId = favoriteBlockId)
+        If favorite Is Nothing Then Return "Ese bloque ya no está en tus favoritos."
+        If Not String.Equals(favorite.ContentKey, key, StringComparison.Ordinal) Then Return StaleMessage
+        Dim block = favorite.Block
+
+        Dim clean = If(title, "").Trim()
+        If clean.Length = 0 Then Return "Escribe un nombre para el bloque."
+        If clean.Length > 120 Then Return "El nombre puede tener como mucho 120 caracteres."
+
+        Dim edits = If(exercises, Enumerable.Empty(Of FavoriteExerciseEdit)()).Where(Function(e) e IsNot Nothing).ToList()
+        If edits.Count = 0 Then Return "El bloque necesita al menos un ejercicio."
+        Dim limit = Math.Max(TrainingService.MaxNewBlockExercises, block.Exercises.Count)
+        If edits.Count > limit Then Return "Un bloque puede tener como mucho " & limit.ToString(CultureInfo.InvariantCulture) & " ejercicios."
+
+        Dim catalog = If(edits.Any(Function(e) e.Source <= 0), GetCatalog().ToDictionary(Function(e) e.ExerciseId), New Dictionary(Of Integer, ExerciseCatalogItem))
+        Dim original = block.Exercises.ToList()
+        Dim usedSources As New HashSet(Of Integer)
+        Dim result As New List(Of TrainingExercise)
+        Dim addedMask = 0
+        For Each edit In edits
+            Dim item As TrainingExercise
+            If edit.Source > 0 Then
+                If edit.Source > original.Count OrElse Not usedSources.Add(edit.Source) Then Return StaleMessage
+                item = original(edit.Source - 1)
+            Else
+                Dim entry As ExerciseCatalogItem = Nothing
+                If Not catalog.TryGetValue(edit.ExerciseId, entry) Then Return "Alguno de esos ejercicios ya no está disponible."
+                addedMask = addedMask Or entry.EquipmentMask
+                item = New TrainingExercise With {
+                    .ExerciseId = entry.ExerciseId,
+                    .Name = entry.Name,
+                    .MetricType = If(String.Equals(entry.MetricType, "time", StringComparison.OrdinalIgnoreCase), "time", "reps"),
+                    .Instructions = If(entry.Instructions, ""),
+                    .EquipmentText = If(entry.EquipmentText, "")
+                }
+            End If
+            Dim problem = TrainingService.ValidateAmounts(item.IsTimed, edit.Sets, edit.Amount, edit.Rest)
+            If problem.Length > 0 Then Return "«" & item.Name & "»: " & problem
+            item.Sets = edit.Sets
+            item.Reps = If(item.IsTimed, CType(Nothing, Integer?), edit.Amount)
+            item.Seconds = If(item.IsTimed, edit.Amount, CType(Nothing, Integer?))
+            item.RestSeconds = edit.Rest
+            result.Add(item)
+        Next
+        If result.Where(Function(e) e.ExerciseId.HasValue).GroupBy(Function(e) e.ExerciseId.Value).Any(Function(g) g.Count() > 1 AndAlso
+            g.Count() > original.Where(Function(o) o.ExerciseId.HasValue AndAlso o.ExerciseId.Value = g.Key).Count()) Then Return "Ese ejercicio ya está en el bloque."
+
+        block.Title = clean
+        block.Exercises.Clear()
+        block.Exercises.AddRange(result)
+        If equipmentMask >= 0 Then
+            If (equipmentMask And Not EquipmentInfo.All().Aggregate(0, Function(acc, e) acc Or e.Mask)) <> 0 Then Return "Ese material ya no existe. Vuelve a cargar la página."
+            block.EquipmentMask = equipmentMask
+            If New HashSet(Of String)(EquipmentInfo.Names(equipmentMask), StringComparer.OrdinalIgnoreCase).SetEquals(block.ExerciseEquipment) Then block.EquipmentMask = Nothing
+        ElseIf block.EquipmentMask.HasValue Then
+            block.EquipmentMask = block.EquipmentMask.Value Or addedMask
+        End If
+        ' Como al editar un día (RefreshDayTotals): las rondas solo siguen a las series en los bloques por rondas.
+        If Not {"Fuerza", "Calentamiento"}.Contains(block.BlockType, StringComparer.OrdinalIgnoreCase) Then block.Rounds = result.Max(Function(e) e.Sets)
+        block.RestSeconds = result.Max(Function(e) e.RestSeconds)
+
+        newKey = KeyOf(block)
+        Try
+            Return Save(userId, favoriteBlockId, key, newKey, block)
+        Catch ex As SqlException When ex.Number = 2601 OrElse ex.Number = 2627
+            Return "Ya tienes otro favorito igual a este."
+        End Try
+    End Function
+
+    Private Const StaleMessage As String = "Ese favorito ha cambiado en otro sitio. Ciérralo y vuelve a abrirlo."
+
+    Private Shared Function Save(userId As Integer, favoriteBlockId As Integer, oldKey As String, newKey As String, block As TrainingBlock) As String
+        Using connection = Db.OpenConnection()
+            Using transaction = connection.BeginTransaction()
+                Try
+                    Using command As New SqlCommand(
+                        "UPDATE dbo.FavoriteBlocks SET ContentKey = @Key, Title = @Title, Rounds = @Rounds, RestSeconds = @Rest, EquipmentMask = @EquipmentMask " &
+                        "WHERE FavoriteBlockId = @Id AND UserId = @UserId AND ContentKey = @OldKey;", connection, transaction)
+                        command.Parameters.Add(Db.Param("@Key", newKey))
+                        command.Parameters.Add(Db.Param("@Title", block.Title))
+                        command.Parameters.Add(Db.Param("@Rounds", Math.Max(1, block.Rounds)))
+                        command.Parameters.Add(Db.Param("@Rest", WorkoutGenerator.ClampRest(block.RestSeconds)))
+                        command.Parameters.Add(Db.Param("@EquipmentMask", block.EquipmentMask))
+                        command.Parameters.Add(Db.Param("@Id", favoriteBlockId))
+                        command.Parameters.Add(Db.Param("@UserId", userId))
+                        command.Parameters.Add(Db.Param("@OldKey", oldKey))
+                        If command.ExecuteNonQuery() = 0 Then
+                            transaction.Rollback()
+                            Return StaleMessage
+                        End If
+                    End Using
+                    Using command As New SqlCommand("DELETE FROM dbo.FavoriteBlockExercises WHERE FavoriteBlockId = @Id;", connection, transaction)
+                        command.Parameters.Add(Db.Param("@Id", favoriteBlockId))
+                        command.ExecuteNonQuery()
+                    End Using
+                    InsertExercises(connection, transaction, favoriteBlockId, block)
+                    transaction.Commit()
+                    Return ""
+                Catch
+                    transaction.Rollback()
+                    Throw
+                End Try
+            End Using
+        End Using
+    End Function
 
     ''' <summary>Quita un favorito desde la lista; los entrenamientos que ya lo llevan no cambian.</summary>
     Public Shared Function Delete(userId As Integer, favoriteBlockId As Integer) As String

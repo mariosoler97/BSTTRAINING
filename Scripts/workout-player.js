@@ -376,33 +376,20 @@
         return reps + (reps === 1 ? " repetición" : " repeticiones");
     }
 
-    function amountSpeech(exercise) {
-        if (exercise.metric === "time") {
-            var s = Math.max(1, parseInt(exercise.seconds, 10) || 30);
-            var m = Math.floor(s / 60);
-            var r = s % 60;
-            var parts = [];
-            if (m) { parts.push(m + (m === 1 ? " minuto" : " minutos")); }
-            if (r) { parts.push(r + " segundos"); }
-            return parts.join(" y ");
-        }
-        var reps = Math.max(1, parseInt(exercise.reps, 10) || 10);
-        return reps + (reps === 1 ? " repetición" : " repeticiones");
-    }
-
+    // La voz no dice repeticiones, segundos ni lo que dura el descanso (0.147): eso se lee en la pantalla.
     function workSpeech(step) {
         var isBoxing = String(step.block.type || "").toLowerCase().indexOf("boxeo") >= 0;
-        return step.exercise.name + ". " + (isBoxing ? "Ronda " : "Serie ") + step.set + " de " + step.sets + ". " + amountSpeech(step.exercise) + ".";
+        return step.exercise.name + ". " + (isBoxing ? "Ronda " : "Serie ") + step.set + " de " + step.sets + ".";
     }
 
     function restSpeechOf(step) {
         var next = step.next;
         if (isBlockChangeRest(step)) {
             var names = (next.block.exercises || []).map(function (e) { return e.name; });
-            return "Descanso, " + restSpeech(step.seconds) + ". Siguiente bloque: " + (next.block.title || "") + ". " +
+            return "Descanso. Siguiente bloque: " + (next.block.title || "") + ". " +
                 gearSentence(blockGear(next.block)) + (names.length ? " Ejercicios: " + listSentence(names) + "." : "");
         }
-        return "Descanso, " + restSpeech(step.seconds) + "." + (next ? " Siguiente: " + next.exercise.name + ", " + amountSpeech(next.exercise) + "." : "");
+        return "Descanso." + (next ? " Siguiente: " + next.exercise.name + "." : "");
     }
 
     // Todo lo que se dirá en la sesión, para tener los audios listos (voice-coach.js).
@@ -412,16 +399,6 @@
         steps.forEach(function (step) { texts.push(step.kind === "rest" ? restSpeechOf(step) : workSpeech(step)); });
         (workout.blocks || []).forEach(function (block) { texts.push((block.title || "") + ". " + gearSentence(blockGear(block))); });
         window.bstVoice.preload(texts);
-    }
-
-    // «2 minutos», «1 minuto y 30 segundos», «45 segundos» (para la voz del descanso).
-    function restSpeech(seconds) {
-        var m = Math.floor(seconds / 60);
-        var r = seconds % 60;
-        var parts = [];
-        if (m) { parts.push(m + (m === 1 ? " minuto" : " minutos")); }
-        if (r) { parts.push(r + " segundos"); }
-        return parts.join(" y ");
     }
 
     function nextHtml(next) {
@@ -555,8 +532,8 @@
         var intro = announce ? (step.block.title ? step.block.title + ". " : "") + gearSentence(blockGear(step.block)) + " " : "";
 
         updateRings();
-        // Lo primero que se oye es el nombre del ejercicio (0.75.0); después la serie, la cantidad
-        // y, si empieza un bloque, su material.
+        // Lo primero que se oye es el nombre del ejercicio (0.75.0); después la serie y, si empieza un
+        // bloque, su material.
         speak(workSpeech(step) + (intro ? " " + intro : ""));
 
         if (isTimed) {
@@ -1007,7 +984,17 @@
             b.classList.remove("is-selected");
             b.setAttribute("aria-checked", "false");
         });
+        // Para el mando del móvil (remote-link.js, 0.148): qué sesión es y si ya está valorada.
+        wpFeedback.setAttribute("data-session", String(sessionId));
+        wpFeedback.removeAttribute("data-saved");
+        wpFeedback.removeAttribute("data-rev");
         wpFeedback.hidden = false;
+    }
+
+    function markFeedbackSaved() {
+        wpFeedbackSave.textContent = "Guardada";
+        wpFeedback.setAttribute("data-saved", String(selectedEffort));
+        wpFeedback.setAttribute("data-rev", String(Date.now()));
     }
 
     function hideFeedback() {
@@ -1026,6 +1013,7 @@
                 b.setAttribute("aria-checked", on ? "true" : "false");
             });
             wpFeedbackSave.disabled = false;
+            wpFeedbackSave.textContent = "Guardar valoración";
         });
     }
 
@@ -1036,7 +1024,7 @@
                 window.bstPending.setFeedback(queuedId, selectedEffort, wpNotes.value || "");
                 wpFeedbackState.classList.remove("is-error");
                 wpFeedbackState.textContent = "Valoración guardada en este dispositivo; se enviará con la sesión.";
-                wpFeedbackSave.textContent = "Guardada";
+                markFeedbackSaved();
                 wpFeedbackSave.disabled = true;
                 return;
             }
@@ -1046,7 +1034,7 @@
             wpFeedbackState.textContent = "Guardando…";
             PageMethods.SaveFeedback(savedSessionId, selectedEffort, wpNotes.value || "", function () {
                 wpFeedbackState.textContent = "Valoración guardada. La tendremos en cuenta para tu próxima semana.";
-                wpFeedbackSave.textContent = "Guardada";
+                markFeedbackSaved();
             }, function (error) {
                 wpFeedbackSave.disabled = false;
                 wpFeedbackState.classList.add("is-error");

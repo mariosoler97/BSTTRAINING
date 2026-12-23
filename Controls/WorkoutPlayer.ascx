@@ -80,14 +80,14 @@
                 <p class="wp-side-text" id="wpSideText" hidden></p>
             </aside>
             <p class="wp-save-state" id="wpSaveState"></p>
-            <div class="wp-feedback" id="wpFeedback" hidden>
+            <div class="wp-feedback" id="wpFeedback" data-feedback hidden>
                 <p class="wp-feedback-title" id="wpFeedbackTitle">¿Cómo de duro ha sido?</p>
                 <div class="wp-effort" id="wpEffort" role="radiogroup" aria-labelledby="wpFeedbackTitle"></div>
                 <div class="wp-effort-scale"><span>Muy suave</span><span>Al máximo</span></div>
                 <label class="visually-hidden" for="wpNotes">Nota de la sesión</label>
                 <textarea class="wp-notes" id="wpNotes" maxlength="300" rows="2" placeholder="Nota (opcional): cómo te has sentido, cargas, molestias…"></textarea>
-                <button type="button" class="wp-btn is-primary" id="wpFeedbackSave" disabled>Guardar valoración</button>
-                <p class="wp-feedback-state" id="wpFeedbackState" aria-live="polite"></p>
+                <button type="button" class="wp-btn is-primary" id="wpFeedbackSave" data-feedback-save disabled>Guardar valoración</button>
+                <p class="wp-feedback-state" id="wpFeedbackState" data-feedback-state aria-live="polite"></p>
             </div>
         </main>
 

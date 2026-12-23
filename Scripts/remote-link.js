@@ -9,7 +9,9 @@
  * - Inicio de sesión desde el móvil: si el móvil lo pide (SyncLink devuelve login), el proyector lo recoge
  *   con ClaimLogin (necesita su clave secreta) y abre la app con esa cuenta. La orden «logout» la cierra.
  * - Empezar desde el móvil (0.101): la orden «openDay:id» abre Day.aspx?id=…&play=1, que empieza solo.
- * Nada se guarda en la base de datos.
+ * - Valorar desde el móvil (0.148): con una sesión recién guardada o su resumen en pantalla, el estado lleva
+ *   feedback y la orden «feedback:esfuerzo:nota» rellena ese formulario ([data-feedback]) y pulsa «Guardar».
+ * El mando no guarda nada en la base de datos; la valoración la guarda la página del proyector, con su cuenta.
  */
 (function () {
     "use strict";
@@ -83,6 +85,38 @@
         return document.querySelector(".workout-player:not([hidden])");
     }
 
+    // Formulario de valoración disponible: el del reproductor al terminar o el del resumen del día.
+    function feedbackForm() {
+        var player = openPlayer();
+        return player
+            ? player.querySelector("[data-feedback]:not([hidden])")
+            : document.querySelector("[data-day-summary-dialog][open] [data-feedback]:not([hidden])");
+    }
+
+    // La nota ya guardada no se manda: con el código de 4 cifras la vería cualquiera.
+    function describeFeedback() {
+        var form = feedbackForm();
+        if (!form) { return null; }
+        var state = form.querySelector("[data-feedback-state]");
+        return {
+            session: form.getAttribute("data-session") || "",
+            saved: parseInt(form.getAttribute("data-saved"), 10) || 0,
+            rev: form.getAttribute("data-rev") || "",
+            error: state && state.classList.contains("is-error") ? state.textContent.trim() : ""
+        };
+    }
+
+    function sendFeedback(effort, notes) {
+        var form = feedbackForm();
+        var button = form ? form.querySelector('[data-effort="' + effort + '"]') : null;
+        var save = form ? form.querySelector("[data-feedback-save]") : null;
+        if (!button || !save) { return false; }
+        button.click();
+        if (notes) { form.querySelector("textarea").value = notes; } // sin nota, se queda la que hubiera
+        save.click();
+        return true;
+    }
+
     // Estado que verá el móvil: lo mismo que se ve en la pantalla y los botones que se pueden pulsar.
     function collect() {
         var player = openPlayer();
@@ -104,6 +138,7 @@
                 round: text(player, ".wp-round"),
                 next: text(player, ".wp-next"),
                 progress: text(player, ".wp-progress-meta"),
+                feedback: describeFeedback(),
                 buttons: buttons.map(describe)
             };
         }
@@ -113,6 +148,7 @@
             open: false,
             signedIn: isSignedIn(),
             title: heading ? heading.textContent.replace(/\s+/g, " ").trim() : document.title,
+            feedback: describeFeedback(),
             buttons: visible(start) ? [describe(start)] : []
         };
     }
@@ -137,6 +173,8 @@
             window.location.href = endpoint.replace(/Remote\.aspx$/i, "Day.aspx") + "?id=" + openDay[1] + "&play=1";
             return true;
         }
+        var feedback = /^feedback:(\d{1,2}):([\s\S]*)$/.exec(command);
+        if (feedback) { return sendFeedback(parseInt(feedback[1], 10), feedback[2]); }
         var button = document.getElementById(command);
         var player = openPlayer();
         var allowed = player

@@ -623,6 +623,39 @@ document.addEventListener("click", function (e) {
     }
 })();
 
+// Botones de esfuerzo del 1 al 10 (0.148): los usan el mando del móvil y el resumen de un entrenamiento.
+// bstEffortPicker(contenedor, alElegir) los crea y devuelve { get, set }.
+window.bstEffortPicker = function (container, onPick) {
+    "use strict";
+    var selected = 0;
+    function set(value) {
+        selected = value >= 1 && value <= 10 ? value : 0;
+        Array.prototype.forEach.call(container.children, function (b) {
+            var on = parseInt(b.getAttribute("data-effort"), 10) === selected;
+            b.classList.toggle("is-selected", on);
+            b.setAttribute("aria-checked", on ? "true" : "false");
+        });
+    }
+    container.textContent = "";
+    for (var value = 1; value <= 10; value += 1) {
+        var button = document.createElement("button");
+        button.type = "button";
+        button.className = "wp-effort-btn" + (value >= 8 ? " is-hard" : (value >= 5 ? " is-medium" : " is-easy"));
+        button.textContent = String(value);
+        button.setAttribute("role", "radio");
+        button.setAttribute("aria-checked", "false");
+        button.setAttribute("data-effort", String(value));
+        container.appendChild(button);
+    }
+    container.addEventListener("click", function (event) {
+        var picked = event.target.closest("[data-effort]");
+        if (!picked) { return; }
+        set(parseInt(picked.getAttribute("data-effort"), 10));
+        if (onPick) { onPick(selected); }
+    });
+    return { get: function () { return selected; }, set: set };
+};
+
 // Hora en formato 24 h debajo de la X de los reproductores, solo en modo proyector (0.55.0).
 (function () {
     "use strict";

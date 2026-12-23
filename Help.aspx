@@ -117,7 +117,7 @@
             <div class="help-item" id="movil-calendario">
                 <div class="help-text">
                     <h3>Calendario e historial</h3>
-                    <p>En <strong>Calendario</strong> ves el mes con tus entrenamientos (la mancuerna) y tus sesiones de surf. Toca un entrenamiento hecho para ver su resumen: duración, series, calorías, esfuerzo, nota y ejercicios, con los iconos del material de cada uno.</p>
+                    <p>En <strong>Calendario</strong> ves el mes con tus entrenamientos (la mancuerna) y tus sesiones de surf. Toca un entrenamiento hecho para ver su resumen: duración, series, calorías, esfuerzo, nota y ejercicios, con los iconos del material de cada uno. Con <strong>Valorar entrenamiento</strong> pones o cambias el esfuerzo y la nota cuando quieras.</p>
                     <p>Con el <strong>+</strong> de un día añades un entrenamiento suelto, y con «Mover» llevas uno a otra fecha. En la pestaña <strong>Surf</strong> apuntas tus baños.</p>
                 </div>
                 <figure class="help-shot is-phone">
@@ -136,6 +136,7 @@
                         <li>Escribe el <strong>código de 4 cifras</strong> que se ve en el proyector.</li>
                         <li>Con tu sesión iniciada, pulsa <strong>Comenzar entrenamiento del…</strong> (el de hoy) o elige otro: el proyector abre tu cuenta y empieza solo.</li>
                         <li>Mientras entrenas, el móvil muestra el tiempo y los botones del proyector: pausar, saltar, parar…</li>
+                        <li>Al terminar, pon el <strong>esfuerzo</strong> y una nota desde el móvil: se guardan en la cuenta abierta en el proyector.</li>
                     </ol>
                 </div>
                 <figure class="help-shot is-phone">
@@ -273,7 +274,7 @@
                         <li><strong>Nombre del bloque</strong>: púlsalo para cambiar su nombre y su material.</li>
                         <li><strong>Estrella</strong>: guarda el bloque entero en tus favoritos; púlsala otra vez para quitarlo.</li>
                         <li><strong>Papelera</strong>: elimina el bloque entero de ese entrenamiento.</li>
-                        <li><strong>Añadir bloque</strong> (debajo de los bloques): elige uno de tus favoritos, o crea uno nuevo con su nombre, el material y los ejercicios que puedes hacer con él.</li>
+                        <li><strong>Añadir bloque</strong> (debajo de los bloques): elige uno de tus favoritos (con el lápiz lo editas), o crea uno nuevo con su nombre, el material y los ejercicios que puedes hacer con él.</li>
                         <li>Entre bloques, el desplegable fija el descanso entre uno y otro.</li>
                     </ul>
                     <p>En el ordenador, el temporizador muestra al lado la animación o la explicación de cada ejercicio.</p>

@@ -7,6 +7,8 @@
  * Empezar un entrenamiento (0.101): con la sesión iniciada se cargan los del usuario (GetMyWorkouts); el de
  * hoy sale como botón principal y el resto en «Elegir otro entrenamiento». StartOnProjector hace que el
  * proyector lo abra y empiece solo (con la cuenta del móvil, iniciándola antes si hace falta).
+ * Valorar (0.148): si el proyector tiene una sesión recién guardada (state.feedback) sale el formulario de
+ * esfuerzo y nota; SendRemoteFeedback lo manda y el proyector confirma en su siguiente estado (feedback.rev).
  */
 (function () {
     "use strict";
@@ -43,6 +45,16 @@
     var pickEl = document.getElementById("remotePick");
     var pickLabel = document.getElementById("remotePickLabel");
     var pickList = document.getElementById("remotePickList");
+    var feedbackEl = document.getElementById("remoteFeedback");
+    var feedbackNotes = document.getElementById("remoteNotes");
+    var feedbackSave = document.getElementById("remoteFeedbackSave");
+    var feedbackState = document.getElementById("remoteFeedbackState");
+    var FEEDBACK_WAIT_MS = 10000;
+    var effortPicker = null;
+    var lastFeedback = null;
+    var feedbackSession = "";
+    var feedbackRev = "";
+    var feedbackSentAt = 0;   // enviada y sin confirmar por el proyector (0 = nada pendiente)
     var WORKOUTS_MS = 60000;
     var workouts = null;
     var workoutsAt = 0;
@@ -181,7 +193,7 @@
         screen.classList.toggle("is-paused", !!state.paused);
 
         if (state.open) {
-            phaseEl.textContent = state.paused ? "En pausa" : (state.phase || "En marcha");
+            phaseEl.textContent = state.paused ? "En pausa" : (state.phase || (state.kind === "done" ? "Terminado" : "En marcha"));
             titleEl.textContent = state.title || state.phase || "";
             timerEl.textContent = state.timer || "";
             timerEl.setAttribute("data-unit", state.unit || "");
@@ -201,10 +213,79 @@
                     : "Abre en el proyector un entrenamiento o el temporizador.");
         }
         renderButtons(state.buttons || []);
+        lastFeedback = state.feedback || null;
+        renderFeedback(lastFeedback);
         renderAccount(state, !!result.online);
         projectorOpen = !!state.open;
         renderWorkouts(!!result.online);
         if (userName && Date.now() - workoutsAt > WORKOUTS_MS) { loadWorkouts(); }
+    }
+
+    // ---------------------------------------------------------------- Valorar lo que se acaba de hacer (0.148)
+
+    function showFeedbackState(message, isError) {
+        feedbackState.textContent = message;
+        feedbackState.classList.toggle("is-error", !!isError);
+    }
+
+    function renderFeedback(info) {
+        checkFeedbackTimeout();
+        feedbackEl.hidden = !info;
+        if (!info) { return; }
+        if (!effortPicker) {
+            effortPicker = window.bstEffortPicker(document.getElementById("remoteEffort"), function () {
+                feedbackSave.disabled = feedbackSentAt > 0;
+                showFeedbackState("");
+            });
+        }
+        // Otra sesión: formulario limpio. Si es la misma (reproductor → resumen), se conserva lo escrito.
+        if (info.session !== feedbackSession) {
+            feedbackSession = info.session;
+            feedbackSentAt = 0;
+            feedbackNotes.value = "";
+            effortPicker.set(info.saved);
+            feedbackSave.disabled = !info.saved;
+            showFeedbackState(info.saved ? "Valoración guardada. Puedes cambiarla." : "");
+        }
+        if (!feedbackSentAt) { return; }
+        if (info.rev && info.rev !== feedbackRev) {
+            feedbackSentAt = 0;
+            feedbackSave.disabled = false;
+            showFeedbackState("Valoración guardada.");
+            if (navigator.vibrate) { navigator.vibrate(30); }
+        } else if (info.error) {
+            feedbackSentAt = 0;
+            feedbackSave.disabled = false;
+            showFeedbackState(info.error, true);
+        }
+    }
+
+    function checkFeedbackTimeout() {
+        if (!feedbackSentAt || Date.now() - feedbackSentAt < FEEDBACK_WAIT_MS) { return; }
+        feedbackSentAt = 0;
+        feedbackSave.disabled = false;
+        showFeedbackState("El proyector no ha confirmado la valoración. Vuelve a intentarlo.", true);
+    }
+
+    function sendFeedback() {
+        var effort = effortPicker ? effortPicker.get() : 0;
+        if (!code || !effort || feedbackSentAt) { return; }
+        var info = lastFeedback || {};
+        feedbackRev = info.rev || "";
+        feedbackSentAt = Date.now();
+        feedbackSave.disabled = true;
+        showFeedbackState("Guardando…");
+        call("SendRemoteFeedback", { code: code, effort: effort, notes: feedbackNotes.value }).then(function (result) {
+            if (!result.ok) {
+                feedbackSentAt = 0;
+                feedbackSave.disabled = false;
+                disconnect(result.reason === "limit" ? MESSAGES.limit : "El proyector ha cerrado la conexión.");
+            }
+        }).catch(function () {
+            feedbackSentAt = 0;
+            feedbackSave.disabled = false;
+            showFeedbackState("No se ha enviado. Revisa la conexión.", true);
+        });
     }
 
     // ---------------------------------------------------------------- Entrenamientos del móvil
@@ -399,6 +480,7 @@
     });
 
     connectBtn.addEventListener("click", function () { connect(codeInput.value); });
+    feedbackSave.addEventListener("click", sendFeedback);
     loginBtn.addEventListener("click", loginProjector);
     logoutBtn.addEventListener("click", function () {
         if (window.confirm("¿Cerrar la sesión del proyector?")) { send({ id: "logout" }); }

@@ -44,6 +44,17 @@
                 <p class="remote-next" id="remoteNext"></p>
             </div>
 
+            <%-- Valorar desde el móvil lo que se acaba de hacer en el proyector (0.148) --%>
+            <div class="wp-feedback remote-feedback" id="remoteFeedback" hidden>
+                <p class="wp-feedback-title" id="remoteFeedbackTitle">¿Cómo de duro ha sido?</p>
+                <div class="wp-effort" id="remoteEffort" role="radiogroup" aria-labelledby="remoteFeedbackTitle"></div>
+                <div class="wp-effort-scale"><span>Muy suave</span><span>Al máximo</span></div>
+                <label class="visually-hidden" for="remoteNotes">Nota de la sesión</label>
+                <textarea class="wp-notes" id="remoteNotes" maxlength="300" rows="3" placeholder="Nota (opcional): cómo te has sentido, cargas, molestias…"></textarea>
+                <button type="button" class="btn btn-accent btn-lg btn-block" id="remoteFeedbackSave" disabled>Guardar valoración</button>
+                <p class="wp-feedback-state" id="remoteFeedbackState" aria-live="polite"></p>
+            </div>
+
             <%-- Entrenamientos del móvil para empezar en el proyector (0.101) --%>
             <div class="remote-workouts" id="remoteWorkouts" hidden>
                 <button type="button" class="remote-btn is-primary remote-today" id="remoteToday" hidden></button>

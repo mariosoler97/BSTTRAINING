@@ -59,6 +59,15 @@ Public Class Day
         Return _favoriteKeys.Contains(FavoriteKey(item))
     End Function
 
+    Private _rateText As String = "Valorar"
+
+    ''' <summary>Botón de valorar un entrenamiento hecho (0.149).</summary>
+    Protected ReadOnly Property RateText As String
+        Get
+            Return _rateText
+        End Get
+    End Property
+
     Private _dayDateParam As String = ""
     Private _blockCount As Integer
 
@@ -154,8 +163,11 @@ Public Class Day
             Dim last = If(day.LastCompletedAt.HasValue, day.LastCompletedAt.Value.ToString("d MMM · HH:mm", System.Globalization.CultureInfo.GetCultureInfo("es-ES")), "")
             Dim weight = UserService.GetById(CurrentUser.Id)?.WeightKg
             Dim kcal = CalorieEstimator.Estimate(CalorieEstimator.DayMet(day.Blocks), weight, day.LastDurationSeconds)
+            Dim lastSession = TrainingService.GetDaySessions(CurrentUser.Id, day.TrainingDayId).FirstOrDefault()
+            Dim effort = If(lastSession IsNot Nothing AndAlso lastSession.HasEffort, " · " & lastSession.EffortText, "")
+            _rateText = If(effort.Length > 0, "Cambiar valoración", "Valorar")
             litCompletedText.Text = HttpUtility.HtmlEncode("Completado " & times & " · última sesión " & last & " (" & day.DurationText &
-                                                           If(kcal > 0, " · " & CalorieEstimator.Text(kcal), "") & ")")
+                                                           If(kcal > 0, " · " & CalorieEstimator.Text(kcal), "") & ")" & effort)
         Else
             pnlCompleted.Visible = False
         End If
@@ -310,7 +322,18 @@ Public Class Day
                 .type = f.Block.BlockType,
                 .minutes = WorkoutGenerator.EstimateMinutes(New List(Of TrainingBlock) From {f.Block}),
                 .equipment = f.Block.EquipmentNeededText,
-                .exercises = f.Block.Exercises.Select(Function(e) New With {.name = e.Name, .dose = e.Prescription}).ToList()
+                .manualMask = If(f.Block.EquipmentMask, -1),
+                .exercises = f.Block.Exercises.Select(Function(e, i) New With {
+                    .name = e.Name,
+                    .dose = e.Prescription,
+                    .source = i + 1,
+                    .exerciseId = e.ExerciseId.GetValueOrDefault(),
+                    .timed = e.IsTimed,
+                    .sets = Math.Max(1, e.Sets),
+                    .amount = If(e.IsTimed, e.Seconds, e.Reps).GetValueOrDefault(),
+                    .rest = e.RestSeconds,
+                    .mask = FavoriteBlockService.MaskOf(e.EquipmentNames)
+                }).ToList()
             }).ToList()
         }
     End Function
@@ -320,6 +343,37 @@ Public Class Day
     <ScriptMethod(ResponseFormat:=ResponseFormat.Json)>
     Public Shared Function AddFavoriteBlock(dayId As Integer, favoriteBlockId As Integer) As Object
         Return Result(FavoriteBlockService.AddToDay(CurrentUser.RequireId(), dayId, favoriteBlockId))
+    End Function
+
+    ''' <summary>Catálogo para añadir ejercicios a un favorito (0.150). Devuelve { ok, items }.</summary>
+    <WebMethod(EnableSession:=False)>
+    <ScriptMethod(ResponseFormat:=ResponseFormat.Json)>
+    Public Shared Function GetFavoriteCatalog() As Object
+        CurrentUser.RequireId()
+        Return New With {
+            .ok = True,
+            .items = FavoriteBlockService.GetCatalog().Select(Function(e) New With {
+                .id = e.ExerciseId,
+                .name = e.Name,
+                .type = If(e.Category, ""),
+                .focus = If(e.FocusArea, ""),
+                .equipment = If(String.IsNullOrWhiteSpace(e.EquipmentText), "Peso corporal", e.EquipmentText),
+                .mask = e.EquipmentMask,
+                .timed = String.Equals(e.MetricType, "time", StringComparison.OrdinalIgnoreCase),
+                .sets = Math.Max(1, Math.Min(TrainingService.MaxEditSets, If(e.DefaultSets > 0, e.DefaultSets, 3))),
+                .amount = If(String.Equals(e.MetricType, "time", StringComparison.OrdinalIgnoreCase), If(e.DefaultSeconds, 30), If(e.DefaultReps, 10)),
+                .rest = WorkoutGenerator.ClampRest(If(e.DefaultRestSeconds > 0, e.DefaultRestSeconds, 30))
+            }).ToList()
+        }
+    End Function
+
+    ''' <summary>Guarda los cambios de un favorito (0.150). Devuelve { ok, message, key } (key: contenido nuevo, para las estrellas).</summary>
+    <WebMethod(EnableSession:=False)>
+    <ScriptMethod(ResponseFormat:=ResponseFormat.Json)>
+    Public Shared Function UpdateFavoriteBlock(favoriteBlockId As Integer, key As String, title As String, equipmentMask As Integer, exercises As List(Of FavoriteExerciseEdit)) As Object
+        Dim newKey As String = ""
+        Dim problem = FavoriteBlockService.Update(CurrentUser.RequireId(), favoriteBlockId, key, title, equipmentMask, exercises, newKey)
+        Return New With {.ok = problem.Length = 0, .message = problem, .key = newKey}
     End Function
 
     ''' <summary>Quita un bloque de los favoritos desde la lista (0.136).</summary>
@@ -410,8 +464,7 @@ Public Class Day
 
     ''' <summary>Bits del material que se muestra en un bloque, para marcarlo en la ventana de editar (0.139).</summary>
     Protected Function BlockEquipmentMask(item As Object) As Integer
-        Dim names = DirectCast(item, TrainingBlock).EquipmentNeeded
-        Return EquipmentInfo.All().Where(Function(e) names.Contains(e.Name, StringComparer.OrdinalIgnoreCase)).Aggregate(0, Function(acc, e) acc Or e.Mask)
+        Return FavoriteBlockService.MaskOf(DirectCast(item, TrainingBlock).EquipmentNeeded)
     End Function
 
     Private Shared Function Result(problem As String) As Object

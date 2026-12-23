@@ -70,6 +70,16 @@ Public NotInheritable Class ReleaseNotes
 
     Private Shared Function Build() As List(Of ReleaseNote)
         Return New List(Of ReleaseNote) From {
+            Note("0.150.0-beta", 2026, 12, 23, "Edita tus bloques favoritos",
+                 "En «Añadir bloque», pulsa el lápiz de un favorito para cambiar su nombre, su material y sus ejercicios.",
+                 "Los entrenamientos que ya llevan ese bloque se quedan como estaban."),
+            Note("0.149.0-beta", 2026, 12, 23, "Valora un entrenamiento cuando quieras",
+                 "Si no lo hiciste al terminar, abre un entrenamiento hecho y pulsa «Valorar» para poner el esfuerzo y una nota.",
+                 "También puedes cambiar una valoración que ya habías puesto."),
+            Note("0.148.0-beta", 2026, 12, 23, "Valora desde el móvil lo que haces en el proyector",
+                 "Al terminar, el mando del móvil te deja poner el esfuerzo y escribir la nota."),
+            Note("0.147.0-beta", 2026, 12, 23, "La voz, más breve",
+                 "Ya no dice las repeticiones, los segundos ni lo que dura el descanso: solo el ejercicio, la serie y lo que viene después."),
             Note("0.146.1-beta", 2026, 12, 23, "El número de cada ejercicio, arriba",
                  "En el entrenamiento del día, el número va arriba a la izquierda y los puntitos para arrastrar siguen en el centro."),
             Note("0.146.0-beta", 2026, 12, 23, "Barra de abajo más sencilla en el móvil",
