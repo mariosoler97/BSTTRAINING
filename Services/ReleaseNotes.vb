@@ -70,6 +70,8 @@ Public NotInheritable Class ReleaseNotes
 
     Private Shared Function Build() As List(Of ReleaseNote)
         Return New List(Of ReleaseNote) From {
+            Note("0.146.1-beta", 2026, 12, 23, "El número de cada ejercicio, arriba",
+                 "En el entrenamiento del día, el número va arriba a la izquierda y los puntitos para arrastrar siguen en el centro."),
             Note("0.146.0-beta", 2026, 12, 23, "Barra de abajo más sencilla en el móvil",
                  "Abajo quedan Inicio, Semana, Calendario, Timer y «Más».",
                  "En «Más» están la comunidad, las estadísticas, tu perfil, el mando del proyector, la guía, las novedades y «Salir».",

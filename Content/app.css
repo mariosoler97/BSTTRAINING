@@ -5670,15 +5670,13 @@ body.view-mobile .news-page .news-item {
     color: var(--text);
 }
 
-/* Asa para ordenar arrastrando (0.96): los puntos con el número debajo, centrados a la izquierda de la fila y
-   sin caja (0.134.1). El resto de la fila no arrastra, así que en el móvil se puede desplazar la página. */
+/* Asa para ordenar arrastrando (0.96): los puntos, centrados a la izquierda de la fila y sin caja (0.134.1); el
+   número va en la esquina superior izquierda y no arrastra (0.146.1). El resto de la fila no arrastra, así que en el móvil se puede desplazar la página. */
 .ex-index.ex-drag {
     display: inline-flex;
-    flex-direction: column;
     align-items: center;
     justify-content: center;
     align-self: center;
-    gap: 3px;
     width: 30px;
     height: 48px;
     flex-basis: 30px;
@@ -5690,6 +5688,19 @@ body.view-mobile .news-page .news-item {
     touch-action: none;
     user-select: none;
     -webkit-user-select: none;
+}
+
+.exercise-row:has(> .ex-drag) {
+    position: relative;
+}
+
+.ex-drag [data-drag-number] {
+    position: absolute;
+    top: 10px;
+    left: 12px;
+    font-size: .78rem;
+    line-height: 1;
+    pointer-events: none;
 }
 
 .ex-drag-grip {
