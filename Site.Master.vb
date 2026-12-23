@@ -239,6 +239,15 @@ Public Class SiteMaster
         Return If(CurrentPageKey().StartsWith(prefix, StringComparison.OrdinalIgnoreCase), " is-active", "")
     End Function
 
+    ''' <summary>«Más» de la barra inferior se marca en las páginas que se abren desde su ventana.</summary>
+    Public ReadOnly Property MoreTabClass As String
+        Get
+            Dim pages = {"Community", "UserProgress", "Stats", "Profile", "Help", "News"}
+            Dim key = CurrentPageKey()
+            Return If(pages.Contains(key, StringComparer.OrdinalIgnoreCase) OrElse key.StartsWith("Admin", StringComparison.OrdinalIgnoreCase), " is-active", "")
+        End Get
+    End Property
+
     ''' <summary>
     ''' Modo de visualización. Por defecto se detecta el dispositivo (DeviceDetector) en cada petición.
     ''' Si el usuario elige con el selector un modo distinto al de su dispositivo, se recuerda un año

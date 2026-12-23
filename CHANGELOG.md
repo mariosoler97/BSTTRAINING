@@ -11,6 +11,12 @@ Mientras la aplicación esté en beta, las versiones son `0.MENOR.PARCHE-beta`:
 
 > Nota: las versiones 0.1.0 a 0.7.0 se numeraron después, al reconstruir el historial; las fechas salen de los archivos. Los commits `a302303` y `68d6af6` se registraron como "0.1.0-beta" y "0.2.0-beta" antes de renumerar: corresponden a **0.8.0-beta** y **0.9.0-beta**.
 
+## [0.146.0-beta] - 2026-12-23
+
+### Cambiado
+- Móvil: la barra de abajo queda en Inicio, Semana, Calendario, Timer y «Más». En «Más» están Comunidad, Estadísticas, Mi perfil, Mando del proyector, Cómo se usa, Novedades, Administración (solo administradores) y Salir.
+- Móvil: el «+» de la barra pasa a ser el botón «Nueva semana» de «Semana».
+
 ## [0.145.1-beta] - 2026-12-22
 
 ### Corregido

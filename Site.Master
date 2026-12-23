@@ -235,9 +235,6 @@
                 <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"></rect><path d="M3.5 9h17M8 3v4M16 3v4"></path></svg>
                 <span>Semana</span>
             </a>
-            <a class="tab-item tab-create" href="<%: ResolveUrl("~/CreatePlan.aspx") %>" aria-label="Crear nueva semana">
-                <span class="tab-create-inner">+</span>
-            </a>
             <a class="tab-item<%= NavClass("Calendar") %><%= NavClass("Surf") %>" href="<%: ResolveUrl("~/Calendar.aspx") %>">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"></rect><path d="M7 3v4M17 3v4M3.5 9h17"></path><path d="M8 13h2M14 13h2M8 16.5h2M14 16.5h2"></path></svg>
                 <span>Calendario</span>
@@ -246,11 +243,28 @@
                 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"></circle><path d="M12 9.5v4l2.5 1.5M9.5 2.5h5M12 2.5v3.5M18.5 6.5l1.5-1.5"></path></svg>
                 <span>Timer</span>
             </a>
-            <a class="tab-item<%= NavClass("Community") %><%= NavClass("UserProgress") %>" href="<%: ResolveUrl("~/Community.aspx") %>">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3.2"></circle><path d="M3.5 19.5c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"></path><circle cx="17" cy="9.5" r="2.4"></circle><path d="M16 14.6c2.3.1 3.9 1.6 4.5 4.4"></path></svg>
-                <span>Comunidad</span>
-            </a>
+            <button type="button" class="tab-item<%= MoreTabClass %>" data-tab-more aria-haspopup="dialog">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.4"></circle><circle cx="12" cy="12" r="1.4"></circle><circle cx="19" cy="12" r="1.4"></circle></svg>
+                <span>Más</span>
+            </button>
         </nav>
+        <%-- «Más» de la barra inferior (0.146): lo que no se usa a diario. La abre app.js. --%>
+        <dialog class="tab-more-dialog" data-tab-more-dialog aria-labelledby="tabMoreTitle">
+            <div class="tab-more-list">
+                <h2 class="tab-more-title" id="tabMoreTitle">Más</h2>
+                <a class="tab-more-item<%= NavClass("Community") %><%= NavClass("UserProgress") %>" href="<%: ResolveUrl("~/Community.aspx") %>"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3.2"></circle><path d="M3.5 19.5c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"></path><circle cx="17" cy="9.5" r="2.4"></circle><path d="M16 14.6c2.3.1 3.9 1.6 4.5 4.4"></path></svg><span>Comunidad</span></a>
+                <a class="tab-more-item<%= NavClass("Stats") %>" href="<%: ResolveUrl("~/Stats.aspx") %>"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 16v-5M12 16V5M17 16V9"></path></svg><span>Estadísticas</span></a>
+                <a class="tab-more-item<%= NavClass("Profile") %>" href="<%: ResolveUrl("~/Profile.aspx") %>"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6"></circle><path d="M5 20c.7-3.8 3.4-6 7-6s6.3 2.2 7 6"></path></svg><span>Mi perfil</span></a>
+                <a class="tab-more-item remote-entry" href="<%: ResolveUrl("~/Remote.aspx") %>"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"></rect><path d="M11 18h2"></path></svg><span>Mando del proyector</span></a>
+                <a class="tab-more-item<%= NavClass("Help") %>" href="<%: ResolveUrl("~/Help.aspx") %>"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 11v5M12 8v.01"></path></svg><span>Cómo se usa</span></a>
+                <a class="tab-more-item<%= NavClass("News") %>" href="<%: ResolveUrl("~/News.aspx") %>"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l2.3 5 5.2.6-3.9 3.6 1.1 5.3L12 15.8l-4.7 2.7 1.1-5.3L4.5 9.6 9.7 9z"></path></svg><span>Novedades</span></a>
+                <% If IsAdmin Then %>
+                <a class="tab-more-item<%= NavClassPrefix("Admin") %>" href="<%: ResolveUrl("~/AdminUsers.aspx") %>"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.4 3 8.3 7 9.5 4-1.2 7-5.1 7-9.5V6z"></path><path d="m9.2 12 2 2 3.8-4"></path></svg><span>Administración</span></a>
+                <% End If %>
+                <asp:LinkButton ID="lnkLogoutMore" runat="server" CssClass="tab-more-item" CausesValidation="false" OnClick="lnkLogout_Click"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M15 8l4 4-4 4M19 12H9"></path></svg><span>Salir</span></asp:LinkButton>
+                <button type="button" class="btn btn-ghost" data-tab-more-close>Cerrar</button>
+            </div>
+        </dialog>
         </asp:PlaceHolder>
 
         <div class="toast-stack" id="toastStack" aria-live="polite"></div>

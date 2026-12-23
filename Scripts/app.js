@@ -57,7 +57,21 @@
         }
 
         var activeNav = document.querySelector(".mobile-tabbar .tab-item.is-active");
-        if (activeNav) { activeNav.setAttribute("aria-current", "page"); }
+        if (activeNav && activeNav.tagName === "A") { activeNav.setAttribute("aria-current", "page"); }
+
+        // «Más» de la barra inferior (0.146): se cierra al elegir, con «Cerrar» o tocando fuera.
+        var moreTab = document.querySelector("[data-tab-more]");
+        var moreDialog = document.querySelector("[data-tab-more-dialog]");
+        if (moreTab && moreDialog) {
+            moreTab.addEventListener("click", function () {
+                if (typeof moreDialog.showModal === "function") { moreDialog.showModal(); } else { moreDialog.setAttribute("open", ""); }
+            });
+            moreDialog.addEventListener("click", function (event) {
+                if (event.target === moreDialog || event.target.closest("a, button")) {
+                    if (typeof moreDialog.close === "function") { moreDialog.close(); } else { moreDialog.removeAttribute("open"); }
+                }
+            });
+        }
 
         var participants = document.getElementById("participantsSelect");
         if (participants) {

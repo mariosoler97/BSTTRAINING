@@ -1988,27 +1988,6 @@ textarea {
     background: rgba(59, 135, 180, .08);
 }
 
-.tab-create {
-    flex: 0 0 auto;
-    justify-content: center;
-    padding-left: 6px;
-    padding-right: 6px;
-}
-
-.tab-create-inner {
-    display: grid;
-    place-items: center;
-    width: 42px;
-    height: 42px;
-    border-radius: 15px;
-    color: var(--on-accent);
-    background: var(--accent);
-    box-shadow: 0 8px 20px rgba(59, 135, 180, .25);
-    font-size: 1.45rem;
-    font-weight: 700;
-    line-height: 1;
-}
-
 /* ----------------------------------------------------------- Mobile mode */
 body.view-mobile .app-shell {
     max-width: 480px;
@@ -4120,17 +4099,6 @@ body.view-mobile .auth-login .auth-remember .switch-copy > span {
         padding: 5px 1px;
         font-size: .5rem;
         letter-spacing: 0;
-    }
-
-    .tab-create {
-        padding-left: 2px;
-        padding-right: 2px;
-    }
-
-    .tab-create-inner {
-        width: 38px;
-        height: 38px;
-        border-radius: 13px;
     }
 }
 
@@ -7086,10 +7054,6 @@ body.view-mobile .workout-player .wp-controls .wp-btn.is-primary {
     background: var(--accent);
 }
 
-.tab-create.is-active::after {
-    display: none;
-}
-
 /* Elementos que aparecen al hacer scroll (los marca app.js solo si están fuera de la pantalla). */
 .reveal {
     opacity: 0;
@@ -7186,10 +7150,6 @@ body.view-mobile .workout-player .wp-controls .wp-btn.is-primary {
 
     .btn-accent:hover::after {
         animation: bst-shine .8s ease;
-    }
-
-    .tab-create-inner {
-        animation: bst-pulse-ring 2.8s ease-out infinite;
     }
 
     .tab-item.is-active::after {
@@ -11161,4 +11121,92 @@ body.view-mobile .create-head {
         flex-wrap: wrap;
         max-width: 100%;
     }
+}
+
+/* ------------------------------------- «Más» en la barra inferior del móvil (0.146) */
+button.tab-item {
+    border: 0;
+    background: transparent;
+    font-family: inherit;
+    line-height: inherit;
+}
+
+.tab-more-dialog[open] {
+    position: fixed;
+    inset: auto 0 0;
+    width: min(480px, 100%);
+    max-width: none;
+    max-height: 88vh;
+    margin: 0 auto;
+    padding: 0;
+    overflow-y: auto;
+    border: 1px solid var(--border-strong);
+    border-bottom: 0;
+    border-radius: 22px 22px 0 0;
+    color: var(--text);
+    background: var(--surface);
+    box-shadow: 0 -18px 50px rgba(var(--shadow-rgb), .3);
+}
+
+.tab-more-dialog::backdrop {
+    background: rgba(var(--shadow-rgb), .45);
+}
+
+.tab-more-list {
+    display: flex;
+    flex-direction: column;
+    padding: 18px 16px calc(16px + env(safe-area-inset-bottom));
+}
+
+.tab-more-title {
+    margin: 0 8px 8px;
+    font-size: 1.15rem;
+}
+
+.tab-more-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 50px;
+    padding: 8px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+    font-weight: 600;
+}
+
+.tab-more-item svg {
+    flex: none;
+    width: 21px;
+    height: 21px;
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.tab-more-item.is-active {
+    color: var(--accent);
+}
+
+.tab-more-list > .btn {
+    min-height: 46px;
+    margin-top: 14px;
+}
+
+.week-new {
+    display: none;
+}
+
+body.view-mobile .week-new {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 46px;
+    margin-top: 14px;
+}
+
+body.view-mobile .week-new-menu {
+    display: none !important;
 }

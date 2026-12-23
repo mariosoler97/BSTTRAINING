@@ -27,7 +27,7 @@
         <%-- ============================================================ MÓVIL --%>
         <section class="help-section" id="movil" aria-labelledby="help-movil">
             <h2 id="help-movil">Móvil</h2>
-            <p class="help-lead">En el móvil tienes la app completa: crea tu semana, entrena con el temporizador y lleva el mando del proyector del club.</p>
+            <p class="help-lead">En el móvil tienes la app completa: crea tu semana, entrena con el temporizador y lleva el mando del proyector del club. En la barra de abajo está lo de cada día y, en <strong>Más</strong>, la comunidad, las estadísticas, tu perfil y el resto.</p>
             <ol class="help-index">
                 <li><a href="#movil-instalar">Instalar la app</a></li>
                 <li><a href="#movil-crear">Crear tu semana</a></li>
@@ -53,7 +53,7 @@
             <div class="help-item" id="movil-crear">
                 <div class="help-text">
                     <h3>Crear tu semana</h3>
-                    <p>Pulsa el <strong>+</strong> de la barra de abajo (o «Crear la próxima semana» en el inicio) y sigue los pasos:</p>
+                    <p>En <strong>Semana</strong>, pulsa <strong>+ Nueva semana</strong> (o «Crear la próxima semana» en el inicio) y sigue los pasos:</p>
                     <ol>
                         <li>Marca el material que tienes y los días que vas a entrenar.</li>
                         <li>Revisa la lista de ejercicios y quita los que no quieras.</li>
@@ -132,7 +132,7 @@
                 <div class="help-text">
                     <h3>Usar el móvil como mando del proyector</h3>
                     <ol>
-                        <li>En el inicio de sesión del móvil (o en el pie de la página), abre <strong>Mando del proyector</strong>.</li>
+                        <li>En el inicio de sesión del móvil (o en <strong>Más</strong>, en la barra de abajo), abre <strong>Mando del proyector</strong>.</li>
                         <li>Escribe el <strong>código de 4 cifras</strong> que se ve en el proyector.</li>
                         <li>Con tu sesión iniciada, pulsa <strong>Comenzar entrenamiento del…</strong> (el de hoy) o elige otro: el proyector abre tu cuenta y empieza solo.</li>
                         <li>Mientras entrenas, el móvil muestra el tiempo y los botones del proyector: pausar, saltar, parar…</li>

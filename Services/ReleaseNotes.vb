@@ -70,6 +70,10 @@ Public NotInheritable Class ReleaseNotes
 
     Private Shared Function Build() As List(Of ReleaseNote)
         Return New List(Of ReleaseNote) From {
+            Note("0.146.0-beta", 2026, 12, 23, "Barra de abajo más sencilla en el móvil",
+                 "Abajo quedan Inicio, Semana, Calendario, Timer y «Más».",
+                 "En «Más» están la comunidad, las estadísticas, tu perfil, el mando del proyector, la guía, las novedades y «Salir».",
+                 "Para crear una semana, entra en «Semana» y pulsa «Nueva semana»."),
             Note("0.145.0-beta", 2026, 12, 22, "«Comenzar» siempre a mano",
                  "En el móvil, al bajar por los ejercicios del día, «Comenzar» se queda fijo abajo."),
             Note("0.144.0-beta", 2026, 12, 22, "Crear la semana, más corto",

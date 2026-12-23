@@ -34,13 +34,15 @@
                                         Copiar semana
                                     </button>
                                 </asp:PlaceHolder>
-                                <a class="btn btn-accent" href="<%: ResolveUrl("~/CreatePlan.aspx") %>">Crear otra semana</a>
+                                <a class="btn btn-accent week-new-menu" href="<%: ResolveUrl("~/CreatePlan.aspx") %>">Crear otra semana</a>
                                 <button type="button" class="btn btn-ghost more-close" data-more-close>Cerrar</button>
                             </div>
                         </dialog>
                     </div>
                 </div>
                 <p><asp:Literal ID="litWeekSubtitle" runat="server" /></p>
+                <%-- 0.146: en el móvil, a la vista (la barra inferior ya no lleva el «+»); en escritorio está en la cabecera. --%>
+                <a class="btn btn-accent week-new" href="<%: ResolveUrl("~/CreatePlan.aspx") %>"><span class="btn-plus" aria-hidden="true">+</span> Nueva semana</a>
             </div>
         </div>
         <asp:HiddenField ID="hfWeekStart" runat="server" />

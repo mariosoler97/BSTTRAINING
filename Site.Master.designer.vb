@@ -45,4 +45,5 @@ Partial Public Class SiteMaster
 
     Protected WithEvents phFooterLinks As Global.System.Web.UI.WebControls.PlaceHolder
     Protected WithEvents phTabbar As Global.System.Web.UI.WebControls.PlaceHolder
+    Protected WithEvents lnkLogoutMore As Global.System.Web.UI.WebControls.LinkButton
 End Class
