@@ -603,6 +603,14 @@ Public NotInheritable Class DatabaseInitializer
         ExecuteBatch(
             "IF COL_LENGTH(N'dbo.FavoriteBlocks', N'EquipmentMask') IS NULL " &
             "  ALTER TABLE dbo.FavoriteBlocks ADD EquipmentMask INT NULL;")
+
+        ' Entrenar en pareja (0.151, script 028): material para los dos y modo elegido a mano en cada ejercicio.
+        ExecuteBatch(
+            "IF COL_LENGTH(N'dbo.TrainingDays', N'PairEquipmentMask') IS NULL " &
+            "  ALTER TABLE dbo.TrainingDays ADD PairEquipmentMask INT NULL;")
+        ExecuteBatch(
+            "IF COL_LENGTH(N'dbo.TrainingExercises', N'PairMode') IS NULL " &
+            "  ALTER TABLE dbo.TrainingExercises ADD PairMode INT NULL;")
     End Sub
 
     ''' <summary>

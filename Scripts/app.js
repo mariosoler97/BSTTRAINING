@@ -72,37 +72,6 @@
                 }
             });
         }
-
-        var participants = document.getElementById("participantsSelect");
-        if (participants) {
-            participants.setAttribute("data-previous", participants.value);
-            participants.addEventListener("change", function () {
-                if (typeof PageMethods === "undefined" || !PageMethods.SetParticipants) {
-                    window.forjaToast("No se pudo guardar el número de personas.", "error");
-                    return;
-                }
-                var dayId = parseInt(participants.getAttribute("data-day-id"), 10);
-                var value = parseInt(participants.value, 10);
-                var previous = participants.getAttribute("data-previous");
-                if (!dayId || !value) { return; }
-
-                participants.disabled = true;
-                PageMethods.SetParticipants(dayId, value, function () {
-                    participants.disabled = false;
-                    participants.setAttribute("data-previous", value);
-                    var optionText = participants.options[participants.selectedIndex].text;
-                    window.forjaToast(value > 1
-                        ? "Entrenamiento para " + optionText + "."
-                        : "Entrenamiento individual.");
-                }, function (error) {
-                    participants.disabled = false;
-                    participants.value = previous;
-                    var message = "No se pudo guardar el número de personas.";
-                    if (error && error.get_message) { message = error.get_message(); }
-                    window.forjaToast(message, "error");
-                });
-            });
-        }
     });
 })();
 

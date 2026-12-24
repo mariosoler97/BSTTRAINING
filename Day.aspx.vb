@@ -68,6 +68,42 @@ Public Class Day
         End Get
     End Property
 
+    Private _isPair As Boolean
+
+    ''' <summary>El día se hace en pareja (0.151).</summary>
+    Protected ReadOnly Property IsPair As Boolean
+        Get
+            Return _isPair
+        End Get
+    End Property
+
+    ''' <summary>Etiqueta «Synchro» / «I go, you go» de un ejercicio; es un botón si se puede cambiar.</summary>
+    Protected Function PairTag(item As Object) As String
+        Dim exercise = DirectCast(item, TrainingExercise)
+        If Not exercise.IsPairExercise Then Return ""
+        Dim css = "tag tag-pair " & If(exercise.IsTurns, "is-turns", "is-sync")
+        ' En el móvil, «S» o «1-1» para que quepa todo en una línea (0.151.1); en escritorio, el nombre entero.
+        Dim text = "<span class=""pair-long"">" & HttpUtility.HtmlEncode(exercise.PairText) & "</span><span class=""pair-short"" aria-hidden=""true"">" & If(exercise.IsTurns, "1-1", "S") & "</span>"
+        If Not (_canEdit AndAlso exercise.CanChoosePairMode) Then Return "<span class=""" & css & """ title=""" & HttpUtility.HtmlAttributeEncode(exercise.PairText) & """>" & text & "</span>"
+        Return "<button type=""button"" class=""" & css & """ data-pair-ex=""" & exercise.TrainingExerciseId & """ data-pair-mode=""" & exercise.PairMode &
+            """ title=""Cambiar entre Synchro y I go, you go"" aria-label=""" & HttpUtility.HtmlAttributeEncode(exercise.Name & ": " & exercise.PairText & ". Cambiar de modo") & """>" & text &
+            "<svg viewBox=""0 0 24 24"" width=""12"" height=""12"" fill=""none"" stroke=""currentColor"" stroke-width=""2.4"" stroke-linecap=""round"" stroke-linejoin=""round"" aria-hidden=""true""><path d=""M7 7h11l-3-3M17 17H6l3 3""></path></svg></button>"
+    End Function
+
+    ''' <summary>Material del día para marcar de qué hay para los dos (la primera vez, lo de la última pareja).</summary>
+    Private Shared Function BuildPairGear(day As TrainingDay) As String
+        Dim names = day.Blocks.SelectMany(Function(b) b.ExerciseEquipment).Distinct(StringComparer.OrdinalIgnoreCase).ToList()
+        Dim items = EquipmentInfo.All().Where(Function(e) names.Contains(e.Name, StringComparer.OrdinalIgnoreCase)).ToList()
+        If items.Count = 0 Then Return "<p class=""new-block-hint"">Este entrenamiento no lleva material.</p>"
+        Dim mask = If(day.PairEquipmentMask, TrainingService.GetLastPairMask(CurrentUser.Id))
+        Dim html As New Text.StringBuilder("<span class=""day-move-label"" id=""pairGearLabel"">¿De qué hay para los dos?</span><div class=""new-block-chips"" role=""group"" aria-labelledby=""pairGearLabel"">")
+        For Each item In items
+            html.Append("<label class=""new-block-chip""><input type=""checkbox"" data-pair-mask value=""").Append(item.Mask).Append("""").
+                Append(If((mask And item.Mask) <> 0, " checked", "")).Append(" /> <span>").Append(HttpUtility.HtmlEncode(item.Name)).Append("</span></label>")
+        Next
+        Return html.Append("</div><p class=""new-block-hint"">Lo que no marques lo usáis por turnos.</p>").ToString()
+    End Function
+
     Private _dayDateParam As String = ""
     Private _blockCount As Integer
 
@@ -139,7 +175,10 @@ Public Class Day
         litDayBlocks.Text = day.BlockCount.ToString()
         litDayEquipment.Text = EquipmentInfo.IconsHtml(EquipmentInfo.SplitNames(day.EquipmentText))
         pnlBoxingPill.Visible = day.IncludeBoxing
-        litParticipantOptions.Text = BuildParticipantOptions(day.Participants)
+        _isPair = day.IsPair
+        phPair.Visible = Not day.IsRestDay AndAlso day.Blocks.Count > 0
+        phPairDialog.Visible = phPair.Visible
+        If phPair.Visible Then litPairGear.Text = BuildPairGear(day)
 
         _dayTitle = day.Title
         _canEdit = Not day.IsRestDay AndAlso Not day.IsCompleted
@@ -192,18 +231,6 @@ Public Class Day
         litWorkoutJson.Text = BuildWorkoutScript(day, resumable)
     End Sub
 
-    Private Shared Function BuildParticipantOptions(current As Integer) As String
-        Dim safe = Math.Min(9, Math.Max(1, current))
-        Dim builder As New Text.StringBuilder()
-        For count = 1 To 9
-            Dim label = If(count = 1, "Individual", If(count = 9, "9+ personas", count.ToString() & " personas"))
-            builder.Append("<option value=""").Append(count.ToString()).Append("""")
-            If count = safe Then builder.Append(" selected=""selected""")
-            builder.Append(">").Append(label).Append("</option>")
-        Next
-        Return builder.ToString()
-    End Function
-
     Private Shared Function BuildWorkoutScript(day As TrainingDay, resumable As SessionSummary) As String
         Dim blocksData As New List(Of Object)
         For Each block In day.Blocks
@@ -212,11 +239,13 @@ Public Class Day
                 exercisesData.Add(New With {
                     .id = exercise.TrainingExerciseId,
                     .name = exercise.Name,
-                    .metric = If(exercise.IsTimed, "time", "reps"),
+                    .metric = If(exercise.RunsByTime, "time", "reps"),
                     .sets = Math.Max(1, exercise.Sets),
-                    .reps = exercise.Reps.GetValueOrDefault(),
+                    .reps = If(exercise.RunsByTime, 0, exercise.EffectiveReps),
                     .seconds = exercise.Seconds.GetValueOrDefault(),
-                    .restSeconds = exercise.RestSeconds,
+                    .restSeconds = exercise.EffectiveRestSeconds,
+                    .pair = If(Not exercise.IsPairExercise, "", If(exercise.IsTurns, "turns", "sync")),
+                    .pairText = exercise.PairText,
                     .instructions = exercise.Instructions,
                     .equipment = exercise.EquipmentLabel,
                     .media = If(exercise.HasMedia, exercise.MediaUrl.Trim(), ""),
@@ -239,6 +268,7 @@ Public Class Day
             .dayTitle = day.Title,
             .focus = day.Focus,
             .restDay = day.IsRestDay,
+            .gearIcons = EquipmentInfo.IconsByName(day.Blocks.SelectMany(Function(b) b.EquipmentNeeded.Concat(b.ExerciseEquipment)), True),
             .resume = If(resumable Is Nothing, Nothing, New With {
                 .sessionId = resumable.SessionId,
                 .totalSets = resumable.TotalSets,
@@ -524,9 +554,15 @@ Public Class Day
 
     <WebMethod(EnableSession:=False)>
     <ScriptMethod(ResponseFormat:=ResponseFormat.Json)>
-    Public Shared Function SetParticipants(dayId As Integer, participants As Integer) As String
-        TrainingService.SetDayParticipants(CurrentUser.RequireId(), dayId, participants)
-        Return "ok"
+    Public Shared Function SetPair(dayId As Integer, pair As Boolean, forBothMask As Integer) As Object
+        Return Result(TrainingService.SetPair(CurrentUser.RequireId(), dayId, pair, forBothMask))
+    End Function
+
+    ''' <summary>Modo de un ejercicio en pareja: 1 = Synchro, 2 = I go, you go (0.151).</summary>
+    <WebMethod(EnableSession:=False)>
+    <ScriptMethod(ResponseFormat:=ResponseFormat.Json)>
+    Public Shared Function SetPairMode(trainingExerciseId As Integer, mode As Integer) As Object
+        Return Result(TrainingService.SetPairMode(CurrentUser.RequireId(), trainingExerciseId, mode))
     End Function
 
     <WebMethod(EnableSession:=False)>

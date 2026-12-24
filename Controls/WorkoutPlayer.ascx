@@ -9,6 +9,8 @@
                 </button>
                 <%-- Hora (24 h), solo en modo proyector (app.js). --%>
                 <time class="wp-clock" data-player-clock aria-label="Hora"></time>
+                <%-- 0.151: material del bloque, solo en modo proyector: arriba a la izquierda, uno por línea con su icono. --%>
+                <div class="wp-gear-side" id="wpGearSide" hidden><span class="wp-preview-label">Material</span><ul id="wpGearSideList"></ul></div>
             </div>
             <div class="wp-progress-wrap">
                 <div class="wp-progress-meta">
@@ -29,6 +31,8 @@
         <main class="wp-main" id="wpMain">
             <div class="wp-phase" id="wpPhase">Trabajo</div>
             <h2 id="wpTitle">Prepárate</h2>
+            <%-- 0.151: en pareja, «Synchro» o «I go, you go». --%>
+            <p class="wp-pair" id="wpPair" hidden></p>
             <p class="wp-subtitle" id="wpSubtitle"></p>
             <p class="wp-gear" id="wpGear" hidden><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"></path></svg><span id="wpGearText"></span></p>
             <%-- 0.98: en el descanso antes de un bloque nuevo, material (izquierda) y ejercicios (derecha) de ese bloque. --%>

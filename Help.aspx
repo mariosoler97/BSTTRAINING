@@ -32,6 +32,7 @@
                 <li><a href="#movil-instalar">Instalar la app</a></li>
                 <li><a href="#movil-crear">Crear tu semana</a></li>
                 <li><a href="#movil-semana">Tu semana y cada día</a></li>
+                <li><a href="#movil-pareja">Entrenar en pareja</a></li>
                 <li><a href="#movil-entrenar">Hacer un entrenamiento</a></li>
                 <li><a href="#movil-cambios">Mover, copiar, suspender o eliminar</a></li>
                 <li><a href="#movil-calendario">Calendario e historial</a></li>
@@ -76,6 +77,26 @@
                 </figure>
                 <figure class="help-shot is-phone">
                     <a href="<%: ResolveUrl("~/Content/help/movil-dia.jpg") %>"><img src="<%: ResolveUrl("~/Content/help/movil-dia.jpg") %>" alt="Detalle de un día con el botón Comenzar" loading="lazy" width="390" height="844" /></a>
+                </figure>
+            </div>
+
+            <div class="help-item" id="movil-pareja">
+                <div class="help-text">
+                    <h3>Entrenar en pareja</h3>
+                    <p>Arriba del entrenamiento, pulsa <strong>Individual ⋯</strong>, elige <strong>En pareja</strong> y marca de qué material hay para los dos. La próxima vez sale propuesto lo mismo.</p>
+                    <ul>
+                        <li><strong>S (Synchro)</strong>: los dos a la vez, cada uno con su material.</li>
+                        <li><strong>1-1 (I go, you go)</strong>: primero uno y luego el otro, siempre por repeticiones. Pulsa <strong>Completada por los dos</strong> cuando hayáis acabado ambos.</li>
+                        <li>Lo que no hay para los dos se hace por turnos. Si el ejercicio iba por tiempo, pasa a repeticiones.</li>
+                        <li>En los demás ejercicios por repeticiones, toca la <strong>S</strong> o el <strong>1-1</strong> para cambiar de uno a otro.</li>
+                    </ul>
+                    <p>En el temporizador, el proyector y el mando se ve cómo toca hacer cada ejercicio.</p>
+                </div>
+                <figure class="help-shot is-phone">
+                    <a href="<%: ResolveUrl("~/Content/help/movil-pareja.jpg") %>"><img src="<%: ResolveUrl("~/Content/help/movil-pareja.jpg") %>" alt="Ventana para elegir individual o en pareja y el material que hay para los dos" loading="lazy" width="390" height="844" /></a>
+                </figure>
+                <figure class="help-shot is-phone">
+                    <a href="<%: ResolveUrl("~/Content/help/movil-pareja-dia.jpg") %>"><img src="<%: ResolveUrl("~/Content/help/movil-pareja-dia.jpg") %>" alt="Ejercicios de un día en pareja, con la etiqueta 1-1" loading="lazy" width="390" height="844" /></a>
                 </figure>
             </div>
 
@@ -183,7 +204,7 @@
             <div class="help-item is-wide" id="proyector-entrenar">
                 <div class="help-text">
                     <h3>El entrenamiento en grande</h3>
-                    <p>El temporizador, el ejercicio y los botones se ven en grande para leerlos desde lejos. Arriba se ve la hora y el código del mando, y la voz anuncia cada ejercicio y cada descanso.</p>
+                    <p>El temporizador, el ejercicio y los botones se ven en grande para leerlos desde lejos. Arriba se ven la hora, el código del mando y, a la izquierda, el material del bloque. La voz anuncia cada ejercicio y cada descanso.</p>
                 </div>
                 <figure class="help-shot is-screen">
                     <a href="<%: ResolveUrl("~/Content/help/proyector-reproductor.jpg") %>"><img src="<%: ResolveUrl("~/Content/help/proyector-reproductor.jpg") %>" alt="Entrenamiento en marcha en el proyector" loading="lazy" width="1920" height="1080" /></a>
@@ -193,7 +214,7 @@
             <div class="help-item is-wide" id="proyector-bloques">
                 <div class="help-text">
                     <h3>Descanso entre bloques</h3>
-                    <p>Entre un bloque y el siguiente hay un descanso (2 minutos si no lo cambias en el día). Durante ese descanso, a la izquierda se ve el <strong>material</strong> que hay que preparar y a la derecha los <strong>ejercicios</strong> del siguiente bloque. La voz también los dice.</p>
+                    <p>Entre un bloque y el siguiente hay un descanso (2 minutos si no lo cambias en el día). Durante ese descanso, arriba a la izquierda se ve el <strong>material</strong> que hay que preparar y a la derecha los <strong>ejercicios</strong> del siguiente bloque. La voz también los dice.</p>
                 </div>
                 <figure class="help-shot is-screen">
                     <a href="<%: ResolveUrl("~/Content/help/proyector-entre-bloques.jpg") %>"><img src="<%: ResolveUrl("~/Content/help/proyector-entre-bloques.jpg") %>" alt="Descanso entre bloques con material a la izquierda y ejercicios a la derecha" loading="lazy" width="1920" height="1080" /></a>

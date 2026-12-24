@@ -39,6 +39,7 @@
             <div class="remote-screen" id="remoteScreen">
                 <span class="remote-phase" id="remotePhase">—</span>
                 <h1 class="remote-title" id="remoteTitle">Esperando al proyector…</h1>
+                <p class="wp-pair remote-pair" id="remotePair" hidden></p>
                 <div class="remote-timer" id="remoteTimer"></div>
                 <div class="remote-round" id="remoteRound"></div>
                 <p class="remote-next" id="remoteNext"></p>

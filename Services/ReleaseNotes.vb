@@ -70,6 +70,13 @@ Public NotInheritable Class ReleaseNotes
 
     Private Shared Function Build() As List(Of ReleaseNote)
         Return New List(Of ReleaseNote) From {
+            Note("0.151.0-beta", 2026, 12, 24, "Entrena en pareja",
+                 "Arriba de cada entrenamiento, pulsa «Individual» para pasarlo a «En pareja» y marca de qué material hay para los dos.",
+                 "Synchro: los dos a la vez, cada uno con su material. I go, you go: primero uno y luego el otro, siempre por repeticiones.",
+                 "En el proyector, el material se ve arriba a la izquierda con su icono.",
+                 "En el móvil, S es Synchro y 1-1 es I go, you go. Tócalo para cambiar de modo, si se puede."),
+            Note("0.150.1-beta", 2026, 12, 24, "La voz ya no dice la serie",
+                 "Al empezar cada serie solo oirás el nombre del ejercicio."),
             Note("0.150.0-beta", 2026, 12, 23, "Edita tus bloques favoritos",
                  "En «Añadir bloque», pulsa el lápiz de un favorito para cambiar su nombre, su material y sus ejercicios.",
                  "Los entrenamientos que ya llevan ese bloque se quedan como estaban."),

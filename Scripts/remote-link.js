@@ -133,6 +133,7 @@
                 paused: player.classList.contains("is-paused"),
                 phase: text(player, ".wp-phase"),
                 title: text(player, ".wp-main h2"),
+                pair: text(player, "#wpPair"),
                 timer: text(player, ".wp-timer"),
                 unit: text(player, ".wp-timer-unit"),
                 round: text(player, ".wp-round"),

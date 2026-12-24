@@ -21,7 +21,17 @@
         </a>
 
         <header class="day-hero">
-            <span class="eyebrow"><asp:Literal ID="litDayEyebrow" runat="server" /></span>
+            <div class="day-hero-top">
+                <span class="eyebrow"><asp:Literal ID="litDayEyebrow" runat="server" /></span>
+                <%-- 0.151: individual o en pareja (day-pair.js). --%>
+                <asp:PlaceHolder ID="phPair" runat="server" Visible="false">
+                    <button type="button" class="pair-open<%= If(IsPair, " is-pair", "") %>" data-pair-open data-day-id="<%= DayId %>" aria-haspopup="dialog" title="Entrenar solo o en pareja">
+                        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"></circle><path d="M3.5 19c0-3 2.5-5.2 5.5-5.2s5.5 2.2 5.5 5.2"></path><% If IsPair Then %><path d="M16 5.2a3 3 0 0 1 0 5.6M17.5 14.2c1.8.7 3 2.4 3 4.8"></path><% End If %></svg>
+                        <span><%= If(IsPair, "En pareja", "Individual") %></span>
+                        <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.9"></circle><circle cx="12" cy="12" r="1.9"></circle><circle cx="19" cy="12" r="1.9"></circle></svg>
+                    </button>
+                </asp:PlaceHolder>
+            </div>
             <h1><asp:Literal ID="litDayTitle" runat="server" /></h1>
             <p class="focus"><asp:Literal ID="litDayFocus" runat="server" /></p>
 
@@ -32,13 +42,6 @@
                 <asp:Panel ID="pnlBoxingPill" runat="server" Visible="false" CssClass="meta-pill">
                     <strong>Boxeo</strong> incluido
                 </asp:Panel>
-                <span class="meta-pill group-pill">
-                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"></circle><path d="M3.5 19c0-3 2.5-5.2 5.5-5.2s5.5 2.2 5.5 5.2"></path><path d="M16 5.2a3 3 0 0 1 0 5.6M17.5 14.2c1.8.7 3 2.4 3 4.8"></path></svg>
-                    <label for="participantsSelect">Entrenan</label>
-                    <select id="participantsSelect" class="group-select" data-day-id="<%= DayId %>">
-                        <asp:Literal ID="litParticipantOptions" runat="server" />
-                    </select>
-                </span>
             </div>
 
             <div class="day-actions">
@@ -218,6 +221,7 @@
                                             </asp:PlaceHolder>
                                             <div class="ex-tags">
                                                 <span class="tag"><%#: Eval("Prescription") %></span>
+                                                <%# PairTag(Container.DataItem) %>
                                                 <span class="tag ghost"><%#: Eval("RestText") %></span>
                                                 <span class="tag ghost"><%# GearIcons(Eval("EquipmentNames")) %></span>
                                             </div>
@@ -258,6 +262,29 @@
         </asp:Panel>
     </asp:Panel>
 
+    <asp:PlaceHolder ID="phPairDialog" runat="server" Visible="false">
+        <dialog class="day-move-dialog pair-dialog" data-pair-dialog aria-labelledby="pairTitle">
+            <div class="day-move-form">
+                <h2 class="day-move-title" id="pairTitle">¿Quién entrena?</h2>
+                <div class="pair-options" role="radiogroup" aria-labelledby="pairTitle">
+                    <label class="pair-option"><input type="radio" name="pairMode" value="1" <%= If(IsPair, "", "checked") %> /><strong>Individual</strong><span>Una persona</span></label>
+                    <label class="pair-option"><input type="radio" name="pairMode" value="2" <%= If(IsPair, "checked", "") %> /><strong>En pareja</strong><span>Dos personas</span></label>
+                </div>
+                <div class="pair-gear" data-pair-gear <%= If(IsPair, "", "hidden") %>>
+                    <asp:Literal ID="litPairGear" runat="server" />
+                    <ul class="pair-legend">
+                        <li><span class="tag tag-pair is-sync"><span class="pair-short">S</span> Synchro</span> Los dos a la vez, cada uno con su material.</li>
+                        <li><span class="tag tag-pair is-turns"><span class="pair-short">1-1</span> I go, you go</span> Primero uno, luego el otro. Siempre por repeticiones.</li>
+                    </ul>
+                </div>
+                <div class="day-move-actions">
+                    <button type="button" class="btn btn-ghost" data-pair-close>Cancelar</button>
+                    <button type="button" class="btn btn-accent" data-pair-save>Guardar</button>
+                </div>
+            </div>
+        </dialog>
+    </asp:PlaceHolder>
+
     <bst:WorkoutPlayer ID="ucPlayer" runat="server" />
 
     <div class="modal fade swap-modal" id="swapModal" tabindex="-1" aria-labelledby="swapModalTitle" aria-hidden="true">
@@ -286,6 +313,7 @@
     <script src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/day-actions.js") %>"></script>
     <script src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/calendar-day.js") %>"></script>
     <script src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/day-edit.js") %>"></script>
+    <script src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/day-pair.js") %>"></script>
     <script src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/media-viewer.js") %>"></script>
     <script src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/voice-clips.js") %>"></script>
     <script src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/voice-coach.js") %>"></script>

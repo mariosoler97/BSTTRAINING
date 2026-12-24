@@ -147,6 +147,7 @@ Public Class GuestPage
             .dayTitle = workout.Title,
             .focus = workout.Focus,
             .restDay = False,
+            .gearIcons = EquipmentInfo.IconsByName(workout.Blocks.SelectMany(Function(b) b.Exercises).SelectMany(Function(x) EquipmentInfo.SplitNames(x.EquipmentLabel)), False),
             .blocks = blocksData
         }
         Return "window.WORKOUT_DATA = " & JsonConvert.SerializeObject(data, Formatting.None).Replace("</", "<\/") & ";"

@@ -33,6 +33,7 @@
     var titleEl = document.getElementById("remoteTitle");
     var timerEl = document.getElementById("remoteTimer");
     var roundEl = document.getElementById("remoteRound");
+    var pairEl = document.getElementById("remotePair");
     var nextEl = document.getElementById("remoteNext");
     var buttonsEl = document.getElementById("remoteButtons");
     var hintEl = document.getElementById("remoteHint");
@@ -212,6 +213,10 @@
                     ? "Elige un entrenamiento y empezará solo en el proyector."
                     : "Abre en el proyector un entrenamiento o el temporizador.");
         }
+        // En pareja (0.151): modo del ejercicio que se ve en el proyector.
+        pairEl.hidden = !state.open || !state.pair;
+        pairEl.classList.toggle("is-turns", /I go/.test(state.pair || ""));
+        pairEl.textContent = state.pair || "";
         renderButtons(state.buttons || []);
         lastFeedback = state.feedback || null;
         renderFeedback(lastFeedback);

@@ -88,6 +88,19 @@ Public NotInheritable Class EquipmentInfo
         Return All().Where(Function(e) e.IsActive).ToList()
     End Function
 
+    ''' <summary>Icono de cada material, por nombre, para el reproductor (0.151). Sin base de datos: solo el material inicial (modo invitado).</summary>
+    Public Shared Function IconsByName(names As IEnumerable(Of String), useDatabase As Boolean) As Dictionary(Of String, String)
+        Dim source = If(useDatabase, All(), Defaults())
+        Dim result As New Dictionary(Of String, String)
+        For Each name In names
+            Dim current = name
+            If Not result.ContainsKey(current) Then
+                result(current) = If(source.FirstOrDefault(Function(e) String.Equals(e.Name, current, StringComparison.OrdinalIgnoreCase)), New EquipmentOption()).IconSvg
+            End If
+        Next
+        Return result
+    End Function
+
     ''' <summary>Icono de un material por su nombre (el genérico si ya no existe con ese nombre).</summary>
     Public Shared Function IconSvg(name As String) As String
         Dim item = All().FirstOrDefault(Function(e) String.Equals(e.Name, name, StringComparison.OrdinalIgnoreCase))
@@ -356,6 +369,16 @@ Public Class TrainingDay
     Public Property IsSuspended As Boolean
     Public Property EstimatedMinutes As Integer
     Public Property Participants As Integer = 1
+    ''' <summary>Material del que hay para los dos (0.151, script 028): bits de dbo.Equipment. Nothing = nunca elegido.</summary>
+    Public Property PairEquipmentMask As Integer?
+
+    ''' <summary>Se hace en pareja (PairWorkout). Los días hechos antes de la 0.151 con «2 personas» se quedan como se hicieron.</summary>
+    Public ReadOnly Property IsPair As Boolean
+        Get
+            Return Participants = 2 AndAlso (PairEquipmentMask.HasValue OrElse Not IsCompleted)
+        End Get
+    End Property
+
     Public Property WeekStart As Date
     Public Property EquipmentText As String
     Public Property IncludeBoxing As Boolean
@@ -427,6 +450,7 @@ Public Class TrainingDay
     Public ReadOnly Property ParticipantsText As String
         Get
             If Participants <= 1 Then Return "Individual"
+            If Participants = 2 Then Return "En pareja"
             If Participants >= 9 Then Return "9+ personas"
             Return Participants.ToString(CultureInfo.InvariantCulture) & " personas"
         End Get
@@ -657,11 +681,11 @@ Public Class TrainingExercise
     Public ReadOnly Property Prescription As String
         Get
             Dim safeSets = Math.Max(1, Sets)
-            If IsTimed Then
+            If RunsByTime Then
                 Dim secs = If(Seconds.GetValueOrDefault() > 0, Seconds.GetValueOrDefault(), 30)
                 Return If(safeSets > 1, safeSets.ToString(CultureInfo.InvariantCulture) & " × " & AppDates.FormatSeconds(secs), AppDates.FormatSeconds(secs))
             End If
-            Dim safeReps = If(Reps.GetValueOrDefault() > 0, Reps.GetValueOrDefault(), 10)
+            Dim safeReps = EffectiveReps
             Return If(safeSets > 1, safeSets.ToString(CultureInfo.InvariantCulture) & " × " & safeReps.ToString(CultureInfo.InvariantCulture) & " reps", safeReps.ToString(CultureInfo.InvariantCulture) & " reps")
         End Get
     End Property
@@ -669,16 +693,74 @@ Public Class TrainingExercise
     ''' <summary>Cantidad para el resumen del entrenamiento (0.141.1): «3 × 15» sin «reps»; por tiempo, como Prescription.</summary>
     Public ReadOnly Property SummaryAmount As String
         Get
-            If IsTimed Then Return Prescription
-            Dim safeReps = If(Reps.GetValueOrDefault() > 0, Reps.GetValueOrDefault(), 10)
+            If RunsByTime Then Return Prescription
+            Dim safeReps = EffectiveReps
             Return Math.Max(1, Sets).ToString(CultureInfo.InvariantCulture) & " × " & safeReps.ToString(CultureInfo.InvariantCulture)
         End Get
     End Property
 
     Public ReadOnly Property RestText As String
         Get
-            If RestSeconds <= 0 Then Return "Sin descanso"
-            Return "Descanso " & AppDates.FormatSeconds(RestSeconds)
+            If EffectiveRestSeconds <= 0 Then Return "Sin descanso"
+            Return "Descanso " & AppDates.FormatSeconds(EffectiveRestSeconds)
+        End Get
+    End Property
+
+    ''' <summary>Modo elegido a mano para entrenar en pareja (0.151, script 028): PairWorkout.Synchro / IGoYouGo; Nothing = automático.</summary>
+    Public Property PairChoice As Integer?
+    ''' <summary>Modo en un día en pareja (lo rellena PairWorkout.Apply; 0 = individual).</summary>
+    Public Property PairMode As Integer
+    ''' <summary>En pareja, no hay material de este ejercicio para los dos.</summary>
+    Public Property PairSharesGear As Boolean
+
+    Public ReadOnly Property IsPairExercise As Boolean
+        Get
+            Return PairMode <> 0
+        End Get
+    End Property
+
+    Public ReadOnly Property IsTurns As Boolean
+        Get
+            Return PairMode = PairWorkout.IGoYouGo
+        End Get
+    End Property
+
+    ''' <summary>Se puede cambiar de modo: por repeticiones y con material para los dos (o sin material).</summary>
+    Public ReadOnly Property CanChoosePairMode As Boolean
+        Get
+            Return IsPairExercise AndAlso Not IsTimed AndAlso Not PairSharesGear
+        End Get
+    End Property
+
+    Public ReadOnly Property PairText As String
+        Get
+            If Not IsPairExercise Then Return ""
+            Return If(IsTurns, "I go, you go", "Synchro")
+        End Get
+    End Property
+
+    ''' <summary>Repeticiones con las que se hace por turnos un ejercicio que en individual va por tiempo (PairWorkout.Apply).</summary>
+    Public Property PairReps As Integer?
+
+    ''' <summary>Se hace por tiempo tal como toca hoy (en pareja, un ejercicio por tiempo puede ir por repeticiones).</summary>
+    Public ReadOnly Property RunsByTime As Boolean
+        Get
+            Return IsTimed AndAlso Not PairReps.HasValue
+        End Get
+    End Property
+
+    ''' <summary>Repeticiones que se hacen hoy.</summary>
+    Public ReadOnly Property EffectiveReps As Integer
+        Get
+            If PairReps.HasValue Then Return PairReps.Value
+            Return If(Reps.GetValueOrDefault() > 0, Reps.GetValueOrDefault(), 10)
+        End Get
+    End Property
+
+    ''' <summary>Descanso real: por turnos se descuenta lo que ya se descansa mientras trabaja el otro.</summary>
+    Public ReadOnly Property EffectiveRestSeconds As Integer
+        Get
+            Return If(IsTurns, PairWorkout.RestAfterTurns(RestSeconds), RestSeconds)
         End Get
     End Property
 
@@ -804,7 +886,7 @@ Public Class SessionSummary
         Get
             Dim text = TotalSets.ToString(CultureInfo.InvariantCulture) & " series"
             If Participants > 1 Then
-                text &= If(Participants >= 9, " · 9+ personas", " · " & Participants.ToString(CultureInfo.InvariantCulture) & " personas")
+                text &= If(Participants = 2, " · en pareja", If(Participants >= 9, " · 9+ personas", " · " & Participants.ToString(CultureInfo.InvariantCulture) & " personas"))
             End If
             Return text
         End Get

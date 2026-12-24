@@ -187,13 +187,45 @@
         wpGearText.textContent = names.length ? (label ? label + " " : "") + names.join(" · ") : "Sin material";
         wpGear.classList.toggle("is-empty", !names.length);
         wpGear.hidden = false;
+        showGearSide(block);
     }
 
     // Último bloque cuyo material ya se ha dicho (en el descanso de antes o al empezarlo).
     var gearAnnouncedBlock = -1;
 
+    // En pareja (0.151): «Synchro» o «I go, you go», debajo del nombre del ejercicio.
+    var wpPair = document.getElementById("wpPair");
+
+    function showPair(exercise) {
+        if (!wpPair) { return; }
+        var mode = exercise ? exercise.pair : "";
+        wpPair.hidden = !mode;
+        wpMain.classList.toggle("has-pair", !!mode);
+        wpPair.classList.toggle("is-turns", mode === "turns");
+        wpPair.textContent = mode ? exercise.pairText : "";
+    }
+
+    // Material con su icono, uno por línea (0.151). gearIcons lo manda el servidor (SVG propios).
+    function gearItems(names) {
+        return names.length
+            ? names.map(function (name) { return { name: name, icon: (workout.gearIcons || {})[name] || "" }; })
+            : [{ name: "Sin material" }];
+    }
+
+    // En modo proyector, el material del bloque va arriba a la izquierda (el CSS lo oculta en el resto).
+    var wpGearSide = document.getElementById("wpGearSide");
+
+    function showGearSide(block) {
+        if (!wpGearSide) { return; }
+        var names = block ? blockGear(block) : [];
+        fillList(document.getElementById("wpGearSideList"), gearItems(names));
+        wpGearSide.classList.toggle("is-empty", !names.length);
+        wpGearSide.hidden = !block;
+    }
+
     function hideGear() {
         if (wpGear) { wpGear.hidden = true; }
+        showGearSide(null);
     }
 
     // ------------------------------------------------ Avance del bloque siguiente (0.98)
@@ -208,6 +240,10 @@
         list.innerHTML = "";
         items.forEach(function (item) {
             var li = document.createElement("li");
+            if (item.icon) {
+                li.className = "has-icon";
+                li.innerHTML = item.icon;
+            }
             var name = document.createElement("span");
             name.className = "wp-preview-name";
             name.textContent = item.name;
@@ -227,13 +263,14 @@
         var amount = exercise.metric === "time"
             ? amountText(exercise)
             : Math.max(1, parseInt(exercise.reps, 10) || 10) + " reps";
-        return sets > 1 ? sets + " × " + amount : amount;
+        return (sets > 1 ? sets + " × " + amount : amount) + (exercise.pair ? " · " + exercise.pairText : "");
     }
 
     function showPreview(block) {
         if (!wpPrevGear || !wpPrevEx) { return; }
         var gear = blockGear(block);
-        fillList(wpPrevGearList, gear.length ? gear.map(function (g) { return { name: g }; }) : [{ name: "Sin material" }]);
+        fillList(wpPrevGearList, gearItems(gear));
+        showGearSide(block);
         wpPrevGear.classList.toggle("is-empty", !gear.length);
         wpPrevExLabel.textContent = "Ejercicios";
         fillList(wpPrevExList, (block.exercises || []).map(function (e) { return { name: e.name, detail: shortAmount(e) }; }));
@@ -376,10 +413,10 @@
         return reps + (reps === 1 ? " repetición" : " repeticiones");
     }
 
-    // La voz no dice repeticiones, segundos ni lo que dura el descanso (0.147): eso se lee en la pantalla.
+    // La voz no dice repeticiones, segundos ni lo que dura el descanso (0.147), ni la serie o la ronda
+    // (0.150.1): eso se lee en la pantalla.
     function workSpeech(step) {
-        var isBoxing = String(step.block.type || "").toLowerCase().indexOf("boxeo") >= 0;
-        return step.exercise.name + ". " + (isBoxing ? "Ronda " : "Serie ") + step.set + " de " + step.sets + ".";
+        return step.exercise.name + ".";
     }
 
     function restSpeechOf(step) {
@@ -404,7 +441,8 @@
     function nextHtml(next) {
         var isBoxing = String(next.block.type || "").toLowerCase().indexOf("boxeo") >= 0;
         return "Siguiente: <strong>" + escapeHtml(next.exercise.name) + "</strong> · <strong class=\"wp-next-amount\">" +
-            escapeHtml(amountText(next.exercise)) + "</strong> · " + (isBoxing ? "ronda " : "serie ") + next.set + " de " + next.sets;
+            escapeHtml(amountText(next.exercise)) + "</strong> · " + (isBoxing ? "ronda " : "serie ") + next.set + " de " + next.sets +
+            (next.exercise.pair ? " · <strong>" + escapeHtml(next.exercise.pairText) + "</strong>" : "");
     }
 
     function formatTime(totalSeconds) {
@@ -500,6 +538,7 @@
         setRingKind(step.exercise.metric === "time" ? "" : "reps");
 
         var exercise = step.exercise;
+        showPair(exercise);
         var isTimed = exercise.metric === "time";
         var blockType = String(step.block.type || "").toLowerCase();
         var isBoxing = blockType.indexOf("boxeo") >= 0;
@@ -532,8 +571,8 @@
         var intro = announce ? (step.block.title ? step.block.title + ". " : "") + gearSentence(blockGear(step.block)) + " " : "";
 
         updateRings();
-        // Lo primero que se oye es el nombre del ejercicio (0.75.0); después la serie y, si empieza un
-        // bloque, su material.
+        // Lo primero que se oye es el nombre del ejercicio (0.75.0); después, si empieza un bloque, su
+        // material.
         speak(workSpeech(step) + (intro ? " " + intro : ""));
 
         if (isTimed) {
@@ -552,7 +591,7 @@
             startTimer(Math.max(1, parseInt(exercise.seconds, 10) || 30));
         } else {
             wpTimer.classList.add("is-reps");
-            wpTimerUnit.textContent = "repeticiones";
+            wpTimerUnit.textContent = exercise.pair ? "reps cada uno" : "repeticiones";
             wpTimer.textContent = String(Math.max(1, parseInt(exercise.reps, 10) || 10));
             setControls({
                 pause: false,
@@ -563,7 +602,7 @@
                 skipBlockText: skipBlockText,
                 stop: true,
                 done: true,
-                doneText: isBoxing ? "Ronda completada" : "Serie completada"
+                doneText: exercise.pair === "turns" ? "Completada por los dos" : (isBoxing ? "Ronda completada" : "Serie completada")
             });
         }
     }
@@ -625,6 +664,7 @@
     }
 
     function renderRest(step) {
+        showPair(null);
         setMedia("");
         setSide(step.next ? step.next.exercise : null, step.next ? "Siguiente: " + step.next.exercise.name : "");
         var next = step.next;
@@ -772,6 +812,7 @@
         wpPhase.textContent = stopped ? "Detenido" : "Completado";
         wpPhase.classList.add("is-done");
         wpTitle.textContent = stopped ? "Entrenamiento detenido" : "¡Buen trabajo!";
+        showPair(null);
         wpSubtitle.textContent = (workout.dayTitle || "Sesión") + " · " + totalSetsCompleted + " series completadas";
         wpTimer.classList.remove("is-rest", "is-reps");
         wpTimer.textContent = "✓";

@@ -769,9 +769,10 @@ Public NotInheritable Class WorkoutGenerator
         Dim totalSeconds As Double = 0
         For Each block In blocks
             For Each exercise In block.Exercises
-                Dim workSeconds = If(exercise.IsTimed, exercise.Seconds.GetValueOrDefault(30), 28)
+                ' Por turnos (0.151) la serie dura el doble: la hace uno y luego el otro.
+                Dim workSeconds = If(exercise.IsTimed, exercise.Seconds.GetValueOrDefault(30), PairWorkout.RepsSetSeconds) * If(exercise.IsTurns, 2, 1)
                 Dim sets = Math.Max(1, exercise.Sets)
-                totalSeconds += sets * (workSeconds + exercise.RestSeconds)
+                totalSeconds += sets * (workSeconds + exercise.EffectiveRestSeconds)
             Next
         Next
         ' Descansos entre bloques (0.97): cuentan dentro de la duración elegida al planificar.

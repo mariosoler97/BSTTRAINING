@@ -11,6 +11,37 @@ Mientras la aplicación esté en beta, las versiones son `0.MENOR.PARCHE-beta`:
 
 > Nota: las versiones 0.1.0 a 0.7.0 se numeraron después, al reconstruir el historial; las fechas salen de los archivos. Los commits `a302303` y `68d6af6` se registraron como "0.1.0-beta" y "0.2.0-beta" antes de renumerar: corresponden a **0.8.0-beta** y **0.9.0-beta**.
 
+## [0.151.1-beta] - 2026-12-24
+
+### Cambiado
+- En pareja, en el móvil: cada ejercicio del día lleva «S» (azul, Synchro) o «1-1» (marrón, I go, you go) en vez del nombre entero, y las filas son más bajas. La ventana «¿Quién entrena?» explica las dos.
+- Guía de uso: apartado «Entrenar en pareja» y capturas del proyector actualizadas.
+
+## [0.151.0-beta] - 2026-12-24
+
+### Añadido
+- **Entrenar en pareja**: arriba del entrenamiento, el botón «Individual ⋯» permite pasar a «En pareja» y marcar de qué material hay para los dos (se recuerda para la próxima vez).
+  - **Synchro**: los dos a la vez, cada uno con su material (o sin material).
+  - **I go, you go**: primero uno y luego el otro, solo por repeticiones; la serie se marca cuando la han hecho los dos. Automático si hay que compartir el material y en los ejercicios de repeticiones de los circuitos metabólicos.
+  - Los ejercicios que admiten los dos modos se cambian tocando su etiqueta.
+  - Un ejercicio por tiempo sin material para los dos pasa a repeticiones por turnos (una por segundo, máximo 100).
+  - El descanso por turnos es más corto (se descansa mientras trabaja la pareja) y los minutos del día se recalculan.
+  - El modo se ve en el temporizador, en el proyector y en el mando del móvil.
+
+### Cambiado
+- Proyector: el material del bloque se ve arriba a la izquierda, uno por línea con su icono (también con icono en el descanso entre bloques).
+
+### Quitado
+- El desplegable «Entrenan» (de 2 a 9 personas), que solo guardaba el número.
+
+### Base de datos
+- Script `028_entrenar_en_pareja.sql` (la app también lo aplica al arrancar).
+
+## [0.150.1-beta] - 2026-12-24
+
+### Cambiado
+- La voz del entrenamiento ya no dice la serie ni la ronda: al empezar dice solo el nombre del ejercicio.
+
 ## [0.150.0-beta] - 2026-12-23
 
 ### Añadido
