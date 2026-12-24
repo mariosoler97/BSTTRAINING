@@ -376,6 +376,8 @@ Public Class TrainingDay
     Public Property Participants As Integer = 1
     ''' <summary>Material del que hay para los dos (0.151, script 028): bits de dbo.Equipment. Nothing = nunca elegido.</summary>
     Public Property PairEquipmentMask As Integer?
+    ''' <summary>Cuenta atrás antes del primer bloque (0.154, script 029; 0 = se empieza directamente).</summary>
+    Public Property StartRestSeconds As Integer = WorkoutGenerator.DefaultStartRestSeconds
 
     ''' <summary>Se hace en pareja (PairWorkout). Los días hechos antes de la 0.151 con «2 personas» se quedan como se hicieron.</summary>
     Public ReadOnly Property IsPair As Boolean

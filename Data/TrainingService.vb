@@ -7,7 +7,7 @@ Imports System.Linq
 Public NotInheritable Class TrainingService
 
     Private Const DaySelectSql As String =
-        "SELECT d.TrainingDayId, d.TrainingId, d.DayIndex, d.TrainingDate, d.Title, d.Focus, d.IsRestDay, d.IsSuspended, d.EstimatedMinutes, d.Participants, d.PairEquipmentMask, d.ClubWorkoutId, " &
+        "SELECT d.TrainingDayId, d.TrainingId, d.DayIndex, d.TrainingDate, d.Title, d.Focus, d.IsRestDay, d.IsSuspended, d.EstimatedMinutes, d.Participants, d.PairEquipmentMask, d.StartRestSeconds, d.ClubWorkoutId, " &
         "t.WeekStart, t.EquipmentText, t.IncludeBoxing, " &
         "(SELECT COUNT(*) FROM dbo.TrainingBlocks b WHERE b.TrainingDayId = d.TrainingDayId) AS BlockCount, " &
         "(SELECT COUNT(*) FROM dbo.TrainingBlocks b INNER JOIN dbo.TrainingExercises e ON e.BlockId = b.BlockId WHERE b.TrainingDayId = d.TrainingDayId) AS ExerciseCount, " &
@@ -211,7 +211,7 @@ Public NotInheritable Class TrainingService
 
     Public Shared Function GetTrainingDaysBetween(userId As Integer, fromDate As Date, toDate As Date) As List(Of TrainingDay)
         Dim table = Db.Query(
-            "SELECT d.TrainingDayId, d.TrainingId, d.DayIndex, d.TrainingDate, d.Title, d.Focus, d.IsRestDay, d.IsSuspended, d.EstimatedMinutes, d.Participants, d.PairEquipmentMask, d.ClubWorkoutId, " &
+            "SELECT d.TrainingDayId, d.TrainingId, d.DayIndex, d.TrainingDate, d.Title, d.Focus, d.IsRestDay, d.IsSuspended, d.EstimatedMinutes, d.Participants, d.PairEquipmentMask, d.StartRestSeconds, d.ClubWorkoutId, " &
             "t.WeekStart, t.EquipmentText, t.IncludeBoxing, " &
             "(SELECT COUNT(*) FROM dbo.WorkoutSessions s WHERE s.TrainingDayId = d.TrainingDayId AND s.Status = N'Completed') AS CompletedSessionCount " &
             "FROM dbo.TrainingDays d INNER JOIN dbo.Trainings t ON t.TrainingId = d.TrainingId " &
@@ -492,7 +492,7 @@ Public NotInheritable Class TrainingService
             "  IF (SELECT DayIndex FROM dbo.TrainingDays WHERE TrainingDayId = @DayId) <= 6 BEGIN " &
             "    DELETE FROM dbo.TrainingBlocks WHERE TrainingDayId = @DayId; " &
             "    DELETE FROM dbo.WorkoutSessions WHERE TrainingDayId = @DayId; " &
-            "    UPDATE dbo.TrainingDays SET IsRestDay = 1, IsSuspended = 0, Title = @RestTitle, Focus = @RestFocus, EstimatedMinutes = 0, Participants = 1, PairEquipmentMask = NULL, ClubWorkoutId = NULL WHERE TrainingDayId = @DayId; " &
+            "    UPDATE dbo.TrainingDays SET IsRestDay = 1, IsSuspended = 0, Title = @RestTitle, Focus = @RestFocus, EstimatedMinutes = 0, Participants = 1, PairEquipmentMask = NULL, StartRestSeconds = DEFAULT, ClubWorkoutId = NULL WHERE TrainingDayId = @DayId; " &
             "  END ELSE BEGIN " &
             "    DELETE FROM dbo.TrainingDays WHERE TrainingDayId = @DayId; " &
             "    DELETE FROM dbo.Trainings WHERE TrainingId = @TrainingId AND UserId = @UserId AND NOT EXISTS (SELECT 1 FROM dbo.TrainingDays WHERE TrainingId = @TrainingId); " &
@@ -744,6 +744,21 @@ Public NotInheritable Class TrainingService
     End Function
 
     ''' <summary>
+    ''' Tiempo antes del primer bloque (0.154; 0 a 10 min). Solo en días del usuario todavía sin hacer. Devuelve el error o "".
+    ''' </summary>
+    Public Shared Function SetStartRest(userId As Integer, dayId As Integer, seconds As Integer) As String
+        Dim updated = Db.Execute(
+            "UPDATE d SET d.StartRestSeconds = @Seconds " &
+            "FROM dbo.TrainingDays d INNER JOIN dbo.Trainings t ON t.TrainingId = d.TrainingId " &
+            "WHERE d.TrainingDayId = @DayId AND t.UserId = @UserId AND d.IsRestDay = 0 " &
+            "AND NOT EXISTS (SELECT 1 FROM dbo.WorkoutSessions s WHERE s.TrainingDayId = d.TrainingDayId AND s.Status = N'Completed')",
+            Db.Param("@Seconds", WorkoutGenerator.ClampBlockRest(seconds)), Db.Param("@DayId", dayId), Db.Param("@UserId", userId))
+        If updated = 0 Then Return "No se puede editar este entrenamiento."
+        RefreshDayTotals(userId, dayId)
+        Return ""
+    End Function
+
+    ''' <summary>
     ''' Descanso después de un bloque, antes del siguiente (0.97; 0 a 10 min, WorkoutGenerator.ClampBlockRest).
     ''' Solo en días del usuario todavía sin hacer. Devuelve el error o "".
     ''' </summary>
@@ -940,7 +955,7 @@ Public NotInheritable Class TrainingService
         Dim day = GetTrainingDay(userId, dayId)
         If day Is Nothing Then Return
         Db.Execute("UPDATE dbo.TrainingDays SET EstimatedMinutes = @Minutes WHERE TrainingDayId = @DayId",
-                   Db.Param("@Minutes", WorkoutGenerator.EstimateMinutes(day.Blocks)),
+                   Db.Param("@Minutes", WorkoutGenerator.EstimateMinutes(day)),
                    Db.Param("@DayId", dayId))
     End Sub
 
@@ -1159,12 +1174,13 @@ Public NotInheritable Class TrainingService
                     If day.Focus.Length > 120 Then day.Focus = day.Focus.Substring(0, 120)
                     If restDayId > 0 Then
                         Using update As New SqlCommand(
-                            "UPDATE dbo.TrainingDays SET Title = @Title, Focus = @Focus, IsRestDay = 0, IsSuspended = 0, EstimatedMinutes = @Minutes, Participants = @Participants, PairEquipmentMask = @PairMask, ClubWorkoutId = NULL WHERE TrainingDayId = @Id", connection, transaction)
+                            "UPDATE dbo.TrainingDays SET Title = @Title, Focus = @Focus, IsRestDay = 0, IsSuspended = 0, EstimatedMinutes = @Minutes, Participants = @Participants, PairEquipmentMask = @PairMask, StartRestSeconds = @StartRest, ClubWorkoutId = NULL WHERE TrainingDayId = @Id", connection, transaction)
                             update.Parameters.AddWithValue("@Title", day.Title)
                             update.Parameters.AddWithValue("@Focus", day.Focus)
                             update.Parameters.AddWithValue("@Minutes", Math.Max(0, day.EstimatedMinutes))
                             update.Parameters.AddWithValue("@Participants", Math.Max(1, Math.Min(99, day.Participants)))
                             update.Parameters.AddWithValue("@PairMask", If(day.PairEquipmentMask.HasValue, CObj(day.PairEquipmentMask.Value), DBNull.Value))
+                            update.Parameters.AddWithValue("@StartRest", WorkoutGenerator.ClampBlockRest(day.StartRestSeconds))
                             update.Parameters.AddWithValue("@Id", restDayId)
                             update.ExecuteNonQuery()
                         End Using
@@ -1348,8 +1364,8 @@ Public NotInheritable Class TrainingService
 
     Private Shared Function InsertDay(connection As SqlConnection, transaction As SqlTransaction, trainingId As Integer, day As TrainingDay) As Integer
         Using command As New SqlCommand(
-            "INSERT INTO dbo.TrainingDays (TrainingId, DayIndex, TrainingDate, Title, Focus, IsRestDay, EstimatedMinutes, Participants, PairEquipmentMask, ClubWorkoutId) " &
-            "VALUES (@TrainingId, @DayIndex, @TrainingDate, @Title, @Focus, @IsRestDay, @EstimatedMinutes, @Participants, @PairMask, @ClubWorkoutId); " &
+            "INSERT INTO dbo.TrainingDays (TrainingId, DayIndex, TrainingDate, Title, Focus, IsRestDay, EstimatedMinutes, Participants, PairEquipmentMask, StartRestSeconds, ClubWorkoutId) " &
+            "VALUES (@TrainingId, @DayIndex, @TrainingDate, @Title, @Focus, @IsRestDay, @EstimatedMinutes, @Participants, @PairMask, @StartRest, @ClubWorkoutId); " &
             "SELECT CAST(SCOPE_IDENTITY() AS INT);", connection, transaction)
             command.Parameters.AddWithValue("@TrainingId", trainingId)
             command.Parameters.AddWithValue("@DayIndex", day.DayIndex)
@@ -1360,6 +1376,7 @@ Public NotInheritable Class TrainingService
             command.Parameters.AddWithValue("@EstimatedMinutes", Math.Max(0, day.EstimatedMinutes))
             command.Parameters.AddWithValue("@Participants", Math.Max(1, Math.Min(99, day.Participants)))
             command.Parameters.AddWithValue("@PairMask", If(day.PairEquipmentMask.HasValue, CObj(day.PairEquipmentMask.Value), DBNull.Value))
+            command.Parameters.AddWithValue("@StartRest", WorkoutGenerator.ClampBlockRest(day.StartRestSeconds))
             command.Parameters.AddWithValue("@ClubWorkoutId", If(day.ClubWorkoutId.HasValue, CObj(day.ClubWorkoutId.Value), DBNull.Value))
             Return Convert.ToInt32(command.ExecuteScalar(), CultureInfo.InvariantCulture)
         End Using
@@ -1514,6 +1531,7 @@ Public NotInheritable Class TrainingService
             .EstimatedMinutes = Db.IntValue(row, "EstimatedMinutes"),
             .Participants = Db.IntValue(row, "Participants", 1),
             .PairEquipmentMask = Db.NullableInt(row, "PairEquipmentMask"),
+            .StartRestSeconds = WorkoutGenerator.ClampBlockRest(Db.IntValue(row, "StartRestSeconds", WorkoutGenerator.DefaultStartRestSeconds)),
             .WeekStart = Db.DateValue(row, "WeekStart"),
             .EquipmentText = Db.StringValue(row, "EquipmentText"),
             .IncludeBoxing = Db.BoolValue(row, "IncludeBoxing"),

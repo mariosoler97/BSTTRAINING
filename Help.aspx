@@ -105,6 +105,7 @@
                     <h3>Hacer un entrenamiento</h3>
                     <p>En el día, pulsa <strong>Comenzar</strong>. El temporizador te va guiando ejercicio a ejercicio:</p>
                     <ul>
+                        <li>Antes del primer bloque tienes 1 minuto para preparar el material. Cámbialo en el día, en <strong>Antes de empezar</strong>, o pulsa <strong>Empezar ya</strong>.</li>
                         <li>En los ejercicios por repeticiones, pulsa <strong>Serie completada</strong> al acabar cada serie.</li>
                         <li>Los descansos y los ejercicios por tiempo cuentan solos, con avisos por voz (el altavoz de arriba los activa o los quita). Suenan a la vez que tu música; en el iPhone, quita el modo silencio para oírlos.</li>
                         <li>Puedes <strong>pausar</strong>, <strong>saltar</strong> una serie o un bloque, o <strong>parar</strong>: se guarda lo que hayas hecho.</li>
@@ -214,7 +215,7 @@
             <div class="help-item is-wide" id="proyector-bloques">
                 <div class="help-text">
                     <h3>Descanso entre bloques</h3>
-                    <p>Entre un bloque y el siguiente hay un descanso (2 minutos si no lo cambias en el día). Durante ese descanso, arriba a la izquierda se ve el <strong>material</strong> que hay que preparar y a la derecha los <strong>ejercicios</strong> del siguiente bloque. La voz también los dice.</p>
+                    <p>Entre un bloque y el siguiente hay un descanso (2 minutos si no lo cambias en el día). Durante ese descanso, arriba a la izquierda se ve el <strong>material</strong> que hay que preparar y a la derecha los <strong>ejercicios</strong> del siguiente bloque. La voz también los dice. Lo mismo se ve al empezar, durante el tiempo de <strong>Antes de empezar</strong>.</p>
                 </div>
                 <figure class="help-shot is-screen">
                     <a href="<%: ResolveUrl("~/Content/help/proyector-entre-bloques.jpg") %>"><img src="<%: ResolveUrl("~/Content/help/proyector-entre-bloques.jpg") %>" alt="Descanso entre bloques con material a la izquierda y ejercicios a la derecha" loading="lazy" width="1920" height="1080" /></a>
@@ -296,6 +297,7 @@
                         <li><strong>Estrella</strong>: guarda el bloque entero en tus favoritos; púlsala otra vez para quitarlo.</li>
                         <li><strong>Papelera</strong>: elimina el bloque entero de ese entrenamiento.</li>
                         <li><strong>Añadir bloque</strong> (debajo de los bloques): elige uno de tus favoritos (con el lápiz lo editas), o crea uno nuevo con su nombre, el material y los ejercicios que puedes hacer con él.</li>
+                        <li><strong>Antes de empezar</strong> (encima del primer bloque): el tiempo para preparar el material, 1 minuto si no lo cambias.</li>
                         <li>Entre bloques, el desplegable fija el descanso entre uno y otro.</li>
                     </ul>
                     <p>En el ordenador, el temporizador muestra al lado la animación o la explicación de cada ejercicio.</p>

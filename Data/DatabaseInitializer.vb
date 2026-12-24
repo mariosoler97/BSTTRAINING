@@ -611,6 +611,13 @@ Public NotInheritable Class DatabaseInitializer
         ExecuteBatch(
             "IF COL_LENGTH(N'dbo.TrainingExercises', N'PairMode') IS NULL " &
             "  ALTER TABLE dbo.TrainingExercises ADD PairMode INT NULL;")
+
+        ' Tiempo antes del primer bloque (0.154, script 029): 1 min por defecto, también en los días que ya existen.
+        ExecuteBatch(
+            "IF COL_LENGTH(N'dbo.TrainingDays', N'StartRestSeconds') IS NULL " &
+            "  ALTER TABLE dbo.TrainingDays ADD StartRestSeconds INT NOT NULL " &
+            "    CONSTRAINT DF_TrainingDays_StartRest DEFAULT (60) " &
+            "    CONSTRAINT CK_TrainingDays_StartRest CHECK (StartRestSeconds BETWEEN 0 AND 600);")
     End Sub
 
     ''' <summary>

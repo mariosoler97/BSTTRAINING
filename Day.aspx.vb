@@ -106,21 +106,35 @@ Public Class Day
 
     Private _dayDateParam As String = ""
     Private _blockCount As Integer
+    Private _startRestSeconds As Integer
+
+    Protected ReadOnly Property StartRestText As String
+        Get
+            Return If(_startRestSeconds <= 0, "Sin espera", AppDates.FormatSeconds(_startRestSeconds))
+        End Get
+    End Property
+
+    ''' <summary>Tiempo antes del primer bloque (0.154): desplegable en días sin hacer, texto en los demás.</summary>
+    Protected ReadOnly Property StartRestSeconds As Integer
+        Get
+            Return _startRestSeconds
+        End Get
+    End Property
 
     ''' <summary>Hay otro bloque detrás (para pintar el descanso entre bloques).</summary>
     Protected Function HasNextBlock(index As Integer) As Boolean
         Return index < _blockCount - 1
     End Function
 
-    ''' <summary>Opciones del desplegable de descanso entre bloques, con la actual marcada.</summary>
-    Protected Shared Function BlockRestOptionsHtml(current As Integer) As String
+    ''' <summary>Opciones del desplegable de descanso entre bloques (o antes de empezar), con la actual marcada.</summary>
+    Protected Shared Function BlockRestOptionsHtml(current As Integer, Optional zeroText As String = "Sin descanso") As String
         Dim values = WorkoutGenerator.BlockRestOptions.ToList()
         If Not values.Contains(current) Then
             values.Add(current)
             values.Sort()
         End If
         Return String.Join("", values.Select(Function(v) "<option value=""" & v.ToString(System.Globalization.CultureInfo.InvariantCulture) & """" &
-            If(v = current, " selected", "") & ">" & HttpUtility.HtmlEncode(If(v <= 0, "Sin descanso", AppDates.FormatSeconds(v))) & "</option>"))
+            If(v = current, " selected", "") & ">" & HttpUtility.HtmlEncode(If(v <= 0, zeroText, AppDates.FormatSeconds(v))) & "</option>"))
     End Function
 
     ''' <summary>Título y fecha del día para los botones de mover y suspender (day-actions.js).</summary>
@@ -185,6 +199,7 @@ Public Class Day
         phAddNewBlock.Visible = _canEdit
         If _canEdit Then _weekEquipmentMask = TrainingService.GetDayEquipmentMask(CurrentUser.Id, day.TrainingDayId)
         _dayDateParam = day.TrainingDateParam
+        _startRestSeconds = day.StartRestSeconds
         ' Suspendido: no se puede empezar hasta reactivarlo.
         pnlStart.Visible = Not day.IsRestDay AndAlso day.Blocks.Count > 0 AndAlso Not (day.IsSuspended AndAlso Not day.IsCompleted)
         phReschedule.Visible = day.CanReschedule
@@ -268,6 +283,7 @@ Public Class Day
             .dayTitle = day.Title,
             .focus = day.Focus,
             .restDay = day.IsRestDay,
+            .startRestSeconds = WorkoutGenerator.ClampBlockRest(day.StartRestSeconds),
             .gearIcons = EquipmentInfo.IconsByName(day.Blocks.SelectMany(Function(b) b.EquipmentNeeded.Concat(b.ExerciseEquipment)), True),
             .resume = If(resumable Is Nothing, Nothing, New With {
                 .sessionId = resumable.SessionId,
@@ -307,6 +323,13 @@ Public Class Day
     <ScriptMethod(ResponseFormat:=ResponseFormat.Json)>
     Public Shared Function MoveExercise(trainingExerciseId As Integer, direction As Integer) As Object
         Return Result(TrainingService.MoveExercise(CurrentUser.RequireId(), trainingExerciseId, direction))
+    End Function
+
+    ''' <summary>Tiempo antes del primer bloque (0.154; 0-600 s).</summary>
+    <WebMethod(EnableSession:=False)>
+    <ScriptMethod(ResponseFormat:=ResponseFormat.Json)>
+    Public Shared Function SetStartRest(dayId As Integer, seconds As Integer) As Object
+        Return Result(TrainingService.SetStartRest(CurrentUser.RequireId(), dayId, seconds))
     End Function
 
     ''' <summary>Descanso después del bloque, antes del siguiente (0-600 s).</summary>

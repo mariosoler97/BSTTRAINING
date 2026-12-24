@@ -14,6 +14,7 @@
  * - [data-rename-block] (0.135) el nombre del bloque: abre una ventana para cambiar su nombre y su material
  *                    (0.139; data-block-mask = el que se ve ahora) (UpdateBlock).
  * - [data-delete-block] (0.140) papelera: elimina el bloque entero, tras confirmar (DeleteBlock).
+ * - [data-start-rest] (select antes del primer bloque) cambia la cuenta atrás de antes de empezar (SetStartRest, 0.154).
  * - [data-fav-block] (0.136) estrella: guarda el bloque entero en favoritos o lo quita, sin recargar
  *                    (SetFavoriteBlock); data-fav-key = contenido, igual en los bloques iguales. También en días hechos.
  * Tras cada cambio se recarga la página; el aviso lo muestra day-actions.js (sessionStorage bst_day_action).
@@ -1037,11 +1038,17 @@
     // ---------------------------------------------------------------- Descanso entre bloques (0.97)
 
     document.addEventListener("change", function (event) {
-        var select = event.target.closest ? event.target.closest("[data-block-rest]") : null;
+        var select = event.target.closest ? event.target.closest("[data-block-rest], [data-start-rest]") : null;
         if (!select) { return; }
         var seconds = parseInt(select.value, 10) || 0;
         var label = select.options[select.selectedIndex] ? select.options[select.selectedIndex].text : "";
         select.disabled = true;
+        if (select.hasAttribute("data-start-rest")) {
+            run("SetStartRest", { dayId: parseInt(select.getAttribute("data-start-rest"), 10), seconds: seconds },
+                seconds > 0 ? "Antes de empezar: " + label + "." : "El primer bloque empezará sin espera.",
+                function (message) { select.disabled = false; toast(message || "No se ha podido guardar.", true); });
+            return;
+        }
         run("SetBlockRest", { blockId: parseInt(select.getAttribute("data-block-rest"), 10), seconds: seconds },
             seconds > 0 ? "Descanso entre bloques: " + label + "." : "Sin descanso entre esos bloques.",
             function (message) { select.disabled = false; toast(message || "No se ha podido guardar.", true); });

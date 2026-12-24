@@ -127,7 +127,15 @@
                 }
             }
         }
-        return withRests(workSteps);
+        return startRest(data, workSteps).concat(withRests(workSteps));
+    }
+
+    // Tiempo antes del primer bloque (0.154: data.startRestSeconds; sin él, p. ej. en modo invitado, se empieza ya).
+    // Es un descanso sin serie anterior (previous: null): se ve y se dice como el de antes de un bloque.
+    function startRest(data, workSteps) {
+        var seconds = Math.min(600, Math.max(0, parseInt(data.startRestSeconds, 10) || 0));
+        if (!seconds || !workSteps.length) { return []; }
+        return [{ kind: "rest", seconds: seconds, block: workSteps[0].block, previous: null, next: workSteps[0] }];
     }
 
     // Descanso después de cada serie (el del ejercicio que se acaba de hacer), salvo tras la última. Al
@@ -292,7 +300,7 @@
 
     // Antes de un bloque nuevo: el descanso entre bloques o, si no lo hay, el primer paso del bloque.
     function isBlockChangeRest(step) {
-        return step && step.kind === "rest" && step.next && step.previous && step.next.blockIndex !== step.previous.blockIndex;
+        return step && step.kind === "rest" && step.next && (!step.previous || step.next.blockIndex !== step.previous.blockIndex);
     }
 
     function initAudio() {
@@ -423,7 +431,7 @@
         var next = step.next;
         if (isBlockChangeRest(step)) {
             var names = (next.block.exercises || []).map(function (e) { return e.name; });
-            return "Descanso. Siguiente bloque: " + (next.block.title || "") + ". " +
+            return (step.previous ? "Descanso. Siguiente bloque: " : "Prepárate. ") + (next.block.title || "") + ". " +
                 gearSentence(blockGear(next.block)) + (names.length ? " Ejercicios: " + listSentence(names) + "." : "");
         }
         return "Descanso." + (next ? " Siguiente: " + next.exercise.name + "." : "");
@@ -692,7 +700,11 @@
             hideGear();
             setSide(null, "");
             showPreview(next.block);
-            wpInstructions.textContent = "Siguiente bloque: " + (next.block.title || "") + ".";
+            if (!step.previous) {
+                wpPhase.textContent = "Preparación";
+                wpRound.textContent = "Preparación de " + formatTime(step.seconds);
+            }
+            wpInstructions.textContent = (step.previous ? "Siguiente bloque: " : "Primer bloque: ") + (next.block.title || "") + ".";
             wpNext.innerHTML = "";
             gearAnnouncedBlock = next.blockIndex;
             speak(restSpeechOf(step));
@@ -700,7 +712,7 @@
             showGear(step.block, "Material del bloque:");
             speak(restSpeechOf(step));
         }
-        setControls({ pause: true, skip: true, skipText: "Saltar descanso", skipExercise: false, skipBlock: canSkipBlock, skipBlockText: isWarmup ? "Saltar calentamiento" : "Saltar bloque", stop: true, done: false });
+        setControls({ pause: true, skip: true, skipText: step.previous ? "Saltar descanso" : "Empezar ya", skipExercise: false, skipBlock: canSkipBlock, skipBlockText: isWarmup ? "Saltar calentamiento" : "Saltar bloque", stop: true, done: false });
         startTimer(Math.max(1, step.seconds));
     }
 

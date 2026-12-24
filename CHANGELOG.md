@@ -11,6 +11,14 @@ Mientras la aplicación esté en beta, las versiones son `0.MENOR.PARCHE-beta`:
 
 > Nota: las versiones 0.1.0 a 0.7.0 se numeraron después, al reconstruir el historial; las fechas salen de los archivos. Los commits `a302303` y `68d6af6` se registraron como "0.1.0-beta" y "0.2.0-beta" antes de renumerar: corresponden a **0.8.0-beta** y **0.9.0-beta**.
 
+## [0.154.0-beta] - 2026-12-24
+
+### Añadido
+- **Antes de empezar**: cada entrenamiento tiene una cuenta atrás antes del primer bloque (1 minuto por defecto, de «Sin espera» a 10 minutos), configurable encima del primer bloque. Durante ese tiempo se ven y se dicen el material y los ejercicios del primer bloque; «Empezar ya» la salta. Cuenta en los minutos estimados y se copia con el entrenamiento.
+
+### Base de datos
+- Script `029_tiempo_antes_del_primer_bloque.sql` (columna `TrainingDays.StartRestSeconds`). La app lo aplica sola al arrancar.
+
 ## [0.153.0-beta] - 2026-12-24
 
 ### Añadido

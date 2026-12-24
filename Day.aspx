@@ -125,6 +125,17 @@
         </asp:Panel>
 
         <asp:Panel ID="pnlBlocks" runat="server" Visible="false" CssClass="blocks">
+            <%-- 0.154: cuenta atrás antes del primer bloque (day-edit.js → SetStartRest). --%>
+            <div class="block-rest">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l2.5 2.5M9.5 2.5h5"></path></svg>
+                <% If CanEditExercises Then %>
+                <label class="block-rest-label" for="startRest">Antes de empezar</label>
+                <select id="startRest" class="form-select form-select-sm block-rest-select" data-start-rest="<%= DayId %>"><%= BlockRestOptionsHtml(StartRestSeconds, "Sin espera") %></select>
+                <% Else %>
+                <span class="block-rest-label">Antes de empezar</span>
+                <strong class="block-rest-value"><%: StartRestText %></strong>
+                <% End If %>
+            </div>
             <asp:Repeater ID="rptBlocks" runat="server">
                 <ItemTemplate>
                     <section class="block-card block-<%#: Eval("BlockTypeCss") %>">

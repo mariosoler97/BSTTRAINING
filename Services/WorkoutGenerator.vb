@@ -16,7 +16,10 @@ Public NotInheritable Class WorkoutGenerator
     Public Const DefaultBlockRestSeconds As Integer = 120
     Public Const MaxBlockRestSeconds As Integer = 600
 
-    ''' <summary>Opciones del desplegable «Descanso entre bloques» de Day.aspx.</summary>
+    ' Tiempo antes del primer bloque (0.154, TrainingDays.StartRestSeconds): mismos límites (ClampBlockRest).
+    Public Const DefaultStartRestSeconds As Integer = 60
+
+    ''' <summary>Opciones de los desplegables «Antes de empezar» y «Descanso entre bloques» de Day.aspx.</summary>
     Public Shared ReadOnly BlockRestOptions As Integer() = {0, 30, 60, 90, 120, 150, 180, 240, 300, 420, 600}
 
     Public Shared Function ClampBlockRest(seconds As Integer) As Integer
@@ -473,7 +476,7 @@ Public NotInheritable Class WorkoutGenerator
             BuildBoxingDayBlocks(day, definition, exercises, random, used, order, profile, fillers)
             ApplyIntensity(day, profile)
             FitToDuration(day, profile, fillers, used, random)
-            day.EstimatedMinutes = EstimateMinutes(day.Blocks)
+            day.EstimatedMinutes = EstimateMinutes(day)
             Return day
         End If
 
@@ -521,7 +524,7 @@ Public NotInheritable Class WorkoutGenerator
 
         ApplyIntensity(day, profile)
         FitToDuration(day, profile, fillers, used, random)
-        day.EstimatedMinutes = EstimateMinutes(day.Blocks)
+        day.EstimatedMinutes = EstimateMinutes(day)
         Return day
     End Function
 
@@ -617,7 +620,7 @@ Public NotInheritable Class WorkoutGenerator
         If target <= 0 OrElse fillers.Count = 0 Then Return
 
         For attempt = 1 To 200
-            Dim estimate = EstimateMinutes(day.Blocks)
+            Dim estimate = EstimateMinutes(day)
             Dim difference = estimate - target
             If Math.Abs(difference) <= DurationToleranceMinutes Then Exit For
 
@@ -632,7 +635,7 @@ Public NotInheritable Class WorkoutGenerator
                 Dim exercise = MakeExercise(item, filler.Block.Exercises.Count + 1, filler.Sets, filler.Rest, Nothing, Nothing)
                 ApplyIntensityTo(exercise, profile)
                 filler.Block.Exercises.Add(exercise)
-                Dim after = EstimateMinutes(day.Blocks) - target
+                Dim after = EstimateMinutes(day) - target
                 ' Si con él nos pasamos más de lo que faltaba, no se añade y ese bloque ya no crece.
                 If after > DurationToleranceMinutes AndAlso Math.Abs(after) > Math.Abs(difference) Then
                     filler.Block.Exercises.Remove(exercise)
@@ -644,7 +647,7 @@ Public NotInheritable Class WorkoutGenerator
                 If removable IsNot Nothing Then
                     Dim last = removable.Block.Exercises(removable.Block.Exercises.Count - 1)
                     removable.Block.Exercises.Remove(last)
-                    Dim after = EstimateMinutes(day.Blocks) - target
+                    Dim after = EstimateMinutes(day) - target
                     If after < -DurationToleranceMinutes AndAlso Math.Abs(after) > Math.Abs(difference) Then
                         removable.Block.Exercises.Add(last)
                         Exit For
@@ -764,9 +767,13 @@ Public NotInheritable Class WorkoutGenerator
         Return result
     End Function
 
-    ''' <summary>Minutos estimados de un día (también al editar sus ejercicios).</summary>
-    Public Shared Function EstimateMinutes(blocks As List(Of TrainingBlock)) As Integer
-        Dim totalSeconds As Double = 0
+    ''' <summary>Minutos estimados de un día (también al editar sus ejercicios), con el tiempo antes del primer bloque.</summary>
+    Public Shared Function EstimateMinutes(day As TrainingDay) As Integer
+        Return EstimateMinutes(day.Blocks, If(day.Blocks.Count = 0, 0, ClampBlockRest(day.StartRestSeconds)))
+    End Function
+
+    Public Shared Function EstimateMinutes(blocks As List(Of TrainingBlock), Optional startSeconds As Integer = 0) As Integer
+        Dim totalSeconds As Double = startSeconds
         For Each block In blocks
             For Each exercise In block.Exercises
                 ' Por turnos (0.151) la serie dura el doble: la hace uno y luego el otro.

@@ -70,6 +70,9 @@ Public NotInheritable Class ReleaseNotes
 
     Private Shared Function Build() As List(Of ReleaseNote)
         Return New List(Of ReleaseNote) From {
+            Note("0.154.0-beta", 2026, 12, 24, "Un minuto para prepararte antes de empezar",
+                 "Al pulsar «Comenzar» tienes 1 minuto para preparar el material del primer bloque. Con «Empezar ya» te lo saltas.",
+                 "Cambia ese tiempo en cada entrenamiento, en «Antes de empezar», encima del primer bloque."),
             Note("0.151.0-beta", 2026, 12, 24, "Entrena en pareja",
                  "Arriba de cada entrenamiento, pulsa «Individual» para pasarlo a «En pareja» y marca de qué material hay para los dos.",
                  "Synchro: los dos a la vez, cada uno con su material. I go, you go: primero uno y luego el otro, siempre por repeticiones.",
