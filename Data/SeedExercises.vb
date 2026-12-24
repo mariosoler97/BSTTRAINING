@@ -222,6 +222,18 @@ Public NotInheritable Class SeedExercises
         items.Add(Ex("Shadow boxing con mancuernas ligeras", "Boxeo", "Boxeo", EquipmentInfo.Mancuernas, "time", 3, Nothing, 120, 60, False, True,
             "Mancuernas muy ligeras. Golpes lentos y controlados, sin bloquear los hombros."))
 
+        ' Saco (0.156): asaltos de 3 minutos; WorkoutGenerator los pone juntos en el bloque «Boxeo · saco».
+        items.Add(Ex("Técnica suave en saco", "Boxeo", "Boxeo", EquipmentInfo.Saco, "time", 1, Nothing, 180, 60, False, True,
+            "Golpes sueltos al 50 %, sin buscar potencia. Cuida la guardia, la distancia y la muñeca recta."))
+        items.Add(Ex("1-2 en saco", "Boxeo", "Boxeo", EquipmentInfo.Saco, "time", 1, Nothing, 180, 60, False, True,
+            "Jab y directo de atrás. Gira la cadera en el segundo golpe y vuelve siempre a la guardia."))
+        items.Add(Ex("Libre en el saco", "Boxeo", "Boxeo", EquipmentInfo.Saco, "time", 1, Nothing, 180, 60, False, True,
+            "Combina los golpes que quieras y cambia el ritmo. No dejes de moverte entre combinaciones."))
+        items.Add(Ex("Combate cercano en el saco", "Boxeo", "Boxeo", EquipmentInfo.Saco, "time", 1, Nothing, 180, 60, False, True,
+            "Pegado al saco: ganchos y uppercuts cortos, codos cerrados y rodillas flexionadas."))
+        items.Add(Ex("Jab + movimiento de pierna en el saco", "Boxeo", "Boxeo", EquipmentInfo.Saco, "time", 1, Nothing, 180, 60, False, True,
+            "Lanza el jab y sal con un paso a un lado. Rodea el saco en los dos sentidos."))
+
         Return items
     End Function
 

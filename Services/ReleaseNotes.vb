@@ -70,6 +70,11 @@ Public NotInheritable Class ReleaseNotes
 
     Private Shared Function Build() As List(Of ReleaseNote)
         Return New List(Of ReleaseNote) From {
+            Note("0.157.0-beta", 2026, 12, 24, "En pareja, manoplas en vez de saco",
+                 "En los entrenamientos en pareja, el saco se cambia por manoplas: uno las lleva y el otro pega 3 minutos. En la ronda siguiente, cambiáis."),
+            Note("0.156.0-beta", 2026, 12, 24, "Saco de boxeo",
+                 "Marca «Saco de boxeo» en el material al crear tu semana y los días de boxeo llevarán un bloque de saco.",
+                 "Son asaltos de 3 minutos: técnica suave, 1-2, libre, combate cercano y jab con movimiento de pierna."),
             Note("0.154.0-beta", 2026, 12, 24, "Un minuto para prepararte antes de empezar",
                  "Al pulsar «Comenzar» tienes 1 minuto para preparar el material del primer bloque. Con «Empezar ya» te lo saltas.",
                  "Cambia ese tiempo en cada entrenamiento, en «Antes de empezar», encima del primer bloque."),

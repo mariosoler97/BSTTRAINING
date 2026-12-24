@@ -11,6 +11,23 @@ Mientras la aplicación esté en beta, las versiones son `0.MENOR.PARCHE-beta`:
 
 > Nota: las versiones 0.1.0 a 0.7.0 se numeraron después, al reconstruir el historial; las fechas salen de los archivos. Los commits `a302303` y `68d6af6` se registraron como "0.1.0-beta" y "0.2.0-beta" antes de renumerar: corresponden a **0.8.0-beta** y **0.9.0-beta**.
 
+## [0.157.0-beta] - 2026-12-24
+
+### Cambiado
+- En pareja, los ejercicios de saco se hacen con **manoplas** («1-2 con manoplas», bloque «Boxeo · manoplas») y siempre por tiempo, nunca por repeticiones. Uno lleva las manoplas y el otro pega 3 minutos; en la ronda siguiente cambian, así que cada ejercicio lleva el doble de rondas y los minutos estimados suben. Al volver a «Individual», vuelve el saco.
+- El saco ya no se pregunta en «¿De qué hay para los dos?».
+- Audios de voz del saco y de las manoplas.
+
+## [0.156.0-beta] - 2026-12-24
+
+### Añadido
+- **Saco de boxeo**: material nuevo y cinco ejercicios de 3 minutos (Técnica suave en saco, 1-2 en saco, Libre en el saco, Combate cercano en el saco y Jab + movimiento de pierna en el saco).
+- Los entrenamientos de boxeo con el saco marcado llevan un bloque «Boxeo · saco» de 2 a 5 asaltos (uno por ejercicio), combinado con técnica, combinaciones, comba y core. Para que quepa, los otros bloques de boxeo llevan menos ejercicios, y en las sesiones más cortas se quitan la comba (hasta 30 min) y las combinaciones (hasta 25 min). Sin saco, los planes se generan como antes.
+- Los 3 minutos del saco no cambian con el ajuste de intensidad de la semana anterior.
+
+### Base de datos
+- Script `030_saco_de_boxeo.sql` (material «Saco de boxeo»). La app lo aplica sola al arrancar.
+
 ## [0.155.0-beta] - 2026-12-24
 
 ### Cambiado

@@ -83,7 +83,7 @@ Public Class Day
         If Not exercise.IsPairExercise Then Return ""
         Dim css = "tag tag-pair " & If(exercise.IsTurns, "is-turns", "is-sync")
         ' En el móvil, «S» o «1-1» para que quepa todo en una línea (0.151.1); en escritorio, el nombre entero.
-        Dim text = "<span class=""pair-long"">" & HttpUtility.HtmlEncode(exercise.PairText) & "</span><span class=""pair-short"" aria-hidden=""true"">" & If(exercise.IsTurns, "1-1", "S") & "</span>"
+        Dim text = "<span class=""pair-long"">" & HttpUtility.HtmlEncode(exercise.PairText) & "</span><span class=""pair-short"" aria-hidden=""true"">" & If(exercise.IsMitts, "M", If(exercise.IsTurns, "1-1", "S")) & "</span>"
         If Not (_canEdit AndAlso exercise.CanChoosePairMode) Then Return "<span class=""" & css & """ title=""" & HttpUtility.HtmlAttributeEncode(exercise.PairText) & """>" & text & "</span>"
         Return "<button type=""button"" class=""" & css & """ data-pair-ex=""" & exercise.TrainingExerciseId & """ data-pair-mode=""" & exercise.PairMode &
             """ title=""Cambiar entre Synchro y I go, you go"" aria-label=""" & HttpUtility.HtmlAttributeEncode(exercise.Name & ": " & exercise.PairText & ". Cambiar de modo") & """>" & text &
@@ -93,7 +93,11 @@ Public Class Day
     ''' <summary>Material del día para marcar de qué hay para los dos (la primera vez, lo de la última pareja).</summary>
     Private Shared Function BuildPairGear(day As TrainingDay) As String
         Dim names = day.Blocks.SelectMany(Function(b) b.ExerciseEquipment).Distinct(StringComparer.OrdinalIgnoreCase).ToList()
-        Dim items = EquipmentInfo.All().Where(Function(e) names.Contains(e.Name, StringComparer.OrdinalIgnoreCase)).ToList()
+        ' El saco no se pregunta (0.157): en pareja se hace con manoplas.
+        Dim hasBag = EquipmentInfo.Names(EquipmentInfo.Saco).Any(Function(name) names.Contains(name, StringComparer.OrdinalIgnoreCase))
+        Dim bagHint = If(hasBag, "<p class=""new-block-hint"">El saco se cambia por manoplas: uno las lleva y el otro pega; en la ronda siguiente, cambiáis.</p>", "")
+        Dim items = EquipmentInfo.All().Where(Function(e) e.Mask <> EquipmentInfo.Saco AndAlso names.Contains(e.Name, StringComparer.OrdinalIgnoreCase)).ToList()
+        If items.Count = 0 AndAlso hasBag Then Return bagHint
         If items.Count = 0 Then Return "<p class=""new-block-hint"">Este entrenamiento no lleva material.</p>"
         Dim mask = If(day.PairEquipmentMask, TrainingService.GetLastPairMask(CurrentUser.Id))
         Dim html As New Text.StringBuilder("<span class=""day-move-label"" id=""pairGearLabel"">¿De qué hay para los dos?</span><div class=""new-block-chips"" role=""group"" aria-labelledby=""pairGearLabel"">")
@@ -101,7 +105,7 @@ Public Class Day
             html.Append("<label class=""new-block-chip""><input type=""checkbox"" data-pair-mask value=""").Append(item.Mask).Append("""").
                 Append(If((mask And item.Mask) <> 0, " checked", "")).Append(" /> <span>").Append(HttpUtility.HtmlEncode(item.Name)).Append("</span></label>")
         Next
-        Return html.Append("</div><p class=""new-block-hint"">Lo que no marques lo usáis por turnos.</p>").ToString()
+        Return html.Append("</div><p class=""new-block-hint"">Lo que no marques lo usáis por turnos.</p>").Append(bagHint).ToString()
     End Function
 
     Private _dayDateParam As String = ""
@@ -187,7 +191,7 @@ Public Class Day
         litDayFocus.Text = HttpUtility.HtmlEncode(day.Focus)
         litDayDuration.Text = day.EstimatedMinutes.ToString()
         litDayBlocks.Text = day.BlockCount.ToString()
-        litDayEquipment.Text = EquipmentInfo.IconsHtml(EquipmentInfo.SplitNames(day.EquipmentText))
+        litDayEquipment.Text = EquipmentInfo.IconsHtml(DayEquipment(day))
         pnlBoxingPill.Visible = day.IncludeBoxing
         _isPair = day.IsPair
         phPair.Visible = Not day.IsRestDay AndAlso day.Blocks.Count > 0
@@ -253,27 +257,27 @@ Public Class Day
             For Each exercise In block.Exercises
                 exercisesData.Add(New With {
                     .id = exercise.TrainingExerciseId,
-                    .name = exercise.Name,
+                    .name = exercise.ShownName,
                     .metric = If(exercise.RunsByTime, "time", "reps"),
-                    .sets = Math.Max(1, exercise.Sets),
+                    .sets = exercise.EffectiveSets,
                     .reps = If(exercise.RunsByTime, 0, exercise.EffectiveReps),
                     .seconds = exercise.Seconds.GetValueOrDefault(),
                     .restSeconds = exercise.EffectiveRestSeconds,
-                    .pair = If(Not exercise.IsPairExercise, "", If(exercise.IsTurns, "turns", "sync")),
+                    .pair = If(Not exercise.IsPairExercise, "", If(exercise.IsMitts, "mitts", If(exercise.IsTurns, "turns", "sync"))),
                     .pairText = exercise.PairText,
-                    .instructions = exercise.Instructions,
-                    .equipment = exercise.EquipmentLabel,
+                    .instructions = exercise.ShownInstructions,
+                    .equipment = If(exercise.IsMitts, String.Join(" · ", exercise.ShownEquipment), exercise.EquipmentLabel),
                     .media = If(exercise.HasMedia, exercise.MediaUrl.Trim(), ""),
                     .mediaIsImage = exercise.HasImage
                 })
             Next
             blocksData.Add(New With {
-                .title = block.Title,
+                .title = block.ShownTitle,
                 .type = block.BlockType,
                 .rounds = block.Rounds,
                 .restSeconds = block.RestSeconds,
                 .restAfterSeconds = WorkoutGenerator.ClampBlockRest(block.RestAfterSeconds),
-                .gear = block.EquipmentNeeded,
+                .gear = block.ShownEquipment,
                 .exercises = exercisesData
             })
         Next
@@ -284,7 +288,7 @@ Public Class Day
             .focus = day.Focus,
             .restDay = day.IsRestDay,
             .startRestSeconds = WorkoutGenerator.ClampBlockRest(day.StartRestSeconds),
-            .gearIcons = EquipmentInfo.IconsByName(day.Blocks.SelectMany(Function(b) b.EquipmentNeeded.Concat(b.ExerciseEquipment)), True),
+            .gearIcons = EquipmentInfo.IconsByName(day.Blocks.SelectMany(Function(b) b.ShownEquipment.Concat(b.ShownExerciseEquipment)), True),
             .resume = If(resumable Is Nothing, Nothing, New With {
                 .sessionId = resumable.SessionId,
                 .totalSets = resumable.TotalSets,
@@ -515,6 +519,12 @@ Public Class Day
             Return CanEditExercises AndAlso _blockCount > 1
         End Get
     End Property
+
+    ''' <summary>Material del día; en pareja, manoplas en vez del saco si hoy se usan.</summary>
+    Private Shared Function DayEquipment(day As TrainingDay) As List(Of String)
+        Dim names = EquipmentInfo.SplitNames(day.EquipmentText)
+        Return If(day.Blocks.Any(Function(b) b.HasMitts), PairWorkout.MittsEquipment(names), names)
+    End Function
 
     ''' <summary>Material de un bloque o de un ejercicio con iconos (0.142).</summary>
     Protected Function GearIcons(names As Object) As String

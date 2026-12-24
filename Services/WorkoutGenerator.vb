@@ -74,6 +74,8 @@ Public NotInheritable Class WorkoutGenerator
         Public Property MinCount As Integer = 1
         Public Property MaxCount As Integer = 8
         Public Property Closed As Boolean
+        ''' <summary>Sus tiempos no cambian con el ajuste de la semana anterior (saco: siempre 3 min).</summary>
+        Public Property KeepSeconds As Boolean
     End Class
 
     Private Const MinTrainingDays As Integer = 1
@@ -471,10 +473,10 @@ Public NotInheritable Class WorkoutGenerator
             order += 1
         End If
 
-        ' Día completo de boxeo: técnica, combinaciones, comba y core.
+        ' Día completo de boxeo: técnica, combinaciones, saco (si lo hay), comba y core.
         If definition.IsBoxingDay Then
             BuildBoxingDayBlocks(day, definition, exercises, random, used, order, profile, fillers)
-            ApplyIntensity(day, profile)
+            ApplyIntensity(day, profile, fillers.Where(Function(f) f.KeepSeconds).Select(Function(f) f.Block).ToList())
             FitToDuration(day, profile, fillers, used, random)
             day.EstimatedMinutes = EstimateMinutes(day)
             Return day
@@ -529,10 +531,11 @@ Public NotInheritable Class WorkoutGenerator
     End Function
 
     ''' <summary>Aplica el ajuste de la semana anterior a repeticiones y tiempos (no al calentamiento).</summary>
-    Private Shared Sub ApplyIntensity(day As TrainingDay, profile As SessionProfile)
+    Private Shared Sub ApplyIntensity(day As TrainingDay, profile As SessionProfile, Optional except As List(Of TrainingBlock) = Nothing)
         If profile.RepsFactor = 1.0 AndAlso profile.SecondsFactor = 1.0 Then Return
         For Each block In day.Blocks
             If String.Equals(block.BlockType, "Calentamiento", StringComparison.OrdinalIgnoreCase) Then Continue For
+            If except IsNot Nothing AndAlso except.Contains(block) Then Continue For
             For Each exercise In block.Exercises
                 ApplyIntensityTo(exercise, profile)
             Next
@@ -559,34 +562,55 @@ Public NotInheritable Class WorkoutGenerator
                                             profile As SessionProfile,
                                             fillers As List(Of BlockFiller))
         Dim isPowerDay = definition.BoxingSlot >= 1
-        Dim boxingPool = BuildPool(exercises, "Boxeo", "Boxeo")
+        ' Los ejercicios de saco van juntos en su bloque; el resto de bloques usa los demás.
+        Dim allBoxing = BuildPool(exercises, "Boxeo", "Boxeo")
+        Dim bagPool = allBoxing.Where(Function(e) (e.EquipmentMask And EquipmentInfo.Saco) <> 0 AndAlso String.Equals(e.MetricType, "time", StringComparison.OrdinalIgnoreCase)).ToList()
+        Dim boxingPool = allBoxing.Where(Function(e) (e.EquipmentMask And EquipmentInfo.Saco) = 0).ToList()
+        Dim hasBag = bagPool.Count > 0
+        ' Con saco, la comba se reserva para su bloque: así no sale dos veces.
+        Dim ropePool = boxingPool.Where(Function(e) e.Name.IndexOf("Comba", StringComparison.OrdinalIgnoreCase) >= 0).ToList()
+        Dim mainPool = boxingPool
+        If hasBag AndAlso boxingPool.Count - ropePool.Count >= 2 Then mainPool = boxingPool.Except(ropePool).ToList()
         Dim boxingSets = If(profile.TargetMinutes <= 30, 1, 2)
 
         ' Técnica: guardia, desplazamientos y golpes base.
-        Dim technique = Pick(boxingPool, 2, used, random)
+        Dim technique = Pick(mainPool, If(hasBag, 1, 2), used, random)
         If technique.Count > 0 Then
             Dim rest = ScaledRest(120, profile.RestScale)
             Dim block = NewBlock(order, If(isPowerDay, "Boxeo · técnica de golpeo", "Boxeo · guardia y técnica"), "Boxeo", boxingSets, rest)
             AddExercises(block, technique, boxingSets, rest, Nothing, Nothing)
             day.Blocks.Add(block)
+            If hasBag Then fillers.Add(New BlockFiller With {.Block = block, .Pool = mainPool, .Sets = boxingSets, .Rest = rest, .MinCount = 1, .MaxCount = 3})
             order += 1
         End If
 
         ' Combinaciones encadenadas.
-        Dim combinations = Pick(boxingPool, 2, used, random)
+        ' Con saco, en las sesiones más cortas se quitan las combinaciones (y la comba) para que quepa.
+        Dim combinations = Pick(mainPool, If(hasBag, If(profile.TargetMinutes <= 25, 0, 1), 2), used, random)
         If combinations.Count > 0 Then
             Dim rest = ScaledRest(120, profile.RestScale)
             Dim block = NewBlock(order, If(isPowerDay, "Boxeo · combinaciones y ángulos", "Boxeo · combinaciones básicas"), "Boxeo", boxingSets, rest)
             AddExercises(block, combinations, boxingSets, rest, Nothing, Nothing)
             day.Blocks.Add(block)
-            fillers.Add(New BlockFiller With {.Block = block, .Pool = boxingPool, .Sets = boxingSets, .Rest = rest, .MinCount = 1, .MaxCount = 4})
+            fillers.Add(New BlockFiller With {.Block = block, .Pool = mainPool, .Sets = boxingSets, .Rest = rest, .MinCount = 1, .MaxCount = 4})
+            order += 1
+        End If
+
+        ' Saco (0.156): un asalto de 3 minutos de cada ejercicio, empezando por los primeros del catálogo (técnica suave).
+        If hasBag Then
+            Dim minRounds = If(profile.TargetMinutes >= 40, 3, 2)
+            Dim bag = Pick(bagPool, If(profile.TargetMinutes >= 60, 5, minRounds), used, random).OrderBy(Function(e) e.ExerciseId).ToList()
+            Dim rest = ScaledRest(120, profile.RestScale)
+            Dim block = NewBlock(order, "Boxeo · saco", "Boxeo", 1, rest)
+            AddExercises(block, bag, 1, rest, Nothing, Nothing)
+            day.Blocks.Add(block)
+            fillers.Add(New BlockFiller With {.Block = block, .Pool = bagPool, .Sets = 1, .Rest = rest, .MinCount = minRounds, .MaxCount = 5, .KeepSeconds = True})
             order += 1
         End If
 
         ' Comba y ritmo: usa la comba si está disponible y si no, más sombra.
-        Dim rhythmPool = boxingPool.Where(Function(e) e.Name.IndexOf("Comba", StringComparison.OrdinalIgnoreCase) >= 0).ToList()
-        If rhythmPool.Count = 0 Then rhythmPool = boxingPool
-        Dim rhythm = Pick(rhythmPool, 1, used, random)
+        Dim rhythmPool = If(ropePool.Count > 0, ropePool, boxingPool)
+        Dim rhythm = Pick(rhythmPool, If(hasBag AndAlso profile.TargetMinutes <= 30, 0, 1), used, random)
         If rhythm.Count > 0 Then
             Dim rest = ScaledRest(90, profile.RestScale)
             Dim block = NewBlock(order, If(isPowerDay, "Boxeo · ritmo y potencia", "Boxeo · comba y ritmo"), "Boxeo", boxingSets, rest)
@@ -633,7 +657,7 @@ Public NotInheritable Class WorkoutGenerator
                 Dim item = candidates(random.Next(candidates.Count))
                 used.Add(item.ExerciseId)
                 Dim exercise = MakeExercise(item, filler.Block.Exercises.Count + 1, filler.Sets, filler.Rest, Nothing, Nothing)
-                ApplyIntensityTo(exercise, profile)
+                If Not filler.KeepSeconds Then ApplyIntensityTo(exercise, profile)
                 filler.Block.Exercises.Add(exercise)
                 Dim after = EstimateMinutes(day) - target
                 ' Si con él nos pasamos más de lo que faltaba, no se añade y ese bloque ya no crece.
@@ -778,7 +802,7 @@ Public NotInheritable Class WorkoutGenerator
             For Each exercise In block.Exercises
                 ' Por turnos (0.151) la serie dura el doble: la hace uno y luego el otro.
                 Dim workSeconds = If(exercise.IsTimed, exercise.Seconds.GetValueOrDefault(30), PairWorkout.RepsSetSeconds) * If(exercise.IsTurns, 2, 1)
-                Dim sets = Math.Max(1, exercise.Sets)
+                Dim sets = exercise.EffectiveSets
                 totalSeconds += sets * (workSeconds + exercise.EffectiveRestSeconds)
             Next
         Next

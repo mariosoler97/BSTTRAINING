@@ -13,11 +13,11 @@ Public Class EquipmentOption
     ''' <summary>Si tiene dibujo propio; el material creado por un administrador comparte el genérico.</summary>
     Public ReadOnly Property HasOwnIcon As Boolean
         Get
-            Return EquipmentInfo.Defaults().Any(Function(e) e.Mask = Mask)
+            Return Mask = EquipmentInfo.Manoplas OrElse EquipmentInfo.Defaults().Any(Function(e) e.Mask = Mask)
         End Get
     End Property
 
-    ''' <summary>Icono SVG del material (los cinco iniciales tienen el suyo; el resto, uno genérico).</summary>
+    ''' <summary>Icono SVG del material (los seis iniciales tienen el suyo; el resto, uno genérico).</summary>
     Public ReadOnly Property IconSvg As String
         Get
             Dim path As String
@@ -32,6 +32,10 @@ Public Class EquipmentOption
                     path = "<path d=""M8 5c0 9 1.6 12 4 12s4-3 4-12""></path><rect x=""6"" y=""2.5"" width=""4"" height=""5"" rx=""1.6""></rect><rect x=""14"" y=""2.5"" width=""4"" height=""5"" rx=""1.6""></rect>"
                 Case EquipmentInfo.Barra
                     path = "<path d=""M1.5 12h21M4.5 5.5v13M7.5 8v8M16.5 8v8M19.5 5.5v13""></path>"
+                Case EquipmentInfo.Saco
+                    path = "<path d=""M12 1.5v2.5M12 4 8.5 7.5M12 4l3.5 3.5""></path><rect x=""7.5"" y=""7.5"" width=""9"" height=""15"" rx=""2.6""></rect><path d=""M7.5 11.5h9M7.5 18.5h9""></path>"
+                Case EquipmentInfo.Manoplas
+                    path = "<rect x=""3"" y=""4"" width=""8"" height=""13"" rx=""4""></rect><rect x=""13"" y=""4"" width=""8"" height=""13"" rx=""4""></rect><circle cx=""7"" cy=""9.5"" r=""1.6""></circle><circle cx=""17"" cy=""9.5"" r=""1.6""></circle><path d=""M5 17v3.5h4V17M15 17v3.5h4V17""></path>"
                 Case Else
                     path = "<rect x=""4"" y=""7"" width=""16"" height=""12"" rx=""2""></rect><path d=""M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M4 12h16""></path>"
             End Select
@@ -66,6 +70,18 @@ Public NotInheritable Class EquipmentInfo
     Public Const Cajon As Integer = 4
     Public Const Comba As Integer = 8
     Public Const Barra As Integer = 16
+    ''' <summary>Saco de boxeo (0.156, script 030).</summary>
+    Public Const Saco As Integer = 32
+    ''' <summary>Manoplas (0.157): en pareja sustituyen al saco. No es material de dbo.Equipment: solo nombre y dibujo.</summary>
+    Public Const Manoplas As Integer = -1
+    Public Const ManoplasName As String = "Manoplas"
+
+    ''' <summary>Material por su nombre; «Manoplas» siempre existe. Si no está, uno con el dibujo genérico.</summary>
+    Private Shared Function Find(source As List(Of EquipmentOption), name As String) As EquipmentOption
+        Dim item = source.FirstOrDefault(Function(e) String.Equals(e.Name, name, StringComparison.OrdinalIgnoreCase))
+        If item Is Nothing AndAlso String.Equals(name, ManoplasName, StringComparison.OrdinalIgnoreCase) Then item = New EquipmentOption With {.Name = ManoplasName, .Mask = Manoplas}
+        Return If(item, New EquipmentOption())
+    End Function
 
     ''' <summary>Material inicial que se crea en dbo.Equipment si no existe.</summary>
     Public Shared Function Defaults() As List(Of EquipmentOption)
@@ -74,7 +90,8 @@ Public NotInheritable Class EquipmentInfo
             New EquipmentOption With {.Name = "Banca", .Mask = Banca, .SortOrder = 20, .Description = "Press, aperturas, fondos, step y apoyo para búlgaras."},
             New EquipmentOption With {.Name = "Cajón pliométrico", .Mask = Cajon, .SortOrder = 30, .Description = "Saltos, step-ups, flexiones declinadas y potencia."},
             New EquipmentOption With {.Name = "Comba", .Mask = Comba, .SortOrder = 40, .Description = "Calentamiento, dobles, ritmo y trabajo de boxeo."},
-            New EquipmentOption With {.Name = "Barra", .Mask = Barra, .SortOrder = 50, .Description = "Fuerza, remo, press, peso muerto y potencia."}
+            New EquipmentOption With {.Name = "Barra", .Mask = Barra, .SortOrder = 50, .Description = "Fuerza, remo, press, peso muerto y potencia."},
+            New EquipmentOption With {.Name = "Saco de boxeo", .Mask = Saco, .SortOrder = 60, .Description = "Asaltos de 3 minutos en los entrenamientos de boxeo."}
         }
     End Function
 
@@ -100,7 +117,7 @@ Public NotInheritable Class EquipmentInfo
         For Each name In names
             Dim current = name
             If Not result.ContainsKey(current) Then
-                result(current) = If(source.FirstOrDefault(Function(e) String.Equals(e.Name, current, StringComparison.OrdinalIgnoreCase)), New EquipmentOption()).IconSvg
+                result(current) = Find(source, current).IconSvg
             End If
         Next
         Return result
@@ -108,8 +125,7 @@ Public NotInheritable Class EquipmentInfo
 
     ''' <summary>Icono de un material por su nombre (el genérico si ya no existe con ese nombre).</summary>
     Public Shared Function IconSvg(name As String) As String
-        Dim item = All().FirstOrDefault(Function(e) String.Equals(e.Name, name, StringComparison.OrdinalIgnoreCase))
-        Return If(item, New EquipmentOption()).IconSvg
+        Return Find(All(), name).IconSvg
     End Function
 
     ''' <summary>Nombres de un texto como «Mancuernas · Banca», sin repetir ni «Peso corporal».</summary>
@@ -132,10 +148,9 @@ Public NotInheritable Class EquipmentInfo
         Else
             label = String.Join(" + ", names)
             For Each name In names
-                Dim current = name
-                Dim item = All().FirstOrDefault(Function(e) String.Equals(e.Name, current, StringComparison.OrdinalIgnoreCase))
-                Dim icon = If(item, New EquipmentOption()).IconSvg
-                parts.Add(If(item IsNot Nothing AndAlso item.HasOwnIcon, icon, icon & "<span>" & System.Web.HttpUtility.HtmlEncode(name) & "</span>"))
+                Dim item = Find(All(), name)
+                Dim icon = item.IconSvg
+                parts.Add(If(item.HasOwnIcon, icon, icon & "<span>" & System.Web.HttpUtility.HtmlEncode(name) & "</span>"))
             Next
         End If
         Dim safeLabel = System.Web.HttpUtility.HtmlAttributeEncode(label)
@@ -607,6 +622,32 @@ Public Class TrainingBlock
         End Get
     End Property
 
+    ''' <summary>Tiene algún ejercicio de saco que hoy se hace con manoplas (en pareja, 0.157).</summary>
+    Public ReadOnly Property HasMitts As Boolean
+        Get
+            Return Exercises.Any(Function(e) e.IsMitts)
+        End Get
+    End Property
+
+    ''' <summary>Título, material y material de los ejercicios tal como se ven hoy; para guardar o editar, los normales.</summary>
+    Public ReadOnly Property ShownTitle As String
+        Get
+            Return If(HasMitts, PairWorkout.MittsText(Title), Title)
+        End Get
+    End Property
+
+    Public ReadOnly Property ShownEquipment As List(Of String)
+        Get
+            Return If(HasMitts, PairWorkout.MittsEquipment(EquipmentNeeded), EquipmentNeeded)
+        End Get
+    End Property
+
+    Public ReadOnly Property ShownExerciseEquipment As List(Of String)
+        Get
+            Return If(HasMitts, PairWorkout.MittsEquipment(ExerciseEquipment), ExerciseEquipment)
+        End Get
+    End Property
+
     Public ReadOnly Property EquipmentNeededText As String
         Get
             Dim items = EquipmentNeeded
@@ -622,7 +663,10 @@ Public Class TrainingBlock
                     Return Exercises.Count.ToString(CultureInfo.InvariantCulture) & " movimientos de activación"
                 Case "boxeo"
                     Dim seconds = Exercises.Select(Function(e) e.Seconds.GetValueOrDefault()).DefaultIfEmpty(180).Max()
-                    Return Rounds.ToString(CultureInfo.InvariantCulture) & " rondas · " & AppDates.FormatSeconds(seconds) & " por ronda"
+                    Dim perPerson = If(HasMitts, " cada uno", "")
+                    ' Una sola ronda (p. ej. el saco): cada ejercicio es un asalto.
+                    If Rounds <= 1 Then Return Exercises.Count.ToString(CultureInfo.InvariantCulture) & If(Exercises.Count = 1, " asalto", " asaltos") & perPerson & " · " & AppDates.FormatSeconds(seconds) & " por asalto"
+                    Return Rounds.ToString(CultureInfo.InvariantCulture) & " rondas" & perPerson & " · " & AppDates.FormatSeconds(seconds) & " por ronda"
                 Case "metabolico"
                     Return Rounds.ToString(CultureInfo.InvariantCulture) & " rondas · " & Exercises.Count.ToString(CultureInfo.InvariantCulture) & " estaciones"
                 Case Else
@@ -633,7 +677,7 @@ Public Class TrainingBlock
 
     Public ReadOnly Property TotalSets As Integer
         Get
-            Return Exercises.Sum(Function(e) Math.Max(1, e.Sets))
+            Return Exercises.Sum(Function(e) e.EffectiveSets)
         End Get
     End Property
 End Class
@@ -675,7 +719,7 @@ Public Class TrainingExercise
     ''' <summary>Búsqueda de Shorts de YouTube con el nombre del ejercicio (enlace, se abre en otra pestaña).</summary>
     Public ReadOnly Property YouTubeShortsUrl As String
         Get
-            Return YouTubeShorts.SearchUrl(Name)
+            Return YouTubeShorts.SearchUrl(ShownName)
         End Get
     End Property
 
@@ -687,7 +731,7 @@ Public Class TrainingExercise
 
     Public ReadOnly Property Prescription As String
         Get
-            Dim safeSets = Math.Max(1, Sets)
+            Dim safeSets = EffectiveSets
             If RunsByTime Then
                 Dim secs = If(Seconds.GetValueOrDefault() > 0, Seconds.GetValueOrDefault(), 30)
                 Return If(safeSets > 1, safeSets.ToString(CultureInfo.InvariantCulture) & " × " & AppDates.FormatSeconds(secs), AppDates.FormatSeconds(secs))
@@ -702,7 +746,7 @@ Public Class TrainingExercise
         Get
             If RunsByTime Then Return Prescription
             Dim safeReps = EffectiveReps
-            Return Math.Max(1, Sets).ToString(CultureInfo.InvariantCulture) & " × " & safeReps.ToString(CultureInfo.InvariantCulture)
+            Return EffectiveSets.ToString(CultureInfo.InvariantCulture) & " × " & safeReps.ToString(CultureInfo.InvariantCulture)
         End Get
     End Property
 
@@ -732,6 +776,39 @@ Public Class TrainingExercise
         End Get
     End Property
 
+    ''' <summary>Ejercicio de saco en pareja (0.157): con manoplas, siempre por tiempo y las mismas rondas para cada uno.</summary>
+    Public ReadOnly Property IsMitts As Boolean
+        Get
+            Return PairMode = PairWorkout.Mitts
+        End Get
+    End Property
+
+    ''' <summary>Series que se hacen hoy: con manoplas, el doble (en unas pega uno y en otras el otro).</summary>
+    Public ReadOnly Property EffectiveSets As Integer
+        Get
+            Return Math.Max(1, Sets) * If(IsMitts, 2, 1)
+        End Get
+    End Property
+
+    ''' <summary>Nombre, instrucciones y material tal como se ven hoy; para guardar o editar, los normales.</summary>
+    Public ReadOnly Property ShownName As String
+        Get
+            Return If(IsMitts, PairWorkout.MittsText(Name), Name)
+        End Get
+    End Property
+
+    Public ReadOnly Property ShownInstructions As String
+        Get
+            Return If(IsMitts, PairWorkout.MittsInstructions(Instructions), Instructions)
+        End Get
+    End Property
+
+    Public ReadOnly Property ShownEquipment As List(Of String)
+        Get
+            Return If(IsMitts, PairWorkout.MittsEquipment(EquipmentNames), EquipmentNames)
+        End Get
+    End Property
+
     ''' <summary>Se puede cambiar de modo: por repeticiones y con material para los dos (o sin material).</summary>
     Public ReadOnly Property CanChoosePairMode As Boolean
         Get
@@ -742,6 +819,7 @@ Public Class TrainingExercise
     Public ReadOnly Property PairText As String
         Get
             If Not IsPairExercise Then Return ""
+            If IsMitts Then Return EquipmentInfo.ManoplasName
             Return If(IsTurns, "I go, you go", "Synchro")
         End Get
     End Property

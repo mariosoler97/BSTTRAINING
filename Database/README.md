@@ -65,8 +65,9 @@ sqlcmd -S SERVIDOR -d NOMBRE_BD -E -I -b -i "Database\FORJA_completo.sql"
 | 027 | `027_material_de_bloque.sql` | Columna `EquipmentMask` (NULL) en `TrainingBlocks` y `FavoriteBlocks`: material de un bloque elegido a mano (bits de `Equipment.Mask`; 0 = sin material; NULL = el de sus ejercicios). |
 | 028 | `028_entrenar_en_pareja.sql` | Columnas `TrainingDays.PairEquipmentMask` (material del que hay para los dos) y `TrainingExercises.PairMode` (1 = Synchro, 2 = I go, you go; NULL = automático). |
 | 029 | `029_tiempo_antes_del_primer_bloque.sql` | Columna `TrainingDays.StartRestSeconds` (0-600 s, 60 por defecto): cuenta atrás antes del primer bloque. Los días que ya existen quedan con 60. |
+| 030 | `030_saco_de_boxeo.sql` | Material «Saco de boxeo» en `Equipment` (`Mask` = 32). Sus cinco ejercicios los carga la aplicación con el catálogo. |
 
 ## Datos que no van en los scripts
 
 - **Catálogo de ejercicios** (`dbo.Exercises`): lo inserta/actualiza la aplicación en cada arranque desde `Data/SeedExercises.vb`. Desde la 003 no toca los ejercicios que un administrador ha editado (`UpdatedAt`) ni su estado activo, y reconoce los renombrados por `SeedKey`. Desde la 020 no vuelve a crear los que un administrador ha eliminado (`DeletedExercises`).
-- **Material** (`dbo.Equipment`): los 5 tipos iniciales los cargan tanto el script 003 como la aplicación; los que añade un administrador viven solo en la base de datos.
+- **Material** (`dbo.Equipment`): los 6 tipos iniciales los cargan tanto los scripts 003 y 030 como la aplicación; los que añade un administrador viven solo en la base de datos.

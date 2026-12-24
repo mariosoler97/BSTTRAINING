@@ -88,6 +88,7 @@
                         <li><strong>S (Synchro)</strong>: los dos a la vez, cada uno con su material.</li>
                         <li><strong>1-1 (I go, you go)</strong>: primero uno y luego el otro, siempre por repeticiones. Pulsa <strong>Completada por los dos</strong> cuando hayáis acabado ambos.</li>
                         <li>Lo que no hay para los dos se hace por turnos. Si el ejercicio iba por tiempo, pasa a repeticiones.</li>
+                        <li><strong>M (Manoplas)</strong>: el saco se cambia por manoplas, siempre por tiempo. Uno las lleva y el otro pega; en la ronda siguiente, cambiáis.</li>
                         <li>En los demás ejercicios por repeticiones, toca la <strong>S</strong> o el <strong>1-1</strong> para cambiar de uno a otro.</li>
                     </ul>
                     <p>En el temporizador, el proyector y el mando se ve cómo toca hacer cada ejercicio.</p>
@@ -267,7 +268,7 @@
             <div class="help-item is-wide" id="escritorio-crear">
                 <div class="help-text">
                     <h3>Crear la semana</h3>
-                    <p>Con <strong>Nueva semana</strong> eliges material, días de entrenamiento, días de boxeo y duración. En el segundo paso revisas todos los ejercicios y quitas los que no quieras. La app ajusta la intensidad según cómo te fue la semana anterior.</p>
+                    <p>Con <strong>Nueva semana</strong> eliges material, días de entrenamiento, días de boxeo y duración. En el segundo paso revisas todos los ejercicios y quitas los que no quieras. Si marcas <strong>Saco de boxeo</strong>, los días de boxeo llevan un bloque de saco. La app ajusta la intensidad según cómo te fue la semana anterior.</p>
                 </div>
                 <figure class="help-shot is-screen">
                     <a href="<%: ResolveUrl("~/Content/help/escritorio-crear.jpg") %>"><img src="<%: ResolveUrl("~/Content/help/escritorio-crear.jpg") %>" alt="Asistente para crear la semana en el ordenador" loading="lazy" width="1440" height="900" /></a>

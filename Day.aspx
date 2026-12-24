@@ -144,13 +144,13 @@
                             <div>
                                 <span class="eyebrow"><%#: Eval("BlockType") %></span>
                                 <asp:PlaceHolder runat="server" Visible='<%# CanEditExercises %>'>
-                                    <h2><button type="button" class="block-rename" data-rename-block="<%# Eval("BlockId") %>" data-block-title="<%#: Eval("Title") %>" data-block-mask="<%# BlockEquipmentMask(Container.DataItem) %>" title="Cambiar el nombre y el material del bloque"><span><%#: Eval("Title") %></span><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-4-4L4 16v4z"></path><path d="m13.5 6.5 4 4"></path></svg><span class="visually-hidden">: cambiar el nombre y el material</span></button></h2>
+                                    <h2><button type="button" class="block-rename" data-rename-block="<%# Eval("BlockId") %>" data-block-title="<%#: Eval("Title") %>" data-block-mask="<%# BlockEquipmentMask(Container.DataItem) %>" title="Cambiar el nombre y el material del bloque"><span><%#: Eval("ShownTitle") %></span><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-4-4L4 16v4z"></path><path d="m13.5 6.5 4 4"></path></svg><span class="visually-hidden">: cambiar el nombre y el material</span></button></h2>
                                 </asp:PlaceHolder>
                                 <asp:PlaceHolder runat="server" Visible='<%# Not CanEditExercises %>'>
-                                    <h2><%#: Eval("Title") %></h2>
+                                    <h2><%#: Eval("ShownTitle") %></h2>
                                 </asp:PlaceHolder>
                                 <p><%#: Eval("MetaText") %></p>
-                                <p class="block-gear">Material: <%# GearIcons(Eval("EquipmentNeeded")) %></p>
+                                <p class="block-gear">Material: <%# GearIcons(Eval("ShownEquipment")) %></p>
                             </div>
                             <%-- 0.136: guarda el bloque entero en favoritos (también en días hechos: no cambia el entrenamiento). --%>
                             <button type="button" class="block-star" data-fav-block="<%# Eval("BlockId") %>" data-fav-key="<%# FavoriteKey(Container.DataItem) %>" data-block-title="<%#: Eval("Title") %>"
@@ -172,48 +172,48 @@
                                             <div class="ex-index"><%# Container.ItemIndex + 1 %></div>
                                         </asp:PlaceHolder>
                                         <asp:PlaceHolder runat="server" Visible='<%# CanEditExercises %>'>
-                                            <button type="button" class="ex-index ex-drag" data-drag-ex="<%# Eval("TrainingExerciseId") %>" data-ex-name="<%#: Eval("Name") %>"
-                                                    title="Arrastra para cambiar el orden" aria-label="Cambiar el orden de <%#: Eval("Name") %>: arrastra o usa las flechas arriba y abajo">
+                                            <button type="button" class="ex-index ex-drag" data-drag-ex="<%# Eval("TrainingExerciseId") %>" data-ex-name="<%#: Eval("ShownName") %>"
+                                                    title="Arrastra para cambiar el orden" aria-label="Cambiar el orden de <%#: Eval("ShownName") %>: arrastra o usa las flechas arriba y abajo">
                                                 <svg class="ex-drag-grip" viewBox="0 0 10 16" width="8" height="13" fill="currentColor" aria-hidden="true"><circle cx="2.5" cy="3" r="1.4"></circle><circle cx="7.5" cy="3" r="1.4"></circle><circle cx="2.5" cy="8" r="1.4"></circle><circle cx="7.5" cy="8" r="1.4"></circle><circle cx="2.5" cy="13" r="1.4"></circle><circle cx="7.5" cy="13" r="1.4"></circle></svg>
                                                 <span data-drag-number><%# Container.ItemIndex + 1 %></span>
                                             </button>
                                         </asp:PlaceHolder>
                                         <div class="ex-main">
                                             <div class="ex-title-row">
-                                                <h3><%#: Eval("Name") %></h3>
-                                                <a class="ex-yt" href="<%#: Eval("YouTubeShortsUrl") %>" target="_blank" rel="noopener noreferrer" title="Buscar vídeos cortos en YouTube" aria-label="Buscar en YouTube Shorts: <%#: Eval("Name") %>">
+                                                <h3><%#: Eval("ShownName") %></h3>
+                                                <a class="ex-yt" href="<%#: Eval("YouTubeShortsUrl") %>" target="_blank" rel="noopener noreferrer" title="Buscar vídeos cortos en YouTube" aria-label="Buscar en YouTube Shorts: <%#: Eval("ShownName") %>">
                                                     <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4" fill="currentColor"></rect><path d="M10 9v6l5-3z" fill="#fff"></path></svg>
                                                 </a>
                                                 <asp:PlaceHolder runat="server" Visible='<%# CBool(Eval("HasImage")) AndAlso Not CanEditExercises %>'>
-                                                    <button type="button" class="ex-media-eye" data-media="<%#: Eval("MediaUrl") %>" data-media-title="<%#: Eval("Name") %>" title="Ver la animación" aria-label="Ver la animación de <%#: Eval("Name") %>">
+                                                    <button type="button" class="ex-media-eye" data-media="<%#: Eval("MediaUrl") %>" data-media-title="<%#: Eval("ShownName") %>" title="Ver la animación" aria-label="Ver la animación de <%#: Eval("ShownName") %>">
                                                         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>
                                                     </button>
                                                 </asp:PlaceHolder>
                                                 <asp:PlaceHolder runat="server" Visible='<%# CanEditExercises %>'>
                                                 <%-- 0.143: en el móvil, detrás de «⋯»; en escritorio, los botones a la vista (.more-dialog). --%>
-                                                <button type="button" class="more-btn ex-more" data-more-open aria-haspopup="dialog" aria-label="Opciones de <%#: Eval("Name") %>"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.9"></circle><circle cx="12" cy="12" r="1.9"></circle><circle cx="19" cy="12" r="1.9"></circle></svg></button>
-                                                <dialog class="more-dialog" aria-label="Opciones de <%#: Eval("Name") %>">
+                                                <button type="button" class="more-btn ex-more" data-more-open aria-haspopup="dialog" aria-label="Opciones de <%#: Eval("ShownName") %>"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.9"></circle><circle cx="12" cy="12" r="1.9"></circle><circle cx="19" cy="12" r="1.9"></circle></svg></button>
+                                                <dialog class="more-dialog" aria-label="Opciones de <%#: Eval("ShownName") %>">
                                                 <div class="more-list">
-                                                <h2 class="more-title"><%#: Eval("Name") %></h2>
+                                                <h2 class="more-title"><%#: Eval("ShownName") %></h2>
                                                 <asp:PlaceHolder runat="server" Visible='<%# CBool(Eval("HasImage")) %>'>
-                                                    <button type="button" class="ex-media-eye" data-media="<%#: Eval("MediaUrl") %>" data-media-title="<%#: Eval("Name") %>" title="Ver la animación" aria-label="Ver la animación de <%#: Eval("Name") %>">
+                                                    <button type="button" class="ex-media-eye" data-media="<%#: Eval("MediaUrl") %>" data-media-title="<%#: Eval("ShownName") %>" title="Ver la animación" aria-label="Ver la animación de <%#: Eval("ShownName") %>">
                                                         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>
                                                         <span class="ex-btn-text">Ver la animación</span>
                                                     </button>
                                                 </asp:PlaceHolder>
-                                                <button type="button" class="ex-swap" data-swap="<%# Eval("TrainingExerciseId") %>" data-swap-name="<%#: Eval("Name") %>" title="Cambiar por otro ejercicio equivalente">
+                                                <button type="button" class="ex-swap" data-swap="<%# Eval("TrainingExerciseId") %>" data-swap-name="<%#: Eval("ShownName") %>" title="Cambiar por otro ejercicio equivalente">
                                                     <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h11l-3-3M17 17H6l3 3"></path></svg>
                                                     <span class="ex-btn-text">Cambiar</span>
                                                 </button>
-                                                    <button type="button" class="ex-swap ex-edit" data-edit-ex="<%# Eval("TrainingExerciseId") %>" data-ex-name="<%#: Eval("Name") %>"
+                                                    <button type="button" class="ex-swap ex-edit" data-edit-ex="<%# Eval("TrainingExerciseId") %>" data-ex-name="<%#: Eval("ShownName") %>"
                                                             data-ex-timed='<%# If(CBool(Eval("IsTimed")), "1", "0") %>' data-ex-sets="<%# Eval("Sets") %>"
                                                             data-ex-amount="<%# If(CBool(Eval("IsTimed")), Eval("Seconds"), Eval("Reps")) %>" data-ex-rest="<%# Eval("RestSeconds") %>"
                                                             title="Cambiar series, repeticiones o descanso">
                                                         <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-4-4L4 16v4z"></path><path d="m13.5 6.5 4 4"></path></svg>
                                                         <span class="ex-btn-text">Editar</span>
                                                     </button>
-                                                    <button type="button" class="ex-swap ex-remove" data-remove-ex="<%# Eval("TrainingExerciseId") %>" data-ex-name="<%#: Eval("Name") %>"
-                                                            title="Quitar este ejercicio del entrenamiento" aria-label="Quitar <%#: Eval("Name") %> del entrenamiento">
+                                                    <button type="button" class="ex-swap ex-remove" data-remove-ex="<%# Eval("TrainingExerciseId") %>" data-ex-name="<%#: Eval("ShownName") %>"
+                                                            title="Quitar este ejercicio del entrenamiento" aria-label="Quitar <%#: Eval("ShownName") %> del entrenamiento">
                                                         <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"></path></svg>
                                                         <span class="ex-btn-text">Quitar</span>
                                                     </button>
@@ -222,7 +222,7 @@
                                                 </dialog>
                                                 </asp:PlaceHolder>
                                             </div>
-                                            <p><%#: Eval("Instructions") %></p>
+                                            <p><%#: Eval("ShownInstructions") %></p>
 
                                             <asp:PlaceHolder runat="server" Visible='<%# CBool(Eval("HasVideoLink")) %>'>
                                                 <a class="ex-media-link" href="<%#: Eval("MediaUrl") %>" target="_blank" rel="noopener noreferrer">
@@ -234,7 +234,7 @@
                                                 <span class="tag"><%#: Eval("Prescription") %></span>
                                                 <%# PairTag(Container.DataItem) %>
                                                 <span class="tag ghost"><%#: Eval("RestText") %></span>
-                                                <span class="tag ghost"><%# GearIcons(Eval("EquipmentNames")) %></span>
+                                                <span class="tag ghost"><%# GearIcons(Eval("ShownEquipment")) %></span>
                                             </div>
                                         </div>
                                     </article>
@@ -253,7 +253,7 @@
                             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l2.5 2.5M9.5 2.5h5"></path></svg>
                             <span class="block-rest-label">Descanso entre bloques</span>
                             <asp:PlaceHolder runat="server" Visible='<%# CanEditExercises %>'>
-                                <label class="visually-hidden" for="blockRest<%# Eval("BlockId") %>">Descanso después de «<%#: Eval("Title") %>»</label>
+                                <label class="visually-hidden" for="blockRest<%# Eval("BlockId") %>">Descanso después de «<%#: Eval("ShownTitle") %>»</label>
                                 <select id="blockRest<%# Eval("BlockId") %>" class="form-select form-select-sm block-rest-select" data-block-rest="<%# Eval("BlockId") %>"><%# BlockRestOptionsHtml(CInt(Eval("RestAfterSeconds"))) %></select>
                             </asp:PlaceHolder>
                             <asp:PlaceHolder runat="server" Visible='<%# Not CanEditExercises %>'>

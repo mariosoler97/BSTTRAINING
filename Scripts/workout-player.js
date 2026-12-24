@@ -204,13 +204,14 @@
     // En pareja (0.151): «Synchro» o «I go, you go», debajo del nombre del ejercicio.
     var wpPair = document.getElementById("wpPair");
 
-    function showPair(exercise) {
+    // Con manoplas (0.157), en las rondas pares pega el otro.
+    function showPair(exercise, set) {
         if (!wpPair) { return; }
         var mode = exercise ? exercise.pair : "";
         wpPair.hidden = !mode;
         wpMain.classList.toggle("has-pair", !!mode);
         wpPair.classList.toggle("is-turns", mode === "turns");
-        wpPair.textContent = mode ? exercise.pairText : "";
+        wpPair.textContent = mode ? exercise.pairText + (mode === "mitts" ? (set % 2 ? " · empieza uno" : " · ahora pega el otro") : "") : "";
     }
 
     // Material con su icono, uno por línea (0.151). gearIcons lo manda el servidor (SVG propios).
@@ -546,7 +547,7 @@
         setRingKind(step.exercise.metric === "time" ? "" : "reps");
 
         var exercise = step.exercise;
-        showPair(exercise);
+        showPair(exercise, step.set);
         var isTimed = exercise.metric === "time";
         var blockType = String(step.block.type || "").toLowerCase();
         var isBoxing = blockType.indexOf("boxeo") >= 0;

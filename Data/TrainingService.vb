@@ -1283,7 +1283,7 @@ Public NotInheritable Class TrainingService
             Db.Param("@DayId", day.TrainingDayId), Db.Param("@UserId", userId))
         If table.Rows.Count = 0 Then Return Nothing
         Dim row = table.Rows(0)
-        Dim planned = day.Blocks.Sum(Function(b) b.Exercises.Sum(Function(e) Math.Max(1, e.Sets)))
+        Dim planned = day.Blocks.Sum(Function(b) b.TotalSets)
         If Db.IntValue(row, "TotalSets") >= planned OrElse Db.DateValue(row, "CompletedAt") < Date.Now.AddDays(-ResumeDays) Then Return Nothing
         Return New SessionSummary With {
             .SessionId = Db.IntValue(row, "SessionId"),
