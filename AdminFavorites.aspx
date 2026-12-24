@@ -6,7 +6,10 @@
         <div>
             <span class="eyebrow">Administración</span>
             <h1>Bloques favoritos</h1>
-            <p>Los bloques que has guardado con la estrella. Cambia su nombre, su material o sus ejercicios, o quítalos. Solo los ves tú, y los entrenamientos que ya los llevan no cambian.</p>
+            <p>Los bloques que has guardado con la estrella y los que crees aquí. Cambia su nombre, su material o sus ejercicios, o quítalos. Solo los ves tú, y los entrenamientos que ya los llevan no cambian.</p>
+        </div>
+        <div class="head-actions">
+            <button type="button" class="btn btn-accent" data-fav-new>+ Nuevo favorito</button>
         </div>
     </div>
 

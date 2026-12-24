@@ -11,6 +11,11 @@ Mientras la aplicación esté en beta, las versiones son `0.MENOR.PARCHE-beta`:
 
 > Nota: las versiones 0.1.0 a 0.7.0 se numeraron después, al reconstruir el historial; las fechas salen de los archivos. Los commits `a302303` y `68d6af6` se registraron como "0.1.0-beta" y "0.2.0-beta" antes de renumerar: corresponden a **0.8.0-beta** y **0.9.0-beta**.
 
+## [0.153.0-beta] - 2026-12-24
+
+### Añadido
+- Administración → Favoritos: botón **«+ Nuevo favorito»** para crear un bloque desde cero (nombre, material y ejercicios), sin pasar por un entrenamiento. Sin cambios en la base de datos.
+
 ## [0.152.0-beta] - 2026-12-24
 
 ### Añadido

@@ -205,7 +205,37 @@ Public NotInheritable Class FavoriteBlockService
         If favorite Is Nothing Then Return "Ese bloque ya no está en tus favoritos."
         If Not String.Equals(favorite.ContentKey, key, StringComparison.Ordinal) Then Return StaleMessage
         Dim block = favorite.Block
+        Dim problem = Apply(block, title, equipmentMask, exercises)
+        If problem.Length > 0 Then Return problem
 
+        newKey = KeyOf(block)
+        Try
+            Return Save(userId, favoriteBlockId, key, newKey, block)
+        Catch ex As SqlException When ex.Number = 2601 OrElse ex.Number = 2627
+            Return "Ya tienes otro favorito igual a este."
+        End Try
+    End Function
+
+    ''' <summary>
+    ''' Crea un favorito desde cero (0.153, AdminFavorites.aspx), sin entrenamiento: todos los ejercicios son del catálogo
+    ''' (Source = 0) y el tipo es la categoría más repetida, como en TrainingService.AddBlock. Devuelve el error o "".
+    ''' </summary>
+    Public Shared Function Create(userId As Integer, title As String, equipmentMask As Integer, exercises As IEnumerable(Of FavoriteExerciseEdit)) As String
+        If CountOf(userId) >= MaxPerUser Then Return "Puedes guardar hasta " & MaxPerUser.ToString(CultureInfo.InvariantCulture) & " bloques. Quita alguno antes."
+        Dim block As New TrainingBlock With {.RestAfterSeconds = WorkoutGenerator.DefaultBlockRestSeconds}
+        Dim problem = Apply(block, title, equipmentMask, exercises)
+        If problem.Length > 0 Then Return problem
+        Try
+            Insert(userId, KeyOf(block), block)
+            Return ""
+        Catch ex As SqlException When ex.Number = 2601 OrElse ex.Number = 2627
+            Return "Ya tienes otro favorito igual a este."
+        End Try
+    End Function
+
+    ''' <summary>Comprueba el nombre, el material y los ejercicios y los pone en el bloque (sin guardar). Sin tipo = bloque nuevo.</summary>
+    Private Shared Function Apply(block As TrainingBlock, title As String, equipmentMask As Integer, exercises As IEnumerable(Of FavoriteExerciseEdit)) As String
+        Dim isNew = String.IsNullOrEmpty(block.BlockType)
         Dim clean = If(title, "").Trim()
         If clean.Length = 0 Then Return "Escribe un nombre para el bloque."
         If clean.Length > 120 Then Return "El nombre puede tener como mucho 120 caracteres."
@@ -220,6 +250,7 @@ Public NotInheritable Class FavoriteBlockService
         Dim usedSources As New HashSet(Of Integer)
         Dim result As New List(Of TrainingExercise)
         Dim addedMask = 0
+        Dim categories As New List(Of String)
         For Each edit In edits
             Dim item As TrainingExercise
             If edit.Source > 0 Then
@@ -229,6 +260,7 @@ Public NotInheritable Class FavoriteBlockService
                 Dim entry As ExerciseCatalogItem = Nothing
                 If Not catalog.TryGetValue(edit.ExerciseId, entry) Then Return "Alguno de esos ejercicios ya no está disponible."
                 addedMask = addedMask Or entry.EquipmentMask
+                categories.Add(If(entry.Category, ""))
                 item = New TrainingExercise With {
                     .ExerciseId = entry.ExerciseId,
                     .Name = entry.Name,
@@ -248,6 +280,11 @@ Public NotInheritable Class FavoriteBlockService
         If result.Where(Function(e) e.ExerciseId.HasValue).GroupBy(Function(e) e.ExerciseId.Value).Any(Function(g) g.Count() > 1 AndAlso
             g.Count() > original.Where(Function(o) o.ExerciseId.HasValue AndAlso o.ExerciseId.Value = g.Key).Count()) Then Return "Ese ejercicio ya está en el bloque."
 
+        If isNew Then
+            Dim blockType = categories.GroupBy(Function(c) c).OrderByDescending(Function(g) g.Count()).First().Key
+            If String.IsNullOrWhiteSpace(blockType) Then blockType = "Fuerza"
+            block.BlockType = If(blockType.Length > 30, blockType.Substring(0, 30), blockType)
+        End If
         block.Title = clean
         block.Exercises.Clear()
         block.Exercises.AddRange(result)
@@ -259,15 +296,9 @@ Public NotInheritable Class FavoriteBlockService
             block.EquipmentMask = block.EquipmentMask.Value Or addedMask
         End If
         ' Como al editar un día (RefreshDayTotals): las rondas solo siguen a las series en los bloques por rondas.
-        If Not {"Fuerza", "Calentamiento"}.Contains(block.BlockType, StringComparer.OrdinalIgnoreCase) Then block.Rounds = result.Max(Function(e) e.Sets)
+        If isNew OrElse Not {"Fuerza", "Calentamiento"}.Contains(block.BlockType, StringComparer.OrdinalIgnoreCase) Then block.Rounds = result.Max(Function(e) e.Sets)
         block.RestSeconds = result.Max(Function(e) e.RestSeconds)
-
-        newKey = KeyOf(block)
-        Try
-            Return Save(userId, favoriteBlockId, key, newKey, block)
-        Catch ex As SqlException When ex.Number = 2601 OrElse ex.Number = 2627
-            Return "Ya tienes otro favorito igual a este."
-        End Try
+        Return ""
     End Function
 
     Private Const StaleMessage As String = "Ese favorito ha cambiado en otro sitio. Ciérralo y vuelve a abrirlo."

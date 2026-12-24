@@ -406,6 +406,13 @@ Public Class Day
         Return New With {.ok = problem.Length = 0, .message = problem, .key = newKey}
     End Function
 
+    ''' <summary>Crea un favorito desde cero para el usuario de la sesión (0.153, AdminFavorites.aspx). Devuelve { ok, message }.</summary>
+    <WebMethod(EnableSession:=False)>
+    <ScriptMethod(ResponseFormat:=ResponseFormat.Json)>
+    Public Shared Function CreateFavoriteBlock(title As String, equipmentMask As Integer, exercises As List(Of FavoriteExerciseEdit)) As Object
+        Return Result(FavoriteBlockService.Create(CurrentUser.RequireId(), title, equipmentMask, exercises))
+    End Function
+
     ''' <summary>Quita un bloque de los favoritos desde la lista (0.136).</summary>
     <WebMethod(EnableSession:=False)>
     <ScriptMethod(ResponseFormat:=ResponseFormat.Json)>

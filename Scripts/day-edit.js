@@ -20,7 +20,8 @@
  * - Favoritos → lápiz (0.150): nombre, material y ejercicios del favorito, todo en una ventana (GetFavoriteCatalog,
  *                    UpdateFavoriteBlock). Los entrenamientos que ya lo llevan no cambian.
  * - [data-fav-manage] (0.152, AdminFavorites.aspx): la lista de favoritos en la propia página, con búsqueda; tocar
- *                    uno lo edita en vez de añadirlo a un día.
+ *                    uno lo edita en vez de añadirlo a un día. [data-fav-new] (0.153) crea uno desde cero con la misma
+ *                    ventana (CreateFavoriteBlock).
  */
 (function () {
     "use strict";
@@ -334,7 +335,7 @@
     function emptyFavorites() {
         var state = favoritesHome().querySelector("[data-fav-state]");
         state.textContent = manage
-            ? "Aún no tienes bloques favoritos. Abre un entrenamiento y pulsa la estrella de un bloque para guardarlo."
+            ? "Aún no tienes bloques favoritos. Pulsa «Nuevo favorito» para crear uno, o la estrella de un bloque en un entrenamiento."
             : "Aún no tienes bloques favoritos. Pulsa la estrella de un bloque para guardarlo y añadirlo aquí cuando quieras.";
         state.hidden = false;
         if (manage) { manage.querySelector("[data-fav-search]").hidden = true; }
@@ -457,7 +458,7 @@
         favDialog = makeDialog("ex-add-dialog new-block-dialog fav-edit-dialog",
             '<form method="dialog" class="day-move-form">' +
             '  <span class="eyebrow">Bloque favorito</span>' +
-            '  <h2 class="day-move-title">Editar favorito</h2>' +
+            '  <h2 class="day-move-title" data-fe-heading>Editar favorito</h2>' +
             '  <label class="day-move-label" for="favEditTitle">Nombre</label>' +
             '  <input type="text" id="favEditTitle" class="form-control" maxlength="120" autocomplete="off" required data-fe-title />' +
             (chips ? '  <div role="group" aria-labelledby="favEditGear"><span class="day-move-label new-block-label" id="favEditGear">Material</span>' +
@@ -471,7 +472,7 @@
             '    <p class="swap-state" data-fe-state aria-live="polite"></p>' +
             '    <div class="swap-list ex-add-list" data-fe-options></div>' +
             '  </div>' +
-            '  <p class="new-block-hint">Los entrenamientos que ya llevan este bloque no cambian.</p>' +
+            '  <p class="new-block-hint" data-fe-hint>Los entrenamientos que ya llevan este bloque no cambian.</p>' +
             '  <p class="ex-edit-error" role="alert" data-fe-error></p>' +
             '  <div class="day-move-actions">' +
             '    <button type="button" class="btn btn-ghost" data-close>Cancelar</button>' +
@@ -565,7 +566,7 @@
             };
             head.appendChild(favoriteTool("Subir: " + row.name, "M12 19V5M6 11l6-6 6 6", index === 0, move(-1)));
             head.appendChild(favoriteTool("Bajar: " + row.name, "M12 5v14M6 13l6 6 6-6", index === rows.length - 1, move(1)));
-            head.appendChild(favoriteTool("Quitar: " + row.name, "M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3", rows.length === 1, function () {
+            head.appendChild(favoriteTool("Quitar: " + row.name, "M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3", rows.length === 1 && favState.id > 0, function () {
                 rows.splice(index, 1);
                 renderFavoriteRows();
                 filterFavoriteOptions();
@@ -654,8 +655,16 @@
         favDialog.querySelector("[data-fe-add]").focus({ preventScroll: true });
     }
 
+    // Un favorito nuevo (0.153) es uno vacío con id 0.
+    function openFavoriteCreate() {
+        openFavoriteEdit({ id: 0, key: "", title: "", manualMask: -1, exercises: [] });
+        toggleFavoritePicker(true);
+    }
+
     function openFavoriteEdit(item) {
         if (!favDialog) { buildFavoriteDialog(); }
+        favDialog.querySelector("[data-fe-heading]").textContent = item.id ? "Editar favorito" : "Nuevo favorito";
+        favDialog.querySelector("[data-fe-hint]").hidden = !item.id;
         favState = {
             id: item.id, key: item.key, manualMask: item.manualMask, touched: false, originalCount: item.exercises.length,
             rows: item.exercises.map(function (e) {
@@ -680,20 +689,27 @@
         var title = favDialog.querySelector("[data-fe-title]").value.trim();
         if (!title) { error.textContent = "Escribe un nombre para el bloque."; return; }
         var owner = favState;
+        if (!owner.rows.length) { error.textContent = "Añade al menos un ejercicio."; return; }
         error.textContent = "";
         save.disabled = true;
-        call("UpdateFavoriteBlock", {
-            favoriteBlockId: owner.id, key: owner.key, title: title,
+        var data = {
+            title: title,
             equipmentMask: owner.touched ? favoriteMask() : -1,
             exercises: owner.rows.map(function (r) { return { Source: r.source, ExerciseId: r.exerciseId, Sets: r.sets, Amount: r.amount, Rest: r.rest }; })
-        }).then(function (result) {
+        };
+        if (owner.id) { data.favoriteBlockId = owner.id; data.key = owner.key; }
+        call(owner.id ? "UpdateFavoriteBlock" : "CreateFavoriteBlock", data).then(function (result) {
             if (owner !== favState) { return; }
             save.disabled = false;
             if (!result.ok) { error.textContent = result.message || "No se ha podido guardar."; return; }
-            paintStars(owner.key, false);
-            paintStars(result.key, true);
+            if (owner.id) {
+                paintStars(owner.key, false);
+                paintStars(result.key, true);
+            } else if (manage) {
+                manage.querySelector("[data-fav-search]").value = ""; // el nuevo sale el primero, a la vista
+            }
             favDialog.close();
-            toast("Favorito «" + title + "» guardado.");
+            toast("Favorito «" + title + "» " + (owner.id ? "guardado." : "creado."));
             loadFavorites();
         }).catch(function () {
             if (owner !== favState) { return; }
@@ -1054,6 +1070,8 @@
         var manageSearch = manage.querySelector("[data-fav-search]");
         manageSearch.addEventListener("input", filterFavorites);
         manageSearch.addEventListener("keydown", function (event) { if (event.key === "Enter") { event.preventDefault(); } }); // no envía el formulario
+        var createButton = document.querySelector("[data-fav-new]");
+        if (createButton) { createButton.addEventListener("click", openFavoriteCreate); }
         blockState = { dayId: 0 };
         loadFavorites();
     }
