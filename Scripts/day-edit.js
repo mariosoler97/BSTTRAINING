@@ -19,6 +19,8 @@
  * Tras cada cambio se recarga la página; el aviso lo muestra day-actions.js (sessionStorage bst_day_action).
  * - Favoritos → lápiz (0.150): nombre, material y ejercicios del favorito, todo en una ventana (GetFavoriteCatalog,
  *                    UpdateFavoriteBlock). Los entrenamientos que ya lo llevan no cambian.
+ * - [data-fav-manage] (0.152, AdminFavorites.aspx): la lista de favoritos en la propia página, con búsqueda; tocar
+ *                    uno lo edita en vez de añadirlo a un día.
  */
 (function () {
     "use strict";
@@ -294,6 +296,10 @@
 
     // ---- Bloques favoritos (0.136)
 
+    var manage = document.querySelector("[data-fav-manage]"); // lista en la página, sin entrenamiento (0.152)
+
+    function favoritesHome() { return manage || blockDialog; }
+
     function showBlockTab(name) {
         Array.prototype.forEach.call(blockDialog.querySelectorAll("[data-nb-tab]"), function (tab) {
             tab.setAttribute("aria-pressed", tab.getAttribute("data-nb-tab") === name ? "true" : "false");
@@ -326,9 +332,27 @@
     }
 
     function emptyFavorites() {
-        var state = blockDialog.querySelector("[data-fav-state]");
-        state.textContent = "Aún no tienes bloques favoritos. Pulsa la estrella de un bloque para guardarlo y añadirlo aquí cuando quieras.";
+        var state = favoritesHome().querySelector("[data-fav-state]");
+        state.textContent = manage
+            ? "Aún no tienes bloques favoritos. Abre un entrenamiento y pulsa la estrella de un bloque para guardarlo."
+            : "Aún no tienes bloques favoritos. Pulsa la estrella de un bloque para guardarlo y añadirlo aquí cuando quieras.";
         state.hidden = false;
+        if (manage) { manage.querySelector("[data-fav-search]").hidden = true; }
+    }
+
+    function filterFavorites() {
+        var words = normalize(manage.querySelector("[data-fav-search]").value).split(/\s+/).filter(Boolean);
+        var rows = manage.querySelectorAll(".fav-row");
+        var shown = 0;
+        Array.prototype.forEach.call(rows, function (row) {
+            var text = normalize(row.textContent);
+            row.hidden = !words.every(function (word) { return text.indexOf(word) >= 0; });
+            if (!row.hidden) { shown += 1; }
+        });
+        if (!rows.length) { return; }
+        var state = manage.querySelector("[data-fav-state]");
+        state.textContent = "Ningún favorito coincide con la búsqueda.";
+        state.hidden = shown > 0;
     }
 
     function favoriteRow(item) {
@@ -347,7 +371,9 @@
         add.appendChild(name);
         add.appendChild(meta);
         add.appendChild(list);
+        if (manage) { add.title = "Editar favorito"; }
         add.addEventListener("click", function () {
+            if (manage) { openFavoriteEdit(item); return; }
             run("AddFavoriteBlock", { dayId: blockState.dayId, favoriteBlockId: item.id }, "Bloque «" + item.title + "» añadido.");
         });
         var edit = document.createElement("button");
@@ -371,7 +397,8 @@
                 var parent = row.parentElement;
                 row.remove();
                 paintStars(item.key, false);
-                if (parent && !parent.children.length) { emptyFavorites(); }
+                if (parent && !parent.children.length) { emptyFavorites(); } else if (manage) { filterFavorites(); }
+                if (manage) { toast("«" + item.title + "» quitado de favoritos."); }
             }).catch(function () {
                 remove.disabled = false;
                 toast("No se ha podido quitar. Revisa la conexión.", true);
@@ -384,20 +411,31 @@
     }
 
     function loadFavorites() {
-        var state = blockDialog.querySelector("[data-fav-state]");
-        var list = blockDialog.querySelector("[data-fav-list]");
+        var state = favoritesHome().querySelector("[data-fav-state]");
+        var list = favoritesHome().querySelector("[data-fav-list]");
         var request = blockState.favRequest = (blockState.favRequest || 0) + 1;
         var owner = blockState;
-        list.textContent = "";
-        state.textContent = "Cargando favoritos…";
-        state.hidden = false;
+        // En la página, la lista de antes se queda hasta que llega la nueva: así no salta el desplazamiento.
+        var keep = manage && list.children.length > 0;
+        if (!keep) {
+            list.textContent = "";
+            state.textContent = "Cargando favoritos…";
+            state.hidden = false;
+        }
         call("GetFavoriteBlocks", {}).then(function (result) {
             if (owner !== blockState || request !== owner.favRequest) { return; }
+            list.textContent = "";
             if (!result.items || !result.items.length) { emptyFavorites(); return; }
             state.hidden = true;
             result.items.forEach(function (item) { list.appendChild(favoriteRow(item)); });
+            if (manage) {
+                manage.querySelector("[data-fav-search]").hidden = false;
+                filterFavorites();
+            }
         }).catch(function () {
-            if (owner === blockState) { state.textContent = "No se han podido cargar. Revisa la conexión."; }
+            if (owner !== blockState) { return; }
+            state.textContent = "No se han podido cargar. Revisa la conexión.";
+            state.hidden = false;
         });
     }
 
@@ -671,7 +709,7 @@
     var renameMask = 0;    // material que se veía al abrir
 
     function weekEquipment() {
-        var source = document.querySelector("[data-new-block][data-equipment]");
+        var source = document.querySelector("[data-new-block][data-equipment], [data-fav-manage][data-equipment]");
         try { return JSON.parse(source.getAttribute("data-equipment")) || []; } catch (e) { return []; }
     }
 
@@ -1009,4 +1047,14 @@
         var star = event.target.closest("[data-fav-block]");
         if (star) { event.preventDefault(); toggleFavorite(star); }
     });
+
+    // ---------------------------------------------------------------- Favoritos en administración (0.152)
+
+    if (manage) {
+        var manageSearch = manage.querySelector("[data-fav-search]");
+        manageSearch.addEventListener("input", filterFavorites);
+        manageSearch.addEventListener("keydown", function (event) { if (event.key === "Enter") { event.preventDefault(); } }); // no envía el formulario
+        blockState = { dayId: 0 };
+        loadFavorites();
+    }
 })();

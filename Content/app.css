@@ -4095,7 +4095,7 @@ body.view-mobile .auth-login .auth-remember .switch-copy > span {
 
 .admin-tab {
     flex: 0 0 auto;
-    padding: 8px 16px;
+    padding: 8px 12px;
     border-radius: 999px;
     color: var(--muted);
     font-size: .85rem;
@@ -11608,4 +11608,43 @@ body.view-mobile .ex-tags {
 body.view-mobile .ex-main p {
     margin-bottom: 6px;
     line-height: 1.35;
+}
+
+/* Favoritos en administración (0.152): la lista ocupa la página, sin desplazamiento propio. */
+.fav-manage .fav-list {
+    max-height: none;
+    margin: 0;
+    overflow: visible;
+}
+
+.fav-manage .fav-row[hidden] {
+    display: none;
+}
+
+.fav-manage .ex-add-search {
+    margin-bottom: 14px;
+}
+
+/* En el móvil, lápiz y papelera uno encima del otro: más ancho para el texto. */
+body.view-mobile .fav-manage {
+    padding: 16px;
+}
+
+body.view-mobile .fav-manage .fav-row {
+    position: relative;
+}
+
+body.view-mobile .fav-manage .fav-add {
+    padding-right: 52px;
+}
+
+body.view-mobile .fav-manage .fav-remove {
+    position: absolute;
+    top: 48px;
+    right: 2px;
+    height: 44px;
+}
+
+body.view-mobile .fav-manage .fav-edit {
+    top: 4px;
 }

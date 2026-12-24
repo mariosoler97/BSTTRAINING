@@ -475,8 +475,7 @@ Public Class Day
     ''' <summary>Material activo para la ventana «Añadir bloque» (JSON en data-equipment): [{ mask, name }].</summary>
     Protected ReadOnly Property NewBlockEquipmentJson As String
         Get
-            Dim list = EquipmentInfo.Active().Select(Function(e) New With {.mask = e.Mask, .name = e.Name}).ToList()
-            Return New System.Web.Script.Serialization.JavaScriptSerializer().Serialize(list)
+            Return EquipmentInfo.ActiveJson()
         End Get
     End Property
 

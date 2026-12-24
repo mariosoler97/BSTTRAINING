@@ -88,6 +88,11 @@ Public NotInheritable Class EquipmentInfo
         Return All().Where(Function(e) e.IsActive).ToList()
     End Function
 
+    ''' <summary>Material activo para las ventanas de day-edit.js (JSON en data-equipment): [{ mask, name }].</summary>
+    Public Shared Function ActiveJson() As String
+        Return New System.Web.Script.Serialization.JavaScriptSerializer().Serialize(Active().Select(Function(e) New With {.mask = e.Mask, .name = e.Name}).ToList())
+    End Function
+
     ''' <summary>Icono de cada material, por nombre, para el reproductor (0.151). Sin base de datos: solo el material inicial (modo invitado).</summary>
     Public Shared Function IconsByName(names As IEnumerable(Of String), useDatabase As Boolean) As Dictionary(Of String, String)
         Dim source = If(useDatabase, All(), Defaults())
