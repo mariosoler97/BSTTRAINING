@@ -2,13 +2,7 @@
 
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
 
-    <div class="page-head">
-        <div>
-            <span class="eyebrow">Administración</span>
-            <h1>Entrenamientos del club</h1>
-            <p>Propón el entrenamiento de un día: ese día les sale a todos en el inicio y, si lo aceptan, se añade a su semana y lo hacen con el temporizador guiado (cuenta en su historial, insignias y retos).</p>
-        </div>
-    </div>
+    <h1 class="visually-hidden">Entrenamientos del club</h1>
 
     <nav class="admin-tabs" aria-label="Secciones de administración">
         <a class="admin-tab" href="<%: ResolveUrl("~/AdminUsers.aspx") %>">Usuarios</a>

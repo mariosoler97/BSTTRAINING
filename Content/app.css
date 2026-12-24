@@ -11621,8 +11621,27 @@ body.view-mobile .ex-main p {
     display: none;
 }
 
-.fav-manage .ex-add-search {
+/* Buscador y, a su derecha, «+» para crear un favorito (0.155). */
+.fav-manage-bar {
+    display: flex;
+    align-items: stretch;
+    gap: 10px;
     margin-bottom: 14px;
+}
+
+.fav-manage .ex-add-search {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+}
+
+.fav-new {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: 48px;
+    min-height: 48px;
+    padding: 0;
 }
 
 /* En el móvil, lápiz y papelera uno encima del otro: más ancho para el texto. */

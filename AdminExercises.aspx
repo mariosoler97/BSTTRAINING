@@ -2,16 +2,7 @@
 
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
 
-    <div class="page-head">
-        <div>
-            <span class="eyebrow">Administración</span>
-            <h1>Ejercicios</h1>
-            <p>Catálogo que usa el generador de planes. Añade ejercicios nuevos, corrige los existentes o desactiva los que no quieras que salgan.</p>
-        </div>
-        <div class="head-actions">
-            <asp:Button ID="btnNew" runat="server" Text="+ Nuevo ejercicio" CssClass="btn btn-accent" OnClick="btnNew_Click" CausesValidation="false" />
-        </div>
-    </div>
+    <h1 class="visually-hidden">Ejercicios</h1>
 
     <nav class="admin-tabs" aria-label="Secciones de administración">
         <a class="admin-tab" href="<%: ResolveUrl("~/AdminUsers.aspx") %>">Usuarios</a>
@@ -137,6 +128,7 @@
             </asp:DropDownList>
         </div>
         <span class="admin-count small muted" data-ex-count><asp:Literal ID="litCount" runat="server" /></span>
+        <asp:Button ID="btnNew" runat="server" Text="+ Nuevo ejercicio" CssClass="btn btn-accent" OnClick="btnNew_Click" CausesValidation="false" />
     </asp:Panel>
 
     <asp:Repeater ID="rptExercises" runat="server" OnItemCommand="rptExercises_ItemCommand">

@@ -2,13 +2,7 @@
 
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
 
-    <div class="page-head">
-        <div>
-            <span class="eyebrow">Administración</span>
-            <h1>Material</h1>
-            <p>Tipos de material que se ofrecen al crear una semana. Después, en <a href="<%: ResolveUrl("~/AdminExercises.aspx") %>">Ejercicios</a>, indica qué ejercicios lo necesitan.</p>
-        </div>
-    </div>
+    <h1 class="visually-hidden">Material</h1>
 
     <nav class="admin-tabs" aria-label="Secciones de administración">
         <a class="admin-tab" href="<%: ResolveUrl("~/AdminUsers.aspx") %>">Usuarios</a>

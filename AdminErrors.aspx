@@ -2,17 +2,7 @@
 
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
 
-    <div class="page-head">
-        <div>
-            <span class="eyebrow">Administración</span>
-            <h1>Registro de errores</h1>
-            <p>Errores que ha tenido la aplicación (los usuarios ven una página de error amable). Se guardan 90 días; no incluyen contraseñas, datos de formularios ni direcciones IP.</p>
-        </div>
-        <div class="head-actions">
-            <asp:Button ID="btnClear" runat="server" CssClass="btn btn-ghost btn-danger-ghost" Text="Borrar todo" OnClick="btnClear_Click" CausesValidation="false"
-                OnClientClick="return confirm('¿Borrar todos los errores registrados?');" />
-        </div>
-    </div>
+    <h1 class="visually-hidden">Registro de errores</h1>
 
     <nav class="admin-tabs" aria-label="Secciones de administración">
         <a class="admin-tab" href="<%: ResolveUrl("~/AdminUsers.aspx") %>">Usuarios</a>
@@ -39,6 +29,8 @@
                 <h2>Últimos 30 días</h2>
                 <p><asp:Literal ID="litSummary" runat="server" /></p>
             </div>
+            <asp:Button ID="btnClear" runat="server" CssClass="btn btn-ghost btn-danger-ghost" Text="Borrar todo" OnClick="btnClear_Click" CausesValidation="false"
+                OnClientClick="return confirm('¿Borrar todos los errores registrados?');" />
         </div>
 
         <asp:Repeater ID="rptErrors" runat="server">

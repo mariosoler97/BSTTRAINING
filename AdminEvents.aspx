@@ -2,13 +2,7 @@
 
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
 
-    <div class="page-head">
-        <div>
-            <span class="eyebrow">Administración</span>
-            <h1>Eventos del club</h1>
-            <p>Días especiales en el calendario de todos, por ejemplo cuando el local está reservado. Se avisa al crear la semana, aparecen en el calendario, la semana y el día, y si quieres se notifica a todos al entrar en la app el día que elijas.</p>
-        </div>
-    </div>
+    <h1 class="visually-hidden">Eventos del club</h1>
 
     <nav class="admin-tabs" aria-label="Secciones de administración">
         <a class="admin-tab" href="<%: ResolveUrl("~/AdminUsers.aspx") %>">Usuarios</a>

@@ -2,13 +2,7 @@
 
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
 
-    <div class="page-head">
-        <div>
-            <span class="eyebrow">Administración</span>
-            <h1>Avisos del club</h1>
-            <p>Mensajes para todos («quedada el sábado», «el gimnasio cierra en Navidad»). Cada usuario los ve una vez al entrar, en la ventana de novedades, y mientras estén vigentes también en <a href="<%: ResolveUrl("~/News.aspx") %>">Novedades</a>.</p>
-        </div>
-    </div>
+    <h1 class="visually-hidden">Avisos del club</h1>
 
     <nav class="admin-tabs" aria-label="Secciones de administración">
         <a class="admin-tab" href="<%: ResolveUrl("~/AdminUsers.aspx") %>">Usuarios</a>

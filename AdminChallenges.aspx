@@ -2,13 +2,7 @@
 
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
 
-    <div class="page-head">
-        <div>
-            <span class="eyebrow">Administración</span>
-            <h1>Retos del club</h1>
-            <p>Objetivos comunes que suman la actividad de todos, por ejemplo «100 sesiones entre todos en diciembre». Se ven en <a href="<%: ResolveUrl("~/Community.aspx") %>">Comunidad</a>.</p>
-        </div>
-    </div>
+    <h1 class="visually-hidden">Retos del club</h1>
 
     <nav class="admin-tabs" aria-label="Secciones de administración">
         <a class="admin-tab" href="<%: ResolveUrl("~/AdminUsers.aspx") %>">Usuarios</a>

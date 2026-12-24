@@ -336,10 +336,9 @@
     function emptyFavorites() {
         var state = favoritesHome().querySelector("[data-fav-state]");
         state.textContent = manage
-            ? "Aún no tienes bloques favoritos. Pulsa «Nuevo favorito» para crear uno, o la estrella de un bloque en un entrenamiento."
+            ? "Aún no tienes bloques favoritos. Pulsa + para crear uno, o la estrella de un bloque en un entrenamiento."
             : "Aún no tienes bloques favoritos. Pulsa la estrella de un bloque para guardarlo y añadirlo aquí cuando quieras.";
         state.hidden = false;
-        if (manage) { manage.querySelector("[data-fav-search]").hidden = true; }
     }
 
     function filterFavorites() {
@@ -431,7 +430,6 @@
             state.hidden = true;
             result.items.forEach(function (item) { list.appendChild(favoriteRow(item)); });
             if (manage) {
-                manage.querySelector("[data-fav-search]").hidden = false;
                 filterFavorites();
             }
         }).catch(function () {

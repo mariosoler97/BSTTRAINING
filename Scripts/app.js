@@ -645,3 +645,12 @@ window.bstEffortPicker = function (container, onPick) {
     tick();
     window.setInterval(tick, 1000);
 })();
+
+// Administración (0.155): sin título en la página, la pestaña actual tiene que verse aunque la barra no quepa entera.
+(function () {
+    "use strict";
+    var active = document.querySelector(".admin-tabs .is-active");
+    if (!active) { return; }
+    var bar = active.parentElement;
+    bar.scrollLeft = active.offsetLeft - bar.offsetLeft - (bar.clientWidth - active.offsetWidth) / 2;
+})();

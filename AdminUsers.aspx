@@ -2,13 +2,7 @@
 
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
 
-    <div class="page-head">
-        <div>
-            <span class="eyebrow">Administración</span>
-            <h1>Usuarios</h1>
-            <p>Da o quita permisos de administrador, desactiva cuentas, desbloquea accesos y restablece contraseñas.</p>
-        </div>
-    </div>
+    <h1 class="visually-hidden">Usuarios</h1>
 
     <nav class="admin-tabs" aria-label="Secciones de administración">
         <a class="admin-tab is-active" href="<%: ResolveUrl("~/AdminUsers.aspx") %>" aria-current="page">Usuarios</a>

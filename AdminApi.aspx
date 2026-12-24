@@ -2,13 +2,7 @@
 
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
 
-    <div class="page-head">
-        <div>
-            <span class="eyebrow">Administración</span>
-            <h1>API de sesiones</h1>
-            <p>Acceso de solo lectura a los entrenamientos y sesiones de surf de los usuarios. De momento, solo para administradores: cada admin tiene su propio token.</p>
-        </div>
-    </div>
+    <h1 class="visually-hidden">API de sesiones</h1>
 
     <nav class="admin-tabs" aria-label="Secciones de administración">
         <a class="admin-tab" href="<%: ResolveUrl("~/AdminUsers.aspx") %>">Usuarios</a>

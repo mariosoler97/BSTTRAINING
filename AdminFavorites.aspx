@@ -2,16 +2,7 @@
 
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
 
-    <div class="page-head">
-        <div>
-            <span class="eyebrow">Administración</span>
-            <h1>Bloques favoritos</h1>
-            <p>Los bloques que has guardado con la estrella y los que crees aquí. Cambia su nombre, su material o sus ejercicios, o quítalos. Solo los ves tú, y los entrenamientos que ya los llevan no cambian.</p>
-        </div>
-        <div class="head-actions">
-            <button type="button" class="btn btn-accent" data-fav-new>+ Nuevo favorito</button>
-        </div>
-    </div>
+    <h1 class="visually-hidden">Bloques favoritos</h1>
 
     <nav class="admin-tabs" aria-label="Secciones de administración">
         <a class="admin-tab" href="<%: ResolveUrl("~/AdminUsers.aspx") %>">Usuarios</a>
@@ -30,8 +21,13 @@
 
     <%-- La lista y la ventana de editar son las de «Añadir bloque» (day-edit.js, PageMethods de Day.aspx). --%>
     <section class="panel fav-manage" data-fav-manage data-equipment="<%: EquipmentJson %>" aria-label="Tus bloques favoritos">
-        <label class="visually-hidden" for="favManageSearch">Buscar favorito</label>
-        <input type="search" id="favManageSearch" class="form-control ex-add-search" placeholder="Nombre, material o ejercicio" autocomplete="off" data-fav-search hidden />
+        <div class="fav-manage-bar">
+            <label class="visually-hidden" for="favManageSearch">Buscar favorito</label>
+            <input type="search" id="favManageSearch" class="form-control ex-add-search" placeholder="Nombre, material o ejercicio" autocomplete="off" data-fav-search />
+            <button type="button" class="btn btn-accent fav-new" data-fav-new aria-label="Nuevo favorito" title="Nuevo favorito">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+            </button>
+        </div>
         <p class="swap-state" data-fav-state aria-live="polite"></p>
         <ul class="fav-list" data-fav-list></ul>
     </section>
