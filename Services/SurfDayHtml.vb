@@ -61,13 +61,13 @@ Public NotInheritable Class SurfDayHtml
             Dim seaDir = If(c.WaveDirection, c.SwellDirection)
             Dim label = "Olas " & M(c.WaveHeight.Value) & " m" &
                         If(c.WavePeriod.HasValue, ", periodo " & c.WavePeriod.Value.ToString("0", Es) & " s", "") &
-                        If(session.WaveEnergy.HasValue, ", energía " & session.WaveEnergyText, "") &
+                        ", energía " & If(session.WaveEnergy.HasValue, session.WaveEnergyText, "no disponible") &
                         If(seaDir.HasValue, ", del " & SurfConditionsService.CardinalOf(seaDir.Value), "")
             html.Append("<span class=""surf-chip is-wave"" title=""").Append(HttpUtility.HtmlAttributeEncode(label)).Append(""" aria-label=""").Append(HttpUtility.HtmlAttributeEncode(label)).Append(""">")
             html.Append(WaveIcon)
             html.Append("<strong>").Append(Enc(M(c.WaveHeight.Value) & " m")).Append("</strong>")
             If c.WavePeriod.HasValue Then html.Append("<span class=""surf-chip-soft"">").Append(Enc(c.WavePeriod.Value.ToString("0", Es) & " s")).Append("</span>")
-            If session.WaveEnergy.HasValue Then html.Append("<span class=""surf-chip-soft surf-chip-energy"">").Append(EnergyIcon).Append(Enc(session.WaveEnergyText)).Append("</span>")
+            html.Append("<span class=""surf-chip-soft surf-chip-energy"">").Append(EnergyIcon).Append(EnergyValue(session)).Append("</span>")
             If seaDir.HasValue Then html.Append(MiniArrow(seaDir.Value))
             html.Append("</span>")
         End If
@@ -153,16 +153,19 @@ Public NotInheritable Class SurfDayHtml
         If c.WaveHeight.HasValue Then
             html.Append("<p class=""surf-hero-value""><strong>").Append(Enc(If(high - low >= 0.1, M(low) & "–" & M(high), M(low)))).Append("</strong><span>m</span></p>")
         End If
-        If c.WavePeriod.HasValue OrElse session.WaveEnergy.HasValue Then
-            html.Append("<dl class=""surf-hero-extra"">")
-            If c.WavePeriod.HasValue Then html.Append("<div title=""Periodo""><dt>" & PeriodIcon & "<span class=""visually-hidden"">Periodo</span></dt><dd>").Append(Enc(c.WavePeriod.Value.ToString("0", Es))).Append(" s</dd></div>")
-            If session.WaveEnergy.HasValue Then html.Append("<div title=""Energía de las olas""><dt>" & EnergyIcon & "<span class=""visually-hidden"">Energía</span></dt><dd>").Append(Enc(session.WaveEnergyText)).Append("</dd></div>")
-            html.Append("</dl>")
-        End If
+        html.Append("<dl class=""surf-hero-extra"">")
+        If c.WavePeriod.HasValue Then html.Append("<div title=""Periodo""><dt>" & PeriodIcon & "<span class=""visually-hidden"">Periodo</span></dt><dd>").Append(Enc(c.WavePeriod.Value.ToString("0", Es))).Append(" s</dd></div>")
+        html.Append("<div title=""Energía de las olas""><dt>" & EnergyIcon & "<span class=""visually-hidden"">Energía</span></dt><dd>").Append(EnergyValue(session)).Append("</dd></div>")
+        html.Append("</dl>")
         html.Append("</section>")
         ' Sin condiciones no sale el pie de Open-Meteo: la fuente de la energía va aquí.
         If Not session.HasConditions Then html.Append("<p class=""surf-card-source"">").Append(EnergySource(session)).Append("</p>")
     End Sub
+
+    ''' <summary>Energía, o «N/A» si no se pudo copiar de Surf-Forecast (HTML).</summary>
+    Private Shared Function EnergyValue(session As SurfSession) As String
+        Return If(session.WaveEnergy.HasValue, Enc(session.WaveEnergyText), "<span title=""No disponible"">N/A</span>")
+    End Function
 
     ''' <summary>De dónde sale la energía (HTML); vacío si no viene de Surf-Forecast.</summary>
     Private Shared Function EnergySource(session As SurfSession) As String
