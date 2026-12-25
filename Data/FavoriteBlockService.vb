@@ -44,9 +44,42 @@ Public NotInheritable Class FavoriteBlockService
                 text.Append("|").Append(value.ToString(CultureInfo.InvariantCulture))
             Next
         Next
+        Return Hash(text.ToString())
+    End Function
+
+    Friend Shared Function Hash(text As String) As String
         Using sha = SHA256.Create()
-            Return BitConverter.ToString(sha.ComputeHash(Encoding.UTF8.GetBytes(text.ToString())), 0, 16).Replace("-", "").ToLowerInvariant()
+            Return BitConverter.ToString(sha.ComputeHash(Encoding.UTF8.GetBytes(text)), 0, 16).Replace("-", "").ToLowerInvariant()
         End Using
+    End Function
+
+    ''' <summary>Fila de FavoriteBlocks o FavoriteDayBlocks.</summary>
+    Friend Shared Function ReadBlock(row As DataRow) As TrainingBlock
+        Return New TrainingBlock With {
+            .Title = Db.StringValue(row, "Title"),
+            .BlockType = Db.StringValue(row, "BlockType"),
+            .Rounds = Db.IntValue(row, "Rounds", 1),
+            .RestSeconds = WorkoutGenerator.ClampRest(Db.IntValue(row, "RestSeconds")),
+            .RestAfterSeconds = WorkoutGenerator.ClampBlockRest(Db.IntValue(row, "RestAfterSeconds", WorkoutGenerator.DefaultBlockRestSeconds)),
+            .EquipmentMask = Db.NullableInt(row, "EquipmentMask"),
+            .Notes = If(Convert.IsDBNull(row("Notes")), Nothing, Db.StringValue(row, "Notes"))
+        }
+    End Function
+
+    ''' <summary>Fila de FavoriteBlockExercises o FavoriteDayExercises.</summary>
+    Friend Shared Function ReadExercise(row As DataRow) As TrainingExercise
+        Return New TrainingExercise With {
+            .ExerciseOrder = Db.IntValue(row, "ExerciseOrder"),
+            .ExerciseId = Db.NullableInt(row, "ExerciseId"),
+            .Name = Db.StringValue(row, "Name"),
+            .MetricType = Db.StringValue(row, "MetricType", "reps"),
+            .Sets = Db.IntValue(row, "Sets", 1),
+            .Reps = Db.NullableInt(row, "Reps"),
+            .Seconds = Db.NullableInt(row, "Seconds"),
+            .RestSeconds = WorkoutGenerator.ClampRest(Db.IntValue(row, "RestSeconds")),
+            .Instructions = Db.StringValue(row, "Instructions"),
+            .EquipmentText = Db.StringValue(row, "EquipmentText")
+        }
     End Function
 
     ''' <summary>Huellas de los favoritos del usuario.</summary>
@@ -72,15 +105,7 @@ Public NotInheritable Class FavoriteBlockService
             result.Add(New FavoriteBlock With {
                 .FavoriteBlockId = Db.IntValue(row, "FavoriteBlockId"),
                 .ContentKey = Db.StringValue(row, "ContentKey"),
-                .Block = New TrainingBlock With {
-                    .Title = Db.StringValue(row, "Title"),
-                    .BlockType = Db.StringValue(row, "BlockType"),
-                    .Rounds = Db.IntValue(row, "Rounds", 1),
-                    .RestSeconds = WorkoutGenerator.ClampRest(Db.IntValue(row, "RestSeconds")),
-                    .RestAfterSeconds = WorkoutGenerator.ClampBlockRest(Db.IntValue(row, "RestAfterSeconds", WorkoutGenerator.DefaultBlockRestSeconds)),
-                    .EquipmentMask = Db.NullableInt(row, "EquipmentMask"),
-                    .Notes = If(Convert.IsDBNull(row("Notes")), Nothing, Db.StringValue(row, "Notes"))
-                }
+                .Block = ReadBlock(row)
             })
         Next
         If result.Count = 0 Then Return result
@@ -93,18 +118,7 @@ Public NotInheritable Class FavoriteBlockService
         For Each row As DataRow In exercises.Rows
             Dim favorite As FavoriteBlock = Nothing
             If Not byId.TryGetValue(Db.IntValue(row, "FavoriteBlockId"), favorite) Then Continue For
-            favorite.Block.Exercises.Add(New TrainingExercise With {
-                .ExerciseOrder = Db.IntValue(row, "ExerciseOrder"),
-                .ExerciseId = Db.NullableInt(row, "ExerciseId"),
-                .Name = Db.StringValue(row, "Name"),
-                .MetricType = Db.StringValue(row, "MetricType", "reps"),
-                .Sets = Db.IntValue(row, "Sets", 1),
-                .Reps = Db.NullableInt(row, "Reps"),
-                .Seconds = Db.NullableInt(row, "Seconds"),
-                .RestSeconds = WorkoutGenerator.ClampRest(Db.IntValue(row, "RestSeconds")),
-                .Instructions = Db.StringValue(row, "Instructions"),
-                .EquipmentText = Db.StringValue(row, "EquipmentText")
-            })
+            favorite.Block.Exercises.Add(ReadExercise(row))
         Next
         Return result
     End Function

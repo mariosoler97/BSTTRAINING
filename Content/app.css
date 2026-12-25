@@ -11875,3 +11875,93 @@ body.view-mobile .ex-filter-tags {
     min-height: 48px;
     padding-inline: 10px;
 }
+
+/* ---- Entrenamiento desde cero (0.160) y días favoritos (0.161) ---- */
+.day-title-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.day-title-row h1 {
+    flex: 1;
+    min-width: 0;
+}
+
+.day-title-row .block-star {
+    margin-top: 6px;
+}
+
+.day-empty {
+    padding: 22px 20px;
+    border: 1px dashed var(--border-strong);
+    border-radius: 16px;
+    background: var(--surface);
+    text-align: center;
+}
+
+.day-empty p {
+    max-width: 52ch;
+    margin: 6px auto 0;
+    color: var(--muted);
+}
+
+.fav-sections {
+    max-width: 420px;
+    margin: 0 0 14px;
+}
+
+.fav-day-blocks {
+    max-height: 44vh;
+    margin-top: 14px;
+    overflow-y: auto;
+}
+
+.fav-day-blocks h3 {
+    margin: 0 0 2px;
+    font-size: .92rem;
+}
+
+.fav-day-blocks ul {
+    margin: 0 0 12px;
+    padding-left: 18px;
+    color: var(--muted);
+    font-size: .85rem;
+}
+
+/* El lápiz va pegado al final del nombre, también si ocupa varias líneas. */
+.day-title-row .block-rename {
+    display: inline;
+    line-height: inherit;
+}
+
+.day-title-row .block-rename svg {
+    display: inline-block;
+    margin-left: 10px;
+    vertical-align: .12em;
+}
+
+.fav-day-dialog .day-move-label {
+    margin-top: 12px;
+}
+
+/* En el móvil, lápiz y papelera dentro de la tarjeta, como en administración. */
+body.view-mobile .cal-add-dialog .fav-row {
+    position: relative;
+}
+
+body.view-mobile .cal-add-dialog .fav-add {
+    padding-right: 52px;
+}
+
+body.view-mobile .cal-add-dialog .fav-remove {
+    position: absolute;
+    top: 48px;
+    right: 2px;
+    height: 44px;
+}
+
+body.view-mobile .cal-add-dialog .fav-edit {
+    top: 4px;
+}

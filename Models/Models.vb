@@ -394,6 +394,9 @@ Public Class TrainingDay
     ''' <summary>Cuenta atrás antes del primer bloque (0.154, script 029; 0 = se empieza directamente).</summary>
     Public Property StartRestSeconds As Integer = WorkoutGenerator.DefaultStartRestSeconds
 
+    ''' <summary>Material elegido para este día (0.160); Nothing = el de su semana.</summary>
+    Public Property DayEquipmentMask As Integer?
+
     ''' <summary>Se hace en pareja (PairWorkout). Los días hechos antes de la 0.151 con «2 personas» se quedan como se hicieron.</summary>
     Public ReadOnly Property IsPair As Boolean
         Get

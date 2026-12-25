@@ -11,6 +11,27 @@ Mientras la aplicación esté en beta, las versiones son `0.MENOR.PARCHE-beta`:
 
 > Nota: las versiones 0.1.0 a 0.7.0 se numeraron después, al reconstruir el historial; las fechas salen de los archivos. Los commits `a302303` y `68d6af6` se registraron como "0.1.0-beta" y "0.2.0-beta" antes de renumerar: corresponden a **0.8.0-beta** y **0.9.0-beta**.
 
+## [0.161.0-beta] - 2026-12-25
+
+### Añadido
+- Días favoritos: la estrella junto al nombre de un entrenamiento lo guarda entero (bloques, ejercicios, series, descansos y material). En el calendario, el «+» de un día libre tiene un apartado «Favoritos» para ponerlo en esa fecha; con el lápiz se ve por dentro y se le cambia el nombre.
+- Administración → Favoritos tiene dos apartados: «Bloques» y «Días».
+
+### Base de datos
+- Script `032_dias_favoritos.sql` (tablas `FavoriteDays`, `FavoriteDayBlocks` y `FavoriteDayExercises`). La aplicación también lo aplica sola al arrancar.
+
+## [0.160.0-beta] - 2026-12-25
+
+### Añadido
+- Crear un entrenamiento desde cero: en el «+» de un día libre del calendario, «Desde cero» solo pide el material. Se abre vacío y se le añaden los bloques que se quieran.
+- El nombre de cualquier entrenamiento sin hacer se cambia pulsándolo.
+
+### Cambiado
+- Un entrenamiento añadido o copiado guarda su propio material, aunque el de esa semana sea otro.
+
+### Base de datos
+- Script `031_material_de_un_dia.sql` (columna `TrainingDays.EquipmentMask`). La aplicación también lo aplica sola al arrancar.
+
 ## [0.159.0-beta] - 2026-12-25
 
 ### Cambiado

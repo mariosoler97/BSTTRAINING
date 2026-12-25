@@ -618,6 +618,58 @@ Public NotInheritable Class DatabaseInitializer
             "  ALTER TABLE dbo.TrainingDays ADD StartRestSeconds INT NOT NULL " &
             "    CONSTRAINT DF_TrainingDays_StartRest DEFAULT (60) " &
             "    CONSTRAINT CK_TrainingDays_StartRest CHECK (StartRestSeconds BETWEEN 0 AND 600);")
+
+        ' Material propio de un día (0.160, script 031): NULL = el de su semana.
+        ExecuteBatch(
+            "IF COL_LENGTH(N'dbo.TrainingDays', N'EquipmentMask') IS NULL " &
+            "  ALTER TABLE dbo.TrainingDays ADD EquipmentMask INT NULL;")
+
+        ' Días favoritos (0.161, script 032): copia de un entrenamiento entero de cada usuario.
+        ExecuteBatch(
+            "IF OBJECT_ID(N'dbo.FavoriteDays', N'U') IS NULL " &
+            "  CREATE TABLE dbo.FavoriteDays ( " &
+            "  FavoriteDayId INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_FavoriteDays PRIMARY KEY, " &
+            "  UserId INT NOT NULL CONSTRAINT FK_FavoriteDays_Users REFERENCES dbo.Users(UserId) ON DELETE CASCADE, " &
+            "  ContentKey NVARCHAR(32) NOT NULL, " &
+            "  Title NVARCHAR(120) NOT NULL, " &
+            "  Focus NVARCHAR(120) NOT NULL, " &
+            "  EquipmentMask INT NOT NULL, " &
+            "  StartRestSeconds INT NOT NULL CONSTRAINT DF_FavoriteDays_StartRest DEFAULT (60), " &
+            "  CreatedAt DATETIME2 NOT NULL CONSTRAINT DF_FavoriteDays_Created DEFAULT (SYSDATETIME()), " &
+            "  CONSTRAINT UQ_FavoriteDays_UserKey UNIQUE (UserId, ContentKey) " &
+            "  ); ")
+        ExecuteBatch(
+            "IF OBJECT_ID(N'dbo.FavoriteDayBlocks', N'U') IS NULL " &
+            "  CREATE TABLE dbo.FavoriteDayBlocks ( " &
+            "  FavoriteDayId INT NOT NULL CONSTRAINT FK_FavoriteDayBlocks_Days REFERENCES dbo.FavoriteDays(FavoriteDayId) ON DELETE CASCADE, " &
+            "  BlockOrder INT NOT NULL, " &
+            "  Title NVARCHAR(120) NOT NULL, " &
+            "  BlockType NVARCHAR(30) NOT NULL, " &
+            "  Rounds INT NOT NULL, " &
+            "  RestSeconds INT NOT NULL, " &
+            "  RestAfterSeconds INT NOT NULL, " &
+            "  EquipmentMask INT NULL, " &
+            "  Notes NVARCHAR(400) NULL, " &
+            "  CONSTRAINT PK_FavoriteDayBlocks PRIMARY KEY (FavoriteDayId, BlockOrder) " &
+            "  ); ")
+        ExecuteBatch(
+            "IF OBJECT_ID(N'dbo.FavoriteDayExercises', N'U') IS NULL " &
+            "  CREATE TABLE dbo.FavoriteDayExercises ( " &
+            "  FavoriteDayId INT NOT NULL, " &
+            "  BlockOrder INT NOT NULL, " &
+            "  ExerciseOrder INT NOT NULL, " &
+            "  ExerciseId INT NULL CONSTRAINT FK_FavoriteDayExercises_Catalog REFERENCES dbo.Exercises(ExerciseId) ON DELETE SET NULL, " &
+            "  Name NVARCHAR(120) NOT NULL, " &
+            "  MetricType NVARCHAR(10) NOT NULL, " &
+            "  Sets INT NOT NULL, " &
+            "  Reps INT NULL, " &
+            "  Seconds INT NULL, " &
+            "  RestSeconds INT NOT NULL, " &
+            "  Instructions NVARCHAR(1000) NULL, " &
+            "  EquipmentText NVARCHAR(240) NULL, " &
+            "  CONSTRAINT PK_FavoriteDayExercises PRIMARY KEY (FavoriteDayId, BlockOrder, ExerciseOrder), " &
+            "  CONSTRAINT FK_FavoriteDayExercises_Blocks FOREIGN KEY (FavoriteDayId, BlockOrder) REFERENCES dbo.FavoriteDayBlocks(FavoriteDayId, BlockOrder) ON DELETE CASCADE " &
+            "  ); ")
     End Sub
 
     ''' <summary>

@@ -110,7 +110,7 @@ Public Class RemotePage
         Dim days = TrainingService.GetTrainingDaysBetween(userId, AppDates.GetMondayOfWeek(today), today.AddDays(8))
         Dim list As New List(Of Object)
         For Each day In days
-            If day.IsRestDay OrElse day.IsSuspended Then Continue For
+            If day.IsRestDay OrElse day.IsSuspended OrElse day.BlockCount = 0 Then Continue For
             Dim isToday = day.TrainingDate.Date = today
             If day.IsCompleted AndAlso Not isToday Then Continue For
             Dim dayName = AppDates.DayName(day.TrainingDate)

@@ -66,6 +66,8 @@ sqlcmd -S SERVIDOR -d NOMBRE_BD -E -I -b -i "Database\FORJA_completo.sql"
 | 028 | `028_entrenar_en_pareja.sql` | Columnas `TrainingDays.PairEquipmentMask` (material del que hay para los dos) y `TrainingExercises.PairMode` (1 = Synchro, 2 = I go, you go; NULL = automático). |
 | 029 | `029_tiempo_antes_del_primer_bloque.sql` | Columna `TrainingDays.StartRestSeconds` (0-600 s, 60 por defecto): cuenta atrás antes del primer bloque. Los días que ya existen quedan con 60. |
 | 030 | `030_saco_de_boxeo.sql` | Material «Saco de boxeo» en `Equipment` (`Mask` = 32). Sus cinco ejercicios los carga la aplicación con el catálogo. |
+| 031 | `031_material_de_un_dia.sql` | Columna `TrainingDays.EquipmentMask` (NULL): material elegido para un día concreto (NULL = el de su semana). |
+| 032 | `032_dias_favoritos.sql` | Tablas `FavoriteDays`, `FavoriteDayBlocks` y `FavoriteDayExercises`: entrenamientos enteros que cada usuario guarda para ponerlos en otros días (copia completa; uno por contenido, `UQ_FavoriteDays_UserKey`), en cascada con `Users`. |
 
 ## Datos que no van en los scripts
 

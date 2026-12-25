@@ -32,7 +32,15 @@
                     </button>
                 </asp:PlaceHolder>
             </div>
-            <h1><asp:Literal ID="litDayTitle" runat="server" /></h1>
+            <%-- 0.160: el nombre se cambia al pulsarlo (day-edit.js). 0.161: la estrella guarda el día entero (favorite-days.js). --%>
+            <div class="day-title-row">
+                <h1><% If CanEditExercises Then %><button type="button" class="block-rename" data-rename-day="<%= DayId %>" data-day-title="<%: DayTitle %>" title="Cambiar el nombre del entrenamiento"><span><asp:Literal ID="litDayTitle" runat="server" /></span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-4-4L4 16v4z"></path><path d="m13.5 6.5 4 4"></path></svg><span class="visually-hidden">: cambiar el nombre</span></button><% Else %><%: DayTitle %><% End If %></h1>
+                <% If HasBlocks Then %>
+                <button type="button" class="block-star" data-fav-day="<%= DayId %>" data-day-title="<%: DayTitle %>" aria-pressed="<%= If(IsFavoriteDay, "true", "false") %>" aria-label="Día favorito: <%: DayTitle %>" title="Guardar el día entero en favoritos o quitarlo">
+                    <svg viewBox="0 0 24 24" width="28" height="28" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="m12 3.2 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1-5.4-3-5.4 3 1.1-6.1-4.5-4.2 6.1-.8z"></path></svg>
+                </button>
+                <% End If %>
+            </div>
             <p class="focus"><asp:Literal ID="litDayFocus" runat="server" /></p>
 
             <div class="day-meta">
@@ -125,6 +133,12 @@
         </asp:Panel>
 
         <asp:Panel ID="pnlBlocks" runat="server" Visible="false" CssClass="blocks">
+            <% If Not HasBlocks Then %>
+            <div class="day-empty">
+                <strong>Este entrenamiento está vacío</strong>
+                <p>Añade el primer bloque: elige uno de tus favoritos o crea uno con los ejercicios que quieras. Para cambiar el nombre del entrenamiento, púlsalo.</p>
+            </div>
+            <% Else %>
             <%-- 0.154: cuenta atrás antes del primer bloque (day-edit.js → SetStartRest). --%>
             <div class="block-rest">
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l2.5 2.5M9.5 2.5h5"></path></svg>
@@ -136,6 +150,7 @@
                 <strong class="block-rest-value"><%: StartRestText %></strong>
                 <% End If %>
             </div>
+            <% End If %>
             <asp:Repeater ID="rptBlocks" runat="server">
                 <ItemTemplate>
                     <section class="block-card block-<%#: Eval("BlockTypeCss") %>">
@@ -324,6 +339,7 @@
     <script src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/day-actions.js") %>"></script>
     <script src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/calendar-day.js") %>"></script>
     <script src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/day-edit.js") %>"></script>
+    <script src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/favorite-days.js") %>"></script>
     <script src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/day-pair.js") %>"></script>
     <script src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/media-viewer.js") %>"></script>
     <script src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/voice-clips.js") %>"></script>

@@ -788,6 +788,40 @@
         input.select();
     }
 
+    // Nombre del entrenamiento (0.160).
+    var dayNameDialog = null;
+
+    function openRenameDay(trigger) {
+        if (!dayNameDialog) {
+            dayNameDialog = makeDialog("block-rename-dialog",
+                '<form method="dialog" class="day-move-form">' +
+                '  <h2 class="day-move-title">Nombre del entrenamiento</h2>' +
+                '  <label class="visually-hidden" for="dayRenameInput">Nombre</label>' +
+                '  <input type="text" id="dayRenameInput" class="form-control" maxlength="120" autocomplete="off" required />' +
+                '  <p class="ex-edit-error" role="alert"></p>' +
+                '  <div class="day-move-actions">' +
+                '    <button type="button" class="btn btn-ghost" data-close>Cancelar</button>' +
+                '    <button type="submit" class="btn btn-accent">Guardar</button>' +
+                '  </div>' +
+                '</form>');
+            dayNameDialog.querySelector("form").addEventListener("submit", function (event) {
+                event.preventDefault();
+                var title = dayNameDialog.querySelector("input").value.trim();
+                var error = dayNameDialog.querySelector(".ex-edit-error");
+                error.textContent = title ? "" : "Escribe un nombre para el entrenamiento.";
+                if (!title) { return; }
+                run("RenameDay", { dayId: parseInt(trigger.getAttribute("data-rename-day"), 10), title: title }, "Ahora se llama «" + title + "».",
+                    function (message) { error.textContent = message || "No se ha podido guardar el nombre."; });
+            });
+        }
+        var input = dayNameDialog.querySelector("input");
+        input.value = trigger.getAttribute("data-day-title") || "";
+        dayNameDialog.querySelector(".ex-edit-error").textContent = "";
+        show(dayNameDialog);
+        input.focus();
+        input.select();
+    }
+
     function selectedMask() {
         return Array.prototype.reduce.call(blockDialog.querySelectorAll("[data-nb-mask]:checked"), function (acc, box) {
             return acc | (parseInt(box.value, 10) || 0);
@@ -1063,6 +1097,8 @@
         if (newBlock) { event.preventDefault(); openNewBlock(newBlock); return; }
         var trash = event.target.closest("[data-delete-block]");
         if (trash) { event.preventDefault(); deleteBlock(trash); return; }
+        var dayName = event.target.closest("[data-rename-day]");
+        if (dayName) { event.preventDefault(); openRenameDay(dayName); return; }
         var rename = event.target.closest("[data-rename-block]");
         if (rename) { event.preventDefault(); openRename(rename); return; }
         var star = event.target.closest("[data-fav-block]");

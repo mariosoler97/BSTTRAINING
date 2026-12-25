@@ -1,7 +1,10 @@
 /*
  * Añadir un entrenamiento en un día vacío del calendario (Calendar.aspx).
- * [data-cal-add="yyyy-MM-dd"] abre la ventana [data-cal-add-dialog] (tipo, duración y material);
- * Calendar.aspx/AddWorkout lo genera y se abre su detalle (Day.aspx), donde se puede editar.
+ * [data-cal-add="yyyy-MM-dd"] abre la ventana [data-cal-add-dialog], con tres formas de añadirlo ([data-cal-tab]):
+ * - «Generar»: tipo, duración y material (Calendar.aspx/AddWorkout).
+ * - «Desde cero» (0.160): vacío, solo con el material (AddEmptyWorkout); los bloques se añaden en su detalle.
+ * - «Favoritos» (0.161): un día guardado (favorite-days.js, AddFavoriteDay).
+ * Después se abre su detalle (Day.aspx), donde se puede editar.
  */
 (function () {
     "use strict";
@@ -27,6 +30,36 @@
         var minutes = document.getElementById("calAddMinutes");
         var currentDate = "";
         var busy = false;
+        var mode = "generate";
+        var hint = dialog.querySelector("[data-cal-hint]");
+        var hints = {
+            generate: "Se genera con ejercicios de tu catálogo y después puedes editarlo.",
+            empty: "Elige el material y móntalo tú: después añades los bloques y le pones nombre.",
+            favorites: "Toca uno para ponerlo en este día. Después puedes editarlo."
+        };
+
+        function showMode(name) {
+            mode = name;
+            hint.textContent = hints[name];
+            error.textContent = "";
+            submit.hidden = name === "favorites";
+            submit.textContent = name === "empty" ? "Crear" : "Añadir";
+            Array.prototype.forEach.call(dialog.querySelectorAll("[data-cal-tab]"), function (tab) {
+                tab.setAttribute("aria-pressed", tab.getAttribute("data-cal-tab") === name ? "true" : "false");
+            });
+            Array.prototype.forEach.call(dialog.querySelectorAll("[data-cal-panel]"), function (panel) {
+                panel.hidden = panel.getAttribute("data-cal-panel").split(" ").indexOf(name) < 0;
+            });
+            if (name === "favorites") {
+                window.bstFavoriteDays.load(dialog.querySelector("[data-cal-panel=favorites]"), function (item) {
+                    send("AddFavoriteDay", { newDate: currentDate, favoriteDayId: item.id }, "«" + item.title + "» añadido para el " + longDate(currentDate) + ".");
+                });
+            }
+        }
+
+        Array.prototype.forEach.call(dialog.querySelectorAll("[data-cal-tab]"), function (tab) {
+            tab.addEventListener("click", function () { showMode(tab.getAttribute("data-cal-tab")); });
+        });
 
         dialog.querySelector("[data-cal-add-cancel]").addEventListener("click", function () { dialog.close(); });
         dialog.addEventListener("click", function (event) { if (event.target === dialog) { dialog.close(); } });
@@ -40,31 +73,36 @@
             event.stopPropagation();
             currentDate = button.getAttribute("data-cal-add");
             title.textContent = "Para el " + longDate(currentDate);
-            error.textContent = "";
+            showMode("generate");
             if (typeof dialog.showModal === "function") { dialog.showModal(); } else { dialog.setAttribute("open", ""); }
         });
 
         submit.addEventListener("click", function (event) {
             event.preventDefault();
             if (busy) { return; }
-            var type = form.querySelector("input[name=calAddType]:checked");
-            if (!type) { error.textContent = "Elige un tipo de sesión."; return; }
             var mask = 0;
             Array.prototype.forEach.call(form.querySelectorAll("input[name=calAddEquipment]:checked"), function (c) {
                 mask |= parseInt(c.value, 10) || 0;
             });
+            if (mode === "empty") {
+                send("AddEmptyWorkout", { newDate: currentDate, equipmentMask: mask }, "Entrenamiento creado para el " + longDate(currentDate) + ". Añade sus bloques.");
+                return;
+            }
+            var type = form.querySelector("input[name=calAddType]:checked");
+            if (!type) { error.textContent = "Elige un tipo de sesión."; return; }
+            send("AddWorkout", { newDate: currentDate, sessionType: type.value, minutes: parseInt(minutes.value, 10), equipmentMask: mask },
+                "Entrenamiento añadido para el " + longDate(currentDate) + ". Puedes editar sus ejercicios.");
+        });
+
+        function send(method, data, success) {
+            if (busy) { return; }
             busy = true;
             submit.disabled = true;
             error.textContent = "";
-            fetch(endpoint + "/AddWorkout", {
+            fetch(endpoint + "/" + method, {
                 method: "POST",
                 headers: { "Content-Type": "application/json; charset=utf-8" },
-                body: JSON.stringify({
-                    newDate: currentDate,
-                    sessionType: type.value,
-                    minutes: parseInt(minutes.value, 10),
-                    equipmentMask: mask
-                }),
+                body: JSON.stringify(data),
                 credentials: "same-origin",
                 cache: "no-store"
             }).then(function (response) {
@@ -74,7 +112,7 @@
                 var result = json.d || {};
                 if (result.ok) {
                     try {
-                        window.sessionStorage.setItem("bst_day_action", "Entrenamiento añadido para el " + longDate(currentDate) + ". Puedes editar sus ejercicios.");
+                        window.sessionStorage.setItem("bst_day_action", success);
                     } catch (e) { /* sin almacenamiento */ }
                     window.location.href = result.url;
                     return;
@@ -87,7 +125,7 @@
                 submit.disabled = false;
                 error.textContent = "No se ha podido añadir. Revisa la conexión.";
             });
-        });
+        }
     }
 
     if (document.readyState === "loading") { document.addEventListener("DOMContentLoaded", init); } else { init(); }

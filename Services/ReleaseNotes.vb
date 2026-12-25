@@ -70,6 +70,12 @@ Public NotInheritable Class ReleaseNotes
 
     Private Shared Function Build() As List(Of ReleaseNote)
         Return New List(Of ReleaseNote) From {
+            Note("0.161.0-beta", 2026, 12, 25, "Días favoritos",
+                 "Pulsa la estrella junto al nombre de un entrenamiento para guardarlo entero en favoritos.",
+                 "Para repetirlo, pulsa + en un día libre del calendario y elige «Favoritos»."),
+            Note("0.160.0-beta", 2026, 12, 25, "Crea tu entrenamiento desde cero",
+                 "En el + de un día libre del calendario, «Desde cero» solo te pide el material. Después añades los bloques que quieras.",
+                 "Pulsa el nombre de un entrenamiento sin hacer para cambiarlo."),
             Note("0.157.0-beta", 2026, 12, 24, "En pareja, manoplas en vez de saco",
                  "En los entrenamientos en pareja, el saco se cambia por manoplas: uno las lleva y el otro pega 3 minutos. En la ronda siguiente, cambiáis."),
             Note("0.156.0-beta", 2026, 12, 24, "Saco de boxeo",

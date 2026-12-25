@@ -111,11 +111,37 @@ Public Class Calendar
     <System.Web.Script.Services.ScriptMethod(ResponseFormat:=System.Web.Script.Services.ResponseFormat.Json)>
     Public Shared Function AddWorkout(newDate As String, sessionType As String, minutes As Integer, equipmentMask As Integer) As Object
         Dim parsed As Date
-        If Not Date.TryParseExact(If(newDate, ""), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, parsed) Then
-            Return New With {.ok = False, .message = "Fecha no válida.", .url = ""}
-        End If
+        If Not TryParseDay(newDate, parsed) Then Return AddResult("Fecha no válida.", 0)
         Dim dayId As Integer
         Dim problem = TrainingService.AddCustomDay(CurrentUser.RequireId(), parsed, sessionType, minutes, equipmentMask, dayId)
+        Return AddResult(problem, dayId)
+    End Function
+
+    ''' <summary>Entrenamiento vacío con ese material (0.160). Devuelve { ok, message, url }.</summary>
+    <System.Web.Services.WebMethod(EnableSession:=False)>
+    <System.Web.Script.Services.ScriptMethod(ResponseFormat:=System.Web.Script.Services.ResponseFormat.Json)>
+    Public Shared Function AddEmptyWorkout(newDate As String, equipmentMask As Integer) As Object
+        Dim parsed As Date
+        If Not TryParseDay(newDate, parsed) Then Return AddResult("Fecha no válida.", 0)
+        Dim dayId As Integer
+        Return AddResult(TrainingService.AddEmptyDay(CurrentUser.RequireId(), parsed, equipmentMask, dayId), dayId)
+    End Function
+
+    ''' <summary>Copia de un día favorito (0.161). Devuelve { ok, message, url }.</summary>
+    <System.Web.Services.WebMethod(EnableSession:=False)>
+    <System.Web.Script.Services.ScriptMethod(ResponseFormat:=System.Web.Script.Services.ResponseFormat.Json)>
+    Public Shared Function AddFavoriteDay(newDate As String, favoriteDayId As Integer) As Object
+        Dim parsed As Date
+        If Not TryParseDay(newDate, parsed) Then Return AddResult("Fecha no válida.", 0)
+        Dim dayId As Integer
+        Return AddResult(FavoriteDayService.AddToDate(CurrentUser.RequireId(), favoriteDayId, parsed, dayId), dayId)
+    End Function
+
+    Private Shared Function TryParseDay(text As String, ByRef value As Date) As Boolean
+        Return Date.TryParseExact(If(text, ""), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, value)
+    End Function
+
+    Private Shared Function AddResult(problem As String, dayId As Integer) As Object
         Return New With {
             .ok = problem.Length = 0,
             .message = problem,

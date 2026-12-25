@@ -77,8 +77,15 @@
             <div class="day-move-form" data-cal-add-form>
                 <span class="eyebrow">Añadir entrenamiento</span>
                 <h2 class="day-move-title" data-cal-add-title>Nuevo entrenamiento</h2>
-                <p class="day-move-current">Se genera con ejercicios de tu catálogo y después puedes editarlo.</p>
+                <%-- 0.160 y 0.161: generado, vacío (solo el material) o un día de favoritos (calendar-add.js). --%>
+                <div class="fav-tabs" role="group" aria-label="Cómo añadirlo">
+                    <button type="button" class="fav-tab" data-cal-tab="generate" aria-pressed="true">Generar</button>
+                    <button type="button" class="fav-tab" data-cal-tab="empty" aria-pressed="false">Desde cero</button>
+                    <button type="button" class="fav-tab" data-cal-tab="favorites" aria-pressed="false">Favoritos</button>
+                </div>
+                <p class="day-move-current" data-cal-hint></p>
 
+                <div data-cal-panel="generate">
                 <span class="day-move-label">Tipo de sesión</span>
                 <div class="cal-add-types">
                     <asp:Repeater ID="rptAddTypes" runat="server">
@@ -95,7 +102,9 @@
                 <select class="form-select" id="calAddMinutes" name="minutes">
                     <%= DurationOptionsHtml %>
                 </select>
+                </div>
 
+                <div data-cal-panel="generate empty">
                 <span class="day-move-label">Material</span>
                 <div class="cal-add-equipment">
                     <asp:Repeater ID="rptAddEquipment" runat="server">
@@ -108,6 +117,12 @@
                     </asp:Repeater>
                 </div>
                 <p class="day-move-hint">Sin material marcado, solo ejercicios con el peso corporal.</p>
+                </div>
+
+                <div data-cal-panel="favorites" hidden>
+                    <p class="swap-state" data-fd-state aria-live="polite"></p>
+                    <ul class="fav-list" data-fd-list></ul>
+                </div>
                 <p class="ex-edit-error" role="alert" data-cal-add-error></p>
 
                 <div class="day-move-actions">
@@ -175,6 +190,7 @@
     </section>
 
     <script src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/day-actions.js") %>"></script>
+    <script src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/favorite-days.js") %>"></script>
     <script src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/calendar-add.js") %>"></script>
     <script src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/calendar-day.js") %>"></script>
 

@@ -70,7 +70,7 @@
                 <div class="help-text">
                     <h3>Tu semana y cada día</h3>
                     <p>En <strong>Semana</strong> ves los entrenamientos de lunes a domingo, los hechos y los que quedan. Toca un día para ver su calentamiento, sus bloques y cada ejercicio con sus series y descansos.</p>
-                    <p>En un día sin hacer puedes <strong>editar</strong> las series, las repeticiones y los descansos, <strong>cambiar</strong> un ejercicio por otro parecido, añadir o quitar ejercicios, añadir un bloque nuevo con el material que tengas y elegir el descanso entre bloques.</p>
+                    <p>En un día sin hacer puedes <strong>editar</strong> las series, las repeticiones y los descansos, <strong>cambiar</strong> un ejercicio por otro parecido, añadir o quitar ejercicios, añadir un bloque nuevo con el material que tengas y elegir el descanso entre bloques. Pulsa el <strong>nombre</strong> del entrenamiento para cambiarlo y la <strong>estrella</strong> de su lado para guardarlo entero en tus favoritos.</p>
                 </div>
                 <figure class="help-shot is-phone">
                     <a href="<%: ResolveUrl("~/Content/help/movil-semana.jpg") %>"><img src="<%: ResolveUrl("~/Content/help/movil-semana.jpg") %>" alt="La semana en el móvil con los días hechos y pendientes" loading="lazy" width="390" height="844" /></a>
@@ -294,6 +294,7 @@
                         <li><strong>Editar</strong>: series, repeticiones o segundos y descanso.</li>
                         <li><strong>Cambiar</strong>: otro ejercicio del mismo tipo y con tu material.</li>
                         <li><strong>Quitar</strong>, o <strong>añadir</strong> uno del catálogo con el buscador.</li>
+                        <li><strong>Nombre del entrenamiento</strong>: púlsalo para cambiarlo. Su <strong>estrella</strong> guarda el día entero en tus favoritos.</li>
                         <li><strong>Nombre del bloque</strong>: púlsalo para cambiar su nombre y su material.</li>
                         <li><strong>Estrella</strong>: guarda el bloque entero en tus favoritos; púlsala otra vez para quitarlo.</li>
                         <li><strong>Papelera</strong>: elimina el bloque entero de ese entrenamiento.</li>
@@ -311,7 +312,7 @@
             <div class="help-item is-wide" id="escritorio-calendario">
                 <div class="help-text">
                     <h3>Calendario</h3>
-                    <p>Arrastra un entrenamiento a otro día para moverlo, pulsa <strong>+</strong> en un día libre para añadir uno y toca uno hecho para ver su resumen. Abajo tienes el historial con el esfuerzo y las notas de cada sesión.</p>
+                    <p>Arrastra un entrenamiento a otro día para moverlo, pulsa <strong>+</strong> en un día libre para añadir uno y toca uno hecho para ver su resumen. Al añadirlo puedes <strong>generarlo</strong>, crearlo <strong>desde cero</strong> (eliges el material y luego añades los bloques) o poner uno de tus <strong>días favoritos</strong>. Abajo tienes el historial con el esfuerzo y las notas de cada sesión.</p>
                 </div>
                 <figure class="help-shot is-screen">
                     <a href="<%: ResolveUrl("~/Content/help/escritorio-calendario.jpg") %>"><img src="<%: ResolveUrl("~/Content/help/escritorio-calendario.jpg") %>" alt="Calendario mensual en el ordenador" loading="lazy" width="1440" height="900" /></a>

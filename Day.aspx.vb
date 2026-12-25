@@ -59,6 +59,23 @@ Public Class Day
         Return _favoriteKeys.Contains(FavoriteKey(item))
     End Function
 
+    Private _hasBlocks As Boolean
+    Private _isFavoriteDay As Boolean
+
+    ''' <summary>El entrenamiento tiene algún bloque (uno creado desde cero empieza sin ninguno, 0.160).</summary>
+    Protected ReadOnly Property HasBlocks As Boolean
+        Get
+            Return _hasBlocks
+        End Get
+    End Property
+
+    ''' <summary>El usuario tiene guardado un día con estos mismos bloques (0.161).</summary>
+    Protected ReadOnly Property IsFavoriteDay As Boolean
+        Get
+            Return _isFavoriteDay
+        End Get
+    End Property
+
     Private _rateText As String = "Valorar"
 
     ''' <summary>Botón de valorar un entrenamiento hecho (0.149).</summary>
@@ -201,6 +218,8 @@ Public Class Day
         _dayTitle = day.Title
         _canEdit = Not day.IsRestDay AndAlso Not day.IsCompleted
         phAddNewBlock.Visible = _canEdit
+        _hasBlocks = day.Blocks.Count > 0
+        _isFavoriteDay = FavoriteDayService.IsFavorite(CurrentUser.Id, day)
         If _canEdit Then _weekEquipmentMask = TrainingService.GetDayEquipmentMask(CurrentUser.Id, day.TrainingDayId)
         _dayDateParam = day.TrainingDateParam
         _startRestSeconds = day.StartRestSeconds
@@ -211,7 +230,7 @@ Public Class Day
         phSuspend.Visible = Not day.IsSuspended
         pnlSuspended.Visible = day.IsSuspended AndAlso Not day.IsCompleted
         pnlRest.Visible = day.IsRestDay
-        pnlBlocks.Visible = day.Blocks.Count > 0
+        pnlBlocks.Visible = day.Blocks.Count > 0 OrElse _canEdit ' Vacío (0.160): solo «Añadir bloque».
         litRestText.Text = HttpUtility.HtmlEncode(day.Focus)
 
         If day.IsCompleted Then
@@ -445,6 +464,54 @@ Public Class Day
     <ScriptMethod(ResponseFormat:=ResponseFormat.Json)>
     Public Shared Function DeleteFavoriteBlock(favoriteBlockId As Integer) As Object
         Return Result(FavoriteBlockService.Delete(CurrentUser.RequireId(), favoriteBlockId))
+    End Function
+
+    ''' <summary>Cambia el nombre del entrenamiento (0.160).</summary>
+    <WebMethod(EnableSession:=False)>
+    <ScriptMethod(ResponseFormat:=ResponseFormat.Json)>
+    Public Shared Function RenameDay(dayId As Integer, title As String) As Object
+        Return Result(TrainingService.RenameDay(CurrentUser.RequireId(), dayId, title))
+    End Function
+
+    ' ---- Días favoritos (0.161, Scripts/favorite-days.js).
+
+    ''' <summary>Guarda el entrenamiento entero en favoritos o lo quita.</summary>
+    <WebMethod(EnableSession:=False)>
+    <ScriptMethod(ResponseFormat:=ResponseFormat.Json)>
+    Public Shared Function SetFavoriteDay(dayId As Integer, favorite As Boolean) As Object
+        Return Result(FavoriteDayService.SetFavorite(CurrentUser.RequireId(), dayId, favorite))
+    End Function
+
+    ''' <summary>Días favoritos del usuario. Devuelve { ok, message, items }.</summary>
+    <WebMethod(EnableSession:=False)>
+    <ScriptMethod(ResponseFormat:=ResponseFormat.Json)>
+    Public Shared Function GetFavoriteDays() As Object
+        Return New With {
+            .ok = True,
+            .message = "",
+            .items = FavoriteDayService.GetAll(CurrentUser.RequireId()).Select(Function(f) New With {
+                .id = f.FavoriteDayId,
+                .title = f.Title,
+                .minutes = WorkoutGenerator.EstimateMinutes(f.Blocks, f.StartRestSeconds),
+                .equipment = EquipmentInfo.Text(FavoriteBlockService.MaskOf(f.Blocks.SelectMany(Function(b) b.EquipmentNeeded))),
+                .blocks = f.Blocks.Select(Function(b) New With {
+                    .title = b.Title,
+                    .exercises = b.Exercises.Select(Function(e) e.Name & " (" & e.Prescription & ")").ToList()
+                }).ToList()
+            }).ToList()
+        }
+    End Function
+
+    <WebMethod(EnableSession:=False)>
+    <ScriptMethod(ResponseFormat:=ResponseFormat.Json)>
+    Public Shared Function RenameFavoriteDay(favoriteDayId As Integer, title As String) As Object
+        Return Result(FavoriteDayService.Rename(CurrentUser.RequireId(), favoriteDayId, title))
+    End Function
+
+    <WebMethod(EnableSession:=False)>
+    <ScriptMethod(ResponseFormat:=ResponseFormat.Json)>
+    Public Shared Function DeleteFavoriteDay(favoriteDayId As Integer) As Object
+        Return Result(FavoriteDayService.Delete(CurrentUser.RequireId(), favoriteDayId))
     End Function
 
     ''' <summary>Pone el ejercicio en esa posición de su bloque (1 = primero); al arrastrarlo en el listado.</summary>
