@@ -42,8 +42,10 @@
     // day-edit.js y day-swap.js (window.bstDayReload).
     var SCROLL_KEY = "bst_day_scroll";
 
-    function done(message) {
+    // undo (0.163): clave de «Deshacer» que devuelve el servidor al quitar un ejercicio o un bloque.
+    function done(message, undo) {
         try {
+            if (undo) { window.sessionStorage.setItem("bst_day_undo", undo); }
             if (message) { window.sessionStorage.setItem("bst_day_action", message); }
             window.sessionStorage.setItem(SCROLL_KEY, JSON.stringify({ url: window.location.pathname + window.location.search, y: Math.round(window.scrollY || window.pageYOffset || 0) }));
         } catch (e) { /* sin almacenamiento */ }
@@ -380,8 +382,13 @@
         var pending = window.sessionStorage.getItem("bst_day_action");
         if (pending) {
             window.sessionStorage.removeItem("bst_day_action");
-            document.addEventListener("DOMContentLoaded", function () { toast(pending, false); });
-            if (document.readyState !== "loading") { toast(pending, false); }
+            var undo = window.sessionStorage.getItem("bst_day_undo");
+            window.sessionStorage.removeItem("bst_day_undo");
+            var tell = function () {
+                if (!undo || !window.forjaToast) { toast(pending, false); return; }
+                window.forjaToast(pending, "", { label: "Deshacer", run: function () { run("Undo", { token: undo }, "Recuperado: está como antes."); } });
+            };
+            if (document.readyState === "loading") { document.addEventListener("DOMContentLoaded", tell); } else { tell(); }
         }
     } catch (e) { /* sin almacenamiento */ }
 })();

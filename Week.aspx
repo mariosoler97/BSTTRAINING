@@ -1,4 +1,5 @@
 ﻿<%@ Page Title="Mi semana" Language="VB" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Week.aspx.vb" Inherits="TESTOPENCLAUDE.Week" %>
+<%@ Register TagPrefix="bst" TagName="AddWorkoutDialog" Src="~/Controls/AddWorkoutDialog.ascx" %>
 
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
 
@@ -10,6 +11,7 @@
             <h1>No hay ningún plan todavía</h1>
             <p>Crea la próxima semana y tendrás aquí cada día con su calentamiento, sus bloques y su temporizador.</p>
             <a class="btn btn-accent btn-lg" href="<%: ResolveUrl("~/CreatePlan.aspx") %>">Crear entrenamientos</a>
+            <button type="button" class="btn btn-ghost btn-lg" data-cal-add-pick aria-haspopup="dialog">Añadir solo un día</button>
             <p class="fine-print" style="margin-top:16px;">También puedes consultar lo que ya has hecho en el calendario.</p>
         </div>
     </asp:Panel>
@@ -34,6 +36,7 @@
                                         Copiar semana
                                     </button>
                                 </asp:PlaceHolder>
+                                <button type="button" class="btn btn-ghost week-new-menu" data-cal-add-pick aria-haspopup="dialog"><span class="btn-plus" aria-hidden="true">+</span> Añadir entrenamiento</button>
                                 <a class="btn btn-accent week-new-menu" href="<%: ResolveUrl("~/CreatePlan.aspx") %>">Crear otra semana</a>
                                 <button type="button" class="btn btn-ghost more-close" data-more-close>Cerrar</button>
                             </div>
@@ -42,7 +45,10 @@
                 </div>
                 <p><asp:Literal ID="litWeekSubtitle" runat="server" /></p>
                 <%-- 0.146: en el móvil, a la vista (la barra inferior ya no lleva el «+»); en escritorio está en la cabecera. --%>
-                <a class="btn btn-accent week-new" href="<%: ResolveUrl("~/CreatePlan.aspx") %>"><span class="btn-plus" aria-hidden="true">+</span> Nueva semana</a>
+                <div class="week-new">
+                    <button type="button" class="btn btn-ghost" data-cal-add-pick aria-haspopup="dialog"><span class="btn-plus" aria-hidden="true">+</span> Entrenamiento</button>
+                    <a class="btn btn-accent" href="<%: ResolveUrl("~/CreatePlan.aspx") %>"><span class="btn-plus" aria-hidden="true">+</span> Nueva semana</a>
+                </div>
             </div>
         </div>
         <asp:HiddenField ID="hfWeekStart" runat="server" />
@@ -134,6 +140,8 @@
         </div>
     </asp:Panel>
 
+    <% ucAddWorkout.WeekStart = AddWorkoutWeek %>
+    <bst:AddWorkoutDialog ID="ucAddWorkout" runat="server" />
     <script src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/day-actions.js") %>"></script>
 
 </asp:Content>

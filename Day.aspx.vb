@@ -339,7 +339,9 @@ Public Class Day
     <WebMethod(EnableSession:=False)>
     <ScriptMethod(ResponseFormat:=ResponseFormat.Json)>
     Public Shared Function RemoveExercise(trainingExerciseId As Integer) As Object
-        Return Result(TrainingService.RemoveExercise(CurrentUser.RequireId(), trainingExerciseId))
+        Dim undoToken As String = ""
+        Dim problem = TrainingService.RemoveExercise(CurrentUser.RequireId(), trainingExerciseId, undoToken)
+        Return New With {.ok = problem.Length = 0, .message = problem, .undo = undoToken}
     End Function
 
     <WebMethod(EnableSession:=False)>
@@ -373,7 +375,16 @@ Public Class Day
     <WebMethod(EnableSession:=False)>
     <ScriptMethod(ResponseFormat:=ResponseFormat.Json)>
     Public Shared Function DeleteBlock(blockId As Integer) As Object
-        Return Result(TrainingService.DeleteBlock(CurrentUser.RequireId(), blockId))
+        Dim undoToken As String = ""
+        Dim problem = TrainingService.DeleteBlock(CurrentUser.RequireId(), blockId, undoToken)
+        Return New With {.ok = problem.Length = 0, .message = problem, .undo = undoToken}
+    End Function
+
+    ''' <summary>Recupera el ejercicio o el bloque recién quitado (0.163, UndoStore).</summary>
+    <WebMethod(EnableSession:=False)>
+    <ScriptMethod(ResponseFormat:=ResponseFormat.Json)>
+    Public Shared Function Undo(token As String) As Object
+        Return Result(UndoStore.Run(CurrentUser.RequireId(), token))
     End Function
 
     ''' <summary>Guarda un bloque en favoritos o lo quita (0.136).</summary>

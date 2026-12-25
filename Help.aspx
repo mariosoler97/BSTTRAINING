@@ -70,7 +70,9 @@
                 <div class="help-text">
                     <h3>Tu semana y cada día</h3>
                     <p>En <strong>Semana</strong> ves los entrenamientos de lunes a domingo, los hechos y los que quedan. Toca un día para ver su calentamiento, sus bloques y cada ejercicio con sus series y descansos.</p>
-                    <p>En un día sin hacer puedes <strong>editar</strong> las series, las repeticiones y los descansos, <strong>cambiar</strong> un ejercicio por otro parecido, añadir o quitar ejercicios, añadir un bloque nuevo con el material que tengas y elegir el descanso entre bloques. Pulsa el <strong>nombre</strong> del entrenamiento para cambiarlo y la <strong>estrella</strong> de su lado para guardarlo entero en tus favoritos.</p>
+                    <p>En un día sin hacer puedes <strong>editar</strong> las series, las repeticiones y los descansos, <strong>cambiar</strong> un ejercicio por otro parecido, añadir o quitar ejercicios, añadir un bloque nuevo con el material que tengas y elegir el descanso entre bloques. Pulsa el <strong>nombre</strong> del entrenamiento para cambiarlo y <strong>Guardar día</strong>, arriba, para tenerlo entero en tus favoritos.</p>
+                    <p>Si quitas un ejercicio o un bloque sin querer, pulsa <strong>Deshacer</strong> en el aviso que sale abajo.</p>
+                    <p>Para añadir un entrenamiento suelto, pulsa <strong>+ Entrenamiento</strong> en Semana (o «Añadir entrenamiento» en el inicio), elige el día y cómo crearlo.</p>
                 </div>
                 <figure class="help-shot is-phone">
                     <a href="<%: ResolveUrl("~/Content/help/movil-semana.jpg") %>"><img src="<%: ResolveUrl("~/Content/help/movil-semana.jpg") %>" alt="La semana en el móvil con los días hechos y pendientes" loading="lazy" width="390" height="844" /></a>
@@ -258,7 +260,8 @@
             <div class="help-item is-wide" id="escritorio-inicio">
                 <div class="help-text">
                     <h3>El inicio</h3>
-                    <p>Lo primero es el <strong>entrenamiento de hoy</strong> (o el próximo, si hoy no toca) con el botón para ir a él. Al lado, tu semana con los días hechos en verde; debajo, tus sesiones, minutos y racha, y lo último que has hecho.</p>
+                    <p>Lo primero es el <strong>entrenamiento de hoy</strong> (o el próximo, si hoy no toca) con el botón para ir a él. Al lado, tu semana con los días hechos en verde; debajo, tus sesiones, minutos y racha, y lo último que has hecho. Con <strong>Añadir entrenamiento</strong> pones uno suelto en el día que elijas.</p>
+                    <p>Si acabas de empezar, verás también tus <strong>primeros pasos</strong>, que se van marcando solos.</p>
                 </div>
                 <figure class="help-shot is-screen">
                     <a href="<%: ResolveUrl("~/Content/help/escritorio-inicio.jpg") %>"><img src="<%: ResolveUrl("~/Content/help/escritorio-inicio.jpg") %>" alt="Página de inicio en el ordenador" loading="lazy" width="1440" height="900" /></a>
@@ -278,7 +281,7 @@
             <div class="help-item is-wide" id="escritorio-semana">
                 <div class="help-text">
                     <h3>La semana</h3>
-                    <p>Cada día lleva sus botones: <strong>Copiar</strong>, <strong>Mover</strong>, <strong>Suspender</strong> y <strong>Eliminar</strong>. Arriba, «Copiar semana» la copia entera a la semana que elijas.</p>
+                    <p>Cada día lleva sus botones: <strong>Copiar</strong>, <strong>Mover</strong>, <strong>Suspender</strong> y <strong>Eliminar</strong>. Arriba, «Copiar semana» la copia entera a la semana que elijas y «Añadir entrenamiento» pone uno suelto en un día libre.</p>
                 </div>
                 <figure class="help-shot is-screen">
                     <a href="<%: ResolveUrl("~/Content/help/escritorio-semana.jpg") %>"><img src="<%: ResolveUrl("~/Content/help/escritorio-semana.jpg") %>" alt="Semana en el ordenador con los días y sus botones" loading="lazy" width="1440" height="900" /></a>
@@ -294,10 +297,12 @@
                         <li><strong>Editar</strong>: series, repeticiones o segundos y descanso.</li>
                         <li><strong>Cambiar</strong>: otro ejercicio del mismo tipo y con tu material.</li>
                         <li><strong>Quitar</strong>, o <strong>añadir</strong> uno del catálogo con el buscador.</li>
-                        <li><strong>Nombre del entrenamiento</strong>: púlsalo para cambiarlo. Su <strong>estrella</strong> guarda el día entero en tus favoritos.</li>
+                        <li><strong>Nombre del entrenamiento</strong>: púlsalo para cambiarlo.</li>
+                        <li><strong>Guardar día</strong> (arriba): guarda el entrenamiento entero en tus favoritos; púlsalo otra vez para quitarlo.</li>
                         <li><strong>Nombre del bloque</strong>: púlsalo para cambiar su nombre y su material.</li>
-                        <li><strong>Estrella</strong>: guarda el bloque entero en tus favoritos; púlsala otra vez para quitarlo.</li>
+                        <li><strong>Estrella de un bloque</strong>: guarda el bloque entero en tus favoritos; púlsala otra vez para quitarlo.</li>
                         <li><strong>Papelera</strong>: elimina el bloque entero de ese entrenamiento.</li>
+                        <li><strong>Deshacer</strong>: al quitar un ejercicio o un bloque, el aviso te deja recuperarlo unos segundos.</li>
                         <li><strong>Añadir bloque</strong> (debajo de los bloques): elige uno de tus favoritos (con el lápiz lo editas), o crea uno nuevo con su nombre, el material y los ejercicios que puedes hacer con él.</li>
                         <li><strong>Antes de empezar</strong> (encima del primer bloque): el tiempo para preparar el material, 1 minuto si no lo cambias.</li>
                         <li>Entre bloques, el desplegable fija el descanso entre uno y otro.</li>

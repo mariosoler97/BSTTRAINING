@@ -11,6 +11,34 @@ Mientras la aplicación esté en beta, las versiones son `0.MENOR.PARCHE-beta`:
 
 > Nota: las versiones 0.1.0 a 0.7.0 se numeraron después, al reconstruir el historial; las fechas salen de los archivos. Los commits `a302303` y `68d6af6` se registraron como "0.1.0-beta" y "0.2.0-beta" antes de renumerar: corresponden a **0.8.0-beta** y **0.9.0-beta**.
 
+## [0.165.1-beta] - 2026-12-25
+
+### Cambiado
+- Historial de sesiones más compacto en el móvil: dos líneas por sesión, con la hora y el esfuerzo a la derecha y la nota en una sola línea.
+
+## [0.165.0-beta] - 2026-12-25
+
+### Añadido
+- Primeros pasos en el inicio para quien empieza: crear la semana, hacer el primer entrenamiento y valorarlo. Se marcan solos y desaparecen al completarlos (o a la quinta sesión).
+
+## [0.164.0-beta] - 2026-12-25
+
+### Cambiado
+- Guardar un entrenamiento entero en favoritos tiene ahora su propio botón con texto, «Guardar día» / «Día guardado», arriba a la derecha. Antes era una estrella igual que la de los bloques.
+
+## [0.163.0-beta] - 2026-12-25
+
+### Añadido
+- «Deshacer» al quitar un ejercicio o eliminar un bloque: vuelve a su sitio con sus series y descansos. Ya no se pregunta antes de quitarlos.
+
+### Corregido
+- Los avisos de la aplicación («guardado», «copiado», errores…) no se veían: los estilos de Bootstrap los ocultaban. En el móvil salen encima de la barra inferior y, con el temporizador abierto, arriba.
+
+## [0.162.0-beta] - 2026-12-25
+
+### Añadido
+- «Añadir entrenamiento» también en el inicio y en Semana: se elige el día (con los próximos días libres a mano) y si se genera, se crea desde cero o se toma de favoritos. Antes solo estaba en el «+» del calendario.
+
 ## [0.161.0-beta] - 2026-12-25
 
 ### Añadido

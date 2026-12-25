@@ -16,11 +16,9 @@ Partial Public Class Calendar
     Protected WithEvents lnkNextMonth As Global.System.Web.UI.WebControls.HyperLink
     Protected WithEvents rptCells As Global.System.Web.UI.WebControls.Repeater
 
-    Protected WithEvents rptAddTypes As Global.System.Web.UI.WebControls.Repeater
 
     Protected WithEvents phWeightHint As Global.System.Web.UI.WebControls.PlaceHolder
 
-    Protected WithEvents rptAddEquipment As Global.System.Web.UI.WebControls.Repeater
     Protected WithEvents rptHistory As Global.System.Web.UI.WebControls.Repeater
     Protected WithEvents pnlNoHistory As Global.System.Web.UI.WebControls.Panel
 

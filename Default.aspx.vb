@@ -76,8 +76,27 @@ Public Class _Default
         End If
 
         LoadFocus(plan IsNot Nothing, upcoming)
+        LoadSteps()
         LoadStats()
         LoadRecentSessions()
+    End Sub
+
+    ''' <summary>Primeros pasos (0.165): crear la semana, hacer un entrenamiento y valorarlo. Solo el siguiente lleva botón.</summary>
+    Private Sub LoadSteps()
+        Dim steps = TrainingService.GetFirstSteps(CurrentUser.Id)
+        pnlSteps.Visible = steps.IsVisible
+        If Not steps.IsVisible Then Return
+        Dim done = {steps.HasWorkout, steps.HasSession, steps.HasRating}
+        Dim current = Array.IndexOf(done, False)
+        Dim state = Function(index As Integer) If(done(index), "is-done", If(index = current, "is-next", "is-later"))
+        Dim dayUrl = If(steps.NextDayId > 0, "~/Day.aspx?id=" & steps.NextDayId.ToString(System.Globalization.CultureInfo.InvariantCulture), "~/CreatePlan.aspx")
+        litStepsText.Text = done.Where(Function(d) d).Count().ToString() & " de 3 hechos"
+        rptSteps.DataSource = {
+            New With {.State = state(0), .Title = "Crea tu semana", .Text = "Elige tu material y los días que entrenas.", .Url = "~/CreatePlan.aspx", .Action = "Crear"},
+            New With {.State = state(1), .Title = "Haz tu primer entrenamiento", .Text = "El temporizador te guía serie a serie.", .Url = dayUrl, .Action = If(steps.NextDayId > 0, "Abrir", "Crear")},
+            New With {.State = state(2), .Title = "Valora cómo ha ido", .Text = "Con el esfuerzo ajustamos tu próxima semana.", .Url = "~/Day.aspx?id=" & steps.LastDoneDayId.ToString(System.Globalization.CultureInfo.InvariantCulture), .Action = "Valorar"}
+        }
+        rptSteps.DataBind()
     End Sub
 
     ''' <summary>

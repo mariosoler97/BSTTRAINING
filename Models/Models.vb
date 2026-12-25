@@ -981,6 +981,18 @@ Public Class SessionSummary
     End Property
 End Class
 
+''' <summary>Primeros pasos de un usuario nuevo en el inicio (0.165).</summary>
+Public Class FirstSteps
+    Public Property IsVisible As Boolean
+    Public Property HasWorkout As Boolean
+    Public Property HasSession As Boolean
+    Public Property HasRating As Boolean
+    ''' <summary>El entrenamiento sin hacer más cercano (0 = ninguno).</summary>
+    Public Property NextDayId As Integer
+    ''' <summary>El último entrenamiento hecho (0 = ninguno).</summary>
+    Public Property LastDoneDayId As Integer
+End Class
+
 Public Class DashboardStats
     Public Property TotalSessions As Integer
     Public Property TotalMinutes As Integer

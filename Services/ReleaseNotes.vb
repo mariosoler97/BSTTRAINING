@@ -70,6 +70,17 @@ Public NotInheritable Class ReleaseNotes
 
     Private Shared Function Build() As List(Of ReleaseNote)
         Return New List(Of ReleaseNote) From {
+            Note("0.165.1-beta", 2026, 12, 25, "Historial más compacto",
+                 "En el móvil caben más sesiones en pantalla. Toca una para verla entera."),
+            Note("0.165.0-beta", 2026, 12, 25, "Primeros pasos",
+                 "Si acabas de empezar, el inicio te guía: crea tu semana, haz tu primer entrenamiento y valóralo."),
+            Note("0.164.0-beta", 2026, 12, 25, "«Guardar día»",
+                 "Para guardar un entrenamiento entero en favoritos, pulsa «Guardar día», arriba. La estrella de cada bloque guarda solo ese bloque."),
+            Note("0.163.0-beta", 2026, 12, 25, "Deshacer",
+                 "Si quitas un ejercicio o un bloque sin querer, pulsa «Deshacer» en el aviso y vuelve a su sitio.",
+                 "Los avisos de la app, que no se veían, ya aparecen."),
+            Note("0.162.0-beta", 2026, 12, 25, "Añade entrenamientos desde el inicio",
+                 "«Añadir entrenamiento» está también en el inicio y en Semana: elige el día y cómo crearlo."),
             Note("0.161.0-beta", 2026, 12, 25, "Días favoritos",
                  "Pulsa la estrella junto al nombre de un entrenamiento para guardarlo entero en favoritos.",
                  "Para repetirlo, pulsa + en un día libre del calendario y elige «Favoritos»."),

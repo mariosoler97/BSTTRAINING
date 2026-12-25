@@ -7,19 +7,38 @@
         document.dispatchEvent(new CustomEvent("bst:checkall"));
     };
 
-    window.forjaToast = function (message, type) {
+    // action (0.163, opcional) = { label, run }: un botón en el aviso, que entonces dura más y no se va mientras se
+    // tiene el foco o el puntero encima.
+    window.forjaToast = function (message, type, action) {
         var stack = document.getElementById("toastStack");
         if (!stack || !message) { return; }
         var toast = document.createElement("div");
-        toast.className = "toast" + (type === "error" ? " is-error" : "");
+        toast.className = "toast show" + (type === "error" ? " is-error" : "");
         toast.textContent = message;
-        stack.appendChild(toast);
-        window.setTimeout(function () {
+        var timer = 0;
+        function hide() {
             toast.style.opacity = "0";
             toast.style.transform = "translateY(6px)";
             toast.style.transition = "opacity .2s ease, transform .2s ease";
             window.setTimeout(function () { toast.remove(); }, 220);
-        }, 4200);
+        }
+        function wait() {
+            window.clearTimeout(timer);
+            timer = window.setTimeout(hide, action ? 9000 : 4200);
+        }
+        if (action) {
+            toast.classList.add("has-action");
+            var button = document.createElement("button");
+            button.type = "button";
+            button.className = "toast-action";
+            button.textContent = action.label;
+            button.addEventListener("click", function () { window.clearTimeout(timer); toast.remove(); action.run(); });
+            toast.appendChild(button);
+            ["pointerenter", "focusin"].forEach(function (name) { toast.addEventListener(name, function () { window.clearTimeout(timer); }); });
+            ["pointerleave", "focusout"].forEach(function (name) { toast.addEventListener(name, wait); });
+        }
+        stack.appendChild(toast);
+        wait();
     };
 
     document.addEventListener("click", function (event) {

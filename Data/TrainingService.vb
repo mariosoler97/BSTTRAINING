@@ -256,6 +256,33 @@ Public NotInheritable Class TrainingService
         Return stats
     End Function
 
+    ''' <summary>
+    ''' Primeros pasos del inicio (0.165), calculados al vuelo: se ven hasta tener un entrenamiento, haberlo hecho y haberlo
+    ''' valorado, y como mucho hasta la quinta sesión (quien ya usa la app sin valorar no los necesita).
+    ''' </summary>
+    Public Shared Function GetFirstSteps(userId As Integer) As FirstSteps
+        Dim row = Db.Query(
+            "SELECT (SELECT COUNT(*) FROM dbo.TrainingDays d INNER JOIN dbo.Trainings t ON t.TrainingId = d.TrainingId WHERE t.UserId = @UserId AND d.IsRestDay = 0) AS Workouts, " &
+            "ISNULL((SELECT TOP (1) d.TrainingDayId FROM dbo.TrainingDays d INNER JOIN dbo.Trainings t ON t.TrainingId = d.TrainingId " &
+            "  WHERE t.UserId = @UserId AND d.IsRestDay = 0 AND d.IsSuspended = 0 AND NOT EXISTS (SELECT 1 FROM dbo.WorkoutSessions s WHERE s.TrainingDayId = d.TrainingDayId AND s.Status = N'Completed') " &
+            "  ORDER BY CASE WHEN d.TrainingDate >= @Today THEN 0 ELSE 1 END, ABS(DATEDIFF(DAY, @Today, d.TrainingDate))), 0) AS NextDayId, " &
+            "COUNT(s.SessionId) AS Sessions, COUNT(s.Effort) AS Ratings, ISNULL(MAX(CASE WHEN s.LastFirst = 1 THEN s.TrainingDayId END), 0) AS LastDoneDayId " &
+            "FROM (SELECT x.SessionId, x.Effort, x.TrainingDayId, ROW_NUMBER() OVER (ORDER BY x.CompletedAt DESC) AS LastFirst " &
+            "  FROM dbo.WorkoutSessions x INNER JOIN dbo.TrainingDays d ON d.TrainingDayId = x.TrainingDayId INNER JOIN dbo.Trainings t ON t.TrainingId = d.TrainingId " &
+            "  WHERE t.UserId = @UserId AND x.Status = N'Completed') s",
+            Db.Param("@UserId", userId), Db.Param("@Today", Date.Today)).Rows(0)
+        Dim sessions = Db.IntValue(row, "Sessions")
+        Dim steps As New FirstSteps With {
+            .HasWorkout = Db.IntValue(row, "Workouts") > 0,
+            .HasSession = sessions > 0,
+            .HasRating = Db.IntValue(row, "Ratings") > 0,
+            .NextDayId = Db.IntValue(row, "NextDayId"),
+            .LastDoneDayId = Db.IntValue(row, "LastDoneDayId")
+        }
+        steps.IsVisible = sessions < 5 AndAlso Not (steps.HasWorkout AndAlso steps.HasSession AndAlso steps.HasRating)
+        Return steps
+    End Function
+
     Public Shared Function WeekHasCompletedSessions(userId As Integer, weekStart As Date) As Boolean
         Dim count = Db.Scalar(Of Integer)(
             "SELECT COUNT(*) FROM dbo.WorkoutSessions s INNER JOIN dbo.TrainingDays d ON d.TrainingDayId = s.TrainingDayId " &
@@ -599,12 +626,14 @@ Public NotInheritable Class TrainingService
     End Function
 
     ''' <summary>Quita un ejercicio del día (no el último de su bloque). Devuelve el error o "".</summary>
-    Public Shared Function RemoveExercise(userId As Integer, trainingExerciseId As Integer) As String
+    Public Shared Function RemoveExercise(userId As Integer, trainingExerciseId As Integer, ByRef undoToken As String) As String
+        undoToken = ""
         Dim problem As String = ""
         Dim context = GetEditableExercise(userId, trainingExerciseId, problem)
         If context Is Nothing Then Return problem
         Dim count = Db.Scalar(Of Integer)("SELECT COUNT(*) FROM dbo.TrainingExercises WHERE BlockId = @BlockId", Db.Param("@BlockId", context.BlockId))
         If count <= 1 Then Return "Es el único ejercicio del bloque: cámbialo por otro en lugar de quitarlo."
+        Dim removed = LoadExercises(context.BlockId).FirstOrDefault(Function(x) x.TrainingExerciseId = trainingExerciseId)
         Db.Execute(
             "SET XACT_ABORT ON; BEGIN TRAN; " &
             "DELETE FROM dbo.TrainingExercises WHERE TrainingExerciseId = @Id; " &
@@ -614,8 +643,50 @@ Public NotInheritable Class TrainingService
             Db.Param("@Id", trainingExerciseId),
             Db.Param("@BlockId", context.BlockId))
         RefreshDayTotals(userId, context.DayId)
+        If removed IsNot Nothing Then undoToken = UndoStore.Save(userId, Function() RestoreExercise(userId, context.DayId, context.BlockId, removed))
         Return ""
     End Function
+
+    ''' <summary>Vuelve a poner en su sitio un ejercicio recién quitado (UndoStore, 0.163). Devuelve el error o "".</summary>
+    Private Shared Function RestoreExercise(userId As Integer, dayId As Integer, blockId As Integer, exercise As TrainingExercise) As String
+        ForgetDeletedExercises({exercise})
+        Using connection = Db.OpenConnection()
+            Using transaction = connection.BeginTransaction()
+                Try
+                    Using check As New SqlCommand(
+                        "SELECT COUNT(*) FROM dbo.TrainingBlocks b INNER JOIN dbo.TrainingDays d WITH (UPDLOCK) ON d.TrainingDayId = b.TrainingDayId " &
+                        "INNER JOIN dbo.Trainings t ON t.TrainingId = d.TrainingId WHERE b.BlockId = @BlockId AND t.UserId = @UserId " &
+                        "AND NOT EXISTS (SELECT 1 FROM dbo.WorkoutSessions s WHERE s.TrainingDayId = d.TrainingDayId AND s.Status = N'Completed')", connection, transaction)
+                        check.Parameters.AddWithValue("@BlockId", blockId)
+                        check.Parameters.AddWithValue("@UserId", userId)
+                        If Convert.ToInt32(check.ExecuteScalar(), CultureInfo.InvariantCulture) <> 1 Then
+                            transaction.Rollback()
+                            Return "Ya no se puede deshacer."
+                        End If
+                    End Using
+                    Using shift As New SqlCommand("UPDATE dbo.TrainingExercises SET ExerciseOrder = ExerciseOrder + 1 WHERE BlockId = @BlockId AND ExerciseOrder >= @Order", connection, transaction)
+                        shift.Parameters.AddWithValue("@BlockId", blockId)
+                        shift.Parameters.AddWithValue("@Order", exercise.ExerciseOrder)
+                        shift.ExecuteNonQuery()
+                    End Using
+                    InsertExercise(connection, transaction, blockId, exercise)
+                    transaction.Commit()
+                Catch
+                    transaction.Rollback()
+                    Throw
+                End Try
+            End Using
+        End Using
+        RefreshDayTotals(userId, dayId)
+        Return ""
+    End Function
+
+    ''' <summary>Si un admin ha eliminado del catálogo alguno de estos ejercicios, se queda como copia sin enlace (como hace CatalogService.Delete).</summary>
+    Private Shared Sub ForgetDeletedExercises(exercises As IEnumerable(Of TrainingExercise))
+        For Each item In exercises.Where(Function(x) x.ExerciseId.HasValue)
+            If Db.Scalar(Of Integer)("SELECT COUNT(*) FROM dbo.Exercises WHERE ExerciseId = @Id", Db.Param("@Id", item.ExerciseId.Value)) = 0 Then item.ExerciseId = Nothing
+        Next
+    End Sub
 
     ''' <summary>Sube (-1) o baja (+1) un ejercicio dentro de su bloque. Devuelve el error o "".</summary>
     Public Shared Function MoveExercise(userId As Integer, trainingExerciseId As Integer, direction As Integer) As String
@@ -718,7 +789,17 @@ Public NotInheritable Class TrainingService
     ''' Elimina un bloque entero con sus ejercicios (0.140) de un día del usuario sin hacer. Nunca el último: para eso
     ''' está eliminar el entrenamiento (DeleteDay). Los favoritos son copias y no cambian. Devuelve el error o "".
     ''' </summary>
-    Public Shared Function DeleteBlock(userId As Integer, blockId As Integer) As String
+    Public Shared Function DeleteBlock(userId As Integer, blockId As Integer, ByRef undoToken As String) As String
+        undoToken = ""
+        ' Copia para «Deshacer» (0.163), antes de borrarlo.
+        Dim copy = Db.Query("SELECT b.* FROM dbo.TrainingBlocks b INNER JOIN dbo.TrainingDays d ON d.TrainingDayId = b.TrainingDayId " &
+                            "INNER JOIN dbo.Trainings t ON t.TrainingId = d.TrainingId WHERE b.BlockId = @BlockId AND t.UserId = @UserId",
+                            Db.Param("@BlockId", blockId), Db.Param("@UserId", userId))
+        Dim removed As TrainingBlock = Nothing
+        If copy.Rows.Count > 0 Then
+            removed = MapBlock(copy.Rows(0))
+            removed.Exercises.AddRange(LoadExercises(blockId))
+        End If
         Dim table = Db.Query(
             "SET XACT_ABORT ON; BEGIN TRAN; " &
             "DECLARE @DayId INT, @Done INT, @Blocks INT, @Result INT = 0; " &
@@ -741,6 +822,13 @@ Public NotInheritable Class TrainingService
             Case 3 : Return "Es el único bloque: si no lo quieres, elimina el entrenamiento entero."
         End Select
         RefreshDayTotals(userId, Db.IntValue(table.Rows(0), "DayId"))
+        If removed IsNot Nothing Then
+            undoToken = UndoStore.Save(userId, Function()
+                                                   Dim newId As Integer
+                                                   ForgetDeletedExercises(removed.Exercises)
+                                                   Return AppendBlock(userId, removed.TrainingDayId, removed, newId, removed.BlockOrder)
+                                               End Function)
+        End If
         Return ""
     End Function
 
@@ -907,9 +995,10 @@ Public NotInheritable Class TrainingService
 
     ''' <summary>
     ''' Guarda un bloque ya montado al final de un día del usuario sin hacer (bloque nuevo, 0.119, o favorito, 0.136).
+    ''' Con position (1 = el primero) entra en ese puesto y baja los siguientes («Deshacer», 0.163).
     ''' Devuelve el error o "" (y el id del bloque en blockId).
     ''' </summary>
-    Friend Shared Function AppendBlock(userId As Integer, dayId As Integer, block As TrainingBlock, ByRef blockId As Integer) As String
+    Friend Shared Function AppendBlock(userId As Integer, dayId As Integer, block As TrainingBlock, ByRef blockId As Integer, Optional position As Integer = 0) As String
         blockId = 0
         Using connection = Db.OpenConnection()
             Using transaction = connection.BeginTransaction()
@@ -930,6 +1019,14 @@ Public NotInheritable Class TrainingService
                         maxOrder.Parameters.AddWithValue("@DayId", dayId)
                         block.BlockOrder = Convert.ToInt32(maxOrder.ExecuteScalar(), CultureInfo.InvariantCulture) + 1
                     End Using
+                    If position > 0 AndAlso position < block.BlockOrder Then
+                        block.BlockOrder = position
+                        Using shift As New SqlCommand("UPDATE dbo.TrainingBlocks SET BlockOrder = BlockOrder + 1 WHERE TrainingDayId = @DayId AND BlockOrder >= @Order", connection, transaction)
+                            shift.Parameters.AddWithValue("@DayId", dayId)
+                            shift.Parameters.AddWithValue("@Order", position)
+                            shift.ExecuteNonQuery()
+                        End Using
+                    End If
                     blockId = InsertBlock(connection, transaction, dayId, block)
                     For Each exercise In block.Exercises
                         InsertExercise(connection, transaction, blockId, exercise)

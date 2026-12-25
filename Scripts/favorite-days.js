@@ -1,6 +1,6 @@
 /*
  * Días favoritos (0.161): entrenamientos enteros guardados por el usuario (PageMethods de Day.aspx).
- * - [data-fav-day] (Day.aspx): la estrella junto al nombre guarda el día o lo quita, sin recargar.
+ * - [data-fav-day] (Day.aspx): «Guardar día» / «Día guardado» (0.164; data-saved) guarda el día o lo quita, sin recargar.
  * - window.bstFavoriteDays.load(box, onPick): llena la lista de box ([data-fd-list], [data-fd-state]); al tocar un día
  *   llama a onPick(item) (calendar-add.js lo pone en la fecha) o, sin onPick, lo abre para verlo y cambiarle el nombre.
  * - [data-fd-manage] y [data-fav-section] (AdminFavorites.aspx): apartados «Bloques» y «Días», con búsqueda.
@@ -55,14 +55,15 @@
         var star = event.target.closest ? event.target.closest("[data-fav-day]") : null;
         if (!star || star.disabled) { return; }
         event.preventDefault();
-        var on = star.getAttribute("aria-pressed") !== "true";
+        var on = star.getAttribute("data-saved") !== "1";
         var title = star.getAttribute("data-day-title") || "Entrenamiento";
         star.disabled = true;
         call("SetFavoriteDay", { dayId: parseInt(star.getAttribute("data-fav-day"), 10), favorite: on }).then(function (result) {
             star.disabled = false;
             if (!result.ok) { toast(result.message || "No se ha podido guardar.", true); return; }
-            star.setAttribute("aria-pressed", on ? "true" : "false");
-            toast(on ? "«" + title + "» guardado en días favoritos. Ponlo en otra fecha con el + del calendario." : "«" + title + "» quitado de días favoritos.");
+            star.setAttribute("data-saved", on ? "1" : "0");
+            star.querySelector("[data-fav-label]").textContent = on ? "Día guardado" : "Guardar día";
+            toast(on ? "«" + title + "» guardado en días favoritos. Para repetirlo: «Añadir entrenamiento» → «Favoritos»." : "«" + title + "» quitado de días favoritos.");
         }).catch(function () {
             star.disabled = false;
             toast("No se ha podido guardar. Revisa la conexión.", true);

@@ -1,4 +1,5 @@
 ﻿<%@ Page Title="Calendario" Language="VB" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Calendar.aspx.vb" Inherits="TESTOPENCLAUDE.Calendar" %>
+<%@ Register TagPrefix="bst" TagName="AddWorkoutDialog" Src="~/Controls/AddWorkoutDialog.ascx" %>
 
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
 
@@ -73,64 +74,7 @@
 
         <%-- 0.99: el resumen de un entrenamiento hecho ([data-day-summary-dialog]) lo crea Scripts/calendar-day.js (0.103). --%>
 
-        <dialog class="day-move-dialog cal-add-dialog" data-cal-add-dialog>
-            <div class="day-move-form" data-cal-add-form>
-                <span class="eyebrow">Añadir entrenamiento</span>
-                <h2 class="day-move-title" data-cal-add-title>Nuevo entrenamiento</h2>
-                <%-- 0.160 y 0.161: generado, vacío (solo el material) o un día de favoritos (calendar-add.js). --%>
-                <div class="fav-tabs" role="group" aria-label="Cómo añadirlo">
-                    <button type="button" class="fav-tab" data-cal-tab="generate" aria-pressed="true">Generar</button>
-                    <button type="button" class="fav-tab" data-cal-tab="empty" aria-pressed="false">Desde cero</button>
-                    <button type="button" class="fav-tab" data-cal-tab="favorites" aria-pressed="false">Favoritos</button>
-                </div>
-                <p class="day-move-current" data-cal-hint></p>
-
-                <div data-cal-panel="generate">
-                <span class="day-move-label">Tipo de sesión</span>
-                <div class="cal-add-types">
-                    <asp:Repeater ID="rptAddTypes" runat="server">
-                        <ItemTemplate>
-                            <label class="cal-add-type">
-                                <input type="radio" name="calAddType" value="<%#: Eval("Key") %>"<%# If(Container.ItemIndex = 0, " checked", "") %> />
-                                <span><%#: Eval("Value") %></span>
-                            </label>
-                        </ItemTemplate>
-                    </asp:Repeater>
-                </div>
-
-                <label class="day-move-label" for="calAddMinutes">Duración</label>
-                <select class="form-select" id="calAddMinutes" name="minutes">
-                    <%= DurationOptionsHtml %>
-                </select>
-                </div>
-
-                <div data-cal-panel="generate empty">
-                <span class="day-move-label">Material</span>
-                <div class="cal-add-equipment">
-                    <asp:Repeater ID="rptAddEquipment" runat="server">
-                        <ItemTemplate>
-                            <label class="cal-add-check">
-                                <input type="checkbox" name="calAddEquipment" value="<%# Eval("Mask") %>"<%# If(IsDefaultEquipment(Eval("Mask")), " checked", "") %> />
-                                <span><%#: Eval("Name") %></span>
-                            </label>
-                        </ItemTemplate>
-                    </asp:Repeater>
-                </div>
-                <p class="day-move-hint">Sin material marcado, solo ejercicios con el peso corporal.</p>
-                </div>
-
-                <div data-cal-panel="favorites" hidden>
-                    <p class="swap-state" data-fd-state aria-live="polite"></p>
-                    <ul class="fav-list" data-fd-list></ul>
-                </div>
-                <p class="ex-edit-error" role="alert" data-cal-add-error></p>
-
-                <div class="day-move-actions">
-                    <button type="button" class="btn btn-ghost" data-cal-add-cancel>Cancelar</button>
-                    <button type="button" class="btn btn-accent" data-cal-add-submit>Añadir</button>
-                </div>
-            </div>
-        </dialog>
+        <bst:AddWorkoutDialog ID="ucAddWorkout" runat="server" />
 
         <div class="calendar-legend">
             <span class="legend-item"><span class="legend-dot"></span> Completado</span>
@@ -162,10 +106,10 @@
                     </span>
                     <span class="history-main">
                         <h3><%#: Eval("Title") %></h3>
-                        <p><%#: Eval("Focus") %> · <%#: Eval("DurationText") %> · <%#: Eval("SetsText") %><%# If(CBool(Eval("HasCalories")), " · <span class=""kcal-text"">" & HttpUtility.HtmlEncode(CStr(Eval("CaloriesText"))) & "</span>", "") %></p>
+                        <p><span class="history-focus"><%#: Eval("Focus") %> · </span><%#: Eval("DurationText") %> · <%#: Eval("SetsText") %><%# If(CBool(Eval("HasCalories")), " · <span class=""kcal-text"">" & HttpUtility.HtmlEncode(CStr(Eval("CaloriesText"))) & "</span>", "") %></p>
                         <asp:PlaceHolder runat="server" Visible='<%# CBool(Eval("HasEffort")) OrElse CBool(Eval("HasNotes")) %>'>
                             <p class="history-feedback">
-                                <asp:PlaceHolder runat="server" Visible='<%# CBool(Eval("HasEffort")) %>'><span class="effort-pill <%#: Eval("EffortCss") %>"><%#: Eval("EffortText") %></span></asp:PlaceHolder>
+                                <asp:PlaceHolder runat="server" Visible='<%# CBool(Eval("HasEffort")) %>'><span class="effort-pill <%#: Eval("EffortCss") %>"><span class="history-effort-word">Esfuerzo </span><%# Eval("Effort") %>/10</span></asp:PlaceHolder>
                                 <asp:PlaceHolder runat="server" Visible='<%# CBool(Eval("HasNotes")) %>'><span class="history-note">«<%#: Eval("Notes") %>»</span></asp:PlaceHolder>
                             </p>
                         </asp:PlaceHolder>
@@ -190,8 +134,6 @@
     </section>
 
     <script src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/day-actions.js") %>"></script>
-    <script src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/favorite-days.js") %>"></script>
-    <script src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/calendar-add.js") %>"></script>
     <script src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/calendar-day.js") %>"></script>
 
 </asp:Content>

@@ -4,7 +4,7 @@
  *                    (UpdateExercise, RemoveExercise).
  * - [data-drag-ex]   asa (el número) para ordenar arrastrando dentro del bloque (PlaceExercise) o con ↑/↓
  *                    (MoveExercise) (0.96).
- * - [data-remove-ex] quita el ejercicio desde el listado, tras confirmar (RemoveExercise, 0.95).
+ * - [data-remove-ex] quita el ejercicio desde el listado (RemoveExercise, 0.95). Sin preguntar: el aviso lleva «Deshacer» (0.163).
  * - [data-block-rest] (select entre bloques) cambia el descanso después del bloque (SetBlockRest, 0.97).
  * - [data-add-block] lista los ejercicios que se pueden añadir a ese bloque (GetAdditions, AddExercise),
  *                    con una búsqueda que filtra al momento por nombre, zona o material (0.94).
@@ -13,7 +13,7 @@
  *                    añade uno de los bloques favoritos (GetFavoriteBlocks, AddFavoriteBlock, 0.136).
  * - [data-rename-block] (0.135) el nombre del bloque: abre una ventana para cambiar su nombre y su material
  *                    (0.139; data-block-mask = el que se ve ahora) (UpdateBlock).
- * - [data-delete-block] (0.140) papelera: elimina el bloque entero, tras confirmar (DeleteBlock).
+ * - [data-delete-block] (0.140) papelera: elimina el bloque entero (DeleteBlock), también con «Deshacer».
  * - [data-start-rest] (select antes del primer bloque) cambia la cuenta atrás de antes de empezar (SetStartRest, 0.154).
  * - [data-fav-block] (0.136) estrella: guarda el bloque entero en favoritos o lo quita, sin recargar
  *                    (SetFavoriteBlock); data-fav-key = contenido, igual en los bloques iguales. También en días hechos.
@@ -53,7 +53,7 @@
         busy = true;
         call(method, data).then(function (result) {
             if (result.ok) {
-                if (window.bstDayReload) { window.bstDayReload(success); return; } // vuelve al mismo punto
+                if (window.bstDayReload) { window.bstDayReload(success, result.undo); return; } // vuelve al mismo punto
                 try { window.sessionStorage.setItem("bst_day_action", success); } catch (e) { /* sin almacenamiento */ }
                 window.location.reload();
                 return;
@@ -124,7 +124,6 @@
             }, "«" + current.name + "» actualizado.", function (message) { error.textContent = message; });
         });
         editDialog.querySelector("[data-remove]").addEventListener("click", function () {
-            if (!window.confirm("¿Quitar «" + current.name + "» de este entrenamiento?")) { return; }
             run("RemoveExercise", { trainingExerciseId: current.id }, "«" + current.name + "» quitado.",
                 function (message) { error.textContent = message; });
         });
@@ -1056,14 +1055,14 @@
     function removeFromList(trigger) {
         var id = parseInt(trigger.getAttribute("data-remove-ex"), 10);
         var name = trigger.getAttribute("data-ex-name") || "este ejercicio";
-        if (!id || !window.confirm("¿Quitar «" + name + "» de este entrenamiento?")) { return; }
+        if (!id) { return; }
         run("RemoveExercise", { trainingExerciseId: id }, "«" + name + "» quitado.");
     }
 
     function deleteBlock(trigger) {
         var id = parseInt(trigger.getAttribute("data-delete-block"), 10);
         var title = trigger.getAttribute("data-block-title") || "este bloque";
-        if (!id || !window.confirm("¿Eliminar el bloque «" + title + "» con todos sus ejercicios? No se puede deshacer.")) { return; }
+        if (!id) { return; }
         run("DeleteBlock", { blockId: id }, "Bloque «" + title + "» eliminado.");
     }
 

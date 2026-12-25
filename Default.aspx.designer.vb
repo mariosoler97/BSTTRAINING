@@ -24,6 +24,9 @@ Partial Public Class _Default
     Protected WithEvents litStatMinutes As Global.System.Web.UI.WebControls.Literal
     Protected WithEvents litStatMonth As Global.System.Web.UI.WebControls.Literal
     Protected WithEvents litStatStreak As Global.System.Web.UI.WebControls.Literal
+    Protected WithEvents pnlSteps As Global.System.Web.UI.WebControls.Panel
+    Protected WithEvents litStepsText As Global.System.Web.UI.WebControls.Literal
+    Protected WithEvents rptSteps As Global.System.Web.UI.WebControls.Repeater
     Protected WithEvents rptRecent As Global.System.Web.UI.WebControls.Repeater
     Protected WithEvents pnlNoRecent As Global.System.Web.UI.WebControls.Panel
     Protected WithEvents pnlClubToday As Global.System.Web.UI.WebControls.Panel

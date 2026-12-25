@@ -1,4 +1,5 @@
 ﻿<%@ Page Title="Inicio" Language="VB" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Default.aspx.vb" Inherits="TESTOPENCLAUDE._Default" %>
+<%@ Register TagPrefix="bst" TagName="AddWorkoutDialog" Src="~/Controls/AddWorkoutDialog.ascx" %>
 
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
 
@@ -71,6 +72,7 @@
                 </div>
                 <div class="hero-plan-actions">
                     <a class="btn btn-accent btn-sm" href="<%: ResolveUrl("~/CreatePlan.aspx") %>">Empezar ahora</a>
+                    <button type="button" class="btn btn-ghost btn-sm" data-cal-add-pick aria-haspopup="dialog">Añadir solo un día</button>
                 </div>
             </asp:Panel>
 
@@ -105,10 +107,37 @@
 
                 <div class="hero-plan-actions">
                     <asp:HyperLink ID="lnkContinue" runat="server" CssClass="btn btn-ghost btn-sm" Text="Ver la semana" />
+                    <button type="button" class="btn btn-ghost btn-sm" data-cal-add-pick aria-haspopup="dialog"><span class="btn-plus" aria-hidden="true">+</span> Añadir entrenamiento</button>
                 </div>
             </asp:Panel>
         </aside>
     </section>
+
+    <%-- 0.165: primeros pasos, hasta completarlos (TrainingService.GetFirstSteps). --%>
+    <asp:Panel ID="pnlSteps" runat="server" Visible="false" CssClass="panel first-steps">
+        <div class="panel-head">
+            <div>
+                <h2>Primeros pasos</h2>
+                <p><asp:Literal ID="litStepsText" runat="server" /></p>
+            </div>
+        </div>
+        <ol class="first-steps-list">
+            <asp:Repeater ID="rptSteps" runat="server">
+                <ItemTemplate>
+                    <li class="first-step <%# Eval("State") %>">
+                        <span class="first-step-mark" aria-hidden="true"><%# If(CStr(Eval("State")) = "is-done", "✓", CStr(Container.ItemIndex + 1)) %></span>
+                        <span class="first-step-copy">
+                            <strong><%#: Eval("Title") %><asp:PlaceHolder runat="server" Visible='<%# CStr(Eval("State")) = "is-done" %>'><span class="visually-hidden">: hecho</span></asp:PlaceHolder></strong>
+                            <asp:PlaceHolder runat="server" Visible='<%# CStr(Eval("State")) <> "is-done" %>'><span><%#: Eval("Text") %></span></asp:PlaceHolder>
+                        </span>
+                        <asp:PlaceHolder runat="server" Visible='<%# CStr(Eval("State")) = "is-next" %>'>
+                            <a class="btn btn-accent btn-sm" href="<%#: ResolveUrl(CStr(Eval("Url"))) %>"><%#: Eval("Action") %></a>
+                        </asp:PlaceHolder>
+                    </li>
+                </ItemTemplate>
+            </asp:Repeater>
+        </ol>
+    </asp:Panel>
 
     <section class="stats-grid" aria-label="Resumen de actividad">
         <article class="stat-card">
@@ -205,5 +234,7 @@
             <a class="btn btn-outline-accent btn-block" href="<%: ResolveUrl("~/CreatePlan.aspx") %>">Preparar nueva semana</a>
         </aside>
     </div>
+
+    <bst:AddWorkoutDialog ID="ucAddWorkout" runat="server" />
 
 </asp:Content>

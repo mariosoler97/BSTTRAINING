@@ -69,6 +69,9 @@ Public Class Week
         End If
     End Sub
 
+    ''' <summary>Semana que se ve: «Añadir entrenamiento» propone antes sus días libres (0.162).</summary>
+    Protected Property AddWorkoutWeek As Date?
+
     Private Sub LoadWeek()
         Dim requested = Request.QueryString("week")
         Dim plan As Training = Nothing
@@ -95,6 +98,7 @@ Public Class Week
         Title = "Semana"
 
         ConfigureCopy(plan.WeekStart)
+        AddWorkoutWeek = plan.WeekStart
 
         _weekProgress = plan.ProgressPercent
         Dim thisWeek = AppDates.GetMondayOfWeek(Date.Today)

@@ -24,6 +24,13 @@
             <div class="day-hero-top">
                 <span class="eyebrow"><asp:Literal ID="litDayEyebrow" runat="server" /></span>
                 <%-- 0.151: individual o en pareja (day-pair.js). --%>
+                <div class="day-hero-tools">
+                <% If HasBlocks Then %>
+                <button type="button" class="pair-open day-save" data-fav-day="<%= DayId %>" data-day-title="<%: DayTitle %>" data-saved="<%= If(IsFavoriteDay, "1", "0") %>" title="Guardar el entrenamiento entero en tus favoritos o quitarlo">
+                    <svg viewBox="0 0 24 24" width="17" height="17" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="m12 3.2 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1-5.4-3-5.4 3 1.1-6.1-4.5-4.2 6.1-.8z"></path></svg>
+                    <span data-fav-label aria-live="polite"><%= If(IsFavoriteDay, "Día guardado", "Guardar día") %></span>
+                </button>
+                <% End If %>
                 <asp:PlaceHolder ID="phPair" runat="server" Visible="false">
                     <button type="button" class="pair-open<%= If(IsPair, " is-pair", "") %>" data-pair-open data-day-id="<%= DayId %>" aria-haspopup="dialog" title="Entrenar solo o en pareja">
                         <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"></circle><path d="M3.5 19c0-3 2.5-5.2 5.5-5.2s5.5 2.2 5.5 5.2"></path><% If IsPair Then %><path d="M16 5.2a3 3 0 0 1 0 5.6M17.5 14.2c1.8.7 3 2.4 3 4.8"></path><% End If %></svg>
@@ -31,15 +38,11 @@
                         <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.9"></circle><circle cx="12" cy="12" r="1.9"></circle><circle cx="19" cy="12" r="1.9"></circle></svg>
                     </button>
                 </asp:PlaceHolder>
+                </div>
             </div>
-            <%-- 0.160: el nombre se cambia al pulsarlo (day-edit.js). 0.161: la estrella guarda el día entero (favorite-days.js). --%>
+            <%-- 0.160: el nombre se cambia al pulsarlo (day-edit.js). 0.164: guardar el día entero va arriba, con texto (favorite-days.js). --%>
             <div class="day-title-row">
                 <h1><% If CanEditExercises Then %><button type="button" class="block-rename" data-rename-day="<%= DayId %>" data-day-title="<%: DayTitle %>" title="Cambiar el nombre del entrenamiento"><span><asp:Literal ID="litDayTitle" runat="server" /></span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-4-4L4 16v4z"></path><path d="m13.5 6.5 4 4"></path></svg><span class="visually-hidden">: cambiar el nombre</span></button><% Else %><%: DayTitle %><% End If %></h1>
-                <% If HasBlocks Then %>
-                <button type="button" class="block-star" data-fav-day="<%= DayId %>" data-day-title="<%: DayTitle %>" aria-pressed="<%= If(IsFavoriteDay, "true", "false") %>" aria-label="Día favorito: <%: DayTitle %>" title="Guardar el día entero en favoritos o quitarlo">
-                    <svg viewBox="0 0 24 24" width="28" height="28" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="m12 3.2 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1-5.4-3-5.4 3 1.1-6.1-4.5-4.2 6.1-.8z"></path></svg>
-                </button>
-                <% End If %>
             </div>
             <p class="focus"><asp:Literal ID="litDayFocus" runat="server" /></p>
 

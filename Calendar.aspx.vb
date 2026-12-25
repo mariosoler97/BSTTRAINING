@@ -5,15 +5,6 @@ Public Class Calendar
     Inherits Page
 
     ''' <summary>Opciones de duración (20 a 75 min) del «Añadir entrenamiento».</summary>
-    Protected ReadOnly Property DurationOptionsHtml As String
-        Get
-            Return String.Concat(WorkoutGenerator.DurationOptions.Select(Function(m)
-                                     Return "<option value=""" & m.ToString(CultureInfo.InvariantCulture) & """" & If(m = 45, " selected", "") & ">" &
-                                            HttpUtility.HtmlEncode(WorkoutGenerator.DurationLabel(m)) & "</option>"
-                                 End Function))
-        End Get
-    End Property
-
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As EventArgs) Handles Me.Load
         If Not IsPostBack Then
             LoadCalendar()
@@ -86,25 +77,7 @@ Public Class Calendar
         lnkNextMonth.NavigateUrl = "~/Calendar.aspx?month=" & monthStart.AddMonths(1).ToString("yyyy-MM", CultureInfo.InvariantCulture)
 
         LoadHistory()
-        LoadAddOptions()
     End Sub
-
-    ''' <summary>Opciones de la ventana «Añadir entrenamiento»: tipos de sesión y material (el del último plan, marcado).</summary>
-    Private Sub LoadAddOptions()
-        rptAddTypes.DataSource = WorkoutGenerator.SessionTypes()
-        rptAddTypes.DataBind()
-        Dim latest = TrainingService.GetLatestTraining(CurrentUser.Id)
-        _defaultMask = If(latest IsNot Nothing, latest.EquipmentMask, 0)
-        rptAddEquipment.DataSource = EquipmentInfo.Active()
-        rptAddEquipment.DataBind()
-    End Sub
-
-    Private _defaultMask As Integer
-
-    Protected Function IsDefaultEquipment(mask As Object) As Boolean
-        Dim value = Convert.ToInt32(mask, CultureInfo.InvariantCulture)
-        Return value <> 0 AndAlso (_defaultMask And value) = value
-    End Function
 
     ''' <summary>Añade un entrenamiento generado en un día vacío. Devuelve { ok, message, url }.</summary>
     <System.Web.Services.WebMethod(EnableSession:=False)>

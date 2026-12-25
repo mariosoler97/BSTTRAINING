@@ -1,6 +1,7 @@
 /*
- * Añadir un entrenamiento en un día vacío del calendario (Calendar.aspx).
- * [data-cal-add="yyyy-MM-dd"] abre la ventana [data-cal-add-dialog], con tres formas de añadirlo ([data-cal-tab]):
+ * Añadir un entrenamiento (Controls/AddWorkoutDialog.ascx: calendario, inicio y semana).
+ * [data-cal-add="yyyy-MM-dd"] abre la ventana [data-cal-add-dialog] para ese día; [data-cal-add-pick] (0.162), eligiendo
+ * el día en ella ([data-cal-when-day] o la fecha). Tres formas de añadirlo ([data-cal-tab]):
  * - «Generar»: tipo, duración y material (Calendar.aspx/AddWorkout).
  * - «Desde cero» (0.160): vacío, solo con el material (AddEmptyWorkout); los bloques se añaden en su detalle.
  * - «Favoritos» (0.161): un día guardado (favorite-days.js, AddFavoriteDay).
@@ -64,15 +65,38 @@
         dialog.querySelector("[data-cal-add-cancel]").addEventListener("click", function () { dialog.close(); });
         dialog.addEventListener("click", function (event) { if (event.target === dialog) { dialog.close(); } });
 
+        // ---- Elegir el día (0.162)
+
+        var when = dialog.querySelector("[data-cal-when]");
+        var dateInput = document.getElementById("calAddDate");
+
+        function setDate(iso) {
+            currentDate = iso;
+            title.textContent = iso ? "Para el " + longDate(iso) : "Elige un día";
+            error.textContent = "";
+            dateInput.value = iso;
+            Array.prototype.forEach.call(when.querySelectorAll("[data-cal-when-day]"), function (chip) {
+                chip.setAttribute("aria-pressed", chip.getAttribute("data-cal-when-day") === iso ? "true" : "false");
+            });
+        }
+
+        when.addEventListener("click", function (event) {
+            var chip = event.target.closest("[data-cal-when-day]");
+            if (chip) { setDate(chip.getAttribute("data-cal-when-day")); }
+        });
+        dateInput.addEventListener("change", function () { setDate(dateInput.value); });
+
         document.addEventListener("click", function (event) {
-            var button = event.target.closest ? event.target.closest("[data-cal-add]") : null;
+            var button = event.target.closest ? event.target.closest("[data-cal-add], [data-cal-add-pick]") : null;
             if (!button) { return; }
             var grid = button.closest("[data-cal-grid]");
             if (grid && grid.classList.contains("is-move-mode")) { return; }
             event.preventDefault();
             event.stopPropagation();
-            currentDate = button.getAttribute("data-cal-add");
-            title.textContent = "Para el " + longDate(currentDate);
+            var pick = button.hasAttribute("data-cal-add-pick");
+            var first = when.querySelector("[data-cal-when-day]");
+            when.hidden = !pick;
+            setDate(pick ? (first ? first.getAttribute("data-cal-when-day") : "") : button.getAttribute("data-cal-add"));
             showMode("generate");
             if (typeof dialog.showModal === "function") { dialog.showModal(); } else { dialog.setAttribute("open", ""); }
         });
@@ -96,6 +120,7 @@
 
         function send(method, data, success) {
             if (busy) { return; }
+            if (!currentDate) { error.textContent = "Elige un día."; return; }
             busy = true;
             submit.disabled = true;
             error.textContent = "";
