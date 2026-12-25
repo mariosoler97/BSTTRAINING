@@ -60,10 +60,13 @@
         if (activeNav && activeNav.tagName === "A") { activeNav.setAttribute("aria-current", "page"); }
 
         // «Más» de la barra inferior (0.146): se cierra al elegir, con «Cerrar» o tocando fuera.
-        var moreTab = document.querySelector("[data-tab-more]");
-        var moreDialog = document.querySelector("[data-tab-more-dialog]");
-        if (moreTab && moreDialog) {
-            moreTab.addEventListener("click", function () {
+        bindSheet(document.querySelector("[data-tab-more]"), document.querySelector("[data-tab-more-dialog]"));
+        bindSheet(document.querySelector("[data-admin-menu-open]"), document.querySelector("[data-admin-menu]"));
+
+        // Ventana que sube desde abajo: «Más» (0.146) y el menú de administración (0.158).
+        function bindSheet(opener, moreDialog) {
+            if (!opener || !moreDialog) { return; }
+            opener.addEventListener("click", function () {
                 if (typeof moreDialog.showModal === "function") { moreDialog.showModal(); } else { moreDialog.setAttribute("open", ""); }
             });
             moreDialog.addEventListener("click", function (event) {

@@ -11,6 +11,16 @@ Mientras la aplicación esté en beta, las versiones son `0.MENOR.PARCHE-beta`:
 
 > Nota: las versiones 0.1.0 a 0.7.0 se numeraron después, al reconstruir el historial; las fechas salen de los archivos. Los commits `a302303` y `68d6af6` se registraron como "0.1.0-beta" y "0.2.0-beta" antes de renumerar: corresponden a **0.8.0-beta** y **0.9.0-beta**.
 
+## [0.159.0-beta] - 2026-12-25
+
+### Cambiado
+- Administración → Ejercicios en el móvil: los filtros ocupan una sola fila (buscador, botón de filtros y «+» para crear). Tipo, material y estado se eligen con botones en una ventana, y los filtros puestos salen como etiquetas que se quitan al tocarlas. En el ordenador siguen los desplegables.
+
+## [0.158.0-beta] - 2026-12-25
+
+### Cambiado
+- Administración en el móvil: en vez de la barra que se desliza, un botón con la sección actual que abre una ventana con todas las secciones, con icono y agrupadas en Entrenamiento, Club y Sistema. En el ordenador sigue la barra de pestañas.
+
 ## [0.157.0-beta] - 2026-12-24
 
 ### Cambiado

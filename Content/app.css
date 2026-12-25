@@ -11667,3 +11667,211 @@ body.view-mobile .fav-manage .fav-remove {
 body.view-mobile .fav-manage .fav-edit {
     top: 4px;
 }
+
+/* ---- Menú de administración en el móvil (0.158, Controls/AdminMenu.ascx): botón + ventana con todas las secciones ---- */
+.admin-picker {
+    display: none;
+}
+
+body.view-mobile .admin-tabs {
+    display: none;
+}
+
+body.view-mobile .admin-picker {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 54px;
+    margin: 0 0 18px;
+    padding: 7px 16px 7px 8px;
+    border: 1px solid var(--border-strong);
+    border-radius: 16px;
+    color: var(--text);
+    background: var(--surface);
+    font-size: 1.05rem;
+    font-weight: 700;
+    text-align: left;
+}
+
+.admin-picker svg,
+.admin-menu-item svg {
+    flex: none;
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.admin-picker-icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+    color: var(--on-accent);
+    background: var(--accent);
+}
+
+.admin-picker-name {
+    flex: 1;
+    min-width: 0;
+}
+
+.admin-picker .admin-picker-arrow {
+    color: var(--muted);
+}
+
+.admin-menu-group {
+    margin: 10px 8px 8px;
+    color: var(--muted);
+    font-size: .74rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+
+.admin-menu-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.admin-menu-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 74px;
+    padding: 8px 4px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    color: var(--text);
+    background: var(--surface);
+    font-size: .8rem;
+    font-weight: 600;
+    line-height: 1.15;
+    text-align: center;
+    text-decoration: none;
+}
+
+.admin-menu-item svg {
+    width: 26px;
+    height: 26px;
+    stroke: var(--accent);
+}
+
+.admin-menu-item img {
+    border-radius: 6px;
+}
+
+.admin-menu-item.is-active {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--accent-soft);
+}
+
+/* ---- Filtros de Administración → Ejercicios en el móvil (0.159): una fila con buscador, filtros y «+» ---- */
+.ex-tool,
+.ex-filter-tags {
+    display: none;
+}
+
+body.view-mobile .ex-toolbar {
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+body.view-mobile .ex-toolbar .admin-search {
+    flex: 1 1 100%;
+    flex-wrap: nowrap;
+}
+
+body.view-mobile .ex-toolbar .form-control {
+    flex: 1 1 0;
+}
+
+body.view-mobile .ex-toolbar .form-select,
+body.view-mobile .ex-new-wide {
+    display: none;
+}
+
+body.view-mobile .ex-tool {
+    position: relative;
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: 48px;
+    min-height: 48px;
+    padding: 0;
+}
+
+.ex-tool-badge {
+    position: absolute;
+    top: -4px;
+    right: -2px;
+    display: grid;
+    place-items: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    border-radius: 999px;
+    color: var(--on-accent);
+    background: var(--accent);
+    font-size: .72rem;
+    font-weight: 700;
+}
+
+.ex-tool-badge[hidden],
+body.view-mobile .ex-filter-tags[hidden] {
+    display: none;
+}
+
+body.view-mobile .ex-filter-tags {
+    display: flex;
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.ex-filter-tag,
+.ex-filter-option {
+    min-height: 40px;
+    padding: 6px 14px;
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    color: var(--text);
+    background: var(--surface);
+    font-size: .88rem;
+    font-weight: 600;
+}
+
+.ex-filter-tag,
+.ex-filter-option[aria-pressed="true"] {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--accent-soft);
+}
+
+.ex-filter-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.ex-filter-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+.ex-filter-actions .btn {
+    flex: 1;
+    min-height: 48px;
+    padding-inline: 10px;
+}

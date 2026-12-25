@@ -265,6 +265,7 @@
     <Content Include="Content\Images\logo-bst-training-small.png" />
     <Content Include="Content\Images\icon-bst-512.png" />
     <Content Include="Content\Images\icon-bst-maskable-512.png" />
+    <Content Include="Controls\AdminMenu.ascx" />
     <Content Include="Controls\WorkoutPlayer.ascx" />
     <Content Include="Stats.aspx" />
     <Content Include="AdminUsers.aspx" />

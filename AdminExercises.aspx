@@ -1,23 +1,11 @@
 ﻿<%@ Page Title="Ejercicios · Admin" Language="VB" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="AdminExercises.aspx.vb" Inherits="TESTOPENCLAUDE.AdminExercises" %>
+<%@ Register TagPrefix="bst" TagName="AdminMenu" Src="~/Controls/AdminMenu.ascx" %>
 
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
 
     <h1 class="visually-hidden">Ejercicios</h1>
 
-    <nav class="admin-tabs" aria-label="Secciones de administración">
-        <a class="admin-tab" href="<%: ResolveUrl("~/AdminUsers.aspx") %>">Usuarios</a>
-        <a class="admin-tab is-active" href="<%: ResolveUrl("~/AdminExercises.aspx") %>" aria-current="page">Ejercicios</a>
-        <a class="admin-tab" href="<%: ResolveUrl("~/AdminEquipment.aspx") %>">Material</a>
-        <a class="admin-tab" href="<%: ResolveUrl("~/AdminClubWorkouts.aspx") %>">Entrenos del club</a>
-        <a class="admin-tab" href="<%: ResolveUrl("~/AdminFavorites.aspx") %>">Favoritos</a>
-        <a class="admin-tab" href="<%: ResolveUrl("~/AdminChallenges.aspx") %>">Retos</a>
-        <a class="admin-tab" href="<%: ResolveUrl("~/AdminAnnouncements.aspx") %>">Avisos</a>
-        <a class="admin-tab" href="<%: ResolveUrl("~/AdminEvents.aspx") %>">Eventos</a>
-        <a class="admin-tab" href="<%: ResolveUrl("~/AdminErrors.aspx") %>">Errores</a>
-        <a class="admin-tab" href="<%: ResolveUrl("~/AdminApi.aspx") %>">API</a>
-        <a class="admin-tab admin-tab-food" href="<%: ResolveUrl("~/Food/Default.aspx") %>"><img src="<%: ResolveUrl("~/Content/Images/icon-food-64.png") %>" alt="" width="18" height="18" /> MA'S FOOD TRACKER</a>
-        <a class="admin-tab" href="<%: ResolveUrl("~/Stats.aspx") %>">Estadísticas</a>
-    </nav>
+    <bst:AdminMenu ID="ucAdminMenu" runat="server" />
 
     <asp:Panel ID="pnlMessage" runat="server" Visible="false" CssClass="form-message is-visible">
         <asp:Literal ID="litMessage" runat="server" />
@@ -112,7 +100,8 @@
         </div>
     </asp:Panel>
 
-    <asp:Panel ID="pnlFilters" runat="server" CssClass="admin-toolbar">
+    <asp:Panel ID="pnlFilters" runat="server" CssClass="admin-toolbar ex-toolbar">
+        <%-- 0.159: en el móvil, los desplegables van en una ventana (admin-exercises.js) y «Nuevo ejercicio» es un «+». --%>
         <div class="admin-search">
             <label class="visually-hidden" for="<%= txtSearch.ClientID %>">Buscar ejercicio</label>
             <asp:TextBox ID="txtSearch" runat="server" CssClass="form-control" MaxLength="100" placeholder="Buscar por nombre" TextMode="Search" data-ex-filter="search" autocomplete="off" />
@@ -126,9 +115,17 @@
                 <asp:ListItem Value="active" Text="Activos" />
                 <asp:ListItem Value="inactive" Text="Inactivos" />
             </asp:DropDownList>
+            <button type="button" class="btn btn-ghost ex-tool" data-ex-filter-open aria-haspopup="dialog" aria-label="Filtros" title="Filtros">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"></path></svg>
+                <span class="ex-tool-badge" data-ex-filter-badge hidden></span>
+            </button>
+            <button type="button" class="btn btn-accent ex-tool" data-ex-new aria-label="Nuevo ejercicio" title="Nuevo ejercicio">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+            </button>
         </div>
+        <div class="ex-filter-tags" data-ex-filter-tags hidden></div>
         <span class="admin-count small muted" data-ex-count><asp:Literal ID="litCount" runat="server" /></span>
-        <asp:Button ID="btnNew" runat="server" Text="+ Nuevo ejercicio" CssClass="btn btn-accent" OnClick="btnNew_Click" CausesValidation="false" />
+        <asp:Button ID="btnNew" runat="server" Text="+ Nuevo ejercicio" CssClass="btn btn-accent ex-new-wide" OnClick="btnNew_Click" CausesValidation="false" />
     </asp:Panel>
 
     <asp:Repeater ID="rptExercises" runat="server" OnItemCommand="rptExercises_ItemCommand">

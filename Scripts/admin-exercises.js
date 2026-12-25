@@ -6,6 +6,9 @@
  *   planes donde ya estaba no cambian.
  * - [data-ex-filter] filtran la lista al momento, sin recargar (0.93): búsqueda por nombre, tipo,
  *   material y estado.
+ * - En el móvil (0.159) los desplegables están ocultos: [data-ex-filter-open] abre una ventana con sus
+ *   opciones como botones y los filtros puestos salen como etiquetas que se quitan al tocarlas. Los
+ *   desplegables siguen guardando el valor (también entre postbacks).
  */
 (function () {
     "use strict";
@@ -139,7 +142,103 @@
         var empty = document.querySelector("[data-ex-empty]");
         if (empty) { empty.hidden = shown > 0; }
         updateCount();
+        paintFilters(shown);
     }
+
+    // ---- Filtros en el móvil (0.159) ----
+    var sheet = null;
+    var groups = [["type", "Tipo"], ["equipment", "Material"], ["status", "Estado"]];
+
+    function selectOf(key) { return document.querySelector("[data-ex-filter='" + key + "']"); }
+
+    function setFilter(key, newValue) {
+        selectOf(key).value = newValue;
+        applyFilters();
+    }
+
+    function element(tag, className, text) {
+        var node = document.createElement(tag);
+        if (tag === "button") { node.type = "button"; }
+        if (className) { node.className = className; }
+        if (text) { node.textContent = text; }
+        return node;
+    }
+
+    function buildSheet() {
+        sheet = element("dialog", "tab-more-dialog ex-filter-dialog");
+        sheet.setAttribute("aria-label", "Filtros");
+        var list = element("div", "tab-more-list");
+        list.appendChild(element("h2", "tab-more-title", "Filtros"));
+        groups.forEach(function (group) {
+            list.appendChild(element("h3", "admin-menu-group", group[1]));
+            var box = element("div", "ex-filter-options");
+            box.setAttribute("role", "group");
+            box.setAttribute("aria-label", group[1]);
+            Array.prototype.forEach.call(selectOf(group[0]).options, function (option) {
+                var button = element("button", "ex-filter-option", option.value === "" ? "Todos" : option.text);
+                button.setAttribute("data-key", group[0]);
+                button.setAttribute("data-value", option.value);
+                button.addEventListener("click", function () { setFilter(group[0], option.value); });
+                box.appendChild(button);
+            });
+            list.appendChild(box);
+        });
+        var actions = element("div", "ex-filter-actions");
+        var clear = element("button", "btn btn-ghost", "Quitar filtros");
+        clear.addEventListener("click", function () {
+            groups.forEach(function (group) { selectOf(group[0]).value = ""; });
+            applyFilters();
+        });
+        var done = element("button", "btn btn-accent");
+        done.setAttribute("data-ex-filter-done", "");
+        done.addEventListener("click", function () { sheet.close(); });
+        actions.appendChild(clear);
+        actions.appendChild(done);
+        list.appendChild(actions);
+        sheet.appendChild(list);
+        sheet.addEventListener("click", function (event) { if (event.target === sheet) { sheet.close(); } });
+        document.body.appendChild(sheet);
+    }
+
+    // Etiquetas y número de filtros puestos y, si se ha abierto, la ventana.
+    function paintFilters(shown) {
+        var tags = document.querySelector("[data-ex-filter-tags]");
+        var badge = document.querySelector("[data-ex-filter-badge]");
+        var opener = document.querySelector("[data-ex-filter-open]");
+        if (!tags || !badge || !opener) { return; }
+        tags.textContent = "";
+        groups.forEach(function (group) {
+            var select = selectOf(group[0]);
+            if (!select || select.value === "") { return; }
+            var text = select.options[select.selectedIndex].text;
+            var tag = element("button", "ex-filter-tag", text + " ✕");
+            tag.setAttribute("aria-label", "Quitar el filtro " + group[1] + ": " + text);
+            tag.addEventListener("click", function () { setFilter(group[0], ""); opener.focus(); });
+            tags.appendChild(tag);
+        });
+        var count = tags.children.length;
+        tags.hidden = count === 0;
+        badge.hidden = count === 0;
+        badge.textContent = String(count);
+        opener.setAttribute("aria-label", count ? "Filtros: " + count + " puestos" : "Filtros");
+        if (!sheet) { return; }
+        Array.prototype.forEach.call(sheet.querySelectorAll("[data-key]"), function (button) {
+            button.setAttribute("aria-pressed", selectOf(button.getAttribute("data-key")).value === button.getAttribute("data-value") ? "true" : "false");
+        });
+        sheet.querySelector("[data-ex-filter-done]").textContent = "Ver " + shown + (shown === 1 ? " ejercicio" : " ejercicios");
+    }
+
+    document.addEventListener("click", function (event) {
+        if (!event.target.closest) { return; }
+        if (event.target.closest("[data-ex-filter-open]")) {
+            if (!sheet) { buildSheet(); applyFilters(); }
+            sheet.showModal();
+        } else if (event.target.closest("[data-ex-new]")) {
+            // El botón ancho del escritorio (postback) es el que crea.
+            var create = document.querySelector(".ex-new-wide");
+            if (create) { create.click(); }
+        }
+    });
 
     function initFilters() {
         Array.prototype.forEach.call(document.querySelectorAll("[data-ex-filter]"), function (field) {
