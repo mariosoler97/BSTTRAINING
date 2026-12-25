@@ -77,21 +77,94 @@ Public Class Surf
         ElseIf Not Integer.TryParse(txtMinutes.Text, NumberStyles.Integer, CultureInfo.InvariantCulture, minutes) Then
             problem = "Escribe la duración en minutos."
         Else
+            Dim newId As Integer
+            Dim energy As SurfEnergyResult = Nothing
             problem = SurfService.Add(CurrentUser.Id, parsedDate, minutes,
                                       Request.Form("surfSpot"), txtSpot.Text,
-                                      ParseCoordinate(PostedLat), ParseCoordinate(PostedLon), txtNotes.Text)
+                                      ParseCoordinate(PostedLat), ParseCoordinate(PostedLon), txtNotes.Text,
+                                      Request.Form("surfSlot"), newId, energy)
+            If problem.Length = 0 Then
+                ' Post/Redirect/Get: al recargar no se vuelve a enviar. Se abre el mes de la sesión y, si no se pudo
+                ' copiar la energía, el aviso para escribirla (0.169).
+                Dim url = "~/Surf.aspx?month=" & parsedDate.ToString("yyyy-MM", CultureInfo.InvariantCulture) & "&saved=1&session=" & newId.ToString(CultureInfo.InvariantCulture)
+                If energy IsNot Nothing AndAlso Not energy.Energy.HasValue Then
+                    url &= "&energy=" & energy.Reason
+                    If energy.Suggested.HasValue Then url &= "&near=" & energy.Suggested.Value.ToString(CultureInfo.InvariantCulture) & "&nearSlot=" & energy.SuggestedSlot
+                End If
+                Response.Redirect(url, False)
+                Context.ApplicationInstance.CompleteRequest()
+                Return
+            End If
         End If
 
         If problem.Length > 0 Then
             pnlFormError.Visible = True
             litFormError.Text = HttpUtility.HtmlEncode(problem)
             LoadMonth()
-            Return
         End If
-        ' Post/Redirect/Get: al recargar no se vuelve a enviar. Se abre el mes de la sesión.
-        Response.Redirect("~/Surf.aspx?month=" & parsedDate.ToString("yyyy-MM", CultureInfo.InvariantCulture) & "&saved=1", False)
-        Context.ApplicationInstance.CompleteRequest()
     End Sub
+
+    ''' <summary>Energía escrita a mano (0.169). Vacía, la quita. Devuelve { ok, message }.</summary>
+    <System.Web.Services.WebMethod(EnableSession:=False)>
+    <System.Web.Script.Services.ScriptMethod(ResponseFormat:=System.Web.Script.Services.ResponseFormat.Json)>
+    Public Shared Function SaveEnergy(surfSessionId As Integer, energy As String) As Object
+        Dim userId = CurrentUser.RequireId()
+        ' «2.061», «2 061» o «2061 kJ» valen igual; los decimales no.
+        Dim clean = System.Text.RegularExpressions.Regex.Replace(If(energy, ""), "(?i)kj|[\s.]", "")
+        Dim value As Integer? = Nothing
+        If clean.Length > 0 Then
+            Dim parsed As Integer
+            If Not Integer.TryParse(clean, NumberStyles.None, CultureInfo.InvariantCulture, parsed) Then
+                Return New With {.ok = False, .message = "Escribe solo el número, sin decimales. Por ejemplo, 850."}
+            End If
+            value = parsed
+        End If
+        Dim problem = SurfService.SetEnergy(userId, surfSessionId, value)
+        Return New With {.ok = problem.Length = 0, .message = problem}
+    End Function
+
+    ''' <summary>Por qué no se copió la energía al guardar (vacío = no hay aviso que mostrar).</summary>
+    Protected ReadOnly Property EnergyAlertText As String
+        Get
+            If IsPostBack Then Return ""
+            Select Case Request.QueryString("energy")
+                Case SurfEnergyService.ReasonPast
+                    Return "La sesión no es de hoy y Surf-Forecast solo publica la previsión de hoy en adelante, no la de días pasados."
+                Case SurfEnergyService.ReasonSpot
+                    Return "Este sitio no lo tenemos localizado en Surf-Forecast."
+                Case SurfEnergyService.ReasonSlotGone
+                    Return "Surf-Forecast ya ha quitado esa parte del día de su previsión." &
+                           If(EnergySuggested.Length > 0, " Te proponemos la más cercana que sigue publicada (" & SurfEnergyService.SlotText(Request.QueryString("nearSlot")) & "); cámbiala si sabes la tuya.", "")
+                Case SurfEnergyService.ReasonFailed
+                    Return "Surf-Forecast no ha respondido o ha cambiado su página."
+                Case Else
+                    Return ""
+            End Select
+        End Get
+    End Property
+
+    ''' <summary>Energía propuesta en el aviso si la franja pedida ya no estaba.</summary>
+    Protected ReadOnly Property EnergySuggested As String
+        Get
+            Dim value As Integer
+            If Request.QueryString("energy") <> SurfEnergyService.ReasonSlotGone OrElse SurfEnergyService.SlotText(Request.QueryString("nearSlot")).Length = 0 Then Return ""
+            If Not Integer.TryParse(Request.QueryString("near"), NumberStyles.None, CultureInfo.InvariantCulture, value) OrElse value > SurfEnergyService.MaxEnergy Then Return ""
+            Return value.ToString(CultureInfo.InvariantCulture)
+        End Get
+    End Property
+
+    ''' <summary>Sesión recién guardada (0 = ninguna). SurfService comprueba que es del usuario.</summary>
+    Protected ReadOnly Property SavedSessionId As Integer
+        Get
+            Dim id As Integer
+            Return If(Integer.TryParse(Request.QueryString("session"), NumberStyles.None, CultureInfo.InvariantCulture, id), id, 0)
+        End Get
+    End Property
+
+    ''' <summary>Marca la franja enviada si el formulario vuelve con un error (si no, la elige surf-calendar.js).</summary>
+    Protected Function SlotChecked(slot As String) As String
+        Return If(IsPostBack AndAlso Request.Form("surfSlot") = slot, " checked", "")
+    End Function
 
     ''' <summary>«Borrar sesión» del detalle del día (surf-calendar.js rellena surfDeleteId).</summary>
     Protected Sub btnDelete_Click(sender As Object, e As EventArgs)
@@ -99,7 +172,7 @@ Public Class Surf
         If Integer.TryParse(Request.Form("surfDeleteId"), NumberStyles.Integer, CultureInfo.InvariantCulture, id) Then
             SurfService.Delete(CurrentUser.Id, id)
         End If
-        Response.Redirect(Request.RawUrl.Replace("&saved=1", "").Replace("?saved=1", ""), False)
+        Response.Redirect("~/Surf.aspx?month=" & ReadMonth().ToString("yyyy-MM", CultureInfo.InvariantCulture), False)
         Context.ApplicationInstance.CompleteRequest()
     End Sub
 
@@ -154,6 +227,7 @@ Public Class Surf
         rptSessions.Visible = monthSessions.Count > 0
         phEmpty.Visible = monthSessions.Count = 0
         phConditionsCredit.Visible = monthSessions.Any(Function(s) s.HasConditions)
+        phEnergyCredit.Visible = monthSessions.Any(Function(s) SurfEnergyService.SlotText(s.WaveEnergySource).Length > 0)
 
         litMonthTitle.Text = HttpUtility.HtmlEncode(AppDates.MonthName(monthStart.Month) & " " & monthStart.Year.ToString(CultureInfo.InvariantCulture))
         ' Resumen del mes: solo el número de sesiones (0.68.0, sin tiempo ni calorías).
@@ -166,9 +240,19 @@ Public Class Surf
         Dim user = UserService.GetById(CurrentUser.Id)
         phWeightHint.Visible = monthSessions.Count > 0 AndAlso (user Is Nothing OrElse Not user.WeightKg.HasValue)
 
-        If Request.QueryString("saved") = "1" AndAlso Not IsPostBack Then
-            ClientScript.RegisterStartupScript(Me.GetType(), "surfSaved",
-                "document.addEventListener('DOMContentLoaded',function(){if(window.forjaToast){window.forjaToast('Sesión de surf guardada.');}});", True)
+        ' Con el aviso de la energía no hace falta: ya dice que la sesión está guardada.
+        If Not IsPostBack AndAlso EnergyAlertText.Length = 0 Then
+            Dim message = ""
+            If Request.QueryString("saved") = "1" Then
+                Dim saved = sessions.FirstOrDefault(Function(s) s.SurfSessionId = SavedSessionId)
+                message = "Sesión de surf guardada." & If(saved IsNot Nothing AndAlso saved.WaveEnergy.HasValue, " Energía: " & saved.WaveEnergyText & ".", "")
+            ElseIf Request.QueryString("saved") = "energy" Then
+                message = "Energía guardada."
+            End If
+            If message.Length > 0 Then
+                ClientScript.RegisterStartupScript(Me.GetType(), "surfSaved",
+                    "document.addEventListener('DOMContentLoaded',function(){if(window.forjaToast){window.forjaToast(" & HttpUtility.JavaScriptStringEncode(message, True) & ");}});", True)
+            End If
         End If
     End Sub
 

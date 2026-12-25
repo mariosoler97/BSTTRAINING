@@ -72,6 +72,9 @@
         <asp:PlaceHolder ID="phConditionsCredit" runat="server" Visible="false">
             <p class="kcal-hint">Pulsa un día o «Ver» para ver las condiciones. Datos del mar y del viento: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0).</p>
         </asp:PlaceHolder>
+        <asp:PlaceHolder ID="phEnergyCredit" runat="server" Visible="false">
+            <p class="kcal-hint">Energía de las olas (kJ): previsión de <a href="https://www.surf-forecast.com/" target="_blank" rel="noopener">Surf-Forecast</a>.</p>
+        </asp:PlaceHolder>
         <asp:PlaceHolder ID="phWeightHint" runat="server" Visible="false">
             <p class="kcal-hint">Sin peso en tu perfil, las calorías se calculan con 70 kg. <a href="<%: ResolveUrl("~/Profile.aspx") %>">Añadir mi peso</a></p>
         </asp:PlaceHolder>
@@ -103,6 +106,16 @@
                     <asp:TextBox ID="txtMinutes" runat="server" TextMode="Number" CssClass="form-control" Text="90" min="5" max="600" step="5" />
                 </div>
             </div>
+
+            <%-- Parte del día (solo si la sesión es de hoy): la energía de Surf-Forecast cambia de la mañana a la noche. --%>
+            <fieldset class="field surf-slots" data-surf-slots data-today="<%: TodayIso %>" hidden>
+                <legend>¿Cuándo has surfeado?</legend>
+                <div class="surf-slot-row">
+                    <label><input type="radio" name="surfSlot" value="AM"<%= SlotChecked("AM") %> /><span>Mañana</span></label>
+                    <label><input type="radio" name="surfSlot" value="PM"<%= SlotChecked("PM") %> /><span>Tarde</span></label>
+                    <label><input type="radio" name="surfSlot" value="Night"<%= SlotChecked("Night") %> /><span>Noche</span></label>
+                </div>
+            </fieldset>
 
             <div class="field surf-spot-field" data-surf-spot>
                 <label for="surfSpot">Spot</label>
@@ -169,6 +182,29 @@
                 </div>
             </div>
             <div class="surf-day-body" data-surf-day-body></div>
+        </div>
+    </dialog>
+    <%-- Energía de las olas a mano (0.169): se abre sola si no se pudo copiar de Surf-Forecast, o desde la tarjeta de la sesión. --%>
+    <dialog class="day-move-dialog surf-energy-dialog" data-surf-energy-dialog aria-labelledby="surfEnergyTitle" aria-describedby="surfEnergyReason"
+        data-alert="<%: If(EnergyAlertText.Length > 0, "1", "0") %>" data-session="<%: SavedSessionId %>" data-suggested="<%: EnergySuggested %>">
+        <div class="day-move-form">
+            <div class="surf-add-head">
+                <div>
+                    <span class="eyebrow" data-surf-energy-eyebrow>Sesión guardada</span>
+                    <h2 class="day-move-title" id="surfEnergyTitle" data-surf-energy-title>No se ha podido registrar la energía</h2>
+                </div>
+                <button type="button" class="btn btn-ghost btn-sm surf-add-close" data-surf-energy-close aria-label="Cerrar">✕</button>
+            </div>
+            <p class="surf-energy-reason" id="surfEnergyReason" data-surf-energy-reason><%: EnergyAlertText %></p>
+            <div class="field">
+                <label for="surfEnergyInput">Energía de las olas (kJ)</label>
+                <input type="text" id="surfEnergyInput" class="form-control" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="Por ejemplo, 850" aria-describedby="surfEnergyError" />
+                <p class="surf-energy-error" id="surfEnergyError" role="alert" data-surf-energy-error hidden></p>
+            </div>
+            <div class="day-move-actions">
+                <button type="button" class="btn btn-ghost" data-surf-energy-close data-surf-energy-later>Ahora no</button>
+                <button type="button" class="btn btn-accent" data-surf-energy-save>Guardar energía</button>
+            </div>
         </div>
     </dialog>
     <asp:Literal ID="litDayTemplates" runat="server" />

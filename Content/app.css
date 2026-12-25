@@ -12346,3 +12346,130 @@ body.view-mobile .week-strip-day {
         overflow: visible;
     }
 }
+
+/* ------------------------------------- Energía de las olas en el surf (0.169) */
+.surf-slots {
+    min-width: 0;
+    margin: 0 0 14px;
+    padding: 0;
+    border: 0;
+}
+
+.surf-slots legend {
+    float: none;
+    margin: 0 0 6px;
+    color: var(--muted);
+    font-size: .72rem;
+    font-weight: 800;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+}
+
+.surf-slot-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.surf-slot-row label {
+    position: relative;
+    margin: 0;
+}
+
+.surf-slot-row input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.surf-slot-row span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    background: var(--surface);
+    font-size: .9rem;
+    font-weight: 700;
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+.surf-slot-row input:checked + span {
+    border-color: var(--accent);
+    color: var(--on-accent);
+    background: var(--accent);
+}
+
+.surf-slot-row input:focus-visible + span {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.surf-energy {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface-2);
+}
+
+.surf-energy > .surf-chip-icon {
+    width: 26px;
+    height: 26px;
+    color: var(--ocean);
+}
+
+.surf-energy-main {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.surf-energy .surf-tile-value,
+.surf-energy .surf-tile-sub {
+    margin-top: 2px;
+}
+
+.surf-chip.is-energy {
+    color: var(--text);
+}
+
+.surf-chip.is-energy .surf-chip-icon {
+    color: var(--ocean);
+}
+
+.surf-energy-dialog {
+    width: min(460px, calc(100vw - 24px));
+}
+
+/* «kJ» se escribe con k minúscula. */
+.surf-energy-dialog .field label {
+    text-transform: none;
+}
+
+.surf-energy-dialog .day-move-actions .btn {
+    padding-right: 16px;
+    padding-left: 16px;
+    white-space: nowrap;
+}
+
+.surf-energy-reason {
+    margin: 0 0 14px;
+    color: var(--text);
+}
+
+.surf-energy-error {
+    margin: 6px 0 0;
+    color: var(--ink-red);
+    font-size: .86rem;
+    font-weight: 700;
+}

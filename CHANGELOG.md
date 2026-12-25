@@ -11,6 +11,16 @@ Mientras la aplicación esté en beta, las versiones son `0.MENOR.PARCHE-beta`:
 
 > Nota: las versiones 0.1.0 a 0.7.0 se numeraron después, al reconstruir el historial; las fechas salen de los archivos. Los commits `a302303` y `68d6af6` se registraron como "0.1.0-beta" y "0.2.0-beta" antes de renumerar: corresponden a **0.8.0-beta** y **0.9.0-beta**.
 
+## [0.169.0-beta] - 2026-12-25
+
+### Añadido
+
+- **Energía de las olas en el surf (kJ)**: al guardar una sesión de hoy se copia la de Surf-Forecast para ese spot y esa parte del día (mañana, tarde o noche, que se elige al apuntarla). Se ve en la ventana del día y en la lista del mes.
+- **Si no se puede copiar, un aviso dice por qué** y deja escribirla a mano: la sesión es de otro día (Surf-Forecast solo publica de hoy en adelante), esa parte del día ya no está publicada, el sitio no está localizado allí o la web no responde.
+- La energía se puede añadir, cambiar o quitar después desde la ventana del día, también en las sesiones antiguas.
+
+**Base de datos**: script `033_energia_de_las_olas.sql` (la app también lo aplica al arrancar).
+
 ## [0.168.0-beta] - 2026-12-25
 
 ### Cambiado (MA'S FOOD TRACKER)

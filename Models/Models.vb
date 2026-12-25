@@ -1013,6 +1013,17 @@ Public Class SurfSession
     ''' <summary>Condiciones del día en el spot (Open-Meteo); Nothing si aún no se tienen.</summary>
     Public Property Conditions As SurfConditions
 
+    ''' <summary>Energía de las olas en kJ (Surf-Forecast o escrita a mano, 0.169); Nothing si no se sabe.</summary>
+    Public Property WaveEnergy As Integer?
+    ''' <summary>Franja de Surf-Forecast (AM, PM, Night) o «manual».</summary>
+    Public Property WaveEnergySource As String
+
+    Public ReadOnly Property WaveEnergyText As String
+        Get
+            Return If(WaveEnergy.HasValue, WaveEnergy.Value.ToString("N0", CultureInfo.GetCultureInfo("es-ES")) & " kJ", "")
+        End Get
+    End Property
+
     Public ReadOnly Property HasConditions As Boolean
         Get
             Return Conditions IsNot Nothing AndAlso Conditions.HasData

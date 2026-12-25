@@ -70,6 +70,9 @@ Public NotInheritable Class ReleaseNotes
 
     Private Shared Function Build() As List(Of ReleaseNote)
         Return New List(Of ReleaseNote) From {
+            Note("0.169.0-beta", 2026, 12, 25, "Energía de las olas",
+                 "Al apuntar un baño de hoy se guarda la energía de las olas (kJ) de Surf-Forecast.",
+                 "Si el baño es de otro día, te avisamos y puedes escribirla tú. También en los que ya tenías: abre el día y pulsa «Añadir»."),
             Note("0.167.0-beta", 2026, 12, 25, "Pantallas más cortas",
                  "En el móvil, las cifras de Inicio y Estadísticas van de dos en dos: menos deslizar para ver lo mismo."),
             Note("0.166.0-beta", 2026, 12, 25, "Se lee y se toca mejor",

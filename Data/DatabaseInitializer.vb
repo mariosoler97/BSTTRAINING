@@ -624,6 +624,15 @@ Public NotInheritable Class DatabaseInitializer
             "IF COL_LENGTH(N'dbo.TrainingDays', N'EquipmentMask') IS NULL " &
             "  ALTER TABLE dbo.TrainingDays ADD EquipmentMask INT NULL;")
 
+        ' Energía de las olas de cada sesión de surf (0.169, script 033): Surf-Forecast o escrita a mano.
+        ExecuteBatch(
+            "IF COL_LENGTH(N'dbo.SurfSessions', N'WaveEnergy') IS NULL " &
+            "  ALTER TABLE dbo.SurfSessions ADD WaveEnergy INT NULL " &
+            "    CONSTRAINT CK_SurfSessions_WaveEnergy CHECK (WaveEnergy BETWEEN 0 AND 99999);")
+        ExecuteBatch(
+            "IF COL_LENGTH(N'dbo.SurfSessions', N'WaveEnergySource') IS NULL " &
+            "  ALTER TABLE dbo.SurfSessions ADD WaveEnergySource NVARCHAR(10) NULL;")
+
         ' Días favoritos (0.161, script 032): copia de un entrenamiento entero de cada usuario.
         ExecuteBatch(
             "IF OBJECT_ID(N'dbo.FavoriteDays', N'U') IS NULL " &

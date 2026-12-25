@@ -50,8 +50,8 @@ Public NotInheritable Class SurfDayHtml
 
     ''' <summary>Chips cortos para la fila de la lista del mes (ola, mar, viento).</summary>
     Public Shared Function Chips(session As SurfSession) As String
-        If Not session.HasConditions Then Return ""
-        Dim c = session.Conditions
+        If Not session.HasConditions AndAlso Not session.WaveEnergy.HasValue Then Return ""
+        Dim c = If(session.Conditions, New SurfConditions())
         Dim html As New StringBuilder("<span class=""surf-chips"">")
         ' Ola: icono, altura, periodo y flecha de dirección del mar (0.65.0).
         If c.WaveHeight.HasValue Then
@@ -65,6 +65,11 @@ Public NotInheritable Class SurfDayHtml
             If c.WavePeriod.HasValue Then html.Append("<span class=""surf-chip-soft"">").Append(Enc(c.WavePeriod.Value.ToString("0", Es) & " s")).Append("</span>")
             If seaDir.HasValue Then html.Append(MiniArrow(seaDir.Value))
             html.Append("</span>")
+        End If
+        ' Energía de las olas (0.169).
+        If session.WaveEnergy.HasValue Then
+            html.Append("<span class=""surf-chip is-energy"" title=""Energía de las olas"">").Append(EnergyIcon)
+            html.Append("<span><span class=""visually-hidden"">Energía de las olas: </span>").Append(Enc(session.WaveEnergyText)).Append("</span></span>")
         End If
         ' Viento: icono, flecha de dirección, dirección en letras y velocidad.
         If c.WindSpeed.HasValue Then
@@ -83,6 +88,10 @@ Public NotInheritable Class SurfDayHtml
     Private Const WaveIcon As String =
         "<svg class=""surf-chip-icon"" viewBox=""0 0 24 24"" width=""15"" height=""15"" fill=""none"" stroke=""currentColor"" stroke-width=""2"" stroke-linecap=""round"" aria-hidden=""true"">" &
         "<path d=""M2 16c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2""></path><path d=""M7 12c0-3.5 2.5-6 6-6 2 0 3.5 1 4 2.5-1.5-.5-4 0-4 3""></path></svg>"
+
+    Private Const EnergyIcon As String =
+        "<svg class=""surf-chip-icon"" viewBox=""0 0 24 24"" width=""15"" height=""15"" fill=""currentColor"" aria-hidden=""true"">" &
+        "<path d=""M13.5 2 5 13.5h5.5L9.5 22 19 10h-6z""></path></svg>"
 
     Private Const WindIcon As String =
         "<svg class=""surf-chip-icon"" viewBox=""0 0 24 24"" width=""15"" height=""15"" fill=""none"" stroke=""currentColor"" stroke-width=""2"" stroke-linecap=""round"" aria-hidden=""true"">" &
@@ -111,6 +120,8 @@ Public NotInheritable Class SurfDayHtml
         html.Append("<span class=""kcal-text"">").Append(Enc(session.CaloriesText)).Append("</span>")
         html.Append("</div></header>")
 
+        AppendEnergy(html, session)
+
         If session.HasConditions Then
             AppendConditions(html, session.Conditions)
         ElseIf session.SpotLatitude.HasValue Then
@@ -126,6 +137,30 @@ Public NotInheritable Class SurfDayHtml
         html.Append("</footer></article>")
         Return html.ToString()
     End Function
+
+    ''' <summary>Energía de las olas (0.169): valor, de dónde sale y botón para escribirla o cambiarla.</summary>
+    Private Shared Sub AppendEnergy(html As StringBuilder, session As SurfSession)
+        Dim id = session.SurfSessionId.ToString(CultureInfo.InvariantCulture)
+        html.Append("<section class=""surf-energy"">").Append(EnergyIcon)
+        html.Append("<div class=""surf-energy-main""><span class=""surf-tile-label"">Energía</span>")
+        If session.WaveEnergy.HasValue Then
+            Dim slot = SurfEnergyService.SlotText(session.WaveEnergySource)
+            html.Append("<p class=""surf-tile-value"">").Append(Enc(session.WaveEnergy.Value.ToString("N0", Es))).Append("<small>kJ</small></p>")
+            html.Append("<p class=""surf-tile-sub"">")
+            If slot.Length > 0 Then
+                html.Append(Enc(Char.ToUpper(slot(0), Es) & slot.Substring(1))).Append(" · <a href=""").Append(HttpUtility.HtmlAttributeEncode(If(SurfEnergyService.PageUrl(session.SpotKey), "https://www.surf-forecast.com/"))).Append(""" target=""_blank"" rel=""noopener"">Surf-Forecast</a>")
+            Else
+                html.Append("Escrita a mano")
+            End If
+            html.Append("</p>")
+        Else
+            html.Append("<p class=""surf-tile-sub"">Sin registrar</p>")
+        End If
+        html.Append("</div><button type=""button"" class=""btn btn-ghost btn-sm"" data-surf-energy-edit=""").Append(id).Append(""" data-value=""")
+        If session.WaveEnergy.HasValue Then html.Append(session.WaveEnergy.Value.ToString(CultureInfo.InvariantCulture))
+        html.Append(""" aria-label=""").Append(If(session.WaveEnergy.HasValue, "Cambiar la energía", "Añadir la energía")).Append(""">")
+        html.Append(If(session.WaveEnergy.HasValue, "Cambiar", "Añadir")).Append("</button></section>")
+    End Sub
 
     Private Shared Sub AppendConditions(html As StringBuilder, c As SurfConditions)
         ' Altura de ola (lo principal).
