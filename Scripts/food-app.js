@@ -14,6 +14,13 @@
     function toast(text) {
         var box = document.getElementById("ftToast");
         if (!box || !text) { return; }
+        // Con una ventana abierta (0.168), dentro de ella: fuera quedaría tapado y sin leer. Al cerrarla vuelve a la página.
+        var open = document.querySelectorAll("dialog[open]");
+        var host = open.length ? open[open.length - 1] : document.body;
+        if (box.parentNode !== host) {
+            host.appendChild(box);
+            if (host !== document.body) { host.addEventListener("close", function () { document.body.appendChild(box); }, { once: true }); }
+        }
         box.textContent = text;
         box.hidden = false;
         box.classList.remove("is-visible");

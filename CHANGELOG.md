@@ -11,6 +11,22 @@ Mientras la aplicación esté en beta, las versiones son `0.MENOR.PARCHE-beta`:
 
 > Nota: las versiones 0.1.0 a 0.7.0 se numeraron después, al reconstruir el historial; las fechas salen de los archivos. Los commits `a302303` y `68d6af6` se registraron como "0.1.0-beta" y "0.2.0-beta" antes de renumerar: corresponden a **0.8.0-beta** y **0.9.0-beta**.
 
+## [0.168.0-beta] - 2026-12-25
+
+### Cambiado (MA'S FOOD TRACKER)
+
+- **Se lee mejor**: el tomate de los botones y de los textos es algo más oscuro en el tema claro (contraste de 4,5 o más), igual que los nombres de las medallas; los campos tienen un borde que se ve y los días de otro mes ya no se ven casi transparentes.
+- **Se toca mejor**: flechas, Ajustes, cerrar, pestañas, comidas, «+» del buscador y botones pequeños miden al menos 44 px.
+- **Teclado y lector de pantalla**: enlace «Saltar al contenido», título principal en todas las páginas, sección abierta anunciada en el menú, flechas para cambiar de pestaña en «Añadir», foco bien visible y puntos de la gráfica de peso con su texto.
+- Peso: el selector de 3, 6 y 12 meses ocupa todo su ancho.
+
+### Corregido
+
+- Los avisos que salían con una ventana abierta quedaban tapados detrás de ella; ahora se ven dentro.
+- «¿Qué ceno?» sin ideas: frase bien escrita («cuando lleves unos días apuntando la cena…»).
+
+Sin cambios de base de datos.
+
 ## [0.167.0-beta] - 2026-12-25
 
 ### Cambiado

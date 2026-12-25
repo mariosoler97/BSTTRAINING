@@ -482,7 +482,7 @@ Public Class FoodDiaryPage
                                       Math.Max(0D, goal.ProteinGrams - totals.Protein) * portion,
                                       Math.Max(0D, goal.CarbsGrams - totals.Carbs) * portion,
                                       Math.Max(0D, goal.FatGrams - totals.Fat) * portion, 4)
-        Dim message = If(ideas.Count = 0, "Aún no hay ideas: cuando apuntes unas cuantas " & If(meal = FoodMeals.Snacks, "veces aperitivos", mealName & "s") & ", te propondré combinaciones con lo que sueles tomar.", "")
+        Dim message = If(ideas.Count = 0, "Aún no hay ideas: cuando lleves unos días apuntando " & If(meal = FoodMeals.Snacks, "los aperitivos", If(meal = FoodMeals.Breakfast, "el ", "la ") & mealName) & ", te propondré combinaciones con lo que sueles tomar.", "")
         Return New With {.ok = True, .message = message, .target = CInt(Math.Round(kcal)),
                          .ideas = ideas.Select(Function(i) New With {
                              .title = i.Title,

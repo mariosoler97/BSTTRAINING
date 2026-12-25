@@ -4,7 +4,7 @@
 <div class="ft-calendar">
     <div class="ft-daybar">
         <% If MonthUrl(-1).Length > 0 Then %><a class="ft-round-btn" href="<%: MonthUrl(-1) %>" aria-label="Mes anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"></path></svg></a><% Else %><span class="ft-round-btn is-disabled"></span><% End If %>
-        <div class="ft-daybar-title"><strong><%: MonthTitle %></strong><span><%: If(LoggedDays = 1, "1 día apuntado", LoggedDays.ToString() & " días apuntados") %></span></div>
+        <div class="ft-daybar-title"><h1><%: MonthTitle %></h1><span><%: If(LoggedDays = 1, "1 día apuntado", LoggedDays.ToString() & " días apuntados") %></span></div>
         <% If MonthUrl(1).Length > 0 Then %><a class="ft-round-btn" href="<%: MonthUrl(1) %>" aria-label="Mes siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"></path></svg></a><% Else %><span class="ft-round-btn is-disabled"></span><% End If %>
     </div>
 

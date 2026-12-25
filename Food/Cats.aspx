@@ -4,7 +4,7 @@
 <div class="ft-cats" data-ft-cats data-unlocked="<%= TESTOPENCLAUDE.FoodCats.Score(Cats) %>">
     <div class="ft-daybar">
         <a class="ft-round-btn" href="<%: ResolveUrl("~/Food/Calendar.aspx") %>" aria-label="Volver al calendario"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"></path></svg></a>
-        <div class="ft-daybar-title"><strong>Colección de gatos</strong><span><%: UnlockedCount %> de <%: Cats.Count %> conseguidos</span></div>
+        <div class="ft-daybar-title"><h1>Colección de gatos</h1><span><%: UnlockedCount %> de <%: Cats.Count %> conseguidos</span></div>
         <span class="ft-round-btn is-disabled"></span>
     </div>
 

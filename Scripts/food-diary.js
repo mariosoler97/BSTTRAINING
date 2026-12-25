@@ -72,15 +72,16 @@
         if (name !== "scan") { stopScanner(); }
     }
 
-    function selectTab(name) {
+    function selectTab(name, keepFocus) {
         state.tab = name;
         $all("[data-ft-tab]").forEach(function (b) {
             var active = b.getAttribute("data-ft-tab") === name;
             b.classList.toggle("is-active", active);
             b.setAttribute("aria-selected", String(active));
+            b.tabIndex = active ? 0 : -1;
         });
         showPanel(name);
-        if (name === "search") { window.setTimeout(function () { $("[data-ft-search]").focus(); }, 60); }
+        if (name === "search" && !keepFocus) { window.setTimeout(function () { $("[data-ft-search]").focus(); }, 60); }
         if (name === "recent") { loadRecent(); }
         if (name === "create") { loadOwn(); }
         if (name === "scan") { startScanner(); }
@@ -110,6 +111,17 @@
     });
     $all("[data-ft-tab]").forEach(function (button) {
         button.addEventListener("click", function () { selectTab(button.getAttribute("data-ft-tab")); });
+    });
+    // Pestañas con el teclado (0.168): flechas, Inicio y Fin.
+    $("[data-ft-tabs]").addEventListener("keydown", function (event) {
+        var tabs = $all("[data-ft-tab]");
+        var i = tabs.indexOf(event.target);
+        var next = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[event.key];
+        if (i < 0 || next === undefined) { return; }
+        event.preventDefault();
+        var tab = tabs[(next + tabs.length) % tabs.length];
+        tab.focus();
+        selectTab(tab.getAttribute("data-ft-tab"), true);
     });
     $("[data-ft-back]").addEventListener("click", function () { selectTab(state.tab === "amount" ? "search" : state.tab); });
 

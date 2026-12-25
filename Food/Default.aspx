@@ -8,7 +8,7 @@
     <div class="ft-daybar">
         <% If DayUrl(-1).Length > 0 Then %><a class="ft-round-btn" href="<%: DayUrl(-1) %>" aria-label="Día anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"></path></svg></a><% Else %><span class="ft-round-btn is-disabled"></span><% End If %>
         <a class="ft-daybar-title" href="<%: CalendarUrl %>" title="Abrir el calendario">
-            <strong><%: DayTitle %></strong>
+            <h1><%: DayTitle %></h1>
             <span><%: DaySubtitle %></span>
         </a>
         <% If DayUrl(1).Length > 0 Then %><a class="ft-round-btn" href="<%: DayUrl(1) %>" aria-label="Día siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"></path></svg></a><% Else %><span class="ft-round-btn is-disabled"></span><% End If %>
@@ -196,20 +196,20 @@
             <% Next %>
         </div>
 
-        <div class="ft-tabs" role="tablist" data-ft-tabs>
-            <button type="button" class="ft-tab-btn is-active" role="tab" aria-selected="true" data-ft-tab="search">Buscar</button>
-            <button type="button" class="ft-tab-btn" role="tab" aria-selected="false" data-ft-tab="recent">Recientes</button>
-            <button type="button" class="ft-tab-btn" role="tab" aria-selected="false" data-ft-tab="scan">Escanear</button>
-            <button type="button" class="ft-tab-btn" role="tab" aria-selected="false" data-ft-tab="create">Crear</button>
+        <div class="ft-tabs" role="tablist" aria-label="Cómo añadirlo" data-ft-tabs>
+            <button type="button" class="ft-tab-btn is-active" role="tab" aria-selected="true" id="ftTab-search" aria-controls="ftPanel-search" data-ft-tab="search">Buscar</button>
+            <button type="button" class="ft-tab-btn" role="tab" aria-selected="false" tabindex="-1" id="ftTab-recent" aria-controls="ftPanel-recent" data-ft-tab="recent">Recientes</button>
+            <button type="button" class="ft-tab-btn" role="tab" aria-selected="false" tabindex="-1" id="ftTab-scan" aria-controls="ftPanel-scan" data-ft-tab="scan">Escanear</button>
+            <button type="button" class="ft-tab-btn" role="tab" aria-selected="false" tabindex="-1" id="ftTab-create" aria-controls="ftPanel-create" data-ft-tab="create">Crear</button>
         </div>
 
-        <div class="ft-panel" data-ft-panel="search" role="tabpanel">
+        <div class="ft-panel" data-ft-panel="search" role="tabpanel" id="ftPanel-search" aria-labelledby="ftTab-search">
             <label class="ft-search">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4.5 4.5"></path></svg>
                 <input type="search" data-ft-search placeholder="Plátano, yogur griego, Cola Cao…" autocomplete="off" enterkeyhint="search" aria-label="Buscar alimento" maxlength="80" />
             </label>
             <span class="ft-sprite ft-search-cat" data-ft-search-cat aria-hidden="true" hidden style="background-image: url('<%: AnimUrl("search") %>')"></span>
-            <p class="ft-status" data-ft-search-status>Escribe al menos 2 letras. Busca en alimentos básicos y en miles de productos del súper.</p>
+            <p class="ft-status" data-ft-search-status role="status">Escribe al menos 2 letras. Busca en alimentos básicos y en miles de productos del súper.</p>
             <%-- Lo que sueles tomar en esta comida (0.109): sale con el buscador vacío; «+» lo apunta con los gramos de la última vez. --%>
             <div class="ft-usual" data-ft-usual-box hidden>
                 <h3 class="ft-usual-title">Sueles tomar en <span data-ft-usual-meal>desayuno</span></h3>
@@ -218,12 +218,12 @@
             <ul class="ft-results" data-ft-results></ul>
         </div>
 
-        <div class="ft-panel" data-ft-panel="recent" role="tabpanel" hidden>
+        <div class="ft-panel" data-ft-panel="recent" role="tabpanel" id="ftPanel-recent" aria-labelledby="ftTab-recent" hidden>
             <p class="ft-status" data-ft-recent-status>Cargando…</p>
             <ul class="ft-results" data-ft-recent></ul>
         </div>
 
-        <div class="ft-panel" data-ft-panel="scan" role="tabpanel" hidden>
+        <div class="ft-panel" data-ft-panel="scan" role="tabpanel" id="ftPanel-scan" aria-labelledby="ftTab-scan" hidden>
             <div class="ft-scan" data-ft-scan-box>
                 <video data-ft-video playsinline muted></video>
                 <div class="ft-scan-frame" aria-hidden="true"><span></span></div>
@@ -236,7 +236,7 @@
             </div>
         </div>
 
-        <div class="ft-panel" data-ft-panel="create" role="tabpanel" hidden>
+        <div class="ft-panel" data-ft-panel="create" role="tabpanel" id="ftPanel-create" aria-labelledby="ftTab-create" hidden>
             <p class="ft-status" data-ft-create-intro>Copia los datos <strong>por 100 g</strong> de la etiqueta. Solo lo verás tú.</p>
             <p class="ft-status ft-edit-note" data-ft-edit-note hidden></p>
             <div class="ft-form-grid">

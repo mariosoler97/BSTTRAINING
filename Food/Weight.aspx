@@ -4,7 +4,7 @@
 <div class="ft-weight" data-ft-weight>
     <div class="ft-daybar">
         <a class="ft-round-btn" href="<%: ResolveUrl("~/Food/Calendar.aspx") %>" aria-label="Volver al calendario"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"></path></svg></a>
-        <div class="ft-daybar-title"><strong>Peso</strong><span><%: If(Latest Is Nothing, "Aún sin pesadas", "Último: " & KgText(Latest.WeightKg) & " kg, " & DateText(Latest.WeighDate)) %></span></div>
+        <div class="ft-daybar-title"><h1>Peso</h1><span><%: If(Latest Is Nothing, "Aún sin pesadas", "Último: " & KgText(Latest.WeightKg) & " kg, " & DateText(Latest.WeighDate)) %></span></div>
         <span class="ft-round-btn is-disabled"></span>
     </div>
 
@@ -26,7 +26,7 @@
     <section class="ft-card ft-weight-chart" aria-labelledby="ftWeightChartTitle">
         <div class="ft-weight-chart-head">
             <h2 id="ftWeightChartTitle">Cómo va</h2>
-            <nav class="ft-segment" aria-label="Periodo">
+            <nav class="ft-segment has-three" aria-label="Periodo">
                 <% For Each range In RangeOptions %>
                 <a class="ft-segment-btn" href="<%: ResolveUrl("~/Food/Weight.aspx?r=" & range) %>" aria-current="<%= If(range = RangeMonths, "page", "false") %>"><%: range %> meses</a>
                 <% Next %>

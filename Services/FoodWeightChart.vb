@@ -37,7 +37,7 @@ Public NotInheritable Class FoodWeightChart
 
         Dim svg As New StringBuilder()
         svg.Append("<svg class=""ft-wchart"" viewBox=""0 0 ").Append(N(Width)).Append(" "c).Append(N(Height)).
-            Append(""" role=""img"" aria-label=""").Append(HttpUtility.HtmlAttributeEncode(Summary(points))).Append(""">")
+            Append(""" role=""group"" aria-label=""").Append(HttpUtility.HtmlAttributeEncode(Summary(points))).Append(""">")
 
         ' Rejilla horizontal con los kilos a la izquierda.
         Dim value = low
@@ -76,7 +76,7 @@ Public NotInheritable Class FoodWeightChart
         End If
         For Each p In points
             Dim label = p.WeighDate.ToString("d MMM", Es) & " · " & Kg(p.WeightKg, True) & " kg"
-            svg.Append("<g class=""ft-wchart-pt"" tabindex=""0"" data-ft-wpoint=""").Append(HttpUtility.HtmlAttributeEncode(label)).Append(""">").
+            svg.Append("<g class=""ft-wchart-pt"" tabindex=""0"" role=""img"" aria-label=""").Append(HttpUtility.HtmlAttributeEncode(label)).Append(""" data-ft-wpoint=""").Append(HttpUtility.HtmlAttributeEncode(label)).Append(""">").
                 Append("<title>").Append(HttpUtility.HtmlEncode(label)).Append("</title>").
                 Append("<circle class=""ft-wchart-hit"" cx=""").Append(N(x(p.WeighDate))).Append(""" cy=""").Append(N(y(p.WeightKg))).Append(""" r=""12""/>").
                 Append("<circle class=""ft-wchart-dot"" cx=""").Append(N(x(p.WeighDate))).Append(""" cy=""").Append(N(y(p.WeightKg))).Append(""" r=""4""/>").

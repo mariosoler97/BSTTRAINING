@@ -137,6 +137,11 @@ Public Class FoodMaster
         Return If(String.Equals(PageKey, key, StringComparison.OrdinalIgnoreCase), " is-active", "")
     End Function
 
+    ''' <summary>aria-current de la sección abierta: el color solo no basta para un lector de pantalla (0.168).</summary>
+    Public Function NavCurrent(key As String) As String
+        Return If(NavClass(key).Length > 0, " aria-current=""page""", "")
+    End Function
+
     ''' <summary>
     ''' data-sw: el mismo service worker que BST Training (nunca guarda estas páginas, tienen datos personales).
     ''' data-login: adónde ir si la sesión caduca mientras se usa la app (food-app.js).
