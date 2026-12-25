@@ -184,29 +184,6 @@
             <div class="surf-day-body" data-surf-day-body></div>
         </div>
     </dialog>
-    <%-- Energía de las olas a mano (0.169): se abre sola si no se pudo copiar de Surf-Forecast, o desde la tarjeta de la sesión. --%>
-    <dialog class="day-move-dialog surf-energy-dialog" data-surf-energy-dialog aria-labelledby="surfEnergyTitle" aria-describedby="surfEnergyReason"
-        data-alert="<%: If(EnergyAlertText.Length > 0, "1", "0") %>" data-session="<%: SavedSessionId %>" data-suggested="<%: EnergySuggested %>">
-        <div class="day-move-form">
-            <div class="surf-add-head">
-                <div>
-                    <span class="eyebrow" data-surf-energy-eyebrow>Sesión guardada</span>
-                    <h2 class="day-move-title" id="surfEnergyTitle" data-surf-energy-title>No se ha podido registrar la energía</h2>
-                </div>
-                <button type="button" class="btn btn-ghost btn-sm surf-add-close" data-surf-energy-close aria-label="Cerrar">✕</button>
-            </div>
-            <p class="surf-energy-reason" id="surfEnergyReason" data-surf-energy-reason><%: EnergyAlertText %></p>
-            <div class="field">
-                <label for="surfEnergyInput">Energía de las olas (kJ)</label>
-                <input type="text" id="surfEnergyInput" class="form-control" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="Por ejemplo, 850" aria-describedby="surfEnergyError" />
-                <p class="surf-energy-error" id="surfEnergyError" role="alert" data-surf-energy-error hidden></p>
-            </div>
-            <div class="day-move-actions">
-                <button type="button" class="btn btn-ghost" data-surf-energy-close data-surf-energy-later>Ahora no</button>
-                <button type="button" class="btn btn-accent" data-surf-energy-save>Guardar energía</button>
-            </div>
-        </div>
-    </dialog>
     <asp:Literal ID="litDayTemplates" runat="server" />
     <input type="hidden" name="surfDeleteId" id="surfDeleteId" data-surf-delete-id />
     <asp:Button ID="btnDelete" runat="server" OnClick="btnDelete_Click" CssClass="d-none" Text="Borrar" UseSubmitBehavior="true" data-surf-delete-submit="1" TabIndex="-1" aria-hidden="true" />

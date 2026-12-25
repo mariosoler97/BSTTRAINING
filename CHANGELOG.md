@@ -11,6 +11,24 @@ Mientras la aplicación esté en beta, las versiones son `0.MENOR.PARCHE-beta`:
 
 > Nota: las versiones 0.1.0 a 0.7.0 se numeraron después, al reconstruir el historial; las fechas salen de los archivos. Los commits `a302303` y `68d6af6` se registraron como "0.1.0-beta" y "0.2.0-beta" antes de renumerar: corresponden a **0.8.0-beta** y **0.9.0-beta**.
 
+## [0.170.1-beta] - 2026-12-25
+
+### Cambiado
+
+- Surf: el periodo y la energía se ven con iconos (reloj y rayo) en vez de con su nombre.
+
+Sin cambios de base de datos.
+
+## [0.170.0-beta] - 2026-12-25
+
+### Cambiado
+
+- **Surf: el tamaño manda**. En la ventana del día, el tamaño de las olas va en grande y, debajo, en pequeño, el periodo y la energía. En la lista del mes van juntos en la misma etiqueta, con el mismo orden.
+- La energía ya no se puede escribir a mano: solo se copia de Surf-Forecast. Si no se puede, el aviso al guardar dice por qué.
+- Si Surf-Forecast ya ha quitado esa parte del día, se guarda la siguiente que siga publicada; el aviso y la ventana del día dicen de cuándo es.
+
+Sin cambios de base de datos.
+
 ## [0.169.0-beta] - 2026-12-25
 
 ### Añadido

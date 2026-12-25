@@ -9682,7 +9682,6 @@ body.view-mobile .surf-drop svg {
 }
 
 .surf-chip-soft {
-    opacity: .85;
     font-weight: 600;
 }
 
@@ -12412,64 +12411,77 @@ body.view-mobile .week-strip-day {
     outline-offset: 2px;
 }
 
-.surf-energy {
+/* Debajo del tamaño, más pequeño: periodo y energía (0.170). */
+.surf-hero-extra {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 24px;
+    margin: 12px 0 0;
+}
+
+.surf-hero-extra > div {
     display: flex;
     align-items: center;
-    gap: 12px;
-    margin-bottom: 12px;
-    padding: 12px;
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    background: var(--surface-2);
+    gap: 6px;
 }
 
-.surf-energy > .surf-chip-icon {
-    width: 26px;
-    height: 26px;
+.surf-hero-extra dt {
+    display: flex;
     color: var(--ocean);
 }
 
-.surf-energy-main {
-    flex: 1 1 auto;
-    min-width: 0;
+.surf-hero-extra dt .surf-chip-icon {
+    width: 20px;
+    height: 20px;
 }
 
-.surf-energy .surf-tile-value,
-.surf-energy .surf-tile-sub {
-    margin-top: 2px;
-}
-
-.surf-chip.is-energy {
-    color: var(--text);
-}
-
-.surf-chip.is-energy .surf-chip-icon {
-    color: var(--ocean);
-}
-
-.surf-energy-dialog {
-    width: min(460px, calc(100vw - 24px));
-}
-
-/* «kJ» se escribe con k minúscula. */
-.surf-energy-dialog .field label {
-    text-transform: none;
-}
-
-.surf-energy-dialog .day-move-actions .btn {
-    padding-right: 16px;
-    padding-left: 16px;
+.surf-chip-energy {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
     white-space: nowrap;
 }
 
-.surf-energy-reason {
-    margin: 0 0 14px;
-    color: var(--text);
+.surf-chip-energy .surf-chip-icon {
+    width: 13px;
+    height: 13px;
 }
 
-.surf-energy-error {
-    margin: 6px 0 0;
-    color: var(--ink-red);
-    font-size: .86rem;
-    font-weight: 700;
+.surf-hero-extra dd {
+    margin: 0;
+    color: var(--text);
+    font-size: 1.05rem;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.surf-chip.is-wave strong {
+    font-size: .88rem;
+}
+
+.surf-chip.is-wave > * {
+    flex: 0 0 auto;
+    white-space: nowrap;
+}
+
+@media (max-width: 359px) {
+    .surf-chip.is-wave {
+        gap: 4px;
+        padding-right: 8px;
+        padding-left: 8px;
+    }
+
+    .surf-chip.is-wave > .surf-chip-icon {
+        display: none;
+    }
+
+    .surf-row {
+        gap: 6px;
+    }
+
+    .surf-row > .btn {
+        min-width: 44px;
+        padding-right: 8px;
+        padding-left: 8px;
+    }
 }

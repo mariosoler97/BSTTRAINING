@@ -65,105 +65,13 @@
 
         if (dialog.getAttribute("data-open") === "1") { open(null); }
 
-        initEnergy();
+        // Al recargar no se repite el aviso de «Sesión guardada».
+        if (/[?&]saved=/.test(window.location.search) && window.history.replaceState) {
+            var month = (window.location.search.match(/[?&]month=(\d{4}-\d{2})/) || [])[1];
+            window.history.replaceState(null, "", window.location.pathname + (month ? "?month=" + month : ""));
+        }
 
         initDay(open);
-    }
-
-    /* Energía de las olas a mano (0.169): la ventana se abre sola con el motivo si no se pudo copiar de Surf-Forecast,
-       o con [data-surf-energy-edit] en la tarjeta de la sesión. Guarda con Surf.aspx/SaveEnergy. */
-    function initEnergy() {
-        var dialog = document.querySelector("[data-surf-energy-dialog]");
-        if (!dialog) { return; }
-        var input = dialog.querySelector("#surfEnergyInput");
-        var error = dialog.querySelector("[data-surf-energy-error]");
-        var reason = dialog.querySelector("[data-surf-energy-reason]");
-        var save = dialog.querySelector("[data-surf-energy-save]");
-        var sessionId = 0;
-        var month = (window.location.search.match(/[?&]month=(\d{4}-\d{2})/) || [])[1];
-        var pageUrl = window.location.pathname + (month ? "?month=" + month : "");
-
-        // Al recargar no se repite el aviso.
-        if (/[?&]saved=/.test(window.location.search) && window.history.replaceState) {
-            window.history.replaceState(null, "", pageUrl);
-        }
-
-        function setError(text) {
-            error.textContent = text;
-            error.hidden = !text;
-            if (text) { input.setAttribute("aria-invalid", "true"); } else { input.removeAttribute("aria-invalid"); }
-        }
-
-        function open(id, value) {
-            sessionId = id;
-            input.value = value || "";
-            setError("");
-            if (typeof dialog.showModal === "function") { if (!dialog.open) { dialog.showModal(); } }
-            else { dialog.setAttribute("open", ""); }
-            input.focus();
-            input.select();
-        }
-
-        function close() {
-            if (typeof dialog.close === "function") { dialog.close(); } else { dialog.removeAttribute("open"); }
-        }
-
-        function send() {
-            if (save.disabled) { return; }
-            if (!input.value.trim() && !dialog.hasAttribute("data-can-clear")) {
-                setError("Escribe la energía o pulsa «Ahora no».");
-                input.focus();
-                return;
-            }
-            save.disabled = true;
-            setError("");
-            fetch(window.location.pathname + "/SaveEnergy", {
-                method: "POST",
-                headers: { "Content-Type": "application/json; charset=utf-8" },
-                body: JSON.stringify({ surfSessionId: sessionId, energy: input.value }),
-                credentials: "same-origin",
-                cache: "no-store"
-            }).then(function (response) {
-                if (!response.ok) { throw new Error("HTTP " + response.status); }
-                return response.json();
-            }).then(function (json) {
-                var result = json.d || {};
-                if (result.ok) {
-                    window.location.href = pageUrl + (month ? "&" : "?") + "saved=energy";
-                    return;
-                }
-                save.disabled = false;
-                setError(result.message || "No se ha podido guardar.");
-                input.focus();
-            }).catch(function () {
-                save.disabled = false;
-                setError("No se ha podido guardar. Revisa la conexión y vuelve a intentarlo.");
-            });
-        }
-
-        Array.prototype.forEach.call(dialog.querySelectorAll("[data-surf-energy-close]"), function (b) {
-            b.addEventListener("click", close);
-        });
-        dialog.addEventListener("click", function (e) { if (e.target === dialog) { close(); } });
-        save.addEventListener("click", send);
-        // El campo está dentro del formulario de la página: Intro guarda la energía, no envía la página.
-        input.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); send(); } });
-
-        document.addEventListener("click", function (e) {
-            var button = e.target.closest ? e.target.closest("[data-surf-energy-edit]") : null;
-            if (!button) { return; }
-            var value = button.getAttribute("data-value");
-            dialog.querySelector("[data-surf-energy-eyebrow]").textContent = "Surf";
-            dialog.querySelector("[data-surf-energy-title]").textContent = "Energía de las olas";
-            dialog.querySelector("[data-surf-energy-later]").textContent = "Cancelar";
-            reason.textContent = value ? "Déjala vacía para quitarla." : "Escribe el número de kJ de ese día.";
-            if (value) { dialog.setAttribute("data-can-clear", ""); } else { dialog.removeAttribute("data-can-clear"); }
-            open(parseInt(button.getAttribute("data-surf-energy-edit"), 10), value);
-        });
-
-        if (dialog.getAttribute("data-alert") === "1" && dialog.getAttribute("data-session") !== "0") {
-            open(parseInt(dialog.getAttribute("data-session"), 10), dialog.getAttribute("data-suggested"));
-        }
     }
 
     /* Detalle del día (0.60.0): [data-surf-day="yyyy-MM-dd"] abre [data-surf-day-dialog] con el contenido de

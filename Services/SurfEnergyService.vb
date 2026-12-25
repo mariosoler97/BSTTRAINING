@@ -10,17 +10,16 @@ Imports System.Web.Script.Serialization
 Public Class SurfEnergyResult
     ''' <summary>Energía en kJ (Nothing si no se ha podido saber).</summary>
     Public Property Energy As Integer?
-    ''' <summary>Motivo si no hay energía: SurfEnergyService.Reason*. Vacío si la hay.</summary>
+    ''' <summary>Vacío si es la de la franja pedida; si no, SurfEnergyService.Reason*.</summary>
     Public Property Reason As String = ""
-    ''' <summary>Si la franja ya no está publicada, la energía de la siguiente de ese día (solo como propuesta).</summary>
-    Public Property Suggested As Integer?
-    Public Property SuggestedSlot As String
+    ''' <summary>Franja a la que corresponde la energía: la pedida o, si ya no está publicada, la siguiente de ese día.</summary>
+    Public Property Slot As String
 End Class
 
 ''' <summary>
 ''' Energía de las olas (kJ) de Surf-Forecast (0.169). Una sola petición al guardar una sesión de hoy; la web no tiene
 ''' API ni días pasados, y quita las franjas de la mañana al actualizarse. Es la suma de todos los mares de la franja
-''' («sumEnergy» de data-swell-tooltip). Si algo falla no hay dato: el usuario lo escribe a mano. Solo se envía el
+''' («sumEnergy» de data-swell-tooltip). Si algo falla, la sesión se queda sin energía y se avisa. Solo se envía el
 ''' nombre del spot, nunca datos del usuario. Obligatorio citar la fuente.
 ''' </summary>
 Public NotInheritable Class SurfEnergyService
@@ -31,7 +30,7 @@ Public NotInheritable Class SurfEnergyService
     Public Const SlotMorning As String = "AM"
     Public Const SlotAfternoon As String = "PM"
     Public Const SlotNight As String = "Night"
-    ''' <summary>Valor de SurfSessions.WaveEnergySource cuando la escribe el usuario.</summary>
+    ''' <summary>Valor de SurfSessions.WaveEnergySource cuando la escribió el usuario (solo en la 0.169; ya no se puede).</summary>
     Public Const SourceManual As String = "manual"
     Public Const MaxEnergy As Integer = 99999
 
@@ -99,15 +98,15 @@ Public NotInheritable Class SurfEnergyService
         Return Pick(GetSlots(url), day, slot)
     End Function
 
-    ''' <summary>Elige la franja pedida. Otra franja nunca se guarda sola: solo se propone.</summary>
+    ''' <summary>Elige la franja pedida o, si la web ya la ha quitado, la siguiente de ese día (Reason = slot, para decirlo).</summary>
     Public Shared Function Pick(slots As Dictionary(Of String, Integer), day As Date, slot As String) As SurfEnergyResult
         Dim prefix = day.ToString("dddd d ", CultureInfo.InvariantCulture)
         Dim energy As Integer
         If slots Is Nothing Then Return New SurfEnergyResult With {.Reason = ReasonFailed}
-        If slots.TryGetValue(prefix & slot, energy) Then Return New SurfEnergyResult With {.Energy = energy}
+        If slots.TryGetValue(prefix & slot, energy) Then Return New SurfEnergyResult With {.Energy = energy, .Slot = slot}
         For Each other In New String() {SlotMorning, SlotAfternoon, SlotNight}
             If slots.TryGetValue(prefix & other, energy) Then
-                Return New SurfEnergyResult With {.Reason = ReasonSlotGone, .Suggested = energy, .SuggestedSlot = other}
+                Return New SurfEnergyResult With {.Energy = energy, .Slot = other, .Reason = ReasonSlotGone}
             End If
         Next
         Return New SurfEnergyResult With {.Reason = ReasonFailed}

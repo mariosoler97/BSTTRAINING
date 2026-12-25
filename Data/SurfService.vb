@@ -114,27 +114,15 @@ Public NotInheritable Class SurfService
         Dim energyTask = System.Threading.Tasks.Task.Run(Function() SurfEnergyService.Fetch(savedKey, target, today, wantedSlot))
         If lat.HasValue AndAlso newId > 0 Then SurfConditionsService.FetchAndSave(userId, newId)
         energy = energyTask.GetAwaiter().GetResult()
-        If energy.Energy.HasValue Then SaveEnergy(userId, newId, energy.Energy, wantedSlot)
+        If energy.Energy.HasValue Then SaveEnergy(userId, newId, energy.Energy.Value, energy.Slot)
         Return ""
     End Function
 
-    ''' <summary>Energía escrita a mano en una sesión del propio usuario (Nothing la quita). Devuelve el error o "".</summary>
-    Public Shared Function SetEnergy(userId As Integer, surfSessionId As Integer, energy As Integer?) As String
-        If energy.HasValue AndAlso (energy.Value < 0 OrElse energy.Value > SurfEnergyService.MaxEnergy) Then
-            Return "La energía va de 0 a " & SurfEnergyService.MaxEnergy.ToString("N0", CultureInfo.GetCultureInfo("es-ES")) & " kJ."
-        End If
-        If Not SaveEnergy(userId, surfSessionId, energy, If(energy.HasValue, SurfEnergyService.SourceManual, Nothing)) Then
-            Return "No se ha encontrado la sesión."
-        End If
-        Return ""
-    End Function
-
-    Private Shared Function SaveEnergy(userId As Integer, surfSessionId As Integer, energy As Integer?, source As String) As Boolean
-        Return Db.Execute("UPDATE dbo.SurfSessions SET WaveEnergy = @Energy, WaveEnergySource = @Source WHERE SurfSessionId = @Id AND UserId = @UserId",
-                          New SqlClient.SqlParameter("@Energy", SqlDbType.Int) With {.Value = If(energy.HasValue, CObj(energy.Value), DBNull.Value)},
-                          New SqlClient.SqlParameter("@Source", SqlDbType.NVarChar, 10) With {.Value = If(source Is Nothing, CObj(DBNull.Value), source)},
-                          Db.Param("@Id", surfSessionId), Db.Param("@UserId", userId)) > 0
-    End Function
+    Private Shared Sub SaveEnergy(userId As Integer, surfSessionId As Integer, energy As Integer, slot As String)
+        Db.Execute("UPDATE dbo.SurfSessions SET WaveEnergy = @Energy, WaveEnergySource = @Source WHERE SurfSessionId = @Id AND UserId = @UserId",
+                   Db.Param("@Energy", energy), Db.Param("@Source", slot),
+                   Db.Param("@Id", surfSessionId), Db.Param("@UserId", userId))
+    End Sub
 
     Private Shared Function CoordParam(name As String, value As Double?) As SqlClient.SqlParameter
         Return New SqlClient.SqlParameter(name, SqlDbType.Decimal) With {
