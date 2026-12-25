@@ -27,6 +27,7 @@
             </asp:Repeater>
             <h2 class="section-title">Novedades de la app</h2>
         </asp:Panel>
+        <% If Not pnlAnnouncements.Visible Then %><h2 class="visually-hidden">Novedades de la app</h2><% End If %>
 
         <asp:Repeater ID="rptNotes" runat="server">
             <ItemTemplate>

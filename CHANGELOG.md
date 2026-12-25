@@ -11,6 +11,26 @@ Mientras la aplicación esté en beta, las versiones son `0.MENOR.PARCHE-beta`:
 
 > Nota: las versiones 0.1.0 a 0.7.0 se numeraron después, al reconstruir el historial; las fechas salen de los archivos. Los commits `a302303` y `68d6af6` se registraron como "0.1.0-beta" y "0.2.0-beta" antes de renumerar: corresponden a **0.8.0-beta** y **0.9.0-beta**.
 
+## [0.167.0-beta] - 2026-12-25
+
+### Cambiado
+
+- **Pantallas más cortas en el móvil**: las cifras de Inicio y Estadísticas van de dos en dos en vez de una debajo de otra.
+- Inicio: «Cómo funciona» solo sale hasta la primera sesión hecha; después, los últimos entrenamientos ocupan todo el ancho.
+- Modo invitado en el móvil: el número de cada paso va en la misma línea que su nombre.
+
+Sin cambios de base de datos.
+
+## [0.166.0-beta] - 2026-12-25
+
+### Cambiado
+
+- **Se lee mejor**: textos grises, etiquetas y avisos con más contraste (WCAG AA, 4,5:1) y letra mínima de unos 11 px (también la barra inferior del móvil; antes, 8,6 px). Los días de descanso y las insignias sin conseguir ya no se ven medio transparentes.
+- **Se toca mejor en el móvil**: botones pequeños, pestañas, flechas del mes, «Volver» y YouTube miden al menos 44 px. En el calendario, vale tocar cualquier punto de la casilla: abre el entrenamiento o, si el día está libre, «Añadir».
+- Accesibilidad: enlace «Saltar al contenido» con el teclado, títulos de página para lectores de pantalla en los dos calendarios y en Novedades, y nombre en las flechas del mes.
+
+Sin cambios de base de datos.
+
 ## [0.165.1-beta] - 2026-12-25
 
 ### Cambiado

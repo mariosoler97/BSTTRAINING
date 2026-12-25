@@ -209,6 +209,8 @@
             </asp:Panel>
         </section>
 
+        <%-- Solo hasta la primera sesión (0.167). --%>
+        <% If pnlNoRecent.Visible Then %>
         <aside class="panel">
             <div class="panel-head">
                 <div>
@@ -233,6 +235,7 @@
             </p>
             <a class="btn btn-outline-accent btn-block" href="<%: ResolveUrl("~/CreatePlan.aspx") %>">Preparar nueva semana</a>
         </aside>
+        <% End If %>
     </div>
 
     <bst:AddWorkoutDialog ID="ucAddWorkout" runat="server" />

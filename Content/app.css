@@ -8,7 +8,7 @@
     --border-strong: rgba(18, 48, 74, .22);
     --text: #12304a;
     --muted: #546d82;
-    --muted-2: #7f93a5;
+    --muted-2: #5d7387;
     --accent: #2c78a6;
     --accent-soft: rgba(59, 135, 180, .12);
     --accent-strong: #22668f;
@@ -36,7 +36,7 @@
     /* Texto de estados sobre fondo claro */
     --ink-red: #9b2731;
     --ink-amber: #8a5a00;
-    --ink-green: #1f7a45;
+    --ink-green: #1b6d3d;
     --ink-sand: #5c4a28;
     --ink-orange: #8a4514;
     --select-arrow: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%2312304a' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
@@ -204,7 +204,7 @@ textarea {
 }
 
 .main-nav .nav-link.is-active {
-    color: var(--accent);
+    color: var(--accent-strong);
     background: var(--accent-soft);
 }
 
@@ -636,7 +636,7 @@ textarea {
     border-radius: 10px;
     color: var(--muted);
     background: rgba(var(--ink-rgb), .023);
-    font-size: .63rem;
+    font-size: .69rem;
     font-weight: 700;
     text-align: center;
     transition: .18s ease;
@@ -661,8 +661,10 @@ textarea {
     background: rgba(var(--ink-rgb), .054);
 }
 
-.week-strip-day.is-rest {
-    opacity: .48;
+.week-strip-day.is-rest,
+.week-strip-day.is-rest .strip-date {
+    color: var(--muted-2);
+    font-weight: 600;
 }
 
 /* Completado = verde en toda la app (0.129.2). */
@@ -774,7 +776,9 @@ textarea {
 }
 
 .day-card.is-rest {
-    opacity: .62;
+    /* Descanso: más discreto por el color, no por transparencia (0.166: el texto se tiene que leer). */
+    background: transparent;
+    border-style: dashed;
 }
 
 .day-card.is-rest:hover {
@@ -818,7 +822,7 @@ textarea {
 
 .day-date .dow {
     color: var(--muted);
-    font-size: .62rem;
+    font-size: .69rem;
     font-weight: 800;
     letter-spacing: .12em;
 }
@@ -883,7 +887,7 @@ textarea {
     border-radius: 999px;
     color: var(--muted);
     background: rgba(var(--ink-rgb), .027);
-    font-size: .62rem;
+    font-size: .69rem;
     font-weight: 800;
     letter-spacing: .08em;
     text-transform: uppercase;
@@ -947,7 +951,7 @@ textarea {
     border-radius: 11px;
     background: rgba(59, 135, 180, .1);
     color: var(--accent);
-    font-size: .62rem;
+    font-size: .69rem;
     font-weight: 800;
     line-height: 1.1;
     text-transform: uppercase;
@@ -1525,7 +1529,7 @@ textarea {
 }
 
 .block-head .eyebrow {
-    font-size: .6rem;
+    font-size: .69rem;
 }
 
 .block-head p {
@@ -1561,7 +1565,7 @@ textarea {
     border: 1px solid var(--border);
     border-radius: 8px;
     color: var(--muted);
-    font-size: .68rem;
+    font-size: .69rem;
     font-weight: 700;
 }
 
@@ -1610,7 +1614,7 @@ textarea {
     border-radius: 999px;
     color: var(--on-accent);
     background: var(--accent);
-    font-size: .62rem;
+    font-size: .69rem;
     font-weight: 800;
     letter-spacing: .02em;
 }
@@ -1675,7 +1679,7 @@ textarea {
 .cal-dow {
     padding: 4px 6px;
     color: var(--muted-2);
-    font-size: .62rem;
+    font-size: .69rem;
     font-weight: 800;
     letter-spacing: .1em;
     text-transform: uppercase;
@@ -1696,7 +1700,7 @@ textarea {
 }
 
 .cal-cell.is-outside {
-    opacity: .3;
+    opacity: .55;
 }
 
 .cal-cell.is-rest {
@@ -1726,7 +1730,7 @@ textarea {
 }
 
 .cal-cell.is-today .cal-day {
-    color: var(--orange);
+    color: var(--ink-orange);
 }
 
 .cal-event {
@@ -1748,7 +1752,7 @@ textarea {
     display: block;
     margin-top: 4px;
     color: var(--muted-2);
-    font-size: .6rem;
+    font-size: .69rem;
     font-weight: 600;
 }
 
@@ -1825,7 +1829,7 @@ textarea {
     border-radius: 12px;
     background: rgba(59, 135, 180, .1);
     color: var(--accent);
-    font-size: .6rem;
+    font-size: .69rem;
     font-weight: 800;
     line-height: 1.1;
     text-transform: uppercase;
@@ -1854,7 +1858,7 @@ textarea {
 
 .history-status {
     color: var(--ink-green);
-    font-size: .66rem;
+    font-size: .69rem;
     font-weight: 800;
     letter-spacing: .08em;
     text-transform: uppercase;
@@ -1942,14 +1946,14 @@ textarea {
     padding: 5px 2px;
     border-radius: 12px;
     color: var(--muted);
-    font-size: .54rem;
+    font-size: .69rem;
     font-weight: 700;
     letter-spacing: 0;
 }
 
 .tab-item:hover,
 .tab-item.is-active {
-    color: var(--accent);
+    color: var(--accent-strong);
 }
 
 .tab-item.is-active {
@@ -2169,7 +2173,7 @@ body.view-mobile .footer-links {
     justify-content: space-between;
     margin-bottom: 7px;
     color: var(--muted);
-    font-size: .68rem;
+    font-size: .69rem;
     font-weight: 700;
     letter-spacing: .08em;
     text-transform: uppercase;
@@ -2210,7 +2214,7 @@ body.view-mobile .footer-links {
     border-radius: 999px;
     color: var(--accent);
     background: rgba(59, 135, 180, .07);
-    font-size: .66rem;
+    font-size: .69rem;
     font-weight: 850;
     letter-spacing: .17em;
     text-transform: uppercase;
@@ -2265,7 +2269,7 @@ body.view-mobile .footer-links {
     display: block;
     margin-top: 4px;
     color: var(--muted);
-    font-size: .66rem;
+    font-size: .69rem;
     font-weight: 800;
     letter-spacing: .2em;
     text-transform: uppercase;
@@ -2669,7 +2673,7 @@ body.view-mobile .footer-links {
     }
 
     .week-strip-day {
-        font-size: .56rem;
+        font-size: .62rem;
         padding: 7px 2px;
     }
 
@@ -2683,7 +2687,7 @@ body.view-mobile .footer-links {
     }
 
     .cal-day {
-        font-size: .68rem;
+        font-size: .69rem;
     }
 
     .cal-event {
@@ -3185,7 +3189,7 @@ body.view-mobile .app-shell {
 
 .member-stats em {
     color: var(--muted);
-    font-size: .64rem;
+    font-size: .69rem;
     font-style: normal;
     line-height: 1.2;
 }
@@ -3243,7 +3247,7 @@ body.view-mobile .app-shell {
 
 .week-bar-label {
     color: var(--muted);
-    font-size: .68rem;
+    font-size: .69rem;
     white-space: nowrap;
 }
 
@@ -3286,7 +3290,7 @@ body.view-mobile .app-shell {
     }
 
     .week-bar-label {
-        font-size: .58rem;
+        font-size: .62rem;
     }
 }
 
@@ -3946,7 +3950,7 @@ body.view-mobile .timer-preset {
 }
 
 body.view-mobile .timer-preset span {
-    font-size: .66rem;
+    font-size: .69rem;
     white-space: nowrap;
 }
 
@@ -3992,7 +3996,7 @@ body.view-mobile .timer-total {
 }
 
 body.view-mobile .timer-total-label {
-    font-size: .64rem;
+    font-size: .69rem;
 }
 
 body.view-mobile .timer-summary #itStart {
@@ -4064,7 +4068,7 @@ body.view-mobile .auth-login .auth-remember .switch-copy > span {
 
     .tab-item {
         padding: 5px 1px;
-        font-size: .5rem;
+        font-size: .62rem;
         letter-spacing: 0;
     }
 }
@@ -4227,7 +4231,7 @@ body.view-mobile .auth-login .auth-remember .switch-copy > span {
 
 .admin-row-meta dt {
     color: var(--muted-2);
-    font-size: .64rem;
+    font-size: .69rem;
     font-weight: 800;
     letter-spacing: .08em;
     text-transform: uppercase;
@@ -4663,7 +4667,7 @@ body.view-mobile .equip-admin-row .admin-row-actions {
     border-radius: 999px;
     color: var(--on-accent);
     background: var(--accent);
-    font-size: .6rem;
+    font-size: .69rem;
     font-weight: 800;
     vertical-align: 2px;
 }
@@ -4779,7 +4783,7 @@ body.view-mobile .equip-admin-row .admin-row-actions {
     }
 
     .col-chart.is-dense .week-bar-value {
-        font-size: .68rem;
+        font-size: .69rem;
     }
 }
 
@@ -4811,7 +4815,7 @@ body.view-mobile .col-chart.is-dense .week-bar:nth-child(even) .week-bar-label {
 }
 
 body.view-mobile .col-chart.is-dense .week-bar-value {
-    font-size: .68rem;
+    font-size: .69rem;
 }
 
 /* Cabecera de escritorio con 7 secciones: más compacta en pantallas medianas */
@@ -4853,7 +4857,7 @@ body.view-mobile .col-chart.is-dense .week-bar-value {
     border-radius: 999px;
     color: var(--ink-sand);
     background: rgba(197, 175, 134, .35);
-    font-size: .58rem;
+    font-size: .69rem;
     font-weight: 800;
     letter-spacing: .08em;
     vertical-align: 3px;
@@ -4918,7 +4922,7 @@ body.view-mobile .col-chart.is-dense .week-bar-value {
 
 .guest-nav-link:hover,
 .guest-nav-link.is-active {
-    color: var(--accent);
+    color: var(--accent-strong);
     background: rgba(59, 135, 180, .1);
 }
 
@@ -4938,14 +4942,14 @@ body.view-mobile .col-chart.is-dense .week-bar-value {
 
 .guest-note a {
     margin-left: auto;
-    color: var(--accent);
+    color: var(--accent-strong);
     font-weight: 700;
 }
 
 .guest-note-badge {
     padding: 2px 9px;
     border-radius: 999px;
-    color: var(--sand-ink);
+    color: var(--ink-sand);
     background: rgba(197, 175, 134, .35);
     font-size: .72rem;
     font-weight: 800;
@@ -5093,7 +5097,7 @@ body.view-mobile .guest-note a {
 .news-version {
     padding: 2px 9px;
     border-radius: 999px;
-    color: var(--accent);
+    color: var(--accent-strong);
     background: rgba(59, 135, 180, .1);
     font-size: .74rem;
     font-weight: 800;
@@ -5153,7 +5157,7 @@ body.view-mobile .guest-note a {
     border-radius: 999px;
     color: var(--on-accent);
     background: var(--accent);
-    font-size: .68rem;
+    font-size: .69rem;
     font-weight: 800;
     letter-spacing: .05em;
     text-transform: uppercase;
@@ -5839,12 +5843,10 @@ body.view-mobile .news-page .news-item {
     padding: 14px;
     border: 1px solid var(--border);
     border-radius: var(--radius-sm);
-    background: var(--surface);
-    opacity: .72;
+    background: transparent;
 }
 
 .badge-card.is-earned {
-    opacity: 1;
     border-color: rgba(197, 175, 134, .7);
     background: linear-gradient(140deg, rgba(197, 175, 134, .16), var(--surface) 70%);
 }
@@ -6217,7 +6219,7 @@ body.view-mobile .news-page .news-item {
     padding: 1px 6px;
     overflow: hidden;
     border-radius: 6px;
-    font-size: .66rem;
+    font-size: .69rem;
     font-weight: 800;
     white-space: nowrap;
     text-overflow: ellipsis;
@@ -7943,7 +7945,7 @@ html.is-projector .wp-feedback-state {
 
 .remote-badge-label {
     color: var(--muted);
-    font-size: .68rem;
+    font-size: .69rem;
     font-weight: 800;
     letter-spacing: .06em;
     text-transform: uppercase;
@@ -8141,7 +8143,7 @@ html.is-projector .remote-badge.is-in-player .remote-badge-label {
     display: block;
     margin-top: 4px;
     color: var(--muted);
-    font-size: .68rem;
+    font-size: .69rem;
     font-weight: 800;
     letter-spacing: .18em;
     text-transform: uppercase;
@@ -10785,7 +10787,7 @@ body.view-mobile .help-tab {
 
 .fav-edit-row .day-move-label {
     margin-bottom: 4px;
-    font-size: .68rem;
+    font-size: .69rem;
     letter-spacing: .02em;
     white-space: nowrap;
 }
@@ -12197,4 +12199,150 @@ body.view-mobile .history-effort-word {
     height: 1px;
     overflow: hidden;
     clip-path: inset(50%);
+}
+
+/* ------------------------------------- Leer y tocar mejor (0.166) */
+.skip-link {
+    position: fixed;
+    top: -80px;
+    left: 14px;
+    z-index: 4000;
+    padding: 12px 18px;
+    border-radius: 12px;
+    color: var(--on-accent);
+    background: var(--accent);
+    font-weight: 700;
+}
+
+.skip-link:focus {
+    top: 14px;
+    color: var(--on-accent);
+}
+
+html.is-projector .skip-link {
+    display: none;
+}
+
+.app-main:focus {
+    outline: none;
+}
+
+.day-card.is-rest h2,
+.day-card.is-rest .num {
+    color: var(--muted);
+}
+
+.gear-plus {
+    opacity: 1;
+}
+
+.history-date,
+.activity-date {
+    color: var(--accent-strong);
+}
+
+/* Zonas de toque de 44 px en el móvil. */
+body.view-mobile .navbar-toggler,
+body.view-mobile .btn-sm,
+body.view-mobile .cal-tab,
+body.view-mobile .segmented-item,
+body.view-mobile .guest-nav-link,
+body.view-mobile .back-link {
+    min-height: 44px;
+}
+
+body.view-mobile .navbar-toggler,
+body.view-mobile .calendar-nav .btn,
+body.view-mobile .more-btn {
+    min-width: 44px;
+    min-height: 44px;
+}
+
+body.view-mobile .btn-sm,
+body.view-mobile .cal-tab,
+body.view-mobile .segmented-item,
+body.view-mobile .guest-nav-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+body.view-mobile .btn-sm[hidden],
+body.view-mobile .btn-sm:where(.is-hidden) {
+    display: none;
+}
+
+body.view-mobile .back-link {
+    margin-bottom: 6px;
+}
+
+body.view-mobile .ex-yt {
+    width: 44px;
+    height: 44px;
+}
+
+/* Calendario en el móvil: en un día con una sola cosa que hacer, vale tocar toda la casilla. */
+body.view-mobile .cal-cell {
+    position: relative;
+    overflow: hidden;
+}
+
+body.view-mobile .cal-cell:not(:has(.surf-drops > *)) .cal-add::after,
+body.view-mobile .cal-event.cal-event-icon:only-child::after {
+    content: "";
+    position: absolute;
+    inset: -120px;
+}
+
+body.view-mobile .cal-event.cal-event-icon:only-child {
+    position: relative;
+    overflow: visible;
+}
+
+/* ------------------------------------- Pantallas más cortas en el móvil (0.167) */
+body.view-mobile .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.dashboard-grid:not(:has(> aside)) {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+body.view-mobile .guest-config-row .guest-config-label {
+    flex: 1 1 auto;
+    width: auto;
+}
+
+body.view-mobile .guest-config-row .guest-chips {
+    flex: 1 1 100%;
+}
+
+body.view-mobile .guest-note a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+}
+
+.day-card.is-rest.is-today .badge {
+    color: var(--ink-orange);
+}
+
+/* Tira de la semana: que «DOM» y «MIÉ» quepan enteros. */
+body.view-mobile .week-strip-day {
+    padding-right: 0;
+    padding-left: 0;
+    letter-spacing: 0;
+}
+
+@media (max-width: 359px) {
+    body.view-mobile .week-strip-day {
+        font-size: .54rem;
+    }
+}
+
+@media (max-width: 359px) {
+    body.view-mobile .week-strip-day > span {
+        overflow: visible;
+    }
 }

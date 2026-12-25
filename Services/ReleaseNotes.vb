@@ -70,6 +70,11 @@ Public NotInheritable Class ReleaseNotes
 
     Private Shared Function Build() As List(Of ReleaseNote)
         Return New List(Of ReleaseNote) From {
+            Note("0.167.0-beta", 2026, 12, 25, "Pantallas más cortas",
+                 "En el móvil, las cifras de Inicio y Estadísticas van de dos en dos: menos deslizar para ver lo mismo."),
+            Note("0.166.0-beta", 2026, 12, 25, "Se lee y se toca mejor",
+                 "Letra más grande y textos con más contraste en toda la app.",
+                 "En el calendario del móvil puedes tocar cualquier punto del día, no solo el icono o el «+»."),
             Note("0.165.1-beta", 2026, 12, 25, "Historial más compacto",
                  "En el móvil caben más sesiones en pantalla. Toca una para verla entera."),
             Note("0.165.0-beta", 2026, 12, 25, "Primeros pasos",

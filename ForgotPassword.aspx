@@ -5,7 +5,7 @@
     <div class="auth-shell auth-shell-narrow">
         <section class="panel auth-card">
             <span class="eyebrow">Recuperar contraseña</span>
-            <h2>¿Has olvidado tu contraseña?</h2>
+            <h2 role="heading" aria-level="1">¿Has olvidado tu contraseña?</h2>
             <p class="auth-lead">Pide a un administrador del club que te la restablezca. Así de fácil:</p>
             <ol class="auth-steps forgot-steps">
                 <li class="is-current"><span>1</span><div>Un administrador te da una contraseña temporal.</div></li>
