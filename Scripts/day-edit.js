@@ -1,7 +1,8 @@
 /*
  * Editar los ejercicios de un día (Day.aspx), solo si todavía no está hecho.
  * - [data-edit-ex]   abre una ventana para cambiar series, repeticiones o segundos y descanso, o quitarlo
- *                    (UpdateExercise, RemoveExercise).
+ *                    (UpdateExercise, RemoveExercise). Por repeticiones se elige entre descanso y tiempo límite (0.173:
+ *                    se tiene ese tiempo para llegar a las repeticiones; data-ex-cap, 0 = con descanso).
  * - [data-drag-ex]   asa (el número) para ordenar arrastrando dentro del bloque (PlaceExercise) o con ↑/↓
  *                    (MoveExercise) (0.96).
  * - [data-remove-ex] quita el ejercicio desde el listado (RemoveExercise, 0.95). Sin preguntar: el aviso lleva «Deshacer» (0.163).
@@ -98,9 +99,17 @@
             '      <input type="number" class="form-control" name="sets" min="1" max="10" step="1" required /></label>' +
             '    <label class="ex-edit-field"><span class="day-move-label" data-amount-label>Repeticiones</span>' +
             '      <input type="number" class="form-control" name="amount" min="1" step="1" required /></label>' +
-            '    <label class="ex-edit-field"><span class="day-move-label">Descanso (s)</span>' +
+            '    <div class="fav-tabs ex-edit-mode" role="group" aria-label="Descanso o tiempo límite" data-ex-modes>' +
+            '      <button type="button" class="fav-tab" data-ex-mode="rest">Descanso</button>' +
+            '      <button type="button" class="fav-tab" data-ex-mode="cap">Tiempo límite</button>' +
+            '    </div>' +
+            '    <label class="ex-edit-field" data-ex-field="rest"><span class="day-move-label">Descanso (s)</span>' +
             '      <input type="number" class="form-control" name="rest" min="0" max="60" step="5" required /></label>' +
+            '    <label class="ex-edit-field" data-ex-field="cap"><span class="day-move-label">Segundos por serie</span>' +
+            '      <input type="number" class="form-control" name="cap" min="15" max="300" step="5" required /></label>' +
             '  </div>' +
+            '  <p class="ex-edit-hint" data-ex-hint>Haz las que puedas en ese tiempo. Si acabas antes, descansas lo que quede.</p>' +
+            '  <label class="ex-edit-all" data-ex-all><input type="checkbox" name="all" /> <span></span></label>' +
             '  <p class="ex-edit-error" role="alert"></p>' +
             '  <div class="ex-edit-tools">' +
             '    <button type="button" class="day-move-chip is-danger" data-remove>Quitar del entrenamiento</button>' +
@@ -121,14 +130,38 @@
                 trainingExerciseId: current.id,
                 sets: parseInt(form.elements.sets.value, 10),
                 amount: parseInt(form.elements.amount.value, 10),
-                restSeconds: parseInt(form.elements.rest.value, 10)
+                restSeconds: parseInt(form.elements.rest.value, 10),
+                timeCapSeconds: current.mode === "cap" ? parseInt(form.elements.cap.value, 10) : 0,
+                wholeBlock: !editDialog.querySelector("[data-ex-all]").hidden && form.elements.all.checked
             }, "«" + current.name + "» actualizado.", function (message) { error.textContent = message; });
+        });
+        Array.prototype.forEach.call(editDialog.querySelectorAll("[data-ex-mode]"), function (button) {
+            button.addEventListener("click", function () { setEditMode(button.getAttribute("data-ex-mode")); });
         });
         editDialog.querySelector("[data-remove]").addEventListener("click", function () {
             run("RemoveExercise", { trainingExerciseId: current.id }, "«" + current.name + "» quitado.",
                 function (message) { error.textContent = message; });
         });
         return editDialog;
+    }
+
+    // Descanso o tiempo límite: solo se ve (y se valida) el campo elegido. El otro conserva su valor.
+    function setEditMode(mode) {
+        var form = editDialog.querySelector("form");
+        var cap = mode === "cap";
+        current.mode = mode;
+        Array.prototype.forEach.call(editDialog.querySelectorAll("[data-ex-mode]"), function (button) {
+            button.setAttribute("aria-pressed", button.getAttribute("data-ex-mode") === mode ? "true" : "false");
+        });
+        editDialog.querySelector('[data-ex-field="rest"]').hidden = cap;
+        editDialog.querySelector('[data-ex-field="cap"]').hidden = !cap;
+        form.elements.rest.disabled = cap;
+        form.elements.cap.disabled = !cap;
+        editDialog.querySelector("[data-ex-hint]").hidden = !cap;
+        // Para todo el bloque: al poner el límite o al quitarlo de un ejercicio que lo tenía.
+        var all = editDialog.querySelector("[data-ex-all]");
+        all.hidden = current.others < 1 || (!cap && !current.cap);
+        all.querySelector("span").textContent = cap ? "Aplicar a todo el bloque" : "Quitar el límite de todo el bloque";
     }
 
     function openEdit(trigger) {
@@ -144,6 +177,15 @@
         form.elements.sets.value = trigger.getAttribute("data-ex-sets") || "3";
         form.elements.amount.value = trigger.getAttribute("data-ex-amount") || (timed ? "30" : "10");
         form.elements.rest.value = trigger.getAttribute("data-ex-rest") || "30";
+        current.cap = parseInt(trigger.getAttribute("data-ex-cap"), 10) || 0;
+        form.elements.cap.value = String(current.cap || 60);
+        form.elements.all.checked = false;
+        // Los demás ejercicios por repeticiones de su bloque.
+        var card = trigger.closest(".block-card");
+        current.others = card ? card.querySelectorAll('[data-edit-ex][data-ex-timed="0"]').length - 1 : 0;
+        d.querySelector("[data-ex-modes]").hidden = timed;
+        d.querySelector(".ex-edit-grid").classList.toggle("has-modes", !timed);
+        setEditMode(!timed && current.cap ? "cap" : "rest");
         d.querySelector(".ex-edit-error").textContent = "";
         show(d);
         form.elements.sets.focus();
@@ -551,6 +593,45 @@
         return field;
     }
 
+    // Descanso o tiempo límite de un ejercicio por repeticiones (0.173): el nombre del campo es un desplegable.
+    function favoriteRestField(row) {
+        var field = document.createElement("div");
+        field.className = "ex-edit-field";
+        var select = document.createElement("select");
+        select.className = "fav-rest-mode";
+        select.setAttribute("aria-label", "Descanso o tiempo límite: " + row.name);
+        [["rest", "Desc. (s)"], ["cap", "Límite (s)"]].forEach(function (item) {
+            var option = document.createElement("option");
+            option.value = item[0];
+            option.textContent = item[1];
+            select.appendChild(option);
+        });
+        select.value = row.cap ? "cap" : "rest";
+        var input = document.createElement("input");
+        input.type = "number";
+        input.inputMode = "numeric";
+        input.className = "form-control";
+        input.step = "1";
+        input.required = true;
+        function paint() {
+            var cap = select.value === "cap";
+            input.min = cap ? "15" : "0";
+            input.max = cap ? "300" : "60";
+            input.value = String(cap ? row.cap : row.rest);
+            input.setAttribute("aria-label", (cap ? "Tiempo límite" : "Descanso") + " en segundos: " + row.name);
+            input.setAttribute("data-fe-field", cap ? "cap" : "rest");
+        }
+        select.addEventListener("change", function () {
+            if (select.value === "cap") { row.cap = row.lastCap || 60; } else { row.lastCap = row.cap; row.cap = 0; }
+            paint();
+        });
+        input.addEventListener("input", function () { row[select.value] = parseInt(input.value, 10); });
+        paint();
+        field.appendChild(select);
+        field.appendChild(input);
+        return field;
+    }
+
     function favoriteTool(label, path, disabled, action) {
         var button = document.createElement("button");
         button.type = "button";
@@ -593,7 +674,7 @@
             grid.className = "ex-edit-grid";
             grid.appendChild(favoriteField(row, "Series", "sets", 1, 10));
             grid.appendChild(favoriteField(row, row.timed ? "Segundos" : "Reps", "amount", row.timed ? 5 : 1, row.timed ? 900 : 200));
-            grid.appendChild(favoriteField(row, "Desc. (s)", "rest", 0, 60));
+            grid.appendChild(row.timed ? favoriteField(row, "Desc. (s)", "rest", 0, 60) : favoriteRestField(row));
             li.appendChild(head);
             li.appendChild(grid);
             list.appendChild(li);
@@ -665,7 +746,7 @@
         }
         // El material elegido a mano suma el del ejercicio nuevo.
         if (favState.manualMask >= 0) { favState.manualMask |= item.mask; }
-        favState.rows.push({ source: 0, exerciseId: item.id, name: item.name, timed: item.timed, sets: item.sets, amount: item.amount, rest: item.rest, mask: item.mask });
+        favState.rows.push({ source: 0, exerciseId: item.id, name: item.name, timed: item.timed, sets: item.sets, amount: item.amount, rest: item.rest, cap: 0, mask: item.mask });
         renderFavoriteRows();
         favDialog.querySelector("[data-fe-search]").value = "";
         toggleFavoritePicker(false);
@@ -686,7 +767,7 @@
         favState = {
             id: item.id, key: item.key, manualMask: item.manualMask, touched: false, originalCount: item.exercises.length,
             rows: item.exercises.map(function (e) {
-                return { source: e.source, exerciseId: e.exerciseId, name: e.name, timed: e.timed, sets: e.sets, amount: e.amount, rest: e.rest, mask: e.mask };
+                return { source: e.source, exerciseId: e.exerciseId, name: e.name, timed: e.timed, sets: e.sets, amount: e.amount, rest: e.rest, cap: e.cap, mask: e.mask };
             })
         };
         favDialog.querySelector("[data-fe-title]").value = item.title;
@@ -713,7 +794,7 @@
         var data = {
             title: title,
             equipmentMask: owner.touched ? favoriteMask() : -1,
-            exercises: owner.rows.map(function (r) { return { Source: r.source, ExerciseId: r.exerciseId, Sets: r.sets, Amount: r.amount, Rest: r.rest }; })
+            exercises: owner.rows.map(function (r) { return { Source: r.source, ExerciseId: r.exerciseId, Sets: r.sets, Amount: r.amount, Rest: r.rest, TimeCap: r.cap || 0 }; })
         };
         if (owner.id) { data.favoriteBlockId = owner.id; data.key = owner.key; }
         call(owner.id ? "UpdateFavoriteBlock" : "CreateFavoriteBlock", data).then(function (result) {

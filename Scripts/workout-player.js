@@ -170,6 +170,46 @@
         return result;
     }
 
+    // Tiempo límite por serie (0.173, capSeconds): cuenta atrás para llegar a las repeticiones. Si se marca antes
+    // («Ya las tengo»), se descansa lo que quede; si se acaba, sigue solo. Por turnos, cada uno tiene su tiempo.
+    var capTurn = 1;
+
+    function capOf(step) {
+        if (!step || step.kind !== "work" || step.exercise.metric === "time") { return 0; }
+        return Math.min(300, Math.max(0, parseInt(step.exercise.capSeconds, 10) || 0));
+    }
+
+    function hasClock(step) {
+        return !!step && (step.kind === "rest" || step.exercise.metric === "time" || capOf(step) > 0);
+    }
+
+    function capRound(step) {
+        return step.exercise.pair === "turns" ? (capTurn === 1 ? " · primero uno" : " · ahora el otro") : "";
+    }
+
+    // Fin de la serie con límite: left = segundos que han sobrado.
+    function finishCapped(step, left) {
+        if (step.exercise.pair === "turns" && capTurn === 1) {
+            capTurn = 2;
+            wpRound.textContent = roundText(step) + capRound(step);
+            speak(workSpeech(step));
+            player.classList.remove("is-paused");
+            wpPause.textContent = "Pausar";
+            startTimer(capOf(step));
+            return;
+        }
+        var next = steps[currentIndex + 1];
+        if (left >= 3 && next && next.kind === "work") { // antes de otro bloque ya hay su propio descanso
+            steps.splice(currentIndex + 1, 0, { kind: "rest", seconds: left, block: step.block, previous: step, next: next, isLeftover: true });
+        }
+        advance(true);
+    }
+
+    function roundText(step) {
+        var isBoxing = String(step.block.type || "").toLowerCase().indexOf("boxeo") >= 0;
+        return (isBoxing ? "Ronda " : "Serie ") + step.set + " de " + step.sets;
+    }
+
     // Material que necesita un bloque: el de sus ejercicios, sin repetir ("Peso corporal" no cuenta).
     function blockGear(block) {
         if (block && Array.isArray(block.gear)) { return block.gear; } // puede estar elegido a mano (0.139)
@@ -271,7 +311,7 @@
         var sets = Math.max(1, parseInt(exercise.sets, 10) || 1);
         var amount = exercise.metric === "time"
             ? amountText(exercise)
-            : Math.max(1, parseInt(exercise.reps, 10) || 10) + " reps";
+            : Math.max(1, parseInt(exercise.reps, 10) || 10) + " reps" + capText(exercise);
         return (sets > 1 ? sets + " × " + amount : amount) + (exercise.pair ? " · " + exercise.pairText : "");
     }
 
@@ -365,9 +405,8 @@
     function stepFraction(now) {
         var step = steps[currentIndex];
         if (!step) { return 1; }
-        var timed = step.kind === "rest" || step.exercise.metric === "time";
-        if (timed) {
-            var total = step.kind === "rest" ? step.seconds : Math.max(1, parseInt(step.exercise.seconds, 10) || 30);
+        if (hasClock(step)) {
+            var total = step.kind === "rest" ? step.seconds : capOf(step) || Math.max(1, parseInt(step.exercise.seconds, 10) || 30);
             var remaining = running ? Math.max(0, (timerEndAt - now) / 1000) : (paused ? timerRemaining : total);
             return Math.max(0, Math.min(1, 1 - remaining / total));
         }
@@ -385,7 +424,7 @@
         var fraction = stepFraction(now || Date.now());
         setRing(wpRingPhase, fraction * 100);
         // El paso de repeticiones cuenta como hecho al marcarlo, no a medias.
-        var partial = step && (step.kind === "rest" || step.exercise.metric === "time") ? fraction : 0;
+        var partial = hasClock(step) ? fraction : 0;
         setRing(wpRingTotal, ((currentIndex + partial) / steps.length) * 100);
     }
 
@@ -411,15 +450,22 @@
         }
     }
 
-    // Cuánto es un ejercicio: «10 repeticiones», «45 s», «2 min»… (para el «Siguiente»).
+    function shortTime(s) {
+        if (s < 60) { return s + " s"; }
+        return s % 60 === 0 ? (s / 60) + " min" : formatTime(s) + " min";
+    }
+
+    // « en 1 min» si va con tiempo límite.
+    function capText(exercise) {
+        var cap = exercise.metric === "time" ? 0 : parseInt(exercise.capSeconds, 10) || 0;
+        return cap > 0 ? " en " + shortTime(cap) : "";
+    }
+
+    // Cuánto es un ejercicio: «10 repeticiones», «10 repeticiones en 1 min», «45 s», «2 min»… (para el «Siguiente»).
     function amountText(exercise) {
-        if (exercise.metric === "time") {
-            var s = Math.max(1, parseInt(exercise.seconds, 10) || 30);
-            if (s < 60) { return s + " s"; }
-            return s % 60 === 0 ? (s / 60) + " min" : formatTime(s) + " min";
-        }
+        if (exercise.metric === "time") { return shortTime(Math.max(1, parseInt(exercise.seconds, 10) || 30)); }
         var reps = Math.max(1, parseInt(exercise.reps, 10) || 10);
-        return reps + (reps === 1 ? " repetición" : " repeticiones");
+        return reps + (reps === 1 ? " repetición" : " repeticiones") + capText(exercise);
     }
 
     // La voz no dice repeticiones, segundos ni lo que dura el descanso (0.147), ni la serie o la ronda
@@ -442,7 +488,11 @@
     function preloadVoice() {
         if (!window.bstVoice || !window.bstVoice.preload) { return; }
         var texts = ["3", "2", "1", "Entrenamiento detenido.", "Entrenamiento completado. ¡Buen trabajo!"];
-        steps.forEach(function (step) { texts.push(step.kind === "rest" ? restSpeechOf(step) : workSpeech(step)); });
+        steps.forEach(function (step, i) {
+            texts.push(step.kind === "rest" ? restSpeechOf(step) : workSpeech(step));
+            var next = steps[i + 1];
+            if (capOf(step) && next && next.kind === "work") { texts.push(restSpeechOf({ kind: "rest", previous: step, next: next })); }
+        });
         (workout.blocks || []).forEach(function (block) { texts.push((block.title || "") + ". " + gearSentence(blockGear(block))); });
         window.bstVoice.preload(texts);
     }
@@ -522,6 +572,8 @@
         clearTimer();
         running = false;
         paused = false;
+        capTurn = 1;
+        player.classList.remove("is-paused"); // al saltar en pausa
         lastDisplayed = -1;
         var step = steps[currentIndex];
 
@@ -544,7 +596,7 @@
             updateRings();
             return;
         }
-        setRingKind(step.exercise.metric === "time" ? "" : "reps");
+        setRingKind(hasClock(step) ? "" : "reps");
 
         var exercise = step.exercise;
         showPair(exercise, step.set);
@@ -559,9 +611,8 @@
         wpPhase.textContent = isBoxing ? "Ronda" : (isTimed ? "Trabajo" : "Serie");
         wpTitle.textContent = exercise.name;
         wpSubtitle.textContent = (step.block.title || "") + " · " + (step.set === 1 ? "primera serie" : "serie " + step.set);
-        wpRound.textContent = isBoxing
-            ? "Ronda " + step.set + " de " + step.sets
-            : "Serie " + step.set + " de " + step.sets;
+        var cap = capOf(step);
+        wpRound.textContent = roundText(step) + (cap ? capRound(step) : "");
         wpInstructions.textContent = exercise.instructions || "";
         setMedia(exercise.media, exercise.mediaIsImage, exercise.name);
         setSide(exercise, "Cómo se hace");
@@ -598,6 +649,20 @@
                 done: false
             });
             startTimer(Math.max(1, parseInt(exercise.seconds, 10) || 30));
+        } else if (cap) {
+            wpTimerUnit.textContent = "objetivo: " + Math.max(1, parseInt(exercise.reps, 10) || 10) + (exercise.pair ? " cada uno" : " reps");
+            setControls({
+                pause: true,
+                skip: true,
+                skipText: isBoxing ? "Saltar ronda" : "Saltar serie",
+                skipExercise: step.sets > 1,
+                skipBlock: canSkipBlock,
+                skipBlockText: skipBlockText,
+                stop: true,
+                done: true,
+                doneText: "Ya las tengo"
+            });
+            startTimer(cap);
         } else {
             wpTimer.classList.add("is-reps");
             wpTimerUnit.textContent = exercise.pair ? "reps cada uno" : "repeticiones";
@@ -686,7 +751,7 @@
         wpTimer.classList.add("is-rest");
         wpTitle.textContent = "Recupera";
         wpSubtitle.textContent = "Baja pulsaciones y prepárate para la siguiente serie.";
-        wpRound.textContent = "Descanso de " + formatTime(step.seconds);
+        wpRound.textContent = step.isLeftover ? "Lo que queda del límite" : "Descanso de " + formatTime(step.seconds);
         wpTimerUnit.textContent = "segundos";
         wpTimer.textContent = formatTime(step.seconds);
         wpInstructions.textContent = "Respira profundo. Mantén el movimiento suave si lo necesitas.";
@@ -754,7 +819,7 @@
         timerRemaining = remaining;
         var step = steps[currentIndex];
         if (!step) { return; }
-        if (step.kind === "rest" || step.exercise.metric === "time") {
+        if (hasClock(step)) {
             wpTimer.textContent = formatTime(remaining);
         }
     }
@@ -781,6 +846,8 @@
     }
 
     function completeCurrent() {
+        var step = steps[currentIndex];
+        if (capOf(step)) { finishCapped(step, 0); return; }
         advance(true);
     }
 
@@ -1366,6 +1433,10 @@
         var current = steps[currentIndex];
         if (current && current.kind === "work" && current.exercise.metric !== "time") {
             beep(760, 100, 0.06);
+            if (capOf(current)) {
+                finishCapped(current, Math.ceil(running ? (timerEndAt - Date.now()) / 1000 : timerRemaining));
+                return;
+            }
             advance(true);
         }
     });

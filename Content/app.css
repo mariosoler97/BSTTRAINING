@@ -9212,6 +9212,55 @@ html.is-projector .day-summary-actions .btn {
     margin: 0;
 }
 
+/* Descanso o tiempo límite (0.173): series y repeticiones arriba; debajo, el selector y su campo. */
+.ex-edit-grid.has-modes {
+    grid-template-columns: 1fr 1fr;
+}
+
+.ex-edit-grid.has-modes .ex-edit-mode,
+.ex-edit-grid.has-modes [data-ex-field] {
+    grid-column: 1 / -1;
+}
+
+.ex-edit-mode {
+    margin: 4px 0 0;
+}
+
+.ex-edit-mode[hidden],
+.ex-edit-field[hidden],
+.ex-edit-all[hidden] {
+    display: none;
+}
+
+.ex-edit-hint {
+    margin: 8px 0 0;
+    color: var(--muted);
+    font-size: .82rem;
+}
+
+.ex-edit-all {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    margin: 4px 0 0;
+    font-size: .92rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.ex-edit-all input {
+    width: 20px;
+    height: 20px;
+    flex: none;
+    accent-color: var(--accent);
+}
+
+.tag.ghost.is-cap {
+    color: var(--accent-strong);
+    font-weight: 700;
+}
+
 .ex-edit-error {
     min-height: 1.2em;
     margin: 8px 0 4px;
@@ -10820,6 +10869,32 @@ body.view-mobile .help-tab {
     font-size: .69rem;
     letter-spacing: .02em;
     white-space: nowrap;
+}
+
+/* «Desc. (s)» / «Límite (s)» (0.173): el nombre del campo es el propio desplegable. */
+.fav-edit-row .ex-edit-grid {
+    align-items: end;
+}
+
+.fav-rest-mode {
+    display: block;
+    width: 100%;
+    margin: 0 0 4px;
+    padding: 0;
+    border: 0;
+    color: var(--accent-strong);
+    background: transparent;
+    font-size: .74rem;
+    font-weight: 800;
+}
+
+.fav-rest-mode option {
+    color: var(--text);
+    background: var(--surface);
+}
+
+body.view-mobile .fav-rest-mode {
+    min-height: 44px;
 }
 
 .fav-edit-dialog [data-fe-picker] {

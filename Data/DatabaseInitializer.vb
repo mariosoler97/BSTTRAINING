@@ -679,6 +679,20 @@ Public NotInheritable Class DatabaseInitializer
             "  CONSTRAINT PK_FavoriteDayExercises PRIMARY KEY (FavoriteDayId, BlockOrder, ExerciseOrder), " &
             "  CONSTRAINT FK_FavoriteDayExercises_Blocks FOREIGN KEY (FavoriteDayId, BlockOrder) REFERENCES dbo.FavoriteDayBlocks(FavoriteDayId, BlockOrder) ON DELETE CASCADE " &
             "  ); ")
+
+        ' Tiempo límite por serie en vez de descanso (0.173, script 034): NULL = con descanso.
+        ExecuteBatch(
+            "IF COL_LENGTH(N'dbo.TrainingExercises', N'TimeCapSeconds') IS NULL " &
+            "  ALTER TABLE dbo.TrainingExercises ADD TimeCapSeconds INT NULL " &
+            "    CONSTRAINT CK_TrainingExercises_TimeCap CHECK (TimeCapSeconds BETWEEN 15 AND 300);")
+        ExecuteBatch(
+            "IF COL_LENGTH(N'dbo.FavoriteBlockExercises', N'TimeCapSeconds') IS NULL " &
+            "  ALTER TABLE dbo.FavoriteBlockExercises ADD TimeCapSeconds INT NULL " &
+            "    CONSTRAINT CK_FavoriteBlockExercises_TimeCap CHECK (TimeCapSeconds BETWEEN 15 AND 300);")
+        ExecuteBatch(
+            "IF COL_LENGTH(N'dbo.FavoriteDayExercises', N'TimeCapSeconds') IS NULL " &
+            "  ALTER TABLE dbo.FavoriteDayExercises ADD TimeCapSeconds INT NULL " &
+            "    CONSTRAINT CK_FavoriteDayExercises_TimeCap CHECK (TimeCapSeconds BETWEEN 15 AND 300);")
     End Sub
 
     ''' <summary>

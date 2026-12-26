@@ -11,6 +11,16 @@ Mientras la aplicación esté en beta, las versiones son `0.MENOR.PARCHE-beta`:
 
 > Nota: las versiones 0.1.0 a 0.7.0 se numeraron después, al reconstruir el historial; las fechas salen de los archivos. Los commits `a302303` y `68d6af6` se registraron como "0.1.0-beta" y "0.2.0-beta" antes de renumerar: corresponden a **0.8.0-beta** y **0.9.0-beta**.
 
+## [0.173.0-beta] - 2026-12-26
+
+### Añadido
+
+- Día: en «Editar», los ejercicios por repeticiones pueden llevar un tiempo límite por serie (de 15 segundos a 5 minutos, 1 minuto por defecto) en vez de descanso. Se puede poner o quitar a la vez en todo el bloque.
+- Entrenamiento: en esas series se ve la cuenta atrás con las repeticiones como objetivo. Si se llega antes, «Ya las tengo» deja como descanso lo que quede; si se acaba el tiempo, sigue solo. En pareja por turnos, cada uno tiene su tiempo.
+- Favoritos: los bloques y los días guardados conservan el tiempo límite, y en un bloque favorito se puede cambiar.
+
+**Base de datos:** script `034_tiempo_limite.sql` (columna `TimeCapSeconds` en `TrainingExercises`, `FavoriteBlockExercises` y `FavoriteDayExercises`). La app lo aplica al arrancar.
+
 ## [0.172.1-beta] - 2026-12-26
 
 ### Añadido

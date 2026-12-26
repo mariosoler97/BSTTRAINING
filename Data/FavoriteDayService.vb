@@ -69,7 +69,7 @@ Public NotInheritable Class FavoriteDayService
             blocks(BlockKey(row)) = block
         Next
         For Each row As DataRow In Db.Query(
-            "SELECT e.FavoriteDayId, e.BlockOrder, e.ExerciseOrder, e.ExerciseId, e.Name, e.MetricType, e.Sets, e.Reps, e.Seconds, e.RestSeconds, e.Instructions, e.EquipmentText " &
+            "SELECT e.FavoriteDayId, e.BlockOrder, e.ExerciseOrder, e.ExerciseId, e.Name, e.MetricType, e.Sets, e.Reps, e.Seconds, e.RestSeconds, e.TimeCapSeconds, e.Instructions, e.EquipmentText " &
             "FROM dbo.FavoriteDayExercises e INNER JOIN dbo.FavoriteDays f ON f.FavoriteDayId = e.FavoriteDayId " &
             "WHERE f.UserId = @UserId ORDER BY e.FavoriteDayId, e.BlockOrder, e.ExerciseOrder", Db.Param("@UserId", userId)).Rows
             Dim block As TrainingBlock = Nothing
@@ -141,8 +141,8 @@ Public NotInheritable Class FavoriteDayService
                         For Each e In block.Exercises
                             order += 1
                             Using command As New SqlCommand(
-                                "INSERT INTO dbo.FavoriteDayExercises (FavoriteDayId, BlockOrder, ExerciseOrder, ExerciseId, Name, MetricType, Sets, Reps, Seconds, RestSeconds, Instructions, EquipmentText) " &
-                                "VALUES (@Id, @Block, @Order, @ExerciseId, @Name, @Metric, @Sets, @Reps, @Seconds, @Rest, @Instructions, @Equipment);", connection, transaction)
+                                "INSERT INTO dbo.FavoriteDayExercises (FavoriteDayId, BlockOrder, ExerciseOrder, ExerciseId, Name, MetricType, Sets, Reps, Seconds, RestSeconds, TimeCapSeconds, Instructions, EquipmentText) " &
+                                "VALUES (@Id, @Block, @Order, @ExerciseId, @Name, @Metric, @Sets, @Reps, @Seconds, @Rest, @TimeCap, @Instructions, @Equipment);", connection, transaction)
                                 command.Parameters.Add(Db.Param("@Id", id))
                                 command.Parameters.Add(Db.Param("@Block", blockOrder))
                                 command.Parameters.Add(Db.Param("@Order", order))
@@ -153,6 +153,7 @@ Public NotInheritable Class FavoriteDayService
                                 command.Parameters.Add(Db.Param("@Reps", e.Reps))
                                 command.Parameters.Add(Db.Param("@Seconds", e.Seconds))
                                 command.Parameters.Add(Db.Param("@Rest", WorkoutGenerator.ClampRest(e.RestSeconds)))
+                                command.Parameters.Add(Db.Param("@TimeCap", If(e.HasTimeCap, WorkoutGenerator.ClampTimeCap(e.TimeCapSeconds), CType(Nothing, Integer?))))
                                 command.Parameters.Add(Db.Param("@Instructions", If(e.Instructions, "")))
                                 command.Parameters.Add(Db.Param("@Equipment", If(e.EquipmentText, "")))
                                 command.ExecuteNonQuery()

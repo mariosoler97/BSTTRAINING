@@ -12,6 +12,16 @@ Public NotInheritable Class WorkoutGenerator
         Return Math.Max(0, Math.Min(MaxRestSeconds, seconds))
     End Function
 
+    ' Tiempo límite por serie en vez de descanso (0.173): solo ejercicios por repeticiones.
+    Public Const MinTimeCapSeconds As Integer = 15
+    Public Const MaxTimeCapSeconds As Integer = 300
+
+    ''' <summary>Tiempo límite válido, o Nothing (sin límite).</summary>
+    Public Shared Function ClampTimeCap(seconds As Integer?) As Integer?
+        If seconds.GetValueOrDefault() <= 0 Then Return Nothing
+        Return Math.Max(MinTimeCapSeconds, Math.Min(MaxTimeCapSeconds, seconds.Value))
+    End Function
+
     ' Descanso entre bloques (0.97): aparte del de las series (MaxRestSeconds no se aplica aquí).
     Public Const DefaultBlockRestSeconds As Integer = 120
     Public Const MaxBlockRestSeconds As Integer = 600
@@ -801,7 +811,7 @@ Public NotInheritable Class WorkoutGenerator
         For Each block In blocks
             For Each exercise In block.Exercises
                 ' Por turnos (0.151) la serie dura el doble: la hace uno y luego el otro.
-                Dim workSeconds = If(exercise.IsTimed, exercise.Seconds.GetValueOrDefault(30), PairWorkout.RepsSetSeconds) * If(exercise.IsTurns, 2, 1)
+                Dim workSeconds = exercise.WorkSeconds * If(exercise.IsTurns, 2, 1)
                 Dim sets = exercise.EffectiveSets
                 totalSeconds += sets * (workSeconds + exercise.EffectiveRestSeconds)
             Next

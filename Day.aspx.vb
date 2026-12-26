@@ -282,6 +282,7 @@ Public Class Day
                     .reps = If(exercise.RunsByTime, 0, exercise.EffectiveReps),
                     .seconds = exercise.Seconds.GetValueOrDefault(),
                     .restSeconds = exercise.EffectiveRestSeconds,
+                    .capSeconds = If(exercise.HasTimeCap, exercise.TimeCapSeconds.Value, 0),
                     .pair = If(Not exercise.IsPairExercise, "", If(exercise.IsMitts, "mitts", If(exercise.IsTurns, "turns", "sync"))),
                     .pairText = exercise.PairText,
                     .instructions = exercise.ShownInstructions,
@@ -332,8 +333,8 @@ Public Class Day
 
     <WebMethod(EnableSession:=False)>
     <ScriptMethod(ResponseFormat:=ResponseFormat.Json)>
-    Public Shared Function UpdateExercise(trainingExerciseId As Integer, sets As Integer, amount As Integer, restSeconds As Integer) As Object
-        Return Result(TrainingService.UpdateExercise(CurrentUser.RequireId(), trainingExerciseId, sets, amount, restSeconds))
+    Public Shared Function UpdateExercise(trainingExerciseId As Integer, sets As Integer, amount As Integer, restSeconds As Integer, timeCapSeconds As Integer, wholeBlock As Boolean) As Object
+        Return Result(TrainingService.UpdateExercise(CurrentUser.RequireId(), trainingExerciseId, sets, amount, restSeconds, timeCapSeconds, wholeBlock))
     End Function
 
     <WebMethod(EnableSession:=False)>
@@ -412,13 +413,14 @@ Public Class Day
                 .manualMask = If(f.Block.EquipmentMask, -1),
                 .exercises = f.Block.Exercises.Select(Function(e, i) New With {
                     .name = e.Name,
-                    .dose = e.Prescription,
+                    .dose = e.DoseText,
                     .source = i + 1,
                     .exerciseId = e.ExerciseId.GetValueOrDefault(),
                     .timed = e.IsTimed,
                     .sets = Math.Max(1, e.Sets),
                     .amount = If(e.IsTimed, e.Seconds, e.Reps).GetValueOrDefault(),
                     .rest = e.RestSeconds,
+                    .cap = If(e.HasTimeCap, e.TimeCapSeconds.Value, 0),
                     .mask = FavoriteBlockService.MaskOf(e.EquipmentNames)
                 }).ToList()
             }).ToList()
@@ -507,7 +509,7 @@ Public Class Day
                 .equipment = EquipmentInfo.Text(FavoriteBlockService.MaskOf(f.Blocks.SelectMany(Function(b) b.EquipmentNeeded))),
                 .blocks = f.Blocks.Select(Function(b) New With {
                     .title = b.Title,
-                    .exercises = b.Exercises.Select(Function(e) e.Name & " (" & e.Prescription & ")").ToList()
+                    .exercises = b.Exercises.Select(Function(e) e.Name & " (" & e.DoseText & ")").ToList()
                 }).ToList()
             }).ToList()
         }

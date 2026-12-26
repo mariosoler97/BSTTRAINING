@@ -225,8 +225,8 @@
                                                 </button>
                                                     <button type="button" class="ex-swap ex-edit" data-edit-ex="<%# Eval("TrainingExerciseId") %>" data-ex-name="<%#: Eval("ShownName") %>"
                                                             data-ex-timed='<%# If(CBool(Eval("IsTimed")), "1", "0") %>' data-ex-sets="<%# Eval("Sets") %>"
-                                                            data-ex-amount="<%# If(CBool(Eval("IsTimed")), Eval("Seconds"), Eval("Reps")) %>" data-ex-rest="<%# Eval("RestSeconds") %>"
-                                                            title="Cambiar series, repeticiones o descanso">
+                                                            data-ex-amount="<%# If(CBool(Eval("IsTimed")), Eval("Seconds"), Eval("Reps")) %>" data-ex-rest="<%# Eval("RestSeconds") %>" data-ex-cap="<%# If(CBool(Eval("HasTimeCap")), Eval("TimeCapSeconds"), 0) %>"
+                                                            title="Cambiar series, repeticiones, descanso o tiempo límite">
                                                         <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-4-4L4 16v4z"></path><path d="m13.5 6.5 4 4"></path></svg>
                                                         <span class="ex-btn-text">Editar</span>
                                                     </button>
@@ -251,7 +251,7 @@
                                             <div class="ex-tags">
                                                 <span class="tag"><%#: Eval("Prescription") %></span>
                                                 <%# PairTag(Container.DataItem) %>
-                                                <span class="tag ghost"><%#: Eval("RestText") %></span>
+                                                <span class="tag ghost<%# If(CBool(Eval("HasTimeCap")), " is-cap", "") %>"><%#: Eval("RestText") %></span>
                                                 <span class="tag ghost"><%# GearIcons(Eval("ShownEquipment")) %></span>
                                             </div>
                                         </div>

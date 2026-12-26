@@ -42,8 +42,7 @@ Public NotInheritable Class CalorieEstimator
         Dim seconds As New Dictionary(Of String, Double)(StringComparer.OrdinalIgnoreCase)
         For Each block In If(blocks, Enumerable.Empty(Of TrainingBlock)())
             For Each exercise In block.Exercises
-                Dim work = If(exercise.IsTimed, exercise.Seconds.GetValueOrDefault(30), 28)
-                Dim value = exercise.EffectiveSets * CDbl(work + Math.Max(0, exercise.RestSeconds))
+                Dim value = exercise.EffectiveSets * CDbl(exercise.WorkSeconds + If(exercise.HasTimeCap, 0, Math.Max(0, exercise.RestSeconds)))
                 Dim key = If(block.BlockType, "")
                 seconds(key) = If(seconds.ContainsKey(key), seconds(key), 0) + value
             Next

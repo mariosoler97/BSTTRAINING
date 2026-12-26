@@ -20,6 +20,8 @@ Public Class FavoriteExerciseEdit
     ''' <summary>Repeticiones o segundos, según el ejercicio.</summary>
     Public Property Amount As Integer
     Public Property Rest As Integer
+    ''' <summary>Tiempo límite de cada serie (0.173); 0 = con descanso.</summary>
+    Public Property TimeCap As Integer
 End Class
 
 ''' <summary>
@@ -35,7 +37,7 @@ Public NotInheritable Class FavoriteBlockService
     Private Sub New()
     End Sub
 
-    ''' <summary>Huella del contenido del bloque: tipo y ejercicios en orden, con sus series, cantidades y descansos.</summary>
+    ''' <summary>Huella del contenido del bloque: tipo y ejercicios en orden, con sus series, cantidades y descansos (o tiempo límite).</summary>
     Public Shared Function KeyOf(block As TrainingBlock) As String
         Dim text As New StringBuilder(If(block.BlockType, "").Trim().ToLowerInvariant())
         For Each e In block.Exercises
@@ -43,6 +45,8 @@ Public NotInheritable Class FavoriteBlockService
             For Each value In {If(e.IsTimed, 1, 0), Math.Max(1, e.Sets), e.Reps.GetValueOrDefault(), e.Seconds.GetValueOrDefault(), WorkoutGenerator.ClampRest(e.RestSeconds)}
                 text.Append("|").Append(value.ToString(CultureInfo.InvariantCulture))
             Next
+            ' Solo si lo lleva: así no cambia la huella de lo que ya estaba guardado (0.173).
+            If e.HasTimeCap Then text.Append("|c").Append(e.TimeCapSeconds.Value.ToString(CultureInfo.InvariantCulture))
         Next
         Return Hash(text.ToString())
     End Function
@@ -77,6 +81,7 @@ Public NotInheritable Class FavoriteBlockService
             .Reps = Db.NullableInt(row, "Reps"),
             .Seconds = Db.NullableInt(row, "Seconds"),
             .RestSeconds = WorkoutGenerator.ClampRest(Db.IntValue(row, "RestSeconds")),
+            .TimeCapSeconds = WorkoutGenerator.ClampTimeCap(Db.NullableInt(row, "TimeCapSeconds")),
             .Instructions = Db.StringValue(row, "Instructions"),
             .EquipmentText = Db.StringValue(row, "EquipmentText")
         }
@@ -112,7 +117,7 @@ Public NotInheritable Class FavoriteBlockService
 
         Dim byId = result.ToDictionary(Function(f) f.FavoriteBlockId)
         Dim exercises = Db.Query(
-            "SELECT e.FavoriteBlockId, e.ExerciseOrder, e.ExerciseId, e.Name, e.MetricType, e.Sets, e.Reps, e.Seconds, e.RestSeconds, e.Instructions, e.EquipmentText " &
+            "SELECT e.FavoriteBlockId, e.ExerciseOrder, e.ExerciseId, e.Name, e.MetricType, e.Sets, e.Reps, e.Seconds, e.RestSeconds, e.TimeCapSeconds, e.Instructions, e.EquipmentText " &
             "FROM dbo.FavoriteBlockExercises e INNER JOIN dbo.FavoriteBlocks f ON f.FavoriteBlockId = e.FavoriteBlockId " &
             "WHERE f.UserId = @UserId ORDER BY e.FavoriteBlockId, e.ExerciseOrder", Db.Param("@UserId", userId))
         For Each row As DataRow In exercises.Rows
@@ -176,8 +181,8 @@ Public NotInheritable Class FavoriteBlockService
         For Each e In block.Exercises
             order += 1
             Using command As New SqlCommand(
-                "INSERT INTO dbo.FavoriteBlockExercises (FavoriteBlockId, ExerciseOrder, ExerciseId, Name, MetricType, Sets, Reps, Seconds, RestSeconds, Instructions, EquipmentText) " &
-                "VALUES (@Id, @Order, @ExerciseId, @Name, @Metric, @Sets, @Reps, @Seconds, @Rest, @Instructions, @Equipment);", connection, transaction)
+                "INSERT INTO dbo.FavoriteBlockExercises (FavoriteBlockId, ExerciseOrder, ExerciseId, Name, MetricType, Sets, Reps, Seconds, RestSeconds, TimeCapSeconds, Instructions, EquipmentText) " &
+                "VALUES (@Id, @Order, @ExerciseId, @Name, @Metric, @Sets, @Reps, @Seconds, @Rest, @TimeCap, @Instructions, @Equipment);", connection, transaction)
                 command.Parameters.AddWithValue("@Id", favoriteBlockId)
                 command.Parameters.AddWithValue("@Order", order)
                 command.Parameters.AddWithValue("@ExerciseId", If(e.ExerciseId.HasValue, CObj(e.ExerciseId.Value), DBNull.Value))
@@ -187,6 +192,7 @@ Public NotInheritable Class FavoriteBlockService
                 command.Parameters.AddWithValue("@Reps", If(e.Reps.HasValue, CObj(e.Reps.Value), DBNull.Value))
                 command.Parameters.AddWithValue("@Seconds", If(e.Seconds.HasValue, CObj(e.Seconds.Value), DBNull.Value))
                 command.Parameters.AddWithValue("@Rest", WorkoutGenerator.ClampRest(e.RestSeconds))
+                command.Parameters.Add(Db.Param("@TimeCap", If(e.HasTimeCap, WorkoutGenerator.ClampTimeCap(e.TimeCapSeconds), CType(Nothing, Integer?))))
                 command.Parameters.AddWithValue("@Instructions", If(e.Instructions, ""))
                 command.Parameters.AddWithValue("@Equipment", If(e.EquipmentText, ""))
                 command.ExecuteNonQuery()
@@ -283,12 +289,13 @@ Public NotInheritable Class FavoriteBlockService
                     .EquipmentText = If(entry.EquipmentText, "")
                 }
             End If
-            Dim problem = TrainingService.ValidateAmounts(item.IsTimed, edit.Sets, edit.Amount, edit.Rest)
+            Dim problem = TrainingService.ValidateAmounts(item.IsTimed, edit.Sets, edit.Amount, edit.Rest, edit.TimeCap)
             If problem.Length > 0 Then Return "«" & item.Name & "»: " & problem
             item.Sets = edit.Sets
             item.Reps = If(item.IsTimed, CType(Nothing, Integer?), edit.Amount)
             item.Seconds = If(item.IsTimed, edit.Amount, CType(Nothing, Integer?))
             item.RestSeconds = edit.Rest
+            item.TimeCapSeconds = If(edit.TimeCap > 0, edit.TimeCap, CType(Nothing, Integer?))
             result.Add(item)
         Next
         If result.Where(Function(e) e.ExerciseId.HasValue).GroupBy(Function(e) e.ExerciseId.Value).Any(Function(g) g.Count() > 1 AndAlso

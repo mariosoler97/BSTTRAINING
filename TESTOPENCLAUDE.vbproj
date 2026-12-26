@@ -373,6 +373,7 @@
     <None Include="Database\Scripts\031_material_de_un_dia.sql" />
     <None Include="Database\Scripts\032_dias_favoritos.sql" />
     <None Include="Database\Scripts\033_energia_de_las_olas.sql" />
+    <None Include="Database\Scripts\034_tiempo_limite.sql" />
     <None Include="My Project\PublishProfiles\site106870-WebDeploy.pubxml" />
     <None Include="Scripts\jquery-3.7.0.intellisense.js" />
     <Content Include="Scripts\jquery-3.7.0.js" />

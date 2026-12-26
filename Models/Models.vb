@@ -696,6 +696,8 @@ Public Class TrainingExercise
     Public Property Reps As Integer?
     Public Property Seconds As Integer?
     Public Property RestSeconds As Integer
+    ''' <summary>Tiempo límite de cada serie en segundos (0.173, script 034): en vez de descansar, se tiene ese tiempo para llegar a las repeticiones. Nothing = con descanso.</summary>
+    Public Property TimeCapSeconds As Integer?
     Public Property Instructions As String
     Public Property EquipmentText As String
     ''' <summary>Vídeo o imagen del ejercicio del catálogo (Exercises.MediaUrl).</summary>
@@ -753,8 +755,31 @@ Public Class TrainingExercise
         End Get
     End Property
 
+    ''' <summary>Va con tiempo límite (solo los ejercicios por repeticiones).</summary>
+    Public ReadOnly Property HasTimeCap As Boolean
+        Get
+            Return Not IsTimed AndAlso TimeCapSeconds.GetValueOrDefault() > 0
+        End Get
+    End Property
+
+    ''' <summary>Lo que dura una serie: su tiempo, su límite o, por repeticiones, lo que se calcula.</summary>
+    Public ReadOnly Property WorkSeconds As Integer
+        Get
+            If IsTimed Then Return Seconds.GetValueOrDefault(30)
+            Return If(HasTimeCap, TimeCapSeconds.Value, PairWorkout.RepsSetSeconds)
+        End Get
+    End Property
+
+    ''' <summary>Prescription y, si lo lleva, el tiempo límite (listas de favoritos).</summary>
+    Public ReadOnly Property DoseText As String
+        Get
+            Return If(HasTimeCap, Prescription & ", límite " & AppDates.FormatSeconds(TimeCapSeconds.Value), Prescription)
+        End Get
+    End Property
+
     Public ReadOnly Property RestText As String
         Get
+            If HasTimeCap Then Return "Límite " & AppDates.FormatSeconds(TimeCapSeconds.Value)
             If EffectiveRestSeconds <= 0 Then Return "Sin descanso"
             Return "Descanso " & AppDates.FormatSeconds(EffectiveRestSeconds)
         End Get
@@ -845,9 +870,10 @@ Public Class TrainingExercise
         End Get
     End Property
 
-    ''' <summary>Descanso real: por turnos se descuenta lo que ya se descansa mientras trabaja el otro.</summary>
+    ''' <summary>Descanso real: por turnos se descuenta lo que ya se descansa mientras trabaja el otro. Con tiempo límite, ninguno (se descansa lo que sobre).</summary>
     Public ReadOnly Property EffectiveRestSeconds As Integer
         Get
+            If HasTimeCap Then Return 0
             Return If(IsTurns, PairWorkout.RestAfterTurns(RestSeconds), RestSeconds)
         End Get
     End Property

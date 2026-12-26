@@ -70,6 +70,9 @@ Public NotInheritable Class ReleaseNotes
 
     Private Shared Function Build() As List(Of ReleaseNote)
         Return New List(Of ReleaseNote) From {
+            Note("0.173.0-beta", 2026, 12, 26, "Repeticiones con tiempo límite",
+                 "En «Editar» puedes cambiar el descanso por un tiempo límite: haz las que puedas y, si acabas antes, descansas lo que quede.",
+                 "Se puede poner en todo el bloque de una vez, y se guarda también en tus favoritos."),
             Note("0.172.0-beta", 2026, 12, 26, "Busca al cambiar un ejercicio",
                  "«Cambiar» tiene ahora una barra de búsqueda para encontrar antes la alternativa que quieres."),
             Note("0.171.0-beta", 2026, 12, 26, "Añade cualquier ejercicio",

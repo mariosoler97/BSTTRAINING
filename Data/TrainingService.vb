@@ -170,7 +170,7 @@ Public NotInheritable Class TrainingService
             Next
             Dim table = Db.Query(
                 "SELECT b.TrainingDayId, b.BlockType, " &
-                "SUM(CAST(CASE WHEN te.Sets < 1 THEN 1 ELSE te.Sets END AS FLOAT) * (CASE WHEN te.MetricType = N'time' THEN ISNULL(te.Seconds, 30) ELSE 28 END + CASE WHEN te.RestSeconds > 60 THEN 60 ELSE te.RestSeconds END)) AS Secs " &
+                "SUM(CAST(CASE WHEN te.Sets < 1 THEN 1 ELSE te.Sets END AS FLOAT) * (CASE WHEN te.MetricType = N'time' THEN ISNULL(te.Seconds, 30) ELSE ISNULL(te.TimeCapSeconds, 28) END + CASE WHEN te.TimeCapSeconds IS NOT NULL THEN 0 WHEN te.RestSeconds > 60 THEN 60 ELSE te.RestSeconds END)) AS Secs " &
                 "FROM dbo.TrainingBlocks b " &
                 "INNER JOIN dbo.TrainingExercises te ON te.BlockId = b.BlockId " &
                 "INNER JOIN dbo.TrainingDays d ON d.TrainingDayId = b.TrainingDayId " &
@@ -448,7 +448,8 @@ Public NotInheritable Class TrainingService
 
         Db.Execute(
             "UPDATE dbo.TrainingExercises SET ExerciseId = @ExerciseId, Name = @Name, MetricType = @MetricType, Reps = @Reps, Seconds = @Seconds, " &
-            "Instructions = @Instructions, EquipmentText = @EquipmentText, PairMode = NULL WHERE TrainingExerciseId = @Id",
+            "Instructions = @Instructions, EquipmentText = @EquipmentText, PairMode = NULL, " &
+            "TimeCapSeconds = CASE WHEN @MetricType = N'time' THEN NULL ELSE TimeCapSeconds END WHERE TrainingExerciseId = @Id",
             Db.Param("@ExerciseId", replacement.ExerciseId),
             Db.Param("@Name", replacement.Name),
             Db.Param("@MetricType", If(isTime, "time", "reps")),
@@ -594,8 +595,8 @@ Public NotInheritable Class TrainingService
         }
     End Function
 
-    ''' <summary>Límites de series, repeticiones o segundos y descanso al editar (un día o un favorito). Devuelve el error o "".</summary>
-    Friend Shared Function ValidateAmounts(isTimed As Boolean, sets As Integer, amount As Integer, restSeconds As Integer) As String
+    ''' <summary>Límites de series, repeticiones o segundos, descanso y tiempo límite (0 = sin él) al editar un día o un favorito. Devuelve el error o "".</summary>
+    Friend Shared Function ValidateAmounts(isTimed As Boolean, sets As Integer, amount As Integer, restSeconds As Integer, timeCapSeconds As Integer) As String
         If sets < 1 OrElse sets > MaxEditSets Then Return "Las series van de 1 a " & MaxEditSets.ToString(CultureInfo.InvariantCulture) & "."
         If isTimed Then
             If amount < MinEditSeconds OrElse amount > MaxEditSeconds Then Return "El tiempo va de " & MinEditSeconds.ToString(CultureInfo.InvariantCulture) & " a " & MaxEditSeconds.ToString(CultureInfo.InvariantCulture) & " segundos."
@@ -603,19 +604,35 @@ Public NotInheritable Class TrainingService
             Return "Las repeticiones van de 1 a " & MaxEditReps.ToString(CultureInfo.InvariantCulture) & "."
         End If
         If restSeconds < 0 OrElse restSeconds > MaxEditRest Then Return "El descanso va de 0 a " & MaxEditRest.ToString(CultureInfo.InvariantCulture) & " segundos."
+        If timeCapSeconds <> 0 Then
+            If isTimed Then Return "El tiempo límite es solo para ejercicios por repeticiones."
+            If timeCapSeconds < WorkoutGenerator.MinTimeCapSeconds OrElse timeCapSeconds > WorkoutGenerator.MaxTimeCapSeconds Then
+                Return "El tiempo límite va de " & WorkoutGenerator.MinTimeCapSeconds.ToString(CultureInfo.InvariantCulture) & " a " & WorkoutGenerator.MaxTimeCapSeconds.ToString(CultureInfo.InvariantCulture) & " segundos."
+            End If
+        End If
         Return ""
     End Function
 
-    ''' <summary>Cambia series, repeticiones o segundos y descanso de un ejercicio. Devuelve el error o "".</summary>
-    Public Shared Function UpdateExercise(userId As Integer, trainingExerciseId As Integer, sets As Integer, amount As Integer, restSeconds As Integer) As String
+    ''' <summary>
+    ''' Cambia series, repeticiones o segundos, descanso y tiempo límite (0.173; 0 = con descanso) de un ejercicio. Con
+    ''' wholeBlock, el límite (ponerlo o quitarlo) vale para todos los de repeticiones de su bloque. Devuelve el error o "".
+    ''' </summary>
+    Public Shared Function UpdateExercise(userId As Integer, trainingExerciseId As Integer, sets As Integer, amount As Integer, restSeconds As Integer,
+                                          timeCapSeconds As Integer, wholeBlock As Boolean) As String
         Dim problem As String = ""
         Dim context = GetEditableExercise(userId, trainingExerciseId, problem)
         If context Is Nothing Then Return problem
-        problem = ValidateAmounts(context.IsTimed, sets, amount, restSeconds)
+        problem = ValidateAmounts(context.IsTimed, sets, amount, restSeconds, timeCapSeconds)
         If problem.Length > 0 Then Return problem
 
         Db.Execute(
-            "UPDATE dbo.TrainingExercises SET Sets = @Sets, Reps = @Reps, Seconds = @Seconds, RestSeconds = @Rest WHERE TrainingExerciseId = @Id",
+            "SET XACT_ABORT ON; BEGIN TRAN; " &
+            "UPDATE dbo.TrainingExercises SET Sets = @Sets, Reps = @Reps, Seconds = @Seconds, RestSeconds = @Rest, TimeCapSeconds = @TimeCap WHERE TrainingExerciseId = @Id; " &
+            "IF @WholeBlock = 1 UPDATE dbo.TrainingExercises SET TimeCapSeconds = @TimeCap WHERE BlockId = @BlockId AND MetricType <> N'time'; " &
+            "COMMIT;",
+            Db.Param("@TimeCap", If(timeCapSeconds > 0, timeCapSeconds, CType(Nothing, Integer?))),
+            Db.Param("@WholeBlock", wholeBlock AndAlso Not context.IsTimed),
+            Db.Param("@BlockId", context.BlockId),
             Db.Param("@Sets", sets),
             Db.Param("@Reps", If(context.IsTimed, CType(Nothing, Integer?), amount)),
             Db.Param("@Seconds", If(context.IsTimed, amount, CType(Nothing, Integer?))),
@@ -914,10 +931,12 @@ Public NotInheritable Class TrainingService
         If exercise Is Nothing Then Return "Ese ejercicio no se puede añadir a este bloque."
         Dim isTime = String.Equals(exercise.MetricType, "time", StringComparison.OrdinalIgnoreCase)
 
-        ' Series y descanso como los del resto del bloque; repeticiones o segundos, los del catálogo.
+        ' Series y descanso (o tiempo límite, si lo llevan todos los de repeticiones) como los del resto del bloque;
+        ' repeticiones o segundos, los del catálogo.
         Db.Execute(
-            "INSERT INTO dbo.TrainingExercises (BlockId, ExerciseOrder, ExerciseId, Name, MetricType, Sets, Reps, Seconds, RestSeconds, Instructions, EquipmentText) " &
-            "SELECT @BlockId, ISNULL(MAX(ExerciseOrder), 0) + 1, @ExerciseId, @Name, @MetricType, ISNULL(MAX(Sets), 3), @Reps, @Seconds, ISNULL(MAX(RestSeconds), 30), @Instructions, @EquipmentText " &
+            "INSERT INTO dbo.TrainingExercises (BlockId, ExerciseOrder, ExerciseId, Name, MetricType, Sets, Reps, Seconds, RestSeconds, TimeCapSeconds, Instructions, EquipmentText) " &
+            "SELECT @BlockId, ISNULL(MAX(ExerciseOrder), 0) + 1, @ExerciseId, @Name, @MetricType, ISNULL(MAX(Sets), 3), @Reps, @Seconds, ISNULL(MAX(RestSeconds), 30), " &
+            "CASE WHEN @MetricType <> N'time' AND COUNT(TimeCapSeconds) = SUM(CASE WHEN MetricType <> N'time' THEN 1 ELSE 0 END) THEN MAX(TimeCapSeconds) END, @Instructions, @EquipmentText " &
             "FROM dbo.TrainingExercises WHERE BlockId = @BlockId",
             Db.Param("@BlockId", blockId),
             Db.Param("@ExerciseId", exercise.ExerciseId),
@@ -1560,8 +1579,8 @@ Public NotInheritable Class TrainingService
 
     Private Shared Function InsertExercise(connection As SqlConnection, transaction As SqlTransaction, blockId As Integer, exercise As TrainingExercise) As Integer
         Using command As New SqlCommand(
-            "INSERT INTO dbo.TrainingExercises (BlockId, ExerciseOrder, ExerciseId, Name, MetricType, Sets, Reps, Seconds, RestSeconds, Instructions, EquipmentText, PairMode) " &
-            "VALUES (@BlockId, @ExerciseOrder, @ExerciseId, @Name, @MetricType, @Sets, @Reps, @Seconds, @RestSeconds, @Instructions, @EquipmentText, @PairMode); " &
+            "INSERT INTO dbo.TrainingExercises (BlockId, ExerciseOrder, ExerciseId, Name, MetricType, Sets, Reps, Seconds, RestSeconds, TimeCapSeconds, Instructions, EquipmentText, PairMode) " &
+            "VALUES (@BlockId, @ExerciseOrder, @ExerciseId, @Name, @MetricType, @Sets, @Reps, @Seconds, @RestSeconds, @TimeCap, @Instructions, @EquipmentText, @PairMode); " &
             "SELECT CAST(SCOPE_IDENTITY() AS INT);", connection, transaction)
             command.Parameters.AddWithValue("@BlockId", blockId)
             command.Parameters.AddWithValue("@ExerciseOrder", exercise.ExerciseOrder)
@@ -1572,6 +1591,7 @@ Public NotInheritable Class TrainingService
             command.Parameters.AddWithValue("@Reps", If(exercise.Reps.HasValue, CObj(exercise.Reps.Value), CObj(DBNull.Value)))
             command.Parameters.AddWithValue("@Seconds", If(exercise.Seconds.HasValue, CObj(exercise.Seconds.Value), CObj(DBNull.Value)))
             command.Parameters.AddWithValue("@RestSeconds", WorkoutGenerator.ClampRest(exercise.RestSeconds))
+            command.Parameters.Add(Db.Param("@TimeCap", If(exercise.HasTimeCap, WorkoutGenerator.ClampTimeCap(exercise.TimeCapSeconds), CType(Nothing, Integer?))))
             command.Parameters.AddWithValue("@Instructions", If(exercise.Instructions, ""))
             command.Parameters.AddWithValue("@EquipmentText", If(exercise.EquipmentText, ""))
             command.Parameters.AddWithValue("@PairMode", If(exercise.PairChoice.HasValue, CObj(exercise.PairChoice.Value), DBNull.Value))
@@ -1589,7 +1609,7 @@ Public NotInheritable Class TrainingService
 
     Private Shared Function LoadExercises(blockId As Integer) As List(Of TrainingExercise)
         Dim table = Db.Query(
-            "SELECT te.TrainingExerciseId, te.BlockId, te.ExerciseOrder, te.ExerciseId, te.Name, te.MetricType, te.Sets, te.Reps, te.Seconds, te.RestSeconds, " &
+            "SELECT te.TrainingExerciseId, te.BlockId, te.ExerciseOrder, te.ExerciseId, te.Name, te.MetricType, te.Sets, te.Reps, te.Seconds, te.RestSeconds, te.TimeCapSeconds, " &
             "te.Instructions, te.EquipmentText, te.PairMode, e.MediaUrl " &
             "FROM dbo.TrainingExercises te LEFT JOIN dbo.Exercises e ON e.ExerciseId = te.ExerciseId " &
             "WHERE te.BlockId = @BlockId ORDER BY te.ExerciseOrder",
@@ -1730,6 +1750,7 @@ Public NotInheritable Class TrainingService
             .Reps = Db.NullableInt(row, "Reps"),
             .Seconds = Db.NullableInt(row, "Seconds"),
             .RestSeconds = WorkoutGenerator.ClampRest(Db.IntValue(row, "RestSeconds")),
+            .TimeCapSeconds = WorkoutGenerator.ClampTimeCap(Db.NullableInt(row, "TimeCapSeconds")),
             .Instructions = Db.StringValue(row, "Instructions"),
             .EquipmentText = Db.StringValue(row, "EquipmentText"),
             .PairChoice = Db.NullableInt(row, "PairMode"),

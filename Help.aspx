@@ -294,7 +294,7 @@
                     <ul>
                         <li><strong>Arrastra</strong> los puntitos de la izquierda para cambiar el orden.</li>
                         <li>En el móvil, <strong>Editar</strong>, <strong>Cambiar</strong> y <strong>Quitar</strong> están en el <strong>⋯</strong> de cada ejercicio.</li>
-                        <li><strong>Editar</strong>: series, repeticiones o segundos y descanso.</li>
+                        <li><strong>Editar</strong>: series, repeticiones o segundos y descanso. En los de repeticiones puedes elegir <strong>Tiempo límite</strong> en vez de descanso: haces las que puedas en ese tiempo y, si acabas antes, pulsas <strong>Ya las tengo</strong> y descansas lo que quede.</li>
                         <li><strong>Cambiar</strong>: otro ejercicio del mismo tipo y con tu material, con buscador.</li>
                         <li><strong>Quitar</strong>, o <strong>añadir</strong> cualquiera del catálogo con el buscador; los recomendados para ese bloque salen primero.</li>
                         <li><strong>Nombre del entrenamiento</strong>: púlsalo para cambiarlo.</li>
