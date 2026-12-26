@@ -7,7 +7,8 @@
  * - [data-remove-ex] quita el ejercicio desde el listado (RemoveExercise, 0.95). Sin preguntar: el aviso lleva «Deshacer» (0.163).
  * - [data-block-rest] (select entre bloques) cambia el descanso después del bloque (SetBlockRest, 0.97).
  * - [data-add-block] lista los ejercicios que se pueden añadir a ese bloque (GetAdditions, AddExercise),
- *                    con una búsqueda que filtra al momento por nombre, zona o material (0.94).
+ *                    con una búsqueda que filtra al momento por nombre, tipo, zona o material (0.94). Desde la
+ *                    0.171 salen todos los del catálogo: primero los del tipo del bloque con el material del día.
  * - [data-new-block] (0.119) crea un bloque nuevo al final: nombre, material (por defecto el de la semana) y
  *                    los ejercicios que se pueden hacer con ese material (GetNewBlockCatalog, AddBlock); o
  *                    añade uno de los bloques favoritos (GetFavoriteBlocks, AddFavoriteBlock, 0.136).
@@ -193,7 +194,23 @@
             option.hidden = !words.every(function (word) { return text.indexOf(word) >= 0; });
             if (!option.hidden) { shown += 1; }
         });
+        // El título de un grupo se oculta si no le queda ninguno.
+        Array.prototype.forEach.call(addDialog.querySelectorAll("[data-add-group]"), function (group) {
+            group.hidden = !group.querySelector(".swap-option:not([hidden])");
+        });
         addDialog.querySelector("[data-add-none]").hidden = shown > 0 || !options.length;
+    }
+
+    function addGroup(list, title) {
+        var group = document.createElement("section");
+        group.className = "swap-group";
+        group.setAttribute("data-add-group", "");
+        var heading = document.createElement("h3");
+        heading.className = "swap-group-title";
+        heading.textContent = title;
+        group.appendChild(heading);
+        list.appendChild(group);
+        return group;
     }
 
     function openAdd(trigger) {
@@ -214,26 +231,29 @@
 
         call("GetAdditions", { blockId: addBlockId }).then(function (result) {
             if (!result.ok) { state.textContent = result.message; return; }
-            if (!result.items.length) { state.textContent = "No quedan más ejercicios de este tipo con tu material."; return; }
+            if (!result.items.length) { state.textContent = "No quedan más ejercicios por añadir."; return; }
             state.hidden = true;
             search.hidden = false;
             // En el móvil no se enfoca solo, para no abrir el teclado encima de la lista.
             if (!document.body.classList.contains("view-mobile")) { search.focus(); }
+            var groups = {};
             result.items.forEach(function (item) {
+                var key = item.recommended ? "first" : "rest";
+                if (!groups[key]) { groups[key] = addGroup(list, item.recommended ? "Recomendados para este bloque" : "Todos los demás"); }
                 var option = document.createElement("button");
                 option.type = "button";
                 option.className = "swap-option";
-                option.setAttribute("data-search", normalize([item.name, item.focus, item.equipment].join(" ")));
+                option.setAttribute("data-search", normalize([item.name, item.type, item.focus, item.equipment].join(" ")));
                 var name = document.createElement("strong");
                 name.textContent = item.name;
                 var meta = document.createElement("span");
-                meta.textContent = [item.focus, item.equipment, item.metric].filter(Boolean).join(" · ");
+                meta.textContent = [item.recommended || item.type === item.focus ? "" : item.type, item.focus, item.equipment, item.metric].filter(Boolean).join(" · ");
                 option.appendChild(name);
                 option.appendChild(meta);
                 option.addEventListener("click", function () {
                     run("AddExercise", { blockId: addBlockId, exerciseId: item.id }, "«" + item.name + "» añadido a «" + blockTitle + "».");
                 });
-                list.appendChild(option);
+                groups[key].appendChild(option);
             });
         }).catch(function () {
             state.textContent = "No se han podido cargar. Revisa la conexión.";

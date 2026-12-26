@@ -868,10 +868,12 @@ Public NotInheritable Class TrainingService
     End Function
 
     ''' <summary>
-    ''' Ejercicios que se pueden añadir a un bloque: misma categoría, material de esa semana, activos y que no
-    ''' estén ya en el día. Nothing si el bloque no es del usuario o el día no se puede editar.
+    ''' Ejercicios que se pueden añadir a un bloque: cualquiera activo que no esté ya en ese bloque (0.171). Primero
+    ''' los recomendados (recommended: mismo tipo que el bloque, material del día y que no están ya en él).
+    ''' Nothing si el bloque no es del usuario o el día no se puede editar.
     ''' </summary>
-    Public Shared Function GetBlockAdditions(userId As Integer, blockId As Integer) As List(Of ExerciseCatalogItem)
+    Public Shared Function GetBlockAdditions(userId As Integer, blockId As Integer, ByRef recommended As HashSet(Of Integer)) As List(Of ExerciseCatalogItem)
+        recommended = New HashSet(Of Integer)()
         Dim info = Db.Query(
             "SELECT b.BlockType, b.TrainingDayId, ISNULL(d.EquipmentMask, t.EquipmentMask) | ISNULL(b.EquipmentMask, 0) AS EquipmentMask, " &
             "(SELECT COUNT(*) FROM dbo.WorkoutSessions s WHERE s.TrainingDayId = b.TrainingDayId AND s.Status = N'Completed') AS Completed " &
@@ -883,23 +885,30 @@ Public NotInheritable Class TrainingService
         If info.Rows.Count = 0 OrElse Db.IntValue(info.Rows(0), "Completed") > 0 Then Return Nothing
         Dim row = info.Rows(0)
         Dim category = Db.StringValue(row, "BlockType")
+        Dim dayMask = Db.IntValue(row, "EquipmentMask")
         Dim inDay = Db.Query(
-            "SELECT DISTINCT te.ExerciseId FROM dbo.TrainingExercises te INNER JOIN dbo.TrainingBlocks b ON b.BlockId = te.BlockId " &
+            "SELECT DISTINCT te.ExerciseId, te.BlockId FROM dbo.TrainingExercises te INNER JOIN dbo.TrainingBlocks b ON b.BlockId = te.BlockId " &
             "WHERE b.TrainingDayId = @DayId AND te.ExerciseId IS NOT NULL",
             Db.Param("@DayId", Db.IntValue(row, "TrainingDayId")))
-        Dim used As New HashSet(Of Integer)
+        Dim usedInDay As New HashSet(Of Integer)
+        Dim usedInBlock As New HashSet(Of Integer)
         For Each r As DataRow In inDay.Rows
-            used.Add(Db.IntValue(r, "ExerciseId"))
+            usedInDay.Add(Db.IntValue(r, "ExerciseId"))
+            If Db.IntValue(r, "BlockId") = blockId Then usedInBlock.Add(Db.IntValue(r, "ExerciseId"))
         Next
-        Return GetExercisesForEquipment(Db.IntValue(row, "EquipmentMask")) _
-            .Where(Function(e) String.Equals(e.Category, category, StringComparison.OrdinalIgnoreCase) AndAlso Not used.Contains(e.ExerciseId)) _
-            .OrderBy(Function(e) e.Name) _
-            .ToList()
+        Dim items = FavoriteBlockService.GetCatalog().Where(Function(e) Not usedInBlock.Contains(e.ExerciseId)).ToList()
+        Dim first As New HashSet(Of Integer)(items _
+            .Where(Function(e) String.Equals(e.Category, category, StringComparison.OrdinalIgnoreCase) AndAlso
+                               (e.EquipmentMask And Not dayMask) = 0 AndAlso Not usedInDay.Contains(e.ExerciseId)) _
+            .Select(Function(e) e.ExerciseId))
+        recommended = first
+        Return items.OrderBy(Function(e) If(first.Contains(e.ExerciseId), 0, 1)).ThenBy(Function(e) e.Name).ToList()
     End Function
 
-    ''' <summary>Añade al final del bloque un ejercicio del catálogo (de los permitidos). Devuelve el error o "".</summary>
+    ''' <summary>Añade al final del bloque cualquier ejercicio activo del catálogo que no esté ya en él. Devuelve el error o "".</summary>
     Public Shared Function AddExercise(userId As Integer, blockId As Integer, exerciseId As Integer) As String
-        Dim additions = GetBlockAdditions(userId, blockId)
+        Dim recommended As HashSet(Of Integer) = Nothing
+        Dim additions = GetBlockAdditions(userId, blockId, recommended)
         If additions Is Nothing Then Return "No se puede editar este entrenamiento."
         Dim exercise = additions.FirstOrDefault(Function(e) e.ExerciseId = exerciseId)
         If exercise Is Nothing Then Return "Ese ejercicio no se puede añadir a este bloque."
@@ -920,6 +929,9 @@ Public NotInheritable Class TrainingService
             Db.Param("@EquipmentText", If(exercise.EquipmentText, "")))
         IncludeBlockEquipment(blockId, exercise.EquipmentMask)
         Dim dayId = Db.Scalar(Of Integer)("SELECT TrainingDayId FROM dbo.TrainingBlocks WHERE BlockId = @BlockId", Db.Param("@BlockId", blockId))
+        ' Un día con su propio material (0.160) suma el del ejercicio, como al añadir un bloque.
+        Db.Execute("UPDATE dbo.TrainingDays SET EquipmentMask = EquipmentMask | @Mask WHERE TrainingDayId = @DayId AND EquipmentMask IS NOT NULL",
+                   Db.Param("@Mask", exercise.EquipmentMask), Db.Param("@DayId", dayId))
         RefreshDayTotals(userId, dayId)
         Return ""
     End Function

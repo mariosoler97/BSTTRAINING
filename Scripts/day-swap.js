@@ -1,4 +1,5 @@
-﻿/* Cambiar un ejercicio del plan por otro equivalente (Day.aspx, PageMethods GetAlternatives / SwapExercise). */
+﻿/* Cambiar un ejercicio del plan por otro equivalente (Day.aspx, PageMethods GetAlternatives / SwapExercise),
+   con una búsqueda que filtra al momento por nombre, zona o material (0.172). */
 // Bootstrap se carga al final de Site.Master, así que se inicia en DOMContentLoaded.
 document.addEventListener("DOMContentLoaded", function () {
     "use strict";
@@ -11,6 +12,8 @@ document.addEventListener("DOMContentLoaded", function () {
     var listEl = document.getElementById("swapList");
     var stateEl = document.getElementById("swapState");
     var currentEl = document.getElementById("swapCurrent");
+    var searchBox = document.getElementById("swapSearchBox");
+    var searchEl = document.getElementById("swapSearch");
     var currentId = 0;
 
     function setState(text, isError) {
@@ -22,6 +25,40 @@ document.addEventListener("DOMContentLoaded", function () {
     function errorText(error) {
         return error && error.get_message ? error.get_message() : "Error de conexión.";
     }
+
+    // Sin tildes ni mayúsculas; todas las palabras tienen que aparecer (como en day-edit.js).
+    function normalize(text) {
+        var clean = String(text || "").toLowerCase();
+        return clean.normalize ? clean.normalize("NFD").replace(/[\u0300-\u036f]/g, "") : clean;
+    }
+
+    function visibleOptions() {
+        return Array.prototype.filter.call(listEl.children, function (option) { return !option.hidden; });
+    }
+
+    function filter() {
+        var words = normalize(searchEl.value).split(/\s+/).filter(Boolean);
+        Array.prototype.forEach.call(listEl.children, function (option) {
+            var text = option.getAttribute("data-search") || "";
+            option.hidden = !words.every(function (word) { return text.indexOf(word) >= 0; });
+        });
+        setState(listEl.children.length && !visibleOptions().length ? "Ningún ejercicio coincide con la búsqueda." : "", false);
+    }
+
+    // En el móvil no se enfoca solo, para no abrir el teclado encima de la lista.
+    function focusSearch() {
+        if (!searchBox.hidden && !document.body.classList.contains("view-mobile")) { searchEl.focus(); }
+    }
+
+    searchEl.addEventListener("input", filter);
+    searchEl.addEventListener("keydown", function (event) {
+        if (event.key !== "Enter") { return; }
+        event.preventDefault();
+        // Enter con un solo resultado: se elige ese.
+        var visible = visibleOptions();
+        if (visible.length === 1) { visible[0].click(); }
+    });
+    modalEl.addEventListener("shown.bs.modal", focusSearch); // Bootstrap enfoca la ventana al terminar de abrirla
 
     function render(options) {
         listEl.innerHTML = "";
@@ -35,6 +72,7 @@ document.addEventListener("DOMContentLoaded", function () {
             button.type = "button";
             button.className = "swap-option";
             button.setAttribute("data-exercise", String(option.id));
+            button.setAttribute("data-search", normalize([option.name, option.focus, option.equipment].join(" ")));
             var name = document.createElement("strong");
             name.textContent = option.name;
             var meta = document.createElement("span");
@@ -43,6 +81,8 @@ document.addEventListener("DOMContentLoaded", function () {
             button.appendChild(meta);
             listEl.appendChild(button);
         });
+        searchBox.hidden = false;
+        focusSearch();
     }
 
     document.addEventListener("click", function (event) {
@@ -52,6 +92,8 @@ document.addEventListener("DOMContentLoaded", function () {
         currentId = parseInt(trigger.getAttribute("data-swap"), 10) || 0;
         currentEl.textContent = "Ahora: " + (trigger.getAttribute("data-swap-name") || "");
         listEl.innerHTML = "";
+        searchEl.value = "";
+        searchBox.hidden = true;
         setState("Cargando alternativas…", false);
         modal.show();
         PageMethods.GetAlternatives(currentId, render, function (error) { setState("No se pudieron cargar: " + errorText(error), true); });

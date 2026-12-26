@@ -532,10 +532,12 @@ Public Class Day
         Return Result(TrainingService.PlaceExercise(CurrentUser.RequireId(), trainingExerciseId, position))
     End Function
 
+    ''' <summary>Ejercicios para añadir a un bloque: todos los activos (0.171); recommended = mismo tipo y material del día, primero.</summary>
     <WebMethod(EnableSession:=False)>
     <ScriptMethod(ResponseFormat:=ResponseFormat.Json)>
     Public Shared Function GetAdditions(blockId As Integer) As Object
-        Dim items = TrainingService.GetBlockAdditions(CurrentUser.RequireId(), blockId)
+        Dim recommended As HashSet(Of Integer) = Nothing
+        Dim items = TrainingService.GetBlockAdditions(CurrentUser.RequireId(), blockId, recommended)
         If items Is Nothing Then Return New With {.ok = False, .message = "No se puede editar este entrenamiento.", .items = New List(Of Object)()}
         Return New With {
             .ok = True,
@@ -543,6 +545,8 @@ Public Class Day
             .items = items.Select(Function(e) New With {
                 .id = e.ExerciseId,
                 .name = e.Name,
+                .type = If(e.Category, ""),
+                .recommended = recommended.Contains(e.ExerciseId),
                 .focus = e.FocusArea,
                 .equipment = If(String.IsNullOrWhiteSpace(e.EquipmentText), "Peso corporal", e.EquipmentText),
                 .metric = If(String.Equals(e.MetricType, "time", StringComparison.OrdinalIgnoreCase), "Por tiempo", "Por repeticiones")

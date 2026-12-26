@@ -1607,6 +1607,28 @@ textarea {
     display: none;
 }
 
+/* Grupos de esa lista (0.171): recomendados para el bloque y todos los demás. */
+.swap-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.swap-group[hidden] {
+    display: none;
+}
+
+.swap-group + .swap-group {
+    margin-top: 10px;
+}
+
+.swap-group-title {
+    margin: 0;
+    color: var(--muted);
+    font-size: .8rem;
+    font-weight: 700;
+}
+
 .tag {
     display: inline-flex;
     align-items: center;
@@ -5733,6 +5755,15 @@ body.view-mobile .news-page .news-item {
 
 .swap-modal .modal-body {
     padding: 14px 22px 20px;
+}
+
+/* Búsqueda de la ventana «Cambiar ejercicio» (0.172). */
+.swap-search {
+    padding: 14px 22px 0;
+}
+
+.swap-search[hidden] {
+    display: none;
 }
 
 .swap-state {

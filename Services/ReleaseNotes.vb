@@ -70,6 +70,10 @@ Public NotInheritable Class ReleaseNotes
 
     Private Shared Function Build() As List(Of ReleaseNote)
         Return New List(Of ReleaseNote) From {
+            Note("0.172.0-beta", 2026, 12, 26, "Busca al cambiar un ejercicio",
+                 "«Cambiar» tiene ahora una barra de búsqueda para encontrar antes la alternativa que quieres."),
+            Note("0.171.0-beta", 2026, 12, 26, "Añade cualquier ejercicio",
+                 "En cada bloque puedes añadir el ejercicio que quieras, sea del tipo que sea. Los recomendados salen primero."),
             Note("0.170.0-beta", 2026, 12, 25, "Olas de un vistazo",
                  "En cada baño, el tamaño en grande y, debajo, el periodo y la energía."),
             Note("0.169.0-beta", 2026, 12, 25, "Energía de las olas",

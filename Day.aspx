@@ -327,6 +327,11 @@
                     </div>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
                 </div>
+                <%-- 0.172: fuera de .modal-body para que no se vaya al desplazar la lista. --%>
+                <div class="swap-search" id="swapSearchBox" hidden>
+                    <label class="visually-hidden" for="swapSearch">Buscar ejercicio</label>
+                    <input type="search" id="swapSearch" class="form-control" placeholder="Buscar ejercicio" autocomplete="off" />
+                </div>
                 <div class="modal-body">
                     <p class="swap-state" id="swapState" aria-live="polite">Cargando alternativas…</p>
                     <div class="swap-list" id="swapList"></div>
