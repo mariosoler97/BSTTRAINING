@@ -1610,7 +1610,7 @@ Public NotInheritable Class TrainingService
     Private Shared Function LoadExercises(blockId As Integer) As List(Of TrainingExercise)
         Dim table = Db.Query(
             "SELECT te.TrainingExerciseId, te.BlockId, te.ExerciseOrder, te.ExerciseId, te.Name, te.MetricType, te.Sets, te.Reps, te.Seconds, te.RestSeconds, te.TimeCapSeconds, " &
-            "te.Instructions, te.EquipmentText, te.PairMode, e.MediaUrl " &
+            "te.Instructions, te.EquipmentText, te.PairMode, e.MediaUrl, e.SeedKey " &
             "FROM dbo.TrainingExercises te LEFT JOIN dbo.Exercises e ON e.ExerciseId = te.ExerciseId " &
             "WHERE te.BlockId = @BlockId ORDER BY te.ExerciseOrder",
             Db.Param("@BlockId", blockId))
@@ -1754,7 +1754,8 @@ Public NotInheritable Class TrainingService
             .Instructions = Db.StringValue(row, "Instructions"),
             .EquipmentText = Db.StringValue(row, "EquipmentText"),
             .PairChoice = Db.NullableInt(row, "PairMode"),
-            .MediaUrl = Db.StringValue(row, "MediaUrl")
+            .MediaUrl = Db.StringValue(row, "MediaUrl"),
+            .SeedKey = Db.StringValue(row, "SeedKey")
         }
     End Function
 

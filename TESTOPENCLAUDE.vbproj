@@ -172,6 +172,12 @@
     <Content Include="Scripts\voice-coach.js" />
     <Content Include="Scripts\voice-clips.js" />
     <Content Include="Content\voz\*.mp3" />
+    <Content Include="Content\ejercicios-3d\LICENCIAS.txt" />
+    <Content Include="Content\ejercicios-3d\mapa.json" />
+    <Content Include="Content\ejercicios-3d\clips\*.bin" />
+    <Content Include="Content\ejercicios-3d\equipment\*.*" />
+    <Content Include="Content\ejercicios-3d\rigs\*.*" />
+    <Content Include="Content\ejercicios-3d\skins\*.jpg" />
     <Content Include="Scripts\day-swap.js" />
     <Content Include="Scripts\admin-exercises.js" />
     <Content Include="Scripts\day-actions.js" />
@@ -259,6 +265,8 @@
     <Content Include="Scripts\guest-setup.js" />
     <Content Include="Scripts\remote-link.js" />
     <Content Include="Scripts\remote-control.js" />
+    <Content Include="Scripts\exercise-3d.js" />
+    <Content Include="Scripts\exercise-3d-player.js" />
     <Content Include="Scripts\media-viewer.js" />
     <Content Include="manifest.webmanifest" />
     <Content Include="Offline.html" />
@@ -441,6 +449,7 @@
     <Compile Include="Services\PairWorkout.vb" />
     <Compile Include="Services\UndoStore.vb" />
     <Compile Include="Services\WeekAdaptation.vb" />
+    <Compile Include="Services\Exercise3D.vb" />
     <Compile Include="Services\ExerciseMedia.vb" />
     <Compile Include="Services\BadgeService.vb" />
     <Compile Include="Data\ChallengeService.vb" />

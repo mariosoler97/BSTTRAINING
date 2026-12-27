@@ -28,6 +28,13 @@ Public Class Day
     ''' <summary>Se pueden editar los ejercicios: día de entrenamiento todavía sin hacer.</summary>
     Private _weekEquipmentMask As Integer
 
+    ''' <summary>Cuerpo de las animaciones 3D («male» / «female»), según el perfil (0.174).</summary>
+    Protected ReadOnly Property Body3D As String
+        Get
+            Return Exercise3D.BodyFor(UserService.GetById(CurrentUser.Id)?.Sex)
+        End Get
+    End Property
+
     ''' <summary>Material de la semana del día: el que sale marcado al añadir un bloque (0.119).</summary>
     Protected ReadOnly Property WeekEquipmentMask As Integer
         Get
@@ -288,7 +295,8 @@ Public Class Day
                     .instructions = exercise.ShownInstructions,
                     .equipment = If(exercise.IsMitts, String.Join(" · ", exercise.ShownEquipment), exercise.EquipmentLabel),
                     .media = If(exercise.HasMedia, exercise.MediaUrl.Trim(), ""),
-                    .mediaIsImage = exercise.HasImage
+                    .mediaIsImage = exercise.HasImage,
+                    .model = exercise.Model3D
                 })
             Next
             blocksData.Add(New With {

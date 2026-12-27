@@ -70,6 +70,9 @@ Public NotInheritable Class ReleaseNotes
 
     Private Shared Function Build() As List(Of ReleaseNote)
         Return New List(Of ReleaseNote) From {
+            Note("0.174.0-beta", 2026, 12, 27, "Ejercicios en 3D",
+                 "Muchos ejercicios se ven ahora en 3D: gíralos con el dedo o el ratón y fíjate en los músculos en rojo, que son los que trabajan.",
+                 "En el móvil, con «Ver animación»; en el ordenador y el proyector, al lado del temporizador."),
             Note("0.173.0-beta", 2026, 12, 26, "Repeticiones con tiempo límite",
                  "En «Editar» puedes cambiar el descanso por un tiempo límite: haz las que puedas y, si acabas antes, descansas lo que quede.",
                  "Se puede poner en todo el bloque de una vez, y se guarda también en tus favoritos."),

@@ -63,7 +63,7 @@
             <div class="wp-dots" id="wpDots"></div>
             <p class="wp-instructions" id="wpInstructions"></p>
             <div class="wp-media-row">
-                <button type="button" class="wp-media wp-media-eye" id="wpMediaEye" data-media="" data-media-title="" hidden>
+                <button type="button" class="wp-media wp-media-eye" id="wpMediaEye" data-media="" data-model="" data-media-title="" hidden>
                     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>
                     Ver animación
                 </button>
@@ -80,6 +80,7 @@
             <%-- Solo en modo escritorio: animación del ejercicio (o su descripción si no tiene), también en el descanso previo. --%>
             <aside class="wp-side" id="wpSide" hidden aria-live="polite">
                 <span class="wp-side-label" id="wpSideLabel"></span>
+                <div class="wp-side-3d" id="wpSide3d" hidden></div>
                 <img class="wp-side-img" id="wpSideImg" alt="" hidden />
                 <p class="wp-side-text" id="wpSideText" hidden></p>
             </aside>

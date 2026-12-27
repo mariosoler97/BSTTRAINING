@@ -307,7 +307,7 @@
                         <li><strong>Antes de empezar</strong> (encima del primer bloque): el tiempo para preparar el material, 1 minuto si no lo cambias.</li>
                         <li>Entre bloques, el desplegable fija el descanso entre uno y otro.</li>
                     </ul>
-                    <p>En el ordenador, el temporizador muestra al lado la animación o la explicación de cada ejercicio.</p>
+                    <p>En el ordenador, el temporizador muestra al lado la animación o la explicación de cada ejercicio. Muchas animaciones son en 3D: arrástralas para girarlas; en rojo, los músculos que trabajan.</p>
                 </div>
                 <figure class="help-shot is-screen">
                     <a href="<%: ResolveUrl("~/Content/help/escritorio-editar.jpg") %>"><img src="<%: ResolveUrl("~/Content/help/escritorio-editar.jpg") %>" alt="Ejercicios de un día con los botones para editarlos" loading="lazy" width="1440" height="900" /></a>

@@ -6651,6 +6651,63 @@ button.wp-media {
     max-height: calc(100vh - 140px);
     object-fit: contain;
 }
+
+.media-viewer-body img[hidden],
+.media-viewer-3d[hidden],
+.media-viewer-hint[hidden] {
+    display: none;
+}
+
+/* Animación 3D (0.174): el fondo del modelo es transparente, así que sigue el tema. */
+.media-viewer.is-3d .media-viewer-body {
+    background: var(--surface);
+}
+
+.media-viewer-3d {
+    width: 100%;
+    height: min(440px, calc(100vh - 200px));
+}
+
+.media-viewer-3d canvas,
+.wp-side-3d canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+}
+
+.media-viewer-3d.is-loading,
+.wp-side-3d.is-loading {
+    background: radial-gradient(circle at center, var(--surface-2), transparent 70%);
+}
+
+.media-viewer-3d.is-loading canvas,
+.wp-side-3d.is-loading canvas {
+    visibility: hidden;
+}
+
+.media-viewer-hint {
+    margin: 6px 0 0;
+    color: var(--muted);
+    font-size: .82rem;
+    text-align: center;
+}
+
+.wp-side-3d {
+    width: 100%;
+    height: 48vh;
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+}
+
+.wp-side-3d[hidden] {
+    display: none;
+}
+
+html.is-projector .wp-side-3d {
+    height: 60vh;
+}
+
 /* Enlace a Shorts de YouTube del ejercicio */
 .ex-yt {
     display: inline-grid;

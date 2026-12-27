@@ -202,8 +202,8 @@
                                                 <a class="ex-yt" href="<%#: Eval("YouTubeShortsUrl") %>" target="_blank" rel="noopener noreferrer" title="Buscar vídeos cortos en YouTube" aria-label="Buscar en YouTube Shorts: <%#: Eval("ShownName") %>">
                                                     <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4" fill="currentColor"></rect><path d="M10 9v6l5-3z" fill="#fff"></path></svg>
                                                 </a>
-                                                <asp:PlaceHolder runat="server" Visible='<%# CBool(Eval("HasImage")) AndAlso Not CanEditExercises %>'>
-                                                    <button type="button" class="ex-media-eye" data-media="<%#: Eval("MediaUrl") %>" data-media-title="<%#: Eval("ShownName") %>" title="Ver la animación" aria-label="Ver la animación de <%#: Eval("ShownName") %>">
+                                                <asp:PlaceHolder runat="server" Visible='<%# CBool(Eval("HasAnimation")) AndAlso Not CanEditExercises %>'>
+                                                    <button type="button" class="ex-media-eye" data-media="<%#: Eval("ImageUrl") %>" data-model="<%#: Eval("Model3D") %>" data-media-title="<%#: Eval("ShownName") %>" title="Ver la animación" aria-label="Ver la animación de <%#: Eval("ShownName") %>">
                                                         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>
                                                     </button>
                                                 </asp:PlaceHolder>
@@ -213,8 +213,8 @@
                                                 <dialog class="more-dialog" aria-label="Opciones de <%#: Eval("ShownName") %>">
                                                 <div class="more-list">
                                                 <h2 class="more-title"><%#: Eval("ShownName") %></h2>
-                                                <asp:PlaceHolder runat="server" Visible='<%# CBool(Eval("HasImage")) %>'>
-                                                    <button type="button" class="ex-media-eye" data-media="<%#: Eval("MediaUrl") %>" data-media-title="<%#: Eval("ShownName") %>" title="Ver la animación" aria-label="Ver la animación de <%#: Eval("ShownName") %>">
+                                                <asp:PlaceHolder runat="server" Visible='<%# CBool(Eval("HasAnimation")) %>'>
+                                                    <button type="button" class="ex-media-eye" data-media="<%#: Eval("ImageUrl") %>" data-model="<%#: Eval("Model3D") %>" data-media-title="<%#: Eval("ShownName") %>" title="Ver la animación" aria-label="Ver la animación de <%#: Eval("ShownName") %>">
                                                         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>
                                                         <span class="ex-btn-text">Ver la animación</span>
                                                     </button>
@@ -349,6 +349,8 @@
     <script src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/day-edit.js") %>"></script>
     <script src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/favorite-days.js") %>"></script>
     <script src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/day-pair.js") %>"></script>
+    <script src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/exercise-3d.js") %>" data-player="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/exercise-3d-player.js") %>"
+            data-models="<%: ResolveUrl("~/Content/ejercicios-3d") %>" data-body="<%: Body3D %>"></script>
     <script src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/media-viewer.js") %>"></script>
     <script src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/voice-clips.js") %>"></script>
     <script src="<%: TESTOPENCLAUDE.AppAssets.Url("~/Scripts/voice-coach.js") %>"></script>

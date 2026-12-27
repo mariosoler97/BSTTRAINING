@@ -11,6 +11,15 @@ Mientras la aplicación esté en beta, las versiones son `0.MENOR.PARCHE-beta`:
 
 > Nota: las versiones 0.1.0 a 0.7.0 se numeraron después, al reconstruir el historial; las fechas salen de los archivos. Los commits `a302303` y `68d6af6` se registraron como "0.1.0-beta" y "0.2.0-beta" antes de renumerar: corresponden a **0.8.0-beta** y **0.9.0-beta**.
 
+## [0.174.0-beta] - 2026-12-27
+
+### Añadido
+
+- Animaciones 3D en 79 ejercicios, donde antes salía el GIF: al lado del temporizador en el ordenador y en el proyector, y con «Ver animación» en el móvil y en el día. Se pueden girar y marcan en rojo los músculos que trabajan. El cuerpo es el del sexo del perfil.
+- Los ejercicios sin modelo 3D siguen con su GIF, que también se usa si el dispositivo no puede mostrar el 3D o va demasiado lento.
+
+Animaciones de [talktofit-3d-exercises](https://github.com/cihataykas/talktofit-3d-exercises) (licencia MIT). Sin cambios en la base de datos.
+
 ## [0.173.0-beta] - 2026-12-26
 
 ### Añadido

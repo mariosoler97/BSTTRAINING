@@ -702,6 +702,29 @@ Public Class TrainingExercise
     Public Property EquipmentText As String
     ''' <summary>Vídeo o imagen del ejercicio del catálogo (Exercises.MediaUrl).</summary>
     Public Property MediaUrl As String
+    ''' <summary>Clave del ejercicio en el catálogo inicial (Exercises.SeedKey); solo para elegir la animación 3D.</summary>
+    Public Property SeedKey As String
+
+    ''' <summary>Animación 3D (0.174, Exercise3D); "" si no tiene. Va antes que el GIF, que queda de reserva.</summary>
+    Public ReadOnly Property Model3D As String
+        Get
+            Return Exercise3D.ModelFor(SeedKey, Name)
+        End Get
+    End Property
+
+    ''' <summary>GIF o imagen del catálogo; "" si no hay.</summary>
+    Public ReadOnly Property ImageUrl As String
+        Get
+            Return If(HasImage, MediaUrl.Trim(), "")
+        End Get
+    End Property
+
+    ''' <summary>True si hay algo que ver con el ojo: animación 3D o GIF.</summary>
+    Public ReadOnly Property HasAnimation As Boolean
+        Get
+            Return HasImage OrElse Model3D.Length > 0
+        End Get
+    End Property
 
     Public ReadOnly Property HasMedia As Boolean
         Get

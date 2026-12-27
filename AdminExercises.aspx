@@ -83,7 +83,7 @@
         <div class="field">
             <label for="<%= txtMediaUrl.ClientID %>">Vídeo o imagen (opcional)</label>
             <asp:TextBox ID="txtMediaUrl" runat="server" CssClass="form-control" TextMode="Url" MaxLength="400" placeholder="https://…" />
-            <span class="field-hint">Enlace a un vídeo (YouTube, Instagram…) o a una imagen o GIF (.gif, .jpg, .png, .webp). Las imágenes se ven en el detalle del día; los vídeos, como enlace.</span>
+            <span class="field-hint">Enlace a un vídeo (YouTube, Instagram…) o a una imagen o GIF (.gif, .jpg, .png, .webp). Las imágenes se ven en el detalle del día; los vídeos, como enlace. Si el ejercicio ya tiene animación 3D, se ve esa y la imagen queda de reserva.</span>
         </div>
 
         <label class="switch-row">

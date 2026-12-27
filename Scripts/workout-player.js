@@ -38,6 +38,7 @@
     var wpSide = document.getElementById("wpSide");
     var wpSideLabel = document.getElementById("wpSideLabel");
     var wpSideImg = document.getElementById("wpSideImg");
+    var wpSide3d = document.getElementById("wpSide3d");
     var wpSideText = document.getElementById("wpSideText");
     var wpFeedback = document.getElementById("wpFeedback");
     var wpEffort = document.getElementById("wpEffort");
@@ -614,7 +615,7 @@
         var cap = capOf(step);
         wpRound.textContent = roundText(step) + (cap ? capRound(step) : "");
         wpInstructions.textContent = exercise.instructions || "";
-        setMedia(exercise.media, exercise.mediaIsImage, exercise.name);
+        setMedia(exercise.media, exercise.mediaIsImage, exercise.name, exercise.model);
         setSide(exercise, "Cómo se hace");
 
         var next = findNextWork(currentIndex);
@@ -693,14 +694,16 @@
             : "#");
     }
 
-    function setMedia(url, isImage, name) {
+    function setMedia(url, isImage, name, model) {
         setYouTube(name);
         var safe = typeof url === "string" && /^https?:\/\//i.test(url);
         var image = safe && !!isImage && !!wpMediaEye;
         if (wpMediaEye) {
-            wpMediaEye.hidden = !image;
+            var model3d = window.bst3d && window.bst3d.usable(model) ? model : ""; // 0.174: antes que el GIF
+            wpMediaEye.hidden = !image && !model3d;
+            wpMediaEye.setAttribute("data-model", model3d);
             wpMediaEye.setAttribute("data-media", image ? url : "");
-            wpMediaEye.setAttribute("data-media-title", image ? (name || "") : "");
+            wpMediaEye.setAttribute("data-media-title", name || "");
         }
         if (wpMedia) {
             wpMedia.hidden = !safe || image;
@@ -708,20 +711,33 @@
         }
     }
 
-    // Panel lateral (modo escritorio): la animación del ejercicio si la tiene; si no, su descripción.
+    // Panel lateral (modo escritorio): la animación 3D del ejercicio (0.174) o su GIF; si no tiene, su descripción.
     // En el descanso muestra el ejercicio que viene. En móvil el CSS lo oculta.
+    var sideExercise = null;
+
     function setSide(exercise, label) {
         if (!wpSide) { return; }
         var url = exercise && typeof exercise.media === "string" && /^https?:\/\//i.test(exercise.media) && exercise.mediaIsImage ? exercise.media : "";
         var text = exercise ? String(exercise.instructions || "").trim() : "";
-        if (!exercise || (!url && !text)) {
+        var model = exercise && wpSide3d && window.bst3d && document.body.classList.contains("view-desktop") &&
+            window.matchMedia("(min-width: 900px)").matches && window.bst3d.usable(exercise.model) ? exercise.model : "";
+        sideExercise = exercise;
+        if (wpSide3d && window.bst3d && !model) { window.bst3d.hide(wpSide3d); }
+        if (!exercise || (!url && !text && !model)) {
             wpSide.hidden = true;
             wpMain.classList.remove("has-side", "side-is-text");
             if (wpSideImg) { wpSideImg.removeAttribute("src"); }
             return;
         }
         wpSideLabel.textContent = label;
-        if (url) {
+        if (model) {
+            wpSideImg.hidden = true;
+            wpSideImg.removeAttribute("src");
+            wpSideText.hidden = true;
+            window.bst3d.show(wpSide3d, model, "Animación: " + (exercise.name || "ejercicio"), function () {
+                if (sideExercise === exercise) { setSide(exercise, label); } // no se puede ver en 3D: el GIF o el texto
+            });
+        } else if (url) {
             if (wpSideImg.getAttribute("src") !== url) { wpSideImg.setAttribute("src", url); }
             wpSideImg.alt = "Animación: " + (exercise.name || "ejercicio");
             wpSideImg.hidden = false;
@@ -734,7 +750,7 @@
         }
         wpSide.hidden = false;
         wpMain.classList.add("has-side");
-        wpMain.classList.toggle("side-is-text", !url);
+        wpMain.classList.toggle("side-is-text", !url && !model);
     }
 
     function renderRest(step) {
