@@ -149,7 +149,7 @@ End Class
 ''' <summary>
 ''' Entrenamientos del modo invitado, organizados por grupos. Se construyen en memoria a partir del
 ''' catálogo inicial (SeedExercises) y de unos ejercicios propios del modo invitado (en pareja, en
-''' grupo y de surf), sin depender de la base de datos ni de una cuenta. Cada entrenamiento se adapta
+''' grupo y de surf), sin depender de una cuenta; los que cambia un administrador (0.177) salen de la memoria de PlanTemplateService. Cada entrenamiento se adapta
 ''' a la duración elegida (series, ejercicios y bloques) y, si sois varios, cambia ejercicios por su
 ''' versión sincronizada y añade un bloque final en equipo.
 ''' </summary>
@@ -158,7 +158,96 @@ Public NotInheritable Class GuestWorkouts
     Private Shared ReadOnly _data As New Lazy(Of Definitions)(AddressOf BuildDefinitions)
 
     Public Shared Function Groups() As List(Of GuestGroup)
+        Dim defs = Workouts()
+        For Each grp In _data.Value.Groups
+            grp.WorkoutTitles = defs.Where(Function(w) w.GroupKey = grp.Key).Select(Function(w) w.Title).ToList()
+        Next
         Return _data.Value.Groups
+    End Function
+
+    ''' <summary>Los de fábrica, con los que ha cambiado un administrador en su sitio (0.177, PlanTemplateService).</summary>
+    Private Shared Function Workouts() As List(Of WorkoutDef)
+        Return _data.Value.Workouts.Select(
+            Function(d)
+                Dim changed = PlanTemplateService.Find(PlanTemplateService.GuestPrefix & d.Key)
+                Return If(changed Is Nothing, d, FromTemplate(d, changed))
+            End Function).ToList()
+    End Function
+
+    Private Shared Function FromTemplate(original As WorkoutDef, template As PlanTemplate) As WorkoutDef
+        Return New WorkoutDef With {
+            .Key = original.Key, .GroupKey = original.GroupKey, .Title = template.Title, .Focus = template.Focus,
+            .Level = template.Level, .Equipment = template.Equipment,
+            .Blocks = template.Blocks.Select(Function(b) New BlockRef With {
+                .Title = b.Title, .BlockType = b.Type,
+                .Exercises = b.Exercises.Select(Function(x) New ExerciseRef With {
+                    .Name = x.Name, .Category = x.Category, .Sets = x.Sets, .Rest = WorkoutGenerator.ClampRest(x.Rest),
+                    .Reps = If(x.Metric = "time", CType(Nothing, Integer?), x.Amount),
+                    .Seconds = If(x.Metric = "time", x.Amount, CType(Nothing, Integer?)),
+                    .Item = New ExerciseCatalogItem With {.Name = x.Name, .Category = x.Category, .MetricType = x.Metric, .Instructions = x.Instructions},
+                    .EquipmentText = If(x.Equipment, "")
+                }).ToArray()
+            }).ToArray()
+        }
+    End Function
+
+    ' ---- Para el editor (AdminPlans.aspx)
+
+    ''' <summary>Claves de los entrenamientos con el nombre de su grupo, en el orden de la página de invitados.</summary>
+    Public Shared Function WorkoutKeys() As List(Of KeyValuePair(Of String, String))
+        Return _data.Value.Groups.SelectMany(Function(g) _data.Value.Workouts.Where(Function(w) w.GroupKey = g.Key).
+            Select(Function(w) New KeyValuePair(Of String, String)(w.Key, g.Title))).ToList()
+    End Function
+
+    ''' <summary>Entrenamiento de fábrica como plantilla; Nothing si no existe.</summary>
+    Public Shared Function DefaultTemplate(key As String) As PlanTemplate
+        Dim def = _data.Value.Workouts.FirstOrDefault(Function(w) w.Key = key)
+        If def Is Nothing Then Return Nothing
+        Return New PlanTemplate With {
+            .Title = def.Title, .Focus = def.Focus, .Level = def.Level, .Equipment = def.Equipment,
+            .Blocks = def.Blocks.Select(Function(b) New PlanTemplateBlock With {
+                .Title = b.Title, .Type = b.BlockType,
+                .Exercises = b.Exercises.Select(
+                    Function(x)
+                        Dim item = OwnExercise(x.Name, x.Category)
+                        item.Sets = x.Sets
+                        item.Amount = If(item.Metric = "time", x.Seconds, x.Reps).GetValueOrDefault()
+                        item.Rest = x.Rest
+                        Return item
+                    End Function).ToList()
+            }).ToList()
+        }
+    End Function
+
+    ''' <summary>Ejercicio propio del modo invitado o del catálogo inicial, con su copia completa; Nothing si no existe.</summary>
+    Public Shared Function OwnExercise(name As String, category As String) As PlanTemplateExercise
+        Dim source = Lookup(name, category)
+        If source Is Nothing OrElse IsTeam(source) Then Return Nothing
+        Return New PlanTemplateExercise With {
+            .Name = source.Name, .Category = source.Category, .Metric = source.MetricType, .Instructions = source.Instructions,
+            .Equipment = String.Join(" · ", EquipmentInfo.Defaults().Where(Function(e) (e.Mask And source.EquipmentMask) <> 0).Select(Function(e) e.Name)),
+            .Sets = source.DefaultSets, .Rest = source.DefaultRestSeconds,
+            .Amount = If(source.MetricType = "time", source.DefaultSeconds, source.DefaultReps).GetValueOrDefault()
+        }
+    End Function
+
+    ''' <summary>Ejercicios de surf y movilidad, que no están en el catálogo.</summary>
+    Public Shared Function OwnExercises() As List(Of PlanTemplateExercise)
+        Return _extras.Value.Where(Function(x) Not IsTeam(x)).Select(Function(x) OwnExercise(x.Name, x.Category)).ToList()
+    End Function
+
+    ''' <summary>Prueba que un entrenamiento cambiado se puede construir con cualquier duración y número de personas.</summary>
+    Public Shared Sub Check(key As String, template As PlanTemplate)
+        Dim def = FromTemplate(_data.Value.Workouts.First(Function(w) w.Key = key), template)
+        For Each minutes In GuestOptions.DurationChoices
+            For Each people In {1, 2, 3}
+                Materialize(def, New GuestOptions With {.Minutes = minutes, .People = people})
+            Next
+        Next
+    End Sub
+
+    Private Shared Function IsTeam(item As ExerciseCatalogItem) As Boolean
+        Return item.Category = Pair OrElse item.Category = Team
     End Function
 
     Public Shared Function GetGroup(key As String) As GuestGroup
@@ -168,14 +257,14 @@ Public NotInheritable Class GuestWorkouts
 
     ''' <summary>Entrenamientos de un grupo, adaptados a las opciones.</summary>
     Public Shared Function ForGroup(groupKey As String, options As GuestOptions) As List(Of GuestWorkout)
-        Return _data.Value.Workouts.
+        Return Workouts().
             Where(Function(d) String.Equals(d.GroupKey, groupKey, StringComparison.OrdinalIgnoreCase)).
             Select(Function(d) Materialize(d, options)).ToList()
     End Function
 
     Public Shared Function GetByKey(key As String, options As GuestOptions) As GuestWorkout
         If String.IsNullOrWhiteSpace(key) Then Return Nothing
-        Dim def = _data.Value.Workouts.FirstOrDefault(Function(d) String.Equals(d.Key, key.Trim(), StringComparison.OrdinalIgnoreCase))
+        Dim def = Workouts().FirstOrDefault(Function(d) String.Equals(d.Key, key.Trim(), StringComparison.OrdinalIgnoreCase))
         If def Is Nothing Then Return Nothing
         Return Materialize(def, If(options, New GuestOptions()))
     End Function
@@ -326,6 +415,9 @@ Public NotInheritable Class GuestWorkouts
         Public Reps As Integer?
         Public Seconds As Integer?
         Public Rest As Integer
+        ''' <summary>Copia del ejercicio en un entrenamiento cambiado (0.177) y su material; Nothing = se busca por nombre.</summary>
+        Public Item As ExerciseCatalogItem
+        Public EquipmentText As String
 
         Public Function Clone() As ExerciseRef
             Return DirectCast(MemberwiseClone(), ExerciseRef)
@@ -698,10 +790,6 @@ Public NotInheritable Class GuestWorkouts
                   E("Postura del niño con alcance lateral", "Movilidad", 2, Nothing, 40, 10),
                   E("Movilidad de tobillo", "Calentamiento", 2, Nothing, 40, 10))))
 
-        For Each grp In d.Groups
-            grp.WorkoutTitles = d.Workouts.Where(Function(w) w.GroupKey = grp.Key).Select(Function(w) w.Title).ToList()
-        Next
-
         ' Comprobación al arrancar: todos los entrenamientos se pueden construir con cualquier opción.
         For Each def In d.Workouts
             For Each people In {1, 2, 3}
@@ -744,8 +832,12 @@ Public NotInheritable Class GuestWorkouts
 
     Private Shared ReadOnly SeedLookup As New Lazy(Of List(Of ExerciseCatalogItem))(AddressOf SeedExercises.All)
 
+    Private Shared Function SourceOf(ref As ExerciseRef) As ExerciseCatalogItem
+        Return If(ref.Item, Lookup(ref.Name, ref.Category))
+    End Function
+
     Private Shared Function IsTimed(ref As ExerciseRef) As Boolean
-        Dim source = Lookup(ref.Name, ref.Category)
+        Dim source = SourceOf(ref)
         Return source IsNot Nothing AndAlso source.MetricType = "time"
     End Function
 
@@ -918,7 +1010,7 @@ Public NotInheritable Class GuestWorkouts
             }
             Dim exerciseOrder = 0
             For Each item In ref.Exercises
-                Dim source = Lookup(item.Name, item.Category)
+                Dim source = SourceOf(item)
                 If source Is Nothing Then
                     Throw New InvalidOperationException("Entrenamiento de invitado '" & def.Key & "': no existe el ejercicio '" & item.Name & "' (" & item.Category & ").")
                 End If
@@ -926,7 +1018,8 @@ Public NotInheritable Class GuestWorkouts
                 If (timed AndAlso item.Seconds.GetValueOrDefault() <= 0) OrElse (Not timed AndAlso item.Reps.GetValueOrDefault() <= 0) Then
                     Throw New InvalidOperationException("Entrenamiento de invitado '" & def.Key & "': '" & item.Name & "' se mide en " & If(timed, "segundos", "repeticiones") & ".")
                 End If
-                Dim isTeam = source.Category = Pair OrElse source.Category = Team
+                Dim equipment = If(item.EquipmentText, If(source.EquipmentMask = 0, "", def.Equipment))
+                If IsTeam(source) Then equipment = If(source.Category = Pair, "En pareja", "En grupo")
                 exerciseOrder += 1
                 exerciseId += 1
                 trainingBlock.Exercises.Add(New TrainingExercise With {
@@ -939,7 +1032,7 @@ Public NotInheritable Class GuestWorkouts
                     .Seconds = If(timed, item.Seconds, Nothing),
                     .RestSeconds = Math.Max(0, item.Rest),
                     .Instructions = source.Instructions,
-                    .EquipmentText = If(isTeam, If(source.Category = Pair, "En pareja", "En grupo"), If(source.EquipmentMask = 0, "", def.Equipment))
+                    .EquipmentText = equipment
                 })
             Next
             result.Blocks.Add(trainingBlock)

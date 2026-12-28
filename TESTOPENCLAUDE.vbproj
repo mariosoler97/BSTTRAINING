@@ -165,6 +165,7 @@
     <Content Include="AdminErrors.aspx" />
     <Content Include="AdminApi.aspx" />
     <Content Include="AdminFavorites.aspx" />
+    <Content Include="AdminPlans.aspx" />
     <Content Include="AdminClubWorkouts.aspx" />
     <Content Include="Error.aspx" />
     <Content Include="ForgotPassword.aspx" />
@@ -183,6 +184,7 @@
     <Content Include="Scripts\day-actions.js" />
     <Content Include="Scripts\day-edit.js" />
     <Content Include="Scripts\favorite-days.js" />
+    <Content Include="Scripts\admin-plans.js" />
     <Content Include="Scripts\day-pair.js" />
     <Content Include="Scripts\calendar-add.js" />
     <Content Include="Scripts\calendar-day.js" />
@@ -382,6 +384,7 @@
     <None Include="Database\Scripts\032_dias_favoritos.sql" />
     <None Include="Database\Scripts\033_energia_de_las_olas.sql" />
     <None Include="Database\Scripts\034_tiempo_limite.sql" />
+    <None Include="Database\Scripts\035_planes_por_defecto.sql" />
     <None Include="My Project\PublishProfiles\site106870-WebDeploy.pubxml" />
     <None Include="Scripts\jquery-3.7.0.intellisense.js" />
     <Content Include="Scripts\jquery-3.7.0.js" />
@@ -450,6 +453,7 @@
     <Compile Include="Services\UndoStore.vb" />
     <Compile Include="Services\WeekAdaptation.vb" />
     <Compile Include="Services\Exercise3D.vb" />
+    <Compile Include="Data\PlanTemplateService.vb" />
     <Compile Include="Services\ExerciseMedia.vb" />
     <Compile Include="Services\BadgeService.vb" />
     <Compile Include="Data\ChallengeService.vb" />
@@ -535,6 +539,13 @@
     </Compile>
     <Compile Include="AdminClubWorkouts.aspx.designer.vb">
       <DependentUpon>AdminClubWorkouts.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="AdminPlans.aspx.vb">
+      <DependentUpon>AdminPlans.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="AdminPlans.aspx.designer.vb">
+      <DependentUpon>AdminPlans.aspx</DependentUpon>
     </Compile>
     <Compile Include="AdminFavorites.aspx.vb">
       <DependentUpon>AdminFavorites.aspx</DependentUpon>

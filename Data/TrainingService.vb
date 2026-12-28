@@ -19,7 +19,7 @@ Public NotInheritable Class TrainingService
     Public Shared Function GetExercisesForEquipment(equipmentMask As Integer) As List(Of ExerciseCatalogItem)
         Dim table = Db.Query(
             "SELECT ExerciseId, Name, Description, Category, FocusArea, EquipmentMask, MetricType, DefaultSets, DefaultReps, DefaultSeconds, " &
-            "DefaultRestSeconds, IsWarmup, IsBoxing, Difficulty, Instructions, IsActive " &
+            "DefaultRestSeconds, IsWarmup, IsBoxing, Difficulty, Instructions, IsActive, SeedKey " &
             "FROM dbo.Exercises WHERE IsActive = 1 AND (EquipmentMask & @Mask) = EquipmentMask " &
             "ORDER BY Category, FocusArea, Name",
             Db.Param("@Mask", equipmentMask))
@@ -1675,7 +1675,8 @@ Public NotInheritable Class TrainingService
             .IsBoxing = Db.BoolValue(row, "IsBoxing"),
             .Difficulty = Db.IntValue(row, "Difficulty", 2),
             .Instructions = Db.StringValue(row, "Instructions"),
-            .IsActive = Db.BoolValue(row, "IsActive", True)
+            .IsActive = Db.BoolValue(row, "IsActive", True),
+            .SeedKey = If(row.Table.Columns.Contains("SeedKey"), Db.StringValue(row, "SeedKey"), Nothing)
         }
     End Function
 

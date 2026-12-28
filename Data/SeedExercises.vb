@@ -234,7 +234,44 @@ Public NotInheritable Class SeedExercises
         items.Add(Ex("Jab + movimiento de pierna en el saco", "Boxeo", "Boxeo", EquipmentInfo.Saco, "time", 1, Nothing, 180, 60, False, True,
             "Lanza el jab y sal con un paso a un lado. Rodea el saco en los dos sentidos."))
 
+        ' Asaltos sin material (0.175): 3 minutos y 1 de descanso. WorkoutGenerator respeta sus series; el
+        ' calentamiento va al principio de los días de boxeo y los de compañero solo se añaden a mano.
+        items.Add(Ex(BoxingWarmupKey, "Boxeo", "Boxeo", 0, "time", 1, Nothing, 180, 60, False, True,
+            "Movilidad de cuello, hombros y cadera, saltos suaves y golpes sueltos al aire. Ve subiendo el ritmo poco a poco."))
+        items.Add(Ex("Sombra libre", "Boxeo", "Boxeo", 0, "time", 1, Nothing, 180, 60, False, True,
+            "Boxea contra un rival imaginario: golpes, esquivas y desplazamientos a tu ritmo, siempre con la guardia alta."))
+        items.Add(Ex("Sombra con mucho movimiento de piernas", "Boxeo", "Boxeo", 0, "time", 1, Nothing, 180, 60, False, True,
+            "Muévete todo el asalto: entra, sal, gira y cambia de ángulo. Pocos golpes, sin cruzar los pies ni dejar de botar."))
+        items.Add(Ex("Combinaciones básicas", "Boxeo", "Boxeo", 0, "time", 1, Nothing, 180, 60, False, True,
+            "Repite jab, jab-directo y jab-directo-gancho. Primero limpias y después más rápidas; vuelve a la guardia tras cada una."))
+        items.Add(Ex("Combinaciones del día", "Boxeo", "Boxeo", 0, "time", 1, Nothing, 180, 60, False, True,
+            "Elige dos o tres combinaciones para hoy y repítelas todo el asalto, cambiando la velocidad y la distancia."))
+        items.Add(Ex("Toques al cuerpo", "Boxeo", "Boxeo", 0, "time", 1, Nothing, 180, 60, False, True,
+            "Golpes al cuerpo: flexiona las rodillas para bajar, sin doblar la espalda, y protege la cara con la otra mano. En pareja, solo toques suaves."))
+        items.Add(Ex("Escuela de combate", "Boxeo", "Boxeo", 0, "time", 1, Nothing, 180, 60, False, True,
+            "Con un compañero: uno ataca con lo acordado y el otro defiende y responde. Con control y poca fuerza; cambiad los papeles a mitad."))
+        items.Add(Ex("Sparring", "Boxeo", "Boxeo", 0, "time", 3, Nothing, 180, 60, False, True,
+            "Combate controlado con un compañero, con guantes, casco y bucal. Intensidad pactada: se trabaja la técnica, no se busca hacer daño."))
+
         Return items
+    End Function
+
+    ''' <summary>Asalto de calentamiento de los días de boxeo (SeedKey, 0.175).</summary>
+    Public Const BoxingWarmupKey As String = "Calentamiento boxeo"
+
+    ''' <summary>Ejercicios que necesitan un compañero (SeedKey): el generador nunca los pone por su cuenta.</summary>
+    Private Shared ReadOnly PartnerKeys As String() = {"Escuela de combate", "Sparring"}
+
+    Private Shared Function KeyOf(item As ExerciseCatalogItem) As String
+        Return If(String.IsNullOrEmpty(item.SeedKey), item.Name, item.SeedKey)
+    End Function
+
+    Public Shared Function NeedsPartner(item As ExerciseCatalogItem) As Boolean
+        Return PartnerKeys.Contains(KeyOf(item), StringComparer.OrdinalIgnoreCase)
+    End Function
+
+    Public Shared Function IsBoxingWarmup(item As ExerciseCatalogItem) As Boolean
+        Return String.Equals(KeyOf(item), BoxingWarmupKey, StringComparison.OrdinalIgnoreCase)
     End Function
 
     Private Shared Function Ex(name As String,

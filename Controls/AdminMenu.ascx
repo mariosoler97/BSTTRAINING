@@ -8,6 +8,7 @@
         New String() {"AdminExercises", "Ejercicios", "<path d=""M4 9v6M7 6.5v11M17 6.5v11M20 9v6M7 12h10""></path>"},
         New String() {"AdminEquipment", "Material", "<path d=""M12 3 4 7v10l8 4 8-4V7z""></path><path d=""m4 7 8 4 8-4M12 11v10""></path>"},
         New String() {"AdminClubWorkouts", "Entrenos del club", "<rect x=""5"" y=""4.5"" width=""14"" height=""16"" rx=""2.5""></rect><path d=""M9 3h6v3H9zM8.5 11h7M8.5 15h5""></path>"},
+        New String() {"AdminPlans", "Planes", "<rect x=""3.5"" y=""4"" width=""17"" height=""16"" rx=""2.5""></rect><path d=""M7.5 9h2M12.5 9h4M7.5 13h2M12.5 13h4M7.5 17h2M12.5 17h4""></path>"},
         New String() {"AdminFavorites", "Favoritos", "<path d=""m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.9-5.2 2.9 1-5.9L3.5 9.7l5.9-.8z""></path>"},
         New String() {"AdminChallenges", "Retos", "<path d=""M8 4h8v5a4 4 0 0 1-8 0zM8 5.5H4.5V7A3.5 3.5 0 0 0 8 10.5M16 5.5h3.5V7a3.5 3.5 0 0 1-3.5 3.5M12 13v4M8.5 20h7M10 20c0-2 .5-3 2-3s2 1 2 3""></path>"},
         New String() {"AdminAnnouncements", "Avisos", "<path d=""M4 10v4h3l8 4.5v-13L7 10zM18 9.5a3.5 3.5 0 0 1 0 5M7.5 14l1 5h2.5l-1-3.7""></path>"},
@@ -19,7 +20,7 @@
 
     ' Grupos de la ventana del móvil: título y páginas («Food» = MA'S FOOD TRACKER).
     Private Shared ReadOnly Groups As String()() = {
-        New String() {"Entrenamiento", "AdminExercises", "AdminEquipment", "AdminClubWorkouts", "AdminFavorites"},
+        New String() {"Entrenamiento", "AdminExercises", "AdminEquipment", "AdminPlans", "AdminClubWorkouts", "AdminFavorites"},
         New String() {"Club", "AdminUsers", "AdminChallenges", "AdminAnnouncements", "AdminEvents", "Stats"},
         New String() {"Sistema", "AdminErrors", "AdminApi", "Food"}
     }

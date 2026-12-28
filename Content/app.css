@@ -12648,3 +12648,95 @@ body.view-mobile .week-strip-day {
         padding-left: 8px;
     }
 }
+
+/* ---- Planes por defecto (0.176, AdminPlans.aspx) ---- */
+.plan-intro {
+    max-width: 72ch;
+    margin: 0 0 6px;
+    color: var(--muted);
+    font-size: .92rem;
+}
+
+.plan-group {
+    margin: 18px 0 8px;
+    font-size: 1rem;
+    font-weight: 800;
+}
+
+.plan-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.plan-list .plan-card {
+    height: 100%;
+}
+
+.plan-edited {
+    display: inline-block;
+    margin-left: 8px;
+    padding: 1px 8px;
+    border-radius: 999px;
+    color: var(--accent-strong);
+    background: var(--accent-soft);
+    font-size: .72rem;
+    font-weight: 700;
+}
+
+.plan-blocks {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 6px 0 10px;
+    padding: 0;
+    list-style: none;
+}
+
+.plan-block {
+    padding: 6px 12px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+}
+
+.plan-block > .ex-edit-field {
+    display: block;
+    margin-top: 10px;
+}
+
+.plan-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.plan-block .form-select {
+    padding-left: 12px;
+    padding-right: 32px;
+    font-size: .95rem;
+}
+
+.plan-block .fav-edit-list {
+    margin-top: 10px;
+}
+
+.plan-block .new-block-hint {
+    margin: 10px 0 0;
+}
+
+.fav-edit-row.is-simple {
+    padding-bottom: 6px;
+}
+
+.plan-reset {
+    width: 100%;
+    margin-bottom: 10px;
+}
+
+body.view-mobile .plan-manage {
+    padding: 16px;
+}

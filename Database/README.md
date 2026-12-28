@@ -70,6 +70,7 @@ sqlcmd -S SERVIDOR -d NOMBRE_BD -E -I -b -i "Database\FORJA_completo.sql"
 | 032 | `032_dias_favoritos.sql` | Tablas `FavoriteDays`, `FavoriteDayBlocks` y `FavoriteDayExercises`: entrenamientos enteros que cada usuario guarda para ponerlos en otros días (copia completa; uno por contenido, `UQ_FavoriteDays_UserKey`), en cascada con `Users`. |
 | 033 | `033_energia_de_las_olas.sql` | `SurfSessions.WaveEnergy` (kJ, 0-99999) y `WaveEnergySource` (`AM`, `PM`, `Night` de Surf-Forecast o `manual`); NULL = sin energía. |
 | 034 | `034_tiempo_limite.sql` | Columna `TimeCapSeconds` (NULL, 15-300 s) en `TrainingExercises`, `FavoriteBlockExercises` y `FavoriteDayExercises`: tiempo límite de cada serie por repeticiones en vez de descanso (NULL = con descanso). |
+| 035 | `035_planes_por_defecto.sql` | Tabla `PlanTemplates`: tipos de sesión y entrenamientos de prueba cambiados por un administrador (contenido en JSON; sin fila, el de la aplicación). |
 
 ## Datos que no van en los scripts
 

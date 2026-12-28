@@ -11,6 +11,39 @@ Mientras la aplicación esté en beta, las versiones son `0.MENOR.PARCHE-beta`:
 
 > Nota: las versiones 0.1.0 a 0.7.0 se numeraron después, al reconstruir el historial; las fechas salen de los archivos. Los commits `a302303` y `68d6af6` se registraron como "0.1.0-beta" y "0.2.0-beta" antes de renumerar: corresponden a **0.8.0-beta** y **0.9.0-beta**.
 
+## [0.177.1-beta] - 2026-12-28
+
+### Añadido
+
+- Audios de voz de los ocho ejercicios nuevos de boxeo.
+
+Sin cambios en la base de datos.
+
+## [0.177.0-beta] - 2026-12-28
+
+### Añadido
+
+- Admin → Planes → «De prueba»: se pueden editar los entrenamientos de prueba (los que se hacen sin iniciar sesión): nombre, descripción, nivel, bloques y ejercicios con sus series, cantidad y descanso. Se siguen adaptando a la duración y a las personas.
+
+Usa la tabla de la 0.176.0.
+
+## [0.176.0-beta] - 2026-12-28
+
+### Añadido
+
+- Admin → Planes → «Semana»: se pueden editar los tipos de entrenamiento con los que se crea la semana y «Añadir entrenamiento» (Fuerza de piernas, Boxeo…): nombre, descripción y bloques. En cada bloque los ejercicios los elige la app, como hasta ahora, o los elige el administrador. Valen para todos, solo en los entrenamientos nuevos, y «Volver al original» deshace los cambios.
+
+Base de datos: script `035_planes_por_defecto.sql` (la aplicación lo aplica sola al arrancar).
+
+## [0.175.0-beta] - 2026-12-28
+
+### Añadido
+
+- Ocho ejercicios de boxeo sin material, de 3 minutos de trabajo y 1 de descanso: Calentamiento boxeo, Sombra libre, Sombra con mucho movimiento de piernas, Combinaciones básicas, Combinaciones del día, Toques al cuerpo, Escuela de combate y Sparring (3 series; los demás, 1).
+- Los entrenamientos de boxeo de 30 minutos o más empiezan con «Calentamiento boxeo». «Escuela de combate» y «Sparring» solo se ponen a mano, porque hace falta un compañero.
+
+Sin cambios en la base de datos.
+
 ## [0.174.0-beta] - 2026-12-27
 
 ### Añadido

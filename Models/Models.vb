@@ -705,6 +705,9 @@ Public Class TrainingExercise
     ''' <summary>Clave del ejercicio en el catálogo inicial (Exercises.SeedKey); solo para elegir la animación 3D.</summary>
     Public Property SeedKey As String
 
+    ''' <summary>Asalto de duración fija (0.175): al generar el plan, WeekAdaptation no le cambia los minutos. No se guarda.</summary>
+    Friend Property KeepSeconds As Boolean
+
     ''' <summary>Animación 3D (0.174, Exercise3D); "" si no tiene. Va antes que el GIF, que queda de reserva.</summary>
     Public ReadOnly Property Model3D As String
         Get

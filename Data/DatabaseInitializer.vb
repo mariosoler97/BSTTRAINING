@@ -514,6 +514,16 @@ Public NotInheritable Class DatabaseInitializer
         CreateFoodSchema()
         CreateDeletedExercisesSchema()
 
+        ' Planes por defecto que ha cambiado un administrador (0.176, script 035). Sin fila = el de fábrica (código).
+        ExecuteBatch(
+            "IF OBJECT_ID(N'dbo.PlanTemplates', N'U') IS NULL " &
+            "  CREATE TABLE dbo.PlanTemplates ( " &
+            "    TemplateKey NVARCHAR(60) NOT NULL CONSTRAINT PK_PlanTemplates PRIMARY KEY, " &
+            "    Content NVARCHAR(MAX) NOT NULL, " &
+            "    UpdatedAt DATETIME2 NOT NULL CONSTRAINT DF_PlanTemplates_Updated DEFAULT (SYSDATETIME()), " &
+            "    UpdatedByUserId INT NULL CONSTRAINT FK_PlanTemplates_Users REFERENCES dbo.Users(UserId) ON DELETE SET NULL " &
+            "  );")
+
         ' Descanso después de cada bloque, antes del siguiente (0.97, script 021): 0-10 min, 2 min por defecto.
         ExecuteBatch(
             "IF COL_LENGTH(N'dbo.TrainingBlocks', N'RestAfterSeconds') IS NULL " &
