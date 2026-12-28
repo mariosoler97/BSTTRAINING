@@ -12,6 +12,8 @@
         <button type="button" class="fav-tab" data-fav-section="days" aria-pressed="false">Días</button>
     </div>
 
+    <p class="fav-shared-note">Tus favoritos les salen a todos los usuarios con la etiqueta «Admin».</p>
+
     <%-- La lista y la ventana de editar son las de «Añadir bloque» (day-edit.js, PageMethods de Day.aspx). --%>
     <section class="panel fav-manage" data-fav-manage data-equipment="<%: EquipmentJson %>" aria-label="Tus bloques favoritos">
         <div class="fav-manage-bar">

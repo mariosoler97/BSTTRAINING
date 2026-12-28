@@ -159,16 +159,26 @@
         var reload = function () { load(box, onPick); };
         var edit = function () { openEdit(item, reload); };
         var main = el("button", "swap-option fav-add");
-        main.appendChild(el("strong", "", item.title));
+        var name = el("strong", "", item.title);
+        // Los de los administradores les salen a todos, con su etiqueta (0.178); en Administración todos son propios.
+        if (item.admin && onPick) {
+            name.appendChild(document.createTextNode(" "));
+            name.appendChild(el("span", "fav-admin", "Admin"));
+        }
+        main.appendChild(name);
         main.appendChild(el("span", "", [item.blocks.length + (item.blocks.length === 1 ? " bloque" : " bloques"), item.minutes + " min", item.equipment].filter(Boolean).join(" · ")));
         main.appendChild(el("span", "fav-exercises", item.blocks.map(function (b) { return b.title; }).join(", ")));
         // Los ejercicios no se ven en la lista, pero se pueden buscar.
         main.appendChild(el("span", "visually-hidden", item.blocks.map(function (b) { return b.exercises.join(", "); }).join(", ")));
         main.addEventListener("click", onPick ? function () { onPick(item); } : edit);
         row.appendChild(main);
+        if (!item.own) {
+            row.classList.add("is-shared");
+            return row;
+        }
         row.appendChild(iconButton("fav-remove fav-edit", "Ver «" + item.title + "» y cambiar su nombre", "Ver y cambiar el nombre", "M4 20h4l10.5-10.5a2.1 2.1 0 0 0-4-4L4 16v4zM13.5 6.5l4 4", edit));
         var remove = iconButton("fav-remove", "Quitar «" + item.title + "» de favoritos", "Quitar de favoritos", "M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3", function () {
-            if (!window.confirm("¿Quitar «" + item.title + "» de tus días favoritos? Los entrenamientos de tu calendario no cambian.")) { return; }
+            if (!window.confirm("¿Quitar «" + item.title + "» de tus días favoritos?" + (item.admin ? " Dejará de salirles a todos." : "") + " Los entrenamientos de tu calendario no cambian.")) { return; }
             remove.disabled = true;
             call("DeleteFavoriteDay", { favoriteDayId: item.id }).then(function (result) {
                 if (!result.ok) { remove.disabled = false; toast(result.message, true); return; }
@@ -189,9 +199,10 @@
         if (!list.children.length) { showState(box, "Cargando favoritos…"); }
         call("GetFavoriteDays", {}).then(function (result) {
             list.textContent = "";
-            if (!result.items || !result.items.length) { showEmpty(box); return; }
+            var items = (result.items || []).filter(function (item) { return item.own || onPick; });
+            if (!items.length) { showEmpty(box); return; }
             showState(box, "");
-            result.items.forEach(function (item) { list.appendChild(rowOf(box, item, onPick)); });
+            items.forEach(function (item) { list.appendChild(rowOf(box, item, onPick)); });
             filter(box);
         }).catch(function () { showState(box, "No se han podido cargar. Revisa la conexión."); });
     }

@@ -303,7 +303,7 @@
                         <li><strong>Estrella de un bloque</strong>: guarda el bloque entero en tus favoritos; púlsala otra vez para quitarlo.</li>
                         <li><strong>Papelera</strong>: elimina el bloque entero de ese entrenamiento.</li>
                         <li><strong>Deshacer</strong>: al quitar un ejercicio o un bloque, el aviso te deja recuperarlo unos segundos.</li>
-                        <li><strong>Añadir bloque</strong> (debajo de los bloques): elige uno de tus favoritos (con el lápiz lo editas), o crea uno nuevo con su nombre, el material y los ejercicios que puedes hacer con él.</li>
+                        <li><strong>Añadir bloque</strong> (debajo de los bloques): elige uno de tus favoritos (con el lápiz lo editas) o uno de los del club (con la etiqueta «Admin»), o crea uno nuevo con su nombre, el material y los ejercicios que puedes hacer con él.</li>
                         <li><strong>Antes de empezar</strong> (encima del primer bloque): el tiempo para preparar el material, 1 minuto si no lo cambias.</li>
                         <li>Entre bloques, el desplegable fija el descanso entre uno y otro.</li>
                     </ul>
@@ -317,7 +317,7 @@
             <div class="help-item is-wide" id="escritorio-calendario">
                 <div class="help-text">
                     <h3>Calendario</h3>
-                    <p>Arrastra un entrenamiento a otro día para moverlo, pulsa <strong>+</strong> en un día libre para añadir uno y toca uno hecho para ver su resumen. Al añadirlo puedes <strong>generarlo</strong>, crearlo <strong>desde cero</strong> (eliges el material y luego añades los bloques) o poner uno de tus <strong>días favoritos</strong>. Abajo tienes el historial con el esfuerzo y las notas de cada sesión.</p>
+                    <p>Arrastra un entrenamiento a otro día para moverlo, pulsa <strong>+</strong> en un día libre para añadir uno y toca uno hecho para ver su resumen. Al añadirlo puedes <strong>generarlo</strong>, crearlo <strong>desde cero</strong> (eliges el material y luego añades los bloques) o poner un <strong>día favorito</strong>: los tuyos y los del club, con la etiqueta «Admin». Abajo tienes el historial con el esfuerzo y las notas de cada sesión.</p>
                 </div>
                 <figure class="help-shot is-screen">
                     <a href="<%: ResolveUrl("~/Content/help/escritorio-calendario.jpg") %>"><img src="<%: ResolveUrl("~/Content/help/escritorio-calendario.jpg") %>" alt="Calendario mensual en el ordenador" loading="lazy" width="1440" height="900" /></a>

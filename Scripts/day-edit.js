@@ -425,6 +425,14 @@
         add.className = "swap-option fav-add";
         var name = document.createElement("strong");
         name.textContent = item.title;
+        // Los de los administradores les salen a todos, con su etiqueta (0.178); en Administración todos son propios.
+        if (item.admin && !manage) {
+            var tag = document.createElement("span");
+            tag.className = "fav-admin";
+            tag.textContent = "Admin";
+            name.appendChild(document.createTextNode(" "));
+            name.appendChild(tag);
+        }
         var meta = document.createElement("span");
         meta.textContent = [item.type, item.minutes + " min", item.equipment].filter(Boolean).join(" · ");
         var list = document.createElement("span");
@@ -438,6 +446,11 @@
             if (manage) { openFavoriteEdit(item); return; }
             run("AddFavoriteBlock", { dayId: blockState.dayId, favoriteBlockId: item.id }, "Bloque «" + item.title + "» añadido.");
         });
+        row.appendChild(add);
+        if (!item.own) {
+            row.classList.add("is-shared");
+            return row;
+        }
         var edit = document.createElement("button");
         edit.type = "button";
         edit.className = "fav-remove fav-edit";
@@ -452,7 +465,7 @@
         remove.setAttribute("aria-label", "Quitar «" + item.title + "» de favoritos");
         remove.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"></path></svg>';
         remove.addEventListener("click", function () {
-            if (!window.confirm("¿Quitar «" + item.title + "» de tus favoritos? Los entrenamientos que ya lo tienen no cambian.")) { return; }
+            if (!window.confirm("¿Quitar «" + item.title + "» de tus favoritos?" + (item.admin ? " Dejará de salirles a todos." : "") + " Los entrenamientos que ya lo tienen no cambian.")) { return; }
             remove.disabled = true;
             call("DeleteFavoriteBlock", { favoriteBlockId: item.id }).then(function (result) {
                 if (!result.ok) { remove.disabled = false; toast(result.message, true); return; }
@@ -466,7 +479,6 @@
                 toast("No se ha podido quitar. Revisa la conexión.", true);
             });
         });
-        row.appendChild(add);
         row.appendChild(edit);
         row.appendChild(remove);
         return row;
@@ -487,9 +499,10 @@
         call("GetFavoriteBlocks", {}).then(function (result) {
             if (owner !== blockState || request !== owner.favRequest) { return; }
             list.textContent = "";
-            if (!result.items || !result.items.length) { emptyFavorites(); return; }
+            var items = (result.items || []).filter(function (item) { return item.own || !manage; });
+            if (!items.length) { emptyFavorites(); return; }
             state.hidden = true;
-            result.items.forEach(function (item) { list.appendChild(favoriteRow(item)); });
+            items.forEach(function (item) { list.appendChild(favoriteRow(item)); });
             if (manage) {
                 filterFavorites();
             }

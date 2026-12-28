@@ -6,6 +6,10 @@ Imports System.Globalization
 Public Class FavoriteDay
     Public Property FavoriteDayId As Integer
     Public Property ContentKey As String
+    ''' <summary>Es del usuario que lo pide: solo entonces lo puede cambiar o quitar.</summary>
+    Public Property IsOwn As Boolean = True
+    ''' <summary>Lo ha guardado un administrador: les sale a todos, con la etiqueta «Admin» (0.178).</summary>
+    Public Property IsAdmin As Boolean
     Public Property Title As String
     Public Property Focus As String
     Public Property EquipmentMask As Integer
@@ -16,7 +20,8 @@ End Class
 ''' <summary>
 ''' Días favoritos (0.161): copia de un entrenamiento con todos sus bloques, independiente del día de origen. Como los
 ''' bloques (FavoriteBlockService), se reconocen por el contenido sin los nombres (ContentKey). No guardan si era en
-''' pareja. Todo filtra por UserId; los métodos que cambian algo devuelven el error o "".
+''' pareja. Todo filtra por UserId; los métodos que cambian algo devuelven el error o "". Los de los administradores los
+''' ve y los pone cualquiera (GetVisible, 0.178), pero solo los cambia su dueño.
 ''' </summary>
 Public NotInheritable Class FavoriteDayService
 
@@ -40,13 +45,29 @@ Public NotInheritable Class FavoriteDayService
 
     ''' <summary>Días favoritos del usuario con sus bloques y ejercicios, los últimos guardados primero.</summary>
     Public Shared Function GetAll(userId As Integer) As List(Of FavoriteDay)
+        Return Load(userId, False)
+    End Function
+
+    ''' <summary>Los del usuario y, detrás, los de los administradores (0.178), sin repetir los que tienen el mismo contenido.</summary>
+    Public Shared Function GetVisible(userId As Integer) As List(Of FavoriteDay)
+        Return Load(userId, True)
+    End Function
+
+    Private Shared Function Load(userId As Integer, includeShared As Boolean) As List(Of FavoriteDay)
+        Dim sharedFlag = If(includeShared, 1, 0)
         Dim result As New List(Of FavoriteDay)
+        Dim keys As New HashSet(Of String)(StringComparer.Ordinal)
         For Each row As DataRow In Db.Query(
-            "SELECT FavoriteDayId, ContentKey, Title, Focus, EquipmentMask, StartRestSeconds FROM dbo.FavoriteDays " &
-            "WHERE UserId = @UserId ORDER BY CreatedAt DESC, FavoriteDayId DESC", Db.Param("@UserId", userId)).Rows
+            "SELECT f.FavoriteDayId, f.UserId, u.IsAdmin, f.ContentKey, f.Title, f.Focus, f.EquipmentMask, f.StartRestSeconds " &
+            "FROM dbo.FavoriteDays f INNER JOIN dbo.Users u ON u.UserId = f.UserId WHERE " & FavoriteBlockService.VisibleFilter & " " &
+            "ORDER BY CASE WHEN f.UserId = @UserId THEN 0 ELSE 1 END, f.CreatedAt DESC, f.FavoriteDayId DESC",
+            Db.Param("@UserId", userId), Db.Param("@Shared", sharedFlag)).Rows
+            If Not keys.Add(Db.StringValue(row, "ContentKey")) Then Continue For
             result.Add(New FavoriteDay With {
                 .FavoriteDayId = Db.IntValue(row, "FavoriteDayId"),
                 .ContentKey = Db.StringValue(row, "ContentKey"),
+                .IsOwn = Db.IntValue(row, "UserId") = userId,
+                .IsAdmin = Convert.ToBoolean(row("IsAdmin")),
                 .Title = Db.StringValue(row, "Title"),
                 .Focus = Db.StringValue(row, "Focus"),
                 .EquipmentMask = Db.IntValue(row, "EquipmentMask"),
@@ -60,7 +81,8 @@ Public NotInheritable Class FavoriteDayService
         For Each row As DataRow In Db.Query(
             "SELECT b.FavoriteDayId, b.BlockOrder, b.Title, b.BlockType, b.Rounds, b.RestSeconds, b.RestAfterSeconds, b.EquipmentMask, b.Notes " &
             "FROM dbo.FavoriteDayBlocks b INNER JOIN dbo.FavoriteDays f ON f.FavoriteDayId = b.FavoriteDayId " &
-            "WHERE f.UserId = @UserId ORDER BY b.FavoriteDayId, b.BlockOrder", Db.Param("@UserId", userId)).Rows
+            "INNER JOIN dbo.Users u ON u.UserId = f.UserId WHERE " & FavoriteBlockService.VisibleFilter & " ORDER BY b.FavoriteDayId, b.BlockOrder",
+            Db.Param("@UserId", userId), Db.Param("@Shared", sharedFlag)).Rows
             Dim favorite As FavoriteDay = Nothing
             If Not days.TryGetValue(Db.IntValue(row, "FavoriteDayId"), favorite) Then Continue For
             Dim block = FavoriteBlockService.ReadBlock(row)
@@ -71,7 +93,8 @@ Public NotInheritable Class FavoriteDayService
         For Each row As DataRow In Db.Query(
             "SELECT e.FavoriteDayId, e.BlockOrder, e.ExerciseOrder, e.ExerciseId, e.Name, e.MetricType, e.Sets, e.Reps, e.Seconds, e.RestSeconds, e.TimeCapSeconds, e.Instructions, e.EquipmentText " &
             "FROM dbo.FavoriteDayExercises e INNER JOIN dbo.FavoriteDays f ON f.FavoriteDayId = e.FavoriteDayId " &
-            "WHERE f.UserId = @UserId ORDER BY e.FavoriteDayId, e.BlockOrder, e.ExerciseOrder", Db.Param("@UserId", userId)).Rows
+            "INNER JOIN dbo.Users u ON u.UserId = f.UserId WHERE " & FavoriteBlockService.VisibleFilter & " ORDER BY e.FavoriteDayId, e.BlockOrder, e.ExerciseOrder",
+            Db.Param("@UserId", userId), Db.Param("@Shared", sharedFlag)).Rows
             Dim block As TrainingBlock = Nothing
             If blocks.TryGetValue(BlockKey(row), block) Then block.Exercises.Add(FavoriteBlockService.ReadExercise(row))
         Next
@@ -195,7 +218,7 @@ Public NotInheritable Class FavoriteDayService
     ''' <summary>Pone una copia del favorito en una fecha libre del calendario (mismas reglas que TrainingService.AddCustomDay).</summary>
     Public Shared Function AddToDate(userId As Integer, favoriteDayId As Integer, dateValue As Date, ByRef dayId As Integer) As String
         dayId = 0
-        Dim favorite = GetAll(userId).FirstOrDefault(Function(f) f.FavoriteDayId = favoriteDayId)
+        Dim favorite = GetVisible(userId).FirstOrDefault(Function(f) f.FavoriteDayId = favoriteDayId)
         If favorite Is Nothing OrElse favorite.Blocks.Count = 0 Then Return NotFound
         Dim day As New TrainingDay With {
             .Title = favorite.Title,

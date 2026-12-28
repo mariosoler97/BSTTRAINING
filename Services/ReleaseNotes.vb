@@ -70,6 +70,9 @@ Public NotInheritable Class ReleaseNotes
 
     Private Shared Function Build() As List(Of ReleaseNote)
         Return New List(Of ReleaseNote) From {
+            Note("0.178.0-beta", 2026, 12, 28, "Favoritos del club",
+                 "En «Favoritos» te salen también los bloques y los días que preparan los administradores, con la etiqueta «Admin».",
+                 "Ponlos en tus entrenamientos y cámbialos a tu gusto: es una copia solo tuya."),
             Note("0.175.0-beta", 2026, 12, 28, "Más boxeo",
                  "Ocho ejercicios nuevos de 3 minutos, como «Sombra libre», «Combinaciones del día» o «Toques al cuerpo».",
                  "«Escuela de combate» y «Sparring» son para hacer con un compañero: añádelos tú al entrenamiento con «Añadir ejercicio»."),

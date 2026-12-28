@@ -8,6 +8,10 @@ Imports System.Text
 Public Class FavoriteBlock
     Public Property FavoriteBlockId As Integer
     Public Property ContentKey As String
+    ''' <summary>Es del usuario que lo pide: solo entonces lo puede cambiar o quitar.</summary>
+    Public Property IsOwn As Boolean = True
+    ''' <summary>Lo ha guardado un administrador: les sale a todos, con la etiqueta «Admin» (0.178).</summary>
+    Public Property IsAdmin As Boolean
     Public Property Block As TrainingBlock
 End Class
 
@@ -28,11 +32,15 @@ End Class
 ''' Bloques favoritos (0.136): copia completa de un bloque (nombre, tipo, ejercicios con series, repeticiones o
 ''' segundos, descansos e instrucciones), independiente del entrenamiento de origen. ContentKey identifica el
 ''' contenido sin el nombre: la estrella de Day.aspx sale encendida si hay un favorito con el contenido de ese bloque.
-''' Todo filtra por UserId; los métodos que cambian algo devuelven el error o "".
+''' Todo filtra por UserId; los métodos que cambian algo devuelven el error o "". Única excepción (0.178): los de los
+''' administradores activos los ve y los añade cualquiera (GetVisible), pero solo los cambia su dueño.
 ''' </summary>
 Public NotInheritable Class FavoriteBlockService
 
     Public Const MaxPerUser As Integer = 60
+
+    ''' <summary>Condición (f = favorito, u = su dueño): los del usuario y, con @Shared = 1, los de los administradores activos.</summary>
+    Friend Const VisibleFilter As String = "(f.UserId = @UserId OR (@Shared = 1 AND u.IsAdmin = 1 AND u.IsDisabled = 0))"
 
     Private Sub New()
     End Sub
@@ -102,14 +110,29 @@ Public NotInheritable Class FavoriteBlockService
 
     ''' <summary>Favoritos del usuario con sus ejercicios, los últimos guardados primero.</summary>
     Public Shared Function GetAll(userId As Integer) As List(Of FavoriteBlock)
+        Return Load(userId, False)
+    End Function
+
+    ''' <summary>Los del usuario y, detrás, los de los administradores (0.178), sin repetir los que tienen el mismo contenido.</summary>
+    Public Shared Function GetVisible(userId As Integer) As List(Of FavoriteBlock)
+        Return Load(userId, True)
+    End Function
+
+    Private Shared Function Load(userId As Integer, includeShared As Boolean) As List(Of FavoriteBlock)
         Dim result As New List(Of FavoriteBlock)
+        Dim keys As New HashSet(Of String)(StringComparer.Ordinal)
         Dim blocks = Db.Query(
-            "SELECT FavoriteBlockId, ContentKey, Title, BlockType, Rounds, RestSeconds, RestAfterSeconds, EquipmentMask, Notes FROM dbo.FavoriteBlocks " &
-            "WHERE UserId = @UserId ORDER BY CreatedAt DESC, FavoriteBlockId DESC", Db.Param("@UserId", userId))
+            "SELECT f.FavoriteBlockId, f.UserId, u.IsAdmin, f.ContentKey, f.Title, f.BlockType, f.Rounds, f.RestSeconds, f.RestAfterSeconds, f.EquipmentMask, f.Notes " &
+            "FROM dbo.FavoriteBlocks f INNER JOIN dbo.Users u ON u.UserId = f.UserId WHERE " & VisibleFilter & " " &
+            "ORDER BY CASE WHEN f.UserId = @UserId THEN 0 ELSE 1 END, f.CreatedAt DESC, f.FavoriteBlockId DESC",
+            Db.Param("@UserId", userId), Db.Param("@Shared", If(includeShared, 1, 0)))
         For Each row As DataRow In blocks.Rows
+            If Not keys.Add(Db.StringValue(row, "ContentKey")) Then Continue For
             result.Add(New FavoriteBlock With {
                 .FavoriteBlockId = Db.IntValue(row, "FavoriteBlockId"),
                 .ContentKey = Db.StringValue(row, "ContentKey"),
+                .IsOwn = Db.IntValue(row, "UserId") = userId,
+                .IsAdmin = Convert.ToBoolean(row("IsAdmin")),
                 .Block = ReadBlock(row)
             })
         Next
@@ -119,7 +142,8 @@ Public NotInheritable Class FavoriteBlockService
         Dim exercises = Db.Query(
             "SELECT e.FavoriteBlockId, e.ExerciseOrder, e.ExerciseId, e.Name, e.MetricType, e.Sets, e.Reps, e.Seconds, e.RestSeconds, e.TimeCapSeconds, e.Instructions, e.EquipmentText " &
             "FROM dbo.FavoriteBlockExercises e INNER JOIN dbo.FavoriteBlocks f ON f.FavoriteBlockId = e.FavoriteBlockId " &
-            "WHERE f.UserId = @UserId ORDER BY e.FavoriteBlockId, e.ExerciseOrder", Db.Param("@UserId", userId))
+            "INNER JOIN dbo.Users u ON u.UserId = f.UserId WHERE " & VisibleFilter & " ORDER BY e.FavoriteBlockId, e.ExerciseOrder",
+            Db.Param("@UserId", userId), Db.Param("@Shared", If(includeShared, 1, 0)))
         For Each row As DataRow In exercises.Rows
             Dim favorite As FavoriteBlock = Nothing
             If Not byId.TryGetValue(Db.IntValue(row, "FavoriteBlockId"), favorite) Then Continue For
@@ -372,9 +396,9 @@ Public NotInheritable Class FavoriteBlockService
                    Db.Param("@New", newTitle), Db.Param("@Mask", newMask), Db.Param("@UserId", userId), Db.Param("@Key", KeyOf(block)), Db.Param("@Old", block.Title))
     End Sub
 
-    ''' <summary>Añade una copia del favorito al final de un entrenamiento del usuario todavía sin hacer.</summary>
+    ''' <summary>Añade una copia del favorito (suyo o de un administrador) al final de un entrenamiento del usuario todavía sin hacer.</summary>
     Public Shared Function AddToDay(userId As Integer, dayId As Integer, favoriteBlockId As Integer) As String
-        Dim favorite = GetAll(userId).FirstOrDefault(Function(f) f.FavoriteBlockId = favoriteBlockId)
+        Dim favorite = GetVisible(userId).FirstOrDefault(Function(f) f.FavoriteBlockId = favoriteBlockId)
         If favorite Is Nothing OrElse favorite.Block.Exercises.Count = 0 Then Return "Ese bloque ya no está en tus favoritos."
         Dim blockId As Integer
         Return TrainingService.AppendBlock(userId, dayId, favorite.Block, blockId)

@@ -403,17 +403,19 @@ Public Class Day
         Return Result(FavoriteBlockService.SetFavorite(CurrentUser.RequireId(), blockId, favorite))
     End Function
 
-    ''' <summary>Bloques favoritos del usuario para «Añadir bloque» (0.136). Devuelve { ok, message, items }.</summary>
+    ''' <summary>Bloques favoritos del usuario y de los administradores (0.178: own / admin) para «Añadir bloque» (0.136). Devuelve { ok, message, items }.</summary>
     <WebMethod(EnableSession:=False)>
     <ScriptMethod(ResponseFormat:=ResponseFormat.Json)>
     Public Shared Function GetFavoriteBlocks() As Object
-        Dim items = FavoriteBlockService.GetAll(CurrentUser.RequireId())
+        Dim items = FavoriteBlockService.GetVisible(CurrentUser.RequireId())
         Return New With {
             .ok = True,
             .message = "",
             .items = items.Select(Function(f) New With {
                 .id = f.FavoriteBlockId,
                 .key = f.ContentKey,
+                .own = f.IsOwn,
+                .admin = f.IsAdmin,
                 .title = f.Block.Title,
                 .type = f.Block.BlockType,
                 .minutes = WorkoutGenerator.EstimateMinutes(New List(Of TrainingBlock) From {f.Block}),
@@ -503,15 +505,17 @@ Public Class Day
         Return Result(FavoriteDayService.SetFavorite(CurrentUser.RequireId(), dayId, favorite))
     End Function
 
-    ''' <summary>Días favoritos del usuario. Devuelve { ok, message, items }.</summary>
+    ''' <summary>Días favoritos del usuario y de los administradores (0.178: own / admin). Devuelve { ok, message, items }.</summary>
     <WebMethod(EnableSession:=False)>
     <ScriptMethod(ResponseFormat:=ResponseFormat.Json)>
     Public Shared Function GetFavoriteDays() As Object
         Return New With {
             .ok = True,
             .message = "",
-            .items = FavoriteDayService.GetAll(CurrentUser.RequireId()).Select(Function(f) New With {
+            .items = FavoriteDayService.GetVisible(CurrentUser.RequireId()).Select(Function(f) New With {
                 .id = f.FavoriteDayId,
+                .own = f.IsOwn,
+                .admin = f.IsAdmin,
                 .title = f.Title,
                 .minutes = WorkoutGenerator.EstimateMinutes(f.Blocks, f.StartRestSeconds),
                 .equipment = EquipmentInfo.Text(FavoriteBlockService.MaskOf(f.Blocks.SelectMany(Function(b) b.EquipmentNeeded))),

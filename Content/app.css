@@ -10839,6 +10839,19 @@ body.view-mobile .help-tab {
     min-width: 0;
 }
 
+/* Favorito de un administrador: les sale a todos (0.178). */
+.swap-option .fav-admin {
+    display: inline-block;
+    margin-left: 4px;
+    padding: 1px 8px;
+    border-radius: 999px;
+    color: var(--accent-strong);
+    background: var(--accent-soft);
+    font-size: .72rem;
+    font-weight: 700;
+    vertical-align: middle;
+}
+
 .fav-exercises {
     margin-top: 4px;
 }
@@ -11781,6 +11794,12 @@ body.view-mobile .ex-main p {
     overflow: visible;
 }
 
+.fav-shared-note {
+    margin: 0 0 12px;
+    color: var(--muted);
+    font-size: .9rem;
+}
+
 .fav-manage .fav-row[hidden] {
     display: none;
 }
@@ -12116,7 +12135,7 @@ body.view-mobile .cal-add-dialog .fav-row {
     position: relative;
 }
 
-body.view-mobile .cal-add-dialog .fav-add {
+body.view-mobile .cal-add-dialog .fav-row:not(.is-shared) .fav-add {
     padding-right: 52px;
 }
 
