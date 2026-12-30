@@ -11,6 +11,14 @@ Mientras la aplicación esté en beta, las versiones son `0.MENOR.PARCHE-beta`:
 
 > Nota: las versiones 0.1.0 a 0.7.0 se numeraron después, al reconstruir el historial; las fechas salen de los archivos. Los commits `a302303` y `68d6af6` se registraron como "0.1.0-beta" y "0.2.0-beta" antes de renumerar: corresponden a **0.8.0-beta** y **0.9.0-beta**.
 
+## [0.179.0-beta] - 2026-12-30
+
+### Añadido
+
+- Mensaje en la pausa entre bloques y en «Antes de empezar»: junto al tiempo hay un botón «Mensaje» que abre una ventana con mensajes predeterminados (ponerse las vendas, ponerse los guantes, quitarse los guantes, casco y bucal, beber agua) o un texto libre. Durante la pausa se ve en grande, con el material y los ejercicios que vienen, y lo dice la voz. Por defecto no hay ninguno. Se guarda también en los bloques y días favoritos y al copiar.
+
+Base de datos: script `036_mensaje_de_la_pausa.sql` (la aplicación lo aplica sola al arrancar).
+
 ## [0.178.0-beta] - 2026-12-28
 
 ### Añadido

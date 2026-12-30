@@ -77,7 +77,7 @@ Public NotInheritable Class TrainingService
 
         Dim day = MapDay(table.Rows(0))
         Dim blocksTable = Db.Query(
-            "SELECT BlockId, TrainingDayId, BlockOrder, Title, BlockType, Rounds, RestSeconds, RestAfterSeconds, EquipmentMask, Notes " &
+            "SELECT BlockId, TrainingDayId, BlockOrder, Title, BlockType, Rounds, RestSeconds, RestAfterSeconds, EquipmentMask, PrepMessage, Notes " &
             "FROM dbo.TrainingBlocks WHERE TrainingDayId = @DayId ORDER BY BlockOrder",
             Db.Param("@DayId", dayId))
 
@@ -884,6 +884,31 @@ Public NotInheritable Class TrainingService
         Return ""
     End Function
 
+    ''' <summary>Máximo de caracteres del mensaje de una pausa (columna PrepMessage).</summary>
+    Public Const MaxPrepMessage As Integer = 60
+
+    ''' <summary>Mensaje de la pausa de antes de un bloque, para guardarlo (NULL si no hay).</summary>
+    Friend Shared Function PrepMessageParam(block As TrainingBlock) As SqlParameter
+        Return New SqlParameter("@PrepMessage", SqlDbType.NVarChar, MaxPrepMessage) With {
+            .Value = If(String.IsNullOrWhiteSpace(block.PrepMessage), CObj(DBNull.Value), block.PrepMessage)}
+    End Function
+
+    ''' <summary>
+    ''' Mensaje de la pausa de antes de un bloque (0.179): el descanso entre bloques o, en el primero, «Antes de empezar».
+    ''' Vacío = sin mensaje. Solo en días del usuario todavía sin hacer. Devuelve el error o "".
+    ''' </summary>
+    Public Shared Function SetPrepMessage(userId As Integer, blockId As Integer, message As String) As String
+        Dim clean = System.Text.RegularExpressions.Regex.Replace(If(message, ""), "[\s\p{C}]+", " ").Trim()
+        If clean.Length > MaxPrepMessage Then Return "El mensaje puede tener como mucho " & MaxPrepMessage & " caracteres."
+        Dim updated = Db.Execute(
+            "UPDATE b SET PrepMessage = NULLIF(@Message, N'') " &
+            "FROM dbo.TrainingBlocks b INNER JOIN dbo.TrainingDays d ON d.TrainingDayId = b.TrainingDayId " &
+            "INNER JOIN dbo.Trainings t ON t.TrainingId = d.TrainingId WHERE b.BlockId = @BlockId AND t.UserId = @UserId " &
+            "AND NOT EXISTS (SELECT 1 FROM dbo.WorkoutSessions s WHERE s.TrainingDayId = b.TrainingDayId AND s.Status = N'Completed')",
+            Db.Param("@Message", clean), Db.Param("@BlockId", blockId), Db.Param("@UserId", userId))
+        Return If(updated = 0, "No se puede editar este entrenamiento.", "")
+    End Function
+
     ''' <summary>
     ''' Ejercicios que se pueden añadir a un bloque: cualquiera activo que no esté ya en ese bloque (0.171). Primero
     ''' los recomendados (recommended: mismo tipo que el bloque, material del día y que no están ya en él).
@@ -1561,8 +1586,8 @@ Public NotInheritable Class TrainingService
 
     Private Shared Function InsertBlock(connection As SqlConnection, transaction As SqlTransaction, dayId As Integer, block As TrainingBlock) As Integer
         Using command As New SqlCommand(
-            "INSERT INTO dbo.TrainingBlocks (TrainingDayId, BlockOrder, Title, BlockType, Rounds, RestSeconds, RestAfterSeconds, EquipmentMask, Notes) " &
-            "VALUES (@TrainingDayId, @BlockOrder, @Title, @BlockType, @Rounds, @RestSeconds, @RestAfterSeconds, @EquipmentMask, @Notes); " &
+            "INSERT INTO dbo.TrainingBlocks (TrainingDayId, BlockOrder, Title, BlockType, Rounds, RestSeconds, RestAfterSeconds, EquipmentMask, PrepMessage, Notes) " &
+            "VALUES (@TrainingDayId, @BlockOrder, @Title, @BlockType, @Rounds, @RestSeconds, @RestAfterSeconds, @EquipmentMask, @PrepMessage, @Notes); " &
             "SELECT CAST(SCOPE_IDENTITY() AS INT);", connection, transaction)
             command.Parameters.AddWithValue("@TrainingDayId", dayId)
             command.Parameters.AddWithValue("@BlockOrder", block.BlockOrder)
@@ -1572,6 +1597,7 @@ Public NotInheritable Class TrainingService
             command.Parameters.AddWithValue("@RestSeconds", WorkoutGenerator.ClampRest(block.RestSeconds))
             command.Parameters.AddWithValue("@RestAfterSeconds", WorkoutGenerator.ClampBlockRest(block.RestAfterSeconds))
             command.Parameters.AddWithValue("@EquipmentMask", If(block.EquipmentMask.HasValue, CObj(block.EquipmentMask.Value), DBNull.Value))
+            command.Parameters.Add(PrepMessageParam(block))
             command.Parameters.AddWithValue("@Notes", If(block.Notes, CObj(DBNull.Value)))
             Return Convert.ToInt32(command.ExecuteScalar(), CultureInfo.InvariantCulture)
         End Using
@@ -1735,6 +1761,7 @@ Public NotInheritable Class TrainingService
             .RestSeconds = WorkoutGenerator.ClampRest(Db.IntValue(row, "RestSeconds")),
             .RestAfterSeconds = WorkoutGenerator.ClampBlockRest(Db.IntValue(row, "RestAfterSeconds", WorkoutGenerator.DefaultBlockRestSeconds)),
             .EquipmentMask = Db.NullableInt(row, "EquipmentMask"),
+            .PrepMessage = Db.StringValue(row, "PrepMessage"),
             .Notes = Db.StringValue(row, "Notes")
         }
     End Function

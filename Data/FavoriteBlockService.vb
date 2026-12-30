@@ -74,6 +74,7 @@ Public NotInheritable Class FavoriteBlockService
             .RestSeconds = WorkoutGenerator.ClampRest(Db.IntValue(row, "RestSeconds")),
             .RestAfterSeconds = WorkoutGenerator.ClampBlockRest(Db.IntValue(row, "RestAfterSeconds", WorkoutGenerator.DefaultBlockRestSeconds)),
             .EquipmentMask = Db.NullableInt(row, "EquipmentMask"),
+            .PrepMessage = Db.StringValue(row, "PrepMessage"),
             .Notes = If(Convert.IsDBNull(row("Notes")), Nothing, Db.StringValue(row, "Notes"))
         }
     End Function
@@ -122,7 +123,7 @@ Public NotInheritable Class FavoriteBlockService
         Dim result As New List(Of FavoriteBlock)
         Dim keys As New HashSet(Of String)(StringComparer.Ordinal)
         Dim blocks = Db.Query(
-            "SELECT f.FavoriteBlockId, f.UserId, u.IsAdmin, f.ContentKey, f.Title, f.BlockType, f.Rounds, f.RestSeconds, f.RestAfterSeconds, f.EquipmentMask, f.Notes " &
+            "SELECT f.FavoriteBlockId, f.UserId, u.IsAdmin, f.ContentKey, f.Title, f.BlockType, f.Rounds, f.RestSeconds, f.RestAfterSeconds, f.EquipmentMask, f.PrepMessage, f.Notes " &
             "FROM dbo.FavoriteBlocks f INNER JOIN dbo.Users u ON u.UserId = f.UserId WHERE " & VisibleFilter & " " &
             "ORDER BY CASE WHEN f.UserId = @UserId THEN 0 ELSE 1 END, f.CreatedAt DESC, f.FavoriteBlockId DESC",
             Db.Param("@UserId", userId), Db.Param("@Shared", If(includeShared, 1, 0)))
@@ -177,8 +178,8 @@ Public NotInheritable Class FavoriteBlockService
                 Try
                     Dim id As Integer
                     Using command As New SqlCommand(
-                        "INSERT INTO dbo.FavoriteBlocks (UserId, ContentKey, Title, BlockType, Rounds, RestSeconds, RestAfterSeconds, EquipmentMask, Notes) " &
-                        "VALUES (@UserId, @Key, @Title, @BlockType, @Rounds, @Rest, @RestAfter, @EquipmentMask, @Notes); SELECT CAST(SCOPE_IDENTITY() AS INT);", connection, transaction)
+                        "INSERT INTO dbo.FavoriteBlocks (UserId, ContentKey, Title, BlockType, Rounds, RestSeconds, RestAfterSeconds, EquipmentMask, PrepMessage, Notes) " &
+                        "VALUES (@UserId, @Key, @Title, @BlockType, @Rounds, @Rest, @RestAfter, @EquipmentMask, @PrepMessage, @Notes); SELECT CAST(SCOPE_IDENTITY() AS INT);", connection, transaction)
                         command.Parameters.Add(Db.Param("@UserId", userId))
                         command.Parameters.Add(Db.Param("@Key", key))
                         command.Parameters.Add(Db.Param("@Title", block.Title))
@@ -187,6 +188,7 @@ Public NotInheritable Class FavoriteBlockService
                         command.Parameters.Add(Db.Param("@Rest", WorkoutGenerator.ClampRest(block.RestSeconds)))
                         command.Parameters.Add(Db.Param("@RestAfter", WorkoutGenerator.ClampBlockRest(block.RestAfterSeconds)))
                         command.Parameters.Add(Db.Param("@EquipmentMask", block.EquipmentMask))
+                        command.Parameters.Add(TrainingService.PrepMessageParam(block))
                         command.Parameters.AddWithValue("@Notes", If(String.IsNullOrEmpty(block.Notes), CObj(DBNull.Value), block.Notes))
                         id = Convert.ToInt32(command.ExecuteScalar(), CultureInfo.InvariantCulture)
                     End Using

@@ -703,6 +703,17 @@ Public NotInheritable Class DatabaseInitializer
             "IF COL_LENGTH(N'dbo.FavoriteDayExercises', N'TimeCapSeconds') IS NULL " &
             "  ALTER TABLE dbo.FavoriteDayExercises ADD TimeCapSeconds INT NULL " &
             "    CONSTRAINT CK_FavoriteDayExercises_TimeCap CHECK (TimeCapSeconds BETWEEN 15 AND 300);")
+
+        ' Mensaje de la pausa de antes de cada bloque (0.179, script 036): NULL = sin mensaje.
+        ExecuteBatch(
+            "IF COL_LENGTH(N'dbo.TrainingBlocks', N'PrepMessage') IS NULL " &
+            "  ALTER TABLE dbo.TrainingBlocks ADD PrepMessage NVARCHAR(60) NULL;")
+        ExecuteBatch(
+            "IF COL_LENGTH(N'dbo.FavoriteBlocks', N'PrepMessage') IS NULL " &
+            "  ALTER TABLE dbo.FavoriteBlocks ADD PrepMessage NVARCHAR(60) NULL;")
+        ExecuteBatch(
+            "IF COL_LENGTH(N'dbo.FavoriteDayBlocks', N'PrepMessage') IS NULL " &
+            "  ALTER TABLE dbo.FavoriteDayBlocks ADD PrepMessage NVARCHAR(60) NULL;")
     End Sub
 
     ''' <summary>

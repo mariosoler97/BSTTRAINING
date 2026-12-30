@@ -16,6 +16,7 @@
  * - [data-rename-block] (0.135) el nombre del bloque: abre una ventana para cambiar su nombre y su material
  *                    (0.139; data-block-mask = el que se ve ahora) (UpdateBlock).
  * - [data-delete-block] (0.140) papelera: elimina el bloque entero (DeleteBlock), también con «Deshacer».
+ * - [data-prep-message] (botón junto a esos descansos) abre la ventana del mensaje de la pausa (SetPrepMessage, 0.179).
  * - [data-start-rest] (select antes del primer bloque) cambia la cuenta atrás de antes de empezar (SetStartRest, 0.154).
  * - [data-fav-block] (0.136) estrella: guarda el bloque entero en favoritos o lo quita, sin recargar
  *                    (SetFavoriteBlock); data-fav-key = contenido, igual en los bloques iguales. También en días hechos.
@@ -1187,19 +1188,94 @@
         if (!select) { return; }
         var seconds = parseInt(select.value, 10) || 0;
         var label = select.options[select.selectedIndex] ? select.options[select.selectedIndex].text : "";
+        var row = select.closest(".block-rest");
+        var hidden = seconds === 0 && row && row.querySelector(".block-msg.is-set") ? " Sin pausa, su mensaje no se verá." : "";
         select.disabled = true;
         if (select.hasAttribute("data-start-rest")) {
             run("SetStartRest", { dayId: parseInt(select.getAttribute("data-start-rest"), 10), seconds: seconds },
-                seconds > 0 ? "Antes de empezar: " + label + "." : "El primer bloque empezará sin espera.",
+                seconds > 0 ? "Antes de empezar: " + label + "." : "El primer bloque empezará sin espera." + hidden,
                 function (message) { select.disabled = false; toast(message || "No se ha podido guardar.", true); });
             return;
         }
         run("SetBlockRest", { blockId: parseInt(select.getAttribute("data-block-rest"), 10), seconds: seconds },
-            seconds > 0 ? "Descanso entre bloques: " + label + "." : "Sin descanso entre esos bloques.",
+            seconds > 0 ? "Descanso entre bloques: " + label + "." : "Sin descanso entre esos bloques." + hidden,
             function (message) { select.disabled = false; toast(message || "No se ha podido guardar.", true); });
     });
 
+    // ---------------------------------------------------------------- Mensaje de la pausa (0.179)
+    // Se ve en el reproductor durante el descanso de antes del bloque. Los predeterminados tienen audio (Content/voz).
+
+    var PREP_MESSAGES = ["Ponerse las vendas", "Ponerse los guantes", "Quitarse los guantes", "Ponerse el casco y el bucal", "Beber agua"];
+    var HIDDEN_MESSAGE = " Con esta pausa a cero no se verá: elige un tiempo.";
+    var messageDialog = null;
+    var messageTrigger = null;
+
+    function pauseIsOff(row) {
+        var select = row && row.querySelector("select");
+        return !!select && (parseInt(select.value, 10) || 0) === 0;
+    }
+
+    function saveMessage(text) {
+        var error = messageDialog.querySelector(".ex-edit-error");
+        error.textContent = "";
+        run("SetPrepMessage", { blockId: parseInt(messageTrigger.getAttribute("data-prep-message"), 10), message: text },
+            text ? "Mensaje guardado: «" + text + "»." + (pauseIsOff(messageTrigger.closest(".block-rest")) ? HIDDEN_MESSAGE : "") : "Mensaje quitado.",
+            function (message) { error.textContent = message || "No se ha podido guardar."; });
+    }
+
+    function buildMessage() {
+        messageDialog = makeDialog("prep-dialog",
+            '<form method="dialog" class="day-move-form">' +
+            '  <h2 class="day-move-title">Mensaje de la pausa</h2>' +
+            '  <p class="day-move-current">Se verá en grande durante la pausa, con el material y los ejercicios que vienen.</p>' +
+            '  <div class="prep-options" role="group" aria-label="Mensajes predeterminados"></div>' +
+            '  <label class="day-move-label" for="prepText">Otro mensaje</label>' +
+            '  <input type="text" id="prepText" class="form-control" maxlength="60" autocomplete="off" placeholder="Escribe el tuyo" />' +
+            '  <p class="ex-edit-error" role="alert"></p>' +
+            '  <div class="day-move-actions">' +
+            '    <button type="button" class="btn btn-ghost prep-clear" data-clear aria-label="Quitar el mensaje">Quitar</button>' +
+            '    <button type="button" class="btn btn-ghost" data-close>Cancelar</button>' +
+            '    <button type="submit" class="btn btn-accent">Guardar</button>' +
+            '  </div>' +
+            '</form>');
+        var options = messageDialog.querySelector(".prep-options");
+        PREP_MESSAGES.forEach(function (text) {
+            var button = document.createElement("button");
+            button.type = "button";
+            button.className = "prep-option";
+            button.textContent = text;
+            button.addEventListener("click", function () { saveMessage(text); });
+            options.appendChild(button);
+        });
+        messageDialog.querySelector("[data-clear]").addEventListener("click", function () { saveMessage(""); });
+        messageDialog.querySelector("form").addEventListener("submit", function (event) {
+            event.preventDefault();
+            var text = messageDialog.querySelector("#prepText").value.replace(/\s+/g, " ").trim();
+            if (!text && !messageTrigger.getAttribute("data-message")) {
+                messageDialog.querySelector(".ex-edit-error").textContent = "Elige un mensaje o escribe el tuyo.";
+                return;
+            }
+            saveMessage(text);
+        });
+    }
+
+    function openMessage(trigger) {
+        if (!messageDialog) { buildMessage(); }
+        messageTrigger = trigger;
+        var text = trigger.getAttribute("data-message") || "";
+        var isPreset = PREP_MESSAGES.indexOf(text) >= 0;
+        Array.prototype.forEach.call(messageDialog.querySelectorAll(".prep-option"), function (button) {
+            button.setAttribute("aria-pressed", button.textContent === text ? "true" : "false");
+        });
+        messageDialog.querySelector("#prepText").value = isPreset ? "" : text;
+        messageDialog.querySelector("[data-clear]").hidden = !text;
+        messageDialog.querySelector(".ex-edit-error").textContent = "";
+        show(messageDialog);
+    }
+
     document.addEventListener("click", function (event) {
+        var prep = event.target.closest("[data-prep-message]");
+        if (prep) { event.preventDefault(); openMessage(prep); return; }
         var remove = event.target.closest("[data-remove-ex]");
         if (remove) { event.preventDefault(); removeFromList(remove); return; }
         var edit = event.target.closest("[data-edit-ex]");

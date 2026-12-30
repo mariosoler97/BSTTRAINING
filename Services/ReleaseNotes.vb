@@ -70,6 +70,9 @@ Public NotInheritable Class ReleaseNotes
 
     Private Shared Function Build() As List(Of ReleaseNote)
         Return New List(Of ReleaseNote) From {
+            Note("0.179.0-beta", 2026, 12, 30, "Mensajes en las pausas",
+                 "Al lado del descanso entre bloques hay un botón «Mensaje»: elige uno, como «Ponerse los guantes», o escribe el tuyo.",
+                 "Durante esa pausa se ve en grande y lo dice la voz."),
             Note("0.178.0-beta", 2026, 12, 28, "Favoritos del club",
                  "En «Favoritos» te salen también los bloques y los días que preparan los administradores, con la etiqueta «Admin».",
                  "Ponlos en tus entrenamientos y cámbialos a tu gusto: es una copia solo tuya."),

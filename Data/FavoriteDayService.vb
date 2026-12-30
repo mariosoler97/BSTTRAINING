@@ -79,7 +79,7 @@ Public NotInheritable Class FavoriteDayService
         Dim days = result.ToDictionary(Function(f) f.FavoriteDayId)
         Dim blocks As New Dictionary(Of String, TrainingBlock)
         For Each row As DataRow In Db.Query(
-            "SELECT b.FavoriteDayId, b.BlockOrder, b.Title, b.BlockType, b.Rounds, b.RestSeconds, b.RestAfterSeconds, b.EquipmentMask, b.Notes " &
+            "SELECT b.FavoriteDayId, b.BlockOrder, b.Title, b.BlockType, b.Rounds, b.RestSeconds, b.RestAfterSeconds, b.EquipmentMask, b.PrepMessage, b.Notes " &
             "FROM dbo.FavoriteDayBlocks b INNER JOIN dbo.FavoriteDays f ON f.FavoriteDayId = b.FavoriteDayId " &
             "INNER JOIN dbo.Users u ON u.UserId = f.UserId WHERE " & FavoriteBlockService.VisibleFilter & " ORDER BY b.FavoriteDayId, b.BlockOrder",
             Db.Param("@UserId", userId), Db.Param("@Shared", sharedFlag)).Rows
@@ -147,8 +147,8 @@ Public NotInheritable Class FavoriteDayService
                     For Each block In day.Blocks
                         blockOrder += 1
                         Using command As New SqlCommand(
-                            "INSERT INTO dbo.FavoriteDayBlocks (FavoriteDayId, BlockOrder, Title, BlockType, Rounds, RestSeconds, RestAfterSeconds, EquipmentMask, Notes) " &
-                            "VALUES (@Id, @Order, @Title, @BlockType, @Rounds, @Rest, @RestAfter, @Mask, @Notes);", connection, transaction)
+                            "INSERT INTO dbo.FavoriteDayBlocks (FavoriteDayId, BlockOrder, Title, BlockType, Rounds, RestSeconds, RestAfterSeconds, EquipmentMask, PrepMessage, Notes) " &
+                            "VALUES (@Id, @Order, @Title, @BlockType, @Rounds, @Rest, @RestAfter, @Mask, @PrepMessage, @Notes);", connection, transaction)
                             command.Parameters.Add(Db.Param("@Id", id))
                             command.Parameters.Add(Db.Param("@Order", blockOrder))
                             command.Parameters.Add(Db.Param("@Title", If(block.Title, "")))
@@ -157,6 +157,7 @@ Public NotInheritable Class FavoriteDayService
                             command.Parameters.Add(Db.Param("@Rest", WorkoutGenerator.ClampRest(block.RestSeconds)))
                             command.Parameters.Add(Db.Param("@RestAfter", WorkoutGenerator.ClampBlockRest(block.RestAfterSeconds)))
                             command.Parameters.Add(Db.Param("@Mask", block.EquipmentMask))
+                            command.Parameters.Add(TrainingService.PrepMessageParam(block))
                             command.Parameters.AddWithValue("@Notes", If(String.IsNullOrEmpty(block.Notes), CObj(DBNull.Value), block.Notes))
                             command.ExecuteNonQuery()
                         End Using

@@ -71,6 +71,7 @@ sqlcmd -S SERVIDOR -d NOMBRE_BD -E -I -b -i "Database\FORJA_completo.sql"
 | 033 | `033_energia_de_las_olas.sql` | `SurfSessions.WaveEnergy` (kJ, 0-99999) y `WaveEnergySource` (`AM`, `PM`, `Night` de Surf-Forecast o `manual`); NULL = sin energía. |
 | 034 | `034_tiempo_limite.sql` | Columna `TimeCapSeconds` (NULL, 15-300 s) en `TrainingExercises`, `FavoriteBlockExercises` y `FavoriteDayExercises`: tiempo límite de cada serie por repeticiones en vez de descanso (NULL = con descanso). |
 | 035 | `035_planes_por_defecto.sql` | Tabla `PlanTemplates`: tipos de sesión y entrenamientos de prueba cambiados por un administrador (contenido en JSON; sin fila, el de la aplicación). |
+| 036 | `036_mensaje_de_la_pausa.sql` | Columna `PrepMessage` (NVARCHAR(60), NULL) en `TrainingBlocks`, `FavoriteBlocks` y `FavoriteDayBlocks`: mensaje de la pausa de antes de ese bloque (NULL = sin mensaje). |
 
 ## Datos que no van en los scripts
 

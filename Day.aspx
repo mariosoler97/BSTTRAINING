@@ -152,6 +152,7 @@
                 <span class="block-rest-label">Antes de empezar</span>
                 <strong class="block-rest-value"><%: StartRestText %></strong>
                 <% End If %>
+                <%= PrepMessageHtml(0) %>
             </div>
             <% End If %>
             <asp:Repeater ID="rptBlocks" runat="server">
@@ -277,6 +278,7 @@
                             <asp:PlaceHolder runat="server" Visible='<%# Not CanEditExercises %>'>
                                 <strong class="block-rest-value"><%#: Eval("RestAfterText") %></strong>
                             </asp:PlaceHolder>
+                            <%# PrepMessageHtml(Container.ItemIndex + 1) %>
                         </div>
                     </asp:PlaceHolder>
                 </ItemTemplate>

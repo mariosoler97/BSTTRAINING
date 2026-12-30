@@ -149,6 +149,22 @@ Public Class Day
         End Get
     End Property
 
+    Private _blocks As New List(Of TrainingBlock)
+
+    ''' <summary>
+    ''' Mensaje de la pausa de antes del bloque de esa posición (0.179): botón que abre la ventana (day-edit.js) en días
+    ''' sin hacer; en los demás, el texto si lo hay.
+    ''' </summary>
+    Protected Function PrepMessageHtml(index As Integer) As String
+        If index < 0 OrElse index >= _blocks.Count Then Return ""
+        Dim block = _blocks(index)
+        Dim text = HttpUtility.HtmlEncode(If(block.PrepMessage, ""))
+        Const Icon As String = "<svg viewBox=""0 0 24 24"" width=""15"" height=""15"" fill=""none"" stroke=""currentColor"" stroke-width=""2"" stroke-linecap=""round"" stroke-linejoin=""round"" aria-hidden=""true""><path d=""M4 5.5h16v11H11l-4.5 4v-4H4z""></path></svg>"
+        If Not CanEditExercises Then Return If(text.Length = 0, "", "<span class=""block-msg is-set"">" & Icon & "<span>" & text & "</span></span>")
+        Return "<button type=""button"" class=""block-msg" & If(text.Length = 0, "", " is-set") & """ data-prep-message=""" & block.BlockId & """ data-message=""" & text &
+            """ title=""Mensaje durante esta pausa"">" & Icon & "<span>" & If(text.Length = 0, "Mensaje", "<span class=""visually-hidden"">Mensaje: </span>" & text) & "</span></button>"
+    End Function
+
     ''' <summary>Hay otro bloque detrás (para pintar el descanso entre bloques).</summary>
     Protected Function HasNextBlock(index As Integer) As Boolean
         Return index < _blockCount - 1
@@ -267,6 +283,7 @@ Public Class Day
         End If
 
         _blockCount = day.Blocks.Count
+        _blocks = day.Blocks
         _favoriteKeys = FavoriteBlockService.GetKeys(CurrentUser.Id)
         rptBlocks.DataSource = day.Blocks
         rptBlocks.DataBind()
@@ -305,6 +322,7 @@ Public Class Day
                 .rounds = block.Rounds,
                 .restSeconds = block.RestSeconds,
                 .restAfterSeconds = WorkoutGenerator.ClampBlockRest(block.RestAfterSeconds),
+                .prepMessage = If(block.PrepMessage, ""),
                 .gear = block.ShownEquipment,
                 .exercises = exercisesData
             })
@@ -371,6 +389,13 @@ Public Class Day
     <ScriptMethod(ResponseFormat:=ResponseFormat.Json)>
     Public Shared Function SetBlockRest(blockId As Integer, seconds As Integer) As Object
         Return Result(TrainingService.SetBlockRestAfter(CurrentUser.RequireId(), blockId, seconds))
+    End Function
+
+    ''' <summary>Mensaje de la pausa de antes del bloque (0.179; vacío = sin mensaje).</summary>
+    <WebMethod(EnableSession:=False)>
+    <ScriptMethod(ResponseFormat:=ResponseFormat.Json)>
+    Public Shared Function SetPrepMessage(blockId As Integer, message As String) As Object
+        Return Result(TrainingService.SetPrepMessage(CurrentUser.RequireId(), blockId, message))
     End Function
 
     ''' <summary>Cambia el nombre (0.135) y el material (0.139; -1 = sin cambios) de un bloque.</summary>

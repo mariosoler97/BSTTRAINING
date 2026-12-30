@@ -329,10 +329,15 @@
         wpMain.classList.add("has-preview");
     }
 
+    // Mensaje de la pausa de antes de un bloque (0.179: «Ponerse las vendas»…), o "".
+    function prepMessage(block) {
+        return String(block && block.prepMessage || "").trim();
+    }
+
     function hidePreview() {
         if (wpPrevGear) { wpPrevGear.hidden = true; }
         if (wpPrevEx) { wpPrevEx.hidden = true; }
-        wpMain.classList.remove("has-preview");
+        wpMain.classList.remove("has-preview", "has-message");
     }
 
     function listSentence(names) {
@@ -479,7 +484,9 @@
         var next = step.next;
         if (isBlockChangeRest(step)) {
             var names = (next.block.exercises || []).map(function (e) { return e.name; });
-            return (step.previous ? "Descanso. Siguiente bloque: " : "Prepárate. ") + (next.block.title || "") + ". " +
+            var message = prepMessage(next.block);
+            if (message && !/[.!?…]$/.test(message)) { message += "."; }
+            return (step.previous ? "Descanso. " : "Prepárate. ") + (message ? message + " " : "") + (step.previous ? "Siguiente bloque: " : "") + (next.block.title || "") + ". " +
                 gearSentence(blockGear(next.block)) + (names.length ? " Ejercicios: " + listSentence(names) + "." : "");
         }
         return "Descanso." + (next ? " Siguiente: " + next.exercise.name + "." : "");
@@ -782,6 +789,12 @@
             hideGear();
             setSide(null, "");
             showPreview(next.block);
+            var message = prepMessage(next.block);
+            if (message) { // 0.179: el mensaje, en grande; el material sigue en su panel
+                wpTitle.textContent = message;
+                wpSubtitle.textContent = blockGear(next.block).length ? "Y prepara el material." : "";
+                wpMain.classList.add("has-message");
+            }
             if (!step.previous) {
                 wpPhase.textContent = "Preparación";
                 wpRound.textContent = "Preparación de " + formatTime(step.seconds);

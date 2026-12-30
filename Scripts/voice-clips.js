@@ -15,7 +15,7 @@ window.bstVoiceClips = (
     "56-segundos 57-segundos 58-segundos 59-segundos 6-minutos 6-repeticiones 6-segundos 60-repeticiones 7-minutos 7-repeticiones 7-segundos " +
     "75-repeticiones 8-minutos 8-repeticiones 8-segundos 9-minutos 9-repeticiones 9-segundos abdominales abdominales-con-choque-de-manos " +
     "abdominales-en-estrella activacion-escapular anti-rotacion apertura-toracica-en-cuadrupedia aperturas-con-mancuernas-en-banca " +
-    "avisos-por-voz-activados balanceo-de-pierna banca barra bird-dog bloque-extra box-jump-over boxeo boxeo-comba-y-ritmo " +
+    "avisos-por-voz-activados balanceo-de-pierna banca barra beber-agua bird-dog bloque-extra box-jump-over boxeo boxeo-comba-y-ritmo " +
     "boxeo-combinaciones-basicas boxeo-combinaciones-y-angulos boxeo-guardia-y-tecnica boxeo-manoplas boxeo-potencia boxeo-ritmo-y-potencia " +
     "boxeo-saco boxeo-tecnica boxeo-tecnica-de-golpeo boxeo-tecnica-y-guardia buen-trabajo buenos-dias-con-barra burpee burpee-box-jump-over " +
     "burpee-over-bar burpee-over-db burpee-sincronizado cajon-pliometrico calentamiento calentamiento-boxeo cardio-y-hiit circuito circuito-largo " +
@@ -33,9 +33,10 @@ window.bstVoiceClips = (
     "mountain-climbers-en-espejo movilidad movilidad-articular-general movilidad-de-hombro-con-barra movilidad-de-tobillo ola-de-burpees " +
     "otra-vuelta pajaro-con-mancuernas peso-muerto-a-una-pierna peso-muerto-con-barra peso-muerto-rumano-con-mancuernas piernas-y-gluteos " +
     "pike-push-up plancha-con-toque-de-hombro plancha-dinamica plancha-en-circulo-con-choque-de-manos plancha-frente-a-frente-con-choque-de-manos " +
-    "plancha-frontal plancha-lateral plancha-y-burpees plank-jacks pop-up-en-el-suelo pop-up-en-grupo-a-la-senal pop-up-sincronizado " +
-    "pop-up-y-postura postura-de-surf-isometrica postura-del-nino-con-alcance-lateral preparate press-banca-con-barra press-banca-con-mancuernas " +
-    "press-militar-con-barra press-militar-con-mancuernas puente-de-gluteo push-press-con-mancuernas rafagas-de-10-golpes relevo " +
+    "plancha-frontal plancha-lateral plancha-y-burpees plank-jacks ponerse-el-casco-y-el-bucal ponerse-las-vendas ponerse-los-guantes " +
+    "pop-up-en-el-suelo pop-up-en-grupo-a-la-senal pop-up-sincronizado pop-up-y-postura postura-de-surf-isometrica " +
+    "postura-del-nino-con-alcance-lateral preparate press-banca-con-barra press-banca-con-mancuernas press-militar-con-barra " +
+    "press-militar-con-mancuernas puente-de-gluteo push-press-con-mancuernas quitarse-los-guantes rafagas-de-10-golpes relevo " +
     "relevo-de-mountain-climbers relevo-plancha-y-burpees remada-en-superman remada-y-tronco remo-al-menton-con-barra remo-con-barra " +
     "remo-con-mancuerna remo-con-mancuernas-a-una-mano remo-invertido-en-barra rodillas-al-pecho ronda-1-de-1 ronda-1-de-10 ronda-1-de-2 " +
     "ronda-1-de-3 ronda-1-de-4 ronda-1-de-5 ronda-1-de-6 ronda-1-de-7 ronda-1-de-8 ronda-1-de-9 ronda-10-de-10 ronda-2-de-10 ronda-2-de-2 " +

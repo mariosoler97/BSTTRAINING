@@ -5663,6 +5663,77 @@ body.view-mobile .news-page .news-item {
     color: var(--text);
 }
 
+/* Mensaje de la pausa (0.179): al lado del tiempo; con mensaje, se ve su texto. */
+.block-msg {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 100%;
+    min-height: 32px;
+    padding: 4px 10px;
+    border: 1px dashed var(--border-strong);
+    border-radius: 999px;
+    color: var(--muted);
+    background: transparent;
+    font: inherit;
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+
+.block-msg svg {
+    flex: none;
+}
+
+button.block-msg:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.block-msg.is-set {
+    border-style: solid;
+    color: var(--text);
+    background: var(--surface);
+}
+
+body.view-mobile button.block-msg {
+    min-height: 44px;
+}
+
+.prep-options {
+    display: grid;
+    gap: 8px;
+    margin-bottom: 18px;
+}
+
+.prep-option {
+    min-height: 44px;
+    padding: 8px 14px;
+    border: 1px solid var(--border-strong);
+    border-radius: 12px;
+    color: var(--text);
+    background: transparent;
+    font-weight: 700;
+    text-align: left;
+}
+
+.prep-option:hover {
+    border-color: var(--accent);
+}
+
+.prep-option[aria-pressed="true"] {
+    border-color: var(--accent);
+    box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.prep-clear {
+    margin-right: auto;
+}
+
+.wp-main.has-message #wpTitle {
+    color: var(--ink-orange);
+    overflow-wrap: anywhere;
+}
+
 /* Asa para ordenar arrastrando (0.96): los puntos, centrados a la izquierda de la fila y sin caja (0.134.1); el
    número va en la esquina superior izquierda y no arrastra (0.146.1). El resto de la fila no arrastra, así que en el móvil se puede desplazar la página. */
 .ex-index.ex-drag {

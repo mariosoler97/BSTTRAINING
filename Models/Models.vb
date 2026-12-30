@@ -555,6 +555,8 @@ Public Class TrainingBlock
     Public Property RestAfterSeconds As Integer = WorkoutGenerator.DefaultBlockRestSeconds
     ''' <summary>Material elegido a mano para el bloque (0.139, script 027): bits de dbo.Equipment, 0 = sin material. Nothing = el de sus ejercicios.</summary>
     Public Property EquipmentMask As Integer?
+    ''' <summary>Mensaje de la pausa de antes de este bloque (0.179, script 036); "" = sin mensaje.</summary>
+    Public Property PrepMessage As String = ""
     Public Property Notes As String
     Public Property Exercises As New List(Of TrainingExercise)
 

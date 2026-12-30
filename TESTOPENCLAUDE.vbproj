@@ -385,6 +385,7 @@
     <None Include="Database\Scripts\033_energia_de_las_olas.sql" />
     <None Include="Database\Scripts\034_tiempo_limite.sql" />
     <None Include="Database\Scripts\035_planes_por_defecto.sql" />
+    <None Include="Database\Scripts\036_mensaje_de_la_pausa.sql" />
     <None Include="My Project\PublishProfiles\site106870-WebDeploy.pubxml" />
     <None Include="Scripts\jquery-3.7.0.intellisense.js" />
     <Content Include="Scripts\jquery-3.7.0.js" />
