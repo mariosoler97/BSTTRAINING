@@ -270,7 +270,7 @@
                     <asp:PlaceHolder runat="server" Visible='<%# HasNextBlock(Container.ItemIndex) %>'>
                         <div class="block-rest">
                             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l2.5 2.5M9.5 2.5h5"></path></svg>
-                            <span class="block-rest-label">Descanso entre bloques</span>
+                            <span class="block-rest-label">Descanso<span class="block-rest-more"> entre bloques</span></span>
                             <asp:PlaceHolder runat="server" Visible='<%# CanEditExercises %>'>
                                 <label class="visually-hidden" for="blockRest<%# Eval("BlockId") %>">Descanso después de «<%#: Eval("ShownTitle") %>»</label>
                                 <select id="blockRest<%# Eval("BlockId") %>" class="form-select form-select-sm block-rest-select" data-block-rest="<%# Eval("BlockId") %>"><%# BlockRestOptionsHtml(CInt(Eval("RestAfterSeconds"))) %></select>

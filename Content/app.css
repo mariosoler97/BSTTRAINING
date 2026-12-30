@@ -5695,8 +5695,43 @@ button.block-msg:hover {
     background: var(--surface);
 }
 
+/* En el móvil (0.179.1), solo el icono al lado del desplegable; relleno si hay mensaje. El texto queda para el lector de pantalla. */
+body.view-mobile .block-rest:has(button.block-msg) {
+    flex-wrap: nowrap;
+}
+
+body.view-mobile .block-rest-more {
+    display: none;
+}
+
 body.view-mobile button.block-msg {
-    min-height: 44px;
+    position: relative;
+    flex: none;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+}
+
+body.view-mobile button.block-msg svg {
+    width: 19px;
+    height: 19px;
+    color: inherit;
+}
+
+body.view-mobile button.block-msg > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+body.view-mobile button.block-msg.is-set {
+    border-color: var(--accent);
+    color: var(--on-accent);
+    background: var(--accent);
 }
 
 .prep-options {

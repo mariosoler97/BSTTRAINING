@@ -70,7 +70,7 @@
                 <div class="help-text">
                     <h3>Tu semana y cada día</h3>
                     <p>En <strong>Semana</strong> ves los entrenamientos de lunes a domingo, los hechos y los que quedan. Toca un día para ver su calentamiento, sus bloques y cada ejercicio con sus series y descansos.</p>
-                    <p>En un día sin hacer puedes <strong>editar</strong> las series, las repeticiones y los descansos, <strong>cambiar</strong> un ejercicio por otro parecido, añadir o quitar ejercicios, añadir un bloque nuevo con el material que tengas y elegir el descanso entre bloques. Con <strong>Mensaje</strong>, al lado del descanso, pones un aviso para esa pausa, como «Ponerse los guantes». Pulsa el <strong>nombre</strong> del entrenamiento para cambiarlo y <strong>Guardar día</strong>, arriba, para tenerlo entero en tus favoritos.</p>
+                    <p>En un día sin hacer puedes <strong>editar</strong> las series, las repeticiones y los descansos, <strong>cambiar</strong> un ejercicio por otro parecido, añadir o quitar ejercicios, añadir un bloque nuevo con el material que tengas y elegir el descanso entre bloques. Con el <strong>bocadillo</strong> al lado del descanso pones un aviso para esa pausa, como «Ponerse los guantes». Pulsa el <strong>nombre</strong> del entrenamiento para cambiarlo y <strong>Guardar día</strong>, arriba, para tenerlo entero en tus favoritos.</p>
                     <p>Si quitas un ejercicio o un bloque sin querer, pulsa <strong>Deshacer</strong> en el aviso que sale abajo.</p>
                     <p>Para añadir un entrenamiento suelto, pulsa <strong>+ Entrenamiento</strong> en Semana (o «Añadir entrenamiento» en el inicio), elige el día y cómo crearlo.</p>
                 </div>

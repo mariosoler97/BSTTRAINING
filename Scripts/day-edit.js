@@ -1255,6 +1255,11 @@
                 messageDialog.querySelector(".ex-edit-error").textContent = "Elige un mensaje o escribe el tuyo.";
                 return;
             }
+            // Con un predeterminado puesto y nada escrito, «Guardar» lo deja como está (para quitarlo, «Quitar»).
+            if (!text && PREP_MESSAGES.indexOf(messageTrigger.getAttribute("data-message")) >= 0) {
+                messageDialog.close();
+                return;
+            }
             saveMessage(text);
         });
     }
